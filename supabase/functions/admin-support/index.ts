@@ -90,6 +90,48 @@ serve(async (req: Request) => {
     const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
     const body = await req.json().catch(() => ({}));
 
+    // Look up a Clerk account by email so Premium can be granted to someone with no payment on record.
+    if (body.action === "find_user") {
+      const secret = Deno.env.get("CLERK_SECRET_KEY");
+      const email = String(body.email ?? "").trim().toLowerCase();
+      if (!secret) return json({ error: "CLERK_SECRET_KEY is not set on this function." }, 500);
+      if (!email) return json({ error: "Enter an email." }, 400);
+      const res = await fetch(`https://api.clerk.com/v1/users?email_address=${encodeURIComponent(email)}`, { headers: { Authorization: `Bearer ${secret}` } });
+      if (!res.ok) return json({ error: `Clerk lookup failed (${res.status})` }, 502);
+      const users = (await res.json()) as any[];
+      const out = [];
+      for (const u of users) {
+        const { data: pr } = await db.from("profiles").select("is_premium").eq("user_id", u.id).maybeSingle();
+        out.push({
+          user_id: u.id,
+          name: [u.first_name, u.last_name].filter(Boolean).join(" ") || null,
+          emails: (u.email_addresses ?? []).map((e: any) => e.email_address),
+          created_at: u.created_at,
+          is_premium: Boolean(pr?.is_premium),
+        });
+      }
+      return json({ ok: true, users: out });
+    }
+
+    if (body.action === "grant_user") {
+      const userId = String(body.user_id ?? "");
+      const secret = Deno.env.get("CLERK_SECRET_KEY");
+      if (!userId.startsWith("user_") || !secret) return json({ error: "Invalid user" }, 400);
+      const check = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}`, { headers: { Authorization: `Bearer ${secret}` } });
+      if (!check.ok) return json({ error: "That Clerk account does not exist." }, 404);
+      const { error: pErr } = await db.from("profiles").upsert(
+        { user_id: userId, is_premium: true, plan_type: "lifetime", premium_expires_at: null, updated_at: new Date().toISOString() },
+        { onConflict: "user_id" },
+      );
+      if (pErr) return json({ error: pErr.message }, 500);
+      const sync = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}/metadata`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ public_metadata: { isPremium: true, planType: "lifetime", premiumExpiry: null } }),
+      });
+      return json({ ok: true, clerk_synced: sync.ok });
+    }
+
     if (body.action === "emails") {
       const { data, error } = await db.from("support_emails").select("*").order("created_at", { ascending: false }).limit(LIMIT);
       if (error) return json({ error: error.message }, 500);

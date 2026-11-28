@@ -120,6 +120,11 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
         </button>
         {mailOpen && (
           <div className="mt-2 space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
+            <select value="" onChange={(e) => { const t = TEMPLATES[Number(e.target.value)]; if (t) { setSubject(t.subject); setMailBody(t.body); } }}
+              className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-['Inter'] text-[13px] text-stone-600">
+              <option value="">Use a template…</option>
+              {TEMPLATES.map((t, i) => <option key={t.label} value={i}>{t.label}</option>)}
+            </select>
             <p className="font-['Inter'] text-xs text-stone-500">To: <span className="font-semibold text-stone-800 break-all">{t.email}</span></p>
             <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={150}
               className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-['Inter'] text-[13px] text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300" />
@@ -176,6 +181,16 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
   );
 }
 
+const TEMPLATES: { label: string; subject: string; body: string }[] = [
+  { label: "Premium is now active", subject: "Your Harry The Blaze Premium is now active", body: "Hi,\n\nThanks for your patience, and sorry for the delay. We checked your payment and your Premium access is now active. Please refresh the page, or sign out and sign in again, and everything will be unlocked.\n\nIf anything still looks locked, just reply to this email." },
+  { label: "Send payment ID", subject: "Re: your payment", body: "Hi,\n\nWe could not find a payment under this email address. Please reply with the payment ID (it starts with pay_) or a screenshot of your payment receipt, and the email you sign in with on the site. We will check it and unlock your Premium right away." },
+  { label: "Payment refunded, pay again", subject: "Re: your payment", body: "Hi,\n\nSorry about this. The payment made through the QR code was refunded automatically because the checkout session had already expired, so your money was returned (your bank can take a few days to show it). Please pay again from the Premium button while signed in, and Premium activates immediately. If it does not, reply with your payment ID and we will fix it right away." },
+  { label: "Verification / sign-up trouble", subject: "Re: trouble signing up", body: "Hi,\n\nSorry for the trouble. Please check your spam or promotions folder for the verification email, and try again with the same email address. If it still does not arrive, reply with the email you used and we will help you get in." },
+  { label: "We are fixing this", subject: "Re: the problem you reported", body: "Hi,\n\nThanks for reporting this, and sorry for the trouble. We have noted the issue and are working on it. If you can tell us which device and browser you use, it will help us fix it faster." },
+  { label: "Feature request noted", subject: "Re: your suggestion", body: "Hi,\n\nThanks for the suggestion, we have added it to our list. We will let you know if it goes live." },
+  { label: "Meeting link", subject: "Re: your session", body: "Hi,\n\nSorry about the missing meeting link. Your booking is confirmed, and we have the link ready. Please reply and we will send it right away, or rebook a new slot for you at no cost." },
+];
+
 function EmailLog() {
   const [rows, setRows] = useState<SentEmail[]>([]);
   const [loading, setLoading] = useState(true);
@@ -204,6 +219,43 @@ function EmailLog() {
           <p className="mt-2 whitespace-pre-wrap font-['Inter'] text-[13px] text-stone-600">{m.body}</p>
           {m.error && <p className="mt-2 break-all font-['Inter'] text-xs text-red-600">{m.error}</p>}
         </details>
+      ))}
+    </div>
+  );
+}
+
+function GrantByEmail() {
+  const [email, setEmail] = useState("");
+  const [users, setUsers] = useState<{ user_id: string; name: string | null; emails: string[]; is_premium: boolean }[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const find = async () => {
+    setBusy(true);
+    try { setUsers((await adminSupport<{ users: NonNullable<typeof users> }>({ action: "find_user", email })).users); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Lookup failed"); }
+    finally { setBusy(false); }
+  };
+  const grant = async (id: string) => {
+    if (!window.confirm("Give this account lifetime Premium?")) return;
+    setBusy(true);
+    try { await adminSupport({ action: "grant_user", user_id: id }); toast.success("Premium granted"); await find(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm space-y-2">
+      <p className="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest text-stone-400">Grant Premium by email</p>
+      <div className="flex gap-2">
+        <input value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && find()} placeholder="their sign-in email"
+          className="min-w-0 flex-1 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 font-['Inter'] text-[13px] focus:outline-none focus:ring-2 focus:ring-stone-300" />
+        <button onClick={find} disabled={busy || !email.trim()} className="rounded-lg border border-stone-200 px-3 py-2 font-['Inter'] text-[12px] font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50">Find</button>
+      </div>
+      {users && users.length === 0 && <p className="font-['Inter'] text-xs text-stone-500">No account with this email. They need to sign up on the site first.</p>}
+      {users?.map((u) => (
+        <div key={u.user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 p-2 font-['Inter'] text-xs text-stone-600">
+          <span className="break-all">{u.name || "No name"} · {u.emails.join(", ")} · {u.user_id}</span>
+          {u.is_premium ? <span className="font-semibold text-emerald-700">Already Premium</span> :
+            <button onClick={() => grant(u.user_id)} disabled={busy} className="rounded-lg bg-stone-900 px-3 py-1.5 font-semibold text-white hover:bg-stone-700 disabled:opacity-50">Grant Premium</button>}
+        </div>
       ))}
     </div>
   );
@@ -244,6 +296,8 @@ export default function SupportSection({ onOpenCount }: { onOpenCount?: (n: numb
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
         </button>
       </div>
+
+      <GrantByEmail />
 
       <div className="flex gap-1 border-b border-stone-200">
         {FILTERS.map((f) => (
