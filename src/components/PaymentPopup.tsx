@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { X, Check, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { openSupport } from "@/lib/support";
 import { useRazorpay } from "@/hooks/useRazorpay";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
@@ -172,6 +173,14 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
                 <p className="text-xs text-center text-[var(--color-muted)]">
                     Secure payment powered by Razorpay. Connect 1:1 calls are booked and paid separately.
                 </p>
+
+                <button
+                    type="button"
+                    onClick={() => { onClose(); openSupport("Payment issue"); }}
+                    className="block w-full border border-[var(--color-rule)] px-4 py-3 text-center text-sm font-semibold hover:bg-[var(--color-paper-2)] rounded-full"
+                >
+                    Already paid but Premium isn&apos;t active? Tell us
+                </button>
 
                 <Link
                     to="/infosys-se"

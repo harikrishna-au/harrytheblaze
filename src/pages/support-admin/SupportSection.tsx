@@ -31,8 +31,8 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
   const run = async (body: Record<string, unknown>, ok: string) => {
     setBusy(true);
     try {
-      await adminSupport({ id: t.id, admin_note: note, ...body });
-      toast.success(ok);
+      const r = await adminSupport<{ emailed?: boolean }>({ id: t.id, admin_note: note, ...body });
+      toast.success(r.emailed ? `${ok}. Email sent to ${t.email}` : ok);
       onChanged();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");

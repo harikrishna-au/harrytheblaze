@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, X, Send, ChevronDown, Loader2 } from "lucide-react";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { OPEN_SUPPORT_EVENT } from "@/lib/support";
 
 const CATEGORIES = [
   "Payment issue",
@@ -23,6 +24,25 @@ export default function CustomerSupport() {
   const [email, setEmail] = useState(user?.primaryEmailAddress?.emailAddress ?? "");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const c = (e as CustomEvent).detail?.category;
+      if (c && CATEGORIES.includes(c)) setCategory(c);
+      const ref = (e as CustomEvent).detail?.paymentRef;
+      if (typeof ref === "string" && ref) setPaymentRef(ref);
+      setSubmitted(false);
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_SUPPORT_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SUPPORT_EVENT, onOpen);
+  }, []);
+
+  useEffect(() => {
+    // The email box starts empty if Clerk hadn't loaded yet on first render.
+    const e = user?.primaryEmailAddress?.emailAddress;
+    if (e) setEmail((cur) => cur || e);
+  }, [user]);
 
   const handleSubmit = async () => {
     if (!message.trim()) {

@@ -1,3 +1,4 @@
+import { openSupport } from "@/lib/support";
 import { useState } from "react";
 import { useUser, useAuth } from "@clerk/clerk-react";
 import { toast } from "sonner";
@@ -124,7 +125,14 @@ export function useRazorpay() {
                         toast.success("Payment verified! Full access unlocked.");
                         localStorage.removeItem("referral_coupon");
                     } else {
-                        toast.error(`Payment received but activation is delayed. Your payment ID is ${response.razorpay_payment_id} — contact support and we'll unlock it right away.`, { duration: 15000 });
+                        toast.error(`Payment received but activation is delayed. Your payment ID is ${response.razorpay_payment_id}.`, {
+                            duration: Infinity,
+                            closeButton: true,
+                            action: {
+                                label: "Get it unlocked",
+                                onClick: () => openSupport("Payment issue", response.razorpay_payment_id),
+                            },
+                        });
                     }
                     try { await user.reload(); } catch { window.location.reload(); }
                 },

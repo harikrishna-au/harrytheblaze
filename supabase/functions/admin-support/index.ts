@@ -5,6 +5,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAdmin } from "../_shared/guard.ts";
+import { esc } from "../_shared/email.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,6 +13,31 @@ const corsHeaders = {
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+// Same Resend setup as the Connect emails (RESEND_API_KEY + FROM_EMAIL secrets). Best effort: a mail
+// problem must never undo the grant or the status change the admin just made.
+async function mailUser(to: string, subject: string, text: string): Promise<boolean> {
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!key || !to) return false;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: Deno.env.get("FROM_EMAIL") ?? "onboarding@resend.dev",
+        reply_to: "support@harrytheblaze.site",
+        to: [to],
+        subject,
+        html: `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#44403c"><h2 style="color:#1c1917">Harry The Blaze · Support</h2><p style="line-height:1.7;white-space:pre-wrap">${esc(text)}</p><p style="color:#78716c;font-size:12px">Just reply to this email if anything still looks wrong.</p></div>`,
+      }),
+    });
+    if (!res.ok) console.error("support email failed", res.status, await res.text());
+    return res.ok;
+  } catch (e) {
+    console.error("support email error", e);
+    return false;
+  }
+}
 
 const LIMIT = 300;
 const STATUSES = ["open", "resolved", "rejected"];
@@ -80,7 +106,12 @@ serve(async (req: Request) => {
         });
         const { error: uErr } = await db.from("support_tickets").update(patch).eq("id", id);
         if (uErr) return json({ error: uErr.message }, 500);
-        return json({ ok: true, clerk_synced: clerkSynced });
+        const emailed = await mailUser(
+          ticket.email,
+          "Your Harry The Blaze Premium is now active",
+          `Hi${ticket.name ? " " + ticket.name : ""},\n\n${patch.admin_note}\n\nThanks for your patience, and sorry for the delay.`,
+        );
+        return json({ ok: true, clerk_synced: clerkSynced, emailed });
       }
 
       if (!STATUSES.includes(body.status)) return json({ error: "Invalid status" }, 400);
@@ -88,7 +119,12 @@ serve(async (req: Request) => {
       patch.resolved_at = body.status === "open" ? null : new Date().toISOString();
       const { error: uErr } = await db.from("support_tickets").update(patch).eq("id", id);
       if (uErr) return json({ error: uErr.message }, 500);
-      return json({ ok: true });
+      // Closing with a reply: tell the user. (Reopening or closing silently sends nothing.)
+      let emailed = false;
+      if (body.status !== "open" && note && note !== ticket.admin_note) {
+        emailed = await mailUser(ticket.email, "An update on your Harry The Blaze support request", note);
+      }
+      return json({ ok: true, emailed });
     }
 
     // list

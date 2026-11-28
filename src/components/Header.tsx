@@ -10,6 +10,7 @@ import {
   FileText,
   HelpCircle,
   Layers,
+  LifeBuoy,
   Maximize,
   Menu,
   Mic2,
@@ -37,6 +38,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { cn } from "@/lib/utils";
+import { openSupport } from "@/lib/support";
 
 interface HeaderProps {
   /** Opens the dashboard onboarding tour; the Tour button only shows on /dashboard. */
@@ -131,10 +133,21 @@ const Header = ({ onStartTour }: HeaderProps) => {
         <span className="sr-only sm:hidden">Premium member</span>
       </Badge>
     ) : (
-      <Button variant="outline" size="sm" className="h-9 gap-1.5 font-semibold" onClick={() => setShowPayment(true)}>
-        <Sparkles aria-hidden />
-        Premium
-      </Button>
+      <>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="hidden h-9 gap-1.5 xl:inline-flex"
+          onClick={() => openSupport("Payment issue")}
+        >
+          <LifeBuoy aria-hidden />
+          Paid, no Premium?
+        </Button>
+        <Button variant="outline" size="sm" className="h-9 gap-1.5 font-semibold" onClick={() => setShowPayment(true)}>
+          <Sparkles aria-hidden />
+          Premium
+        </Button>
+      </>
     );
 
   // Rendered into <body> via a portal: pages mount the header inside wrappers with overflow,
@@ -327,6 +340,24 @@ const Header = ({ onStartTour }: HeaderProps) => {
                     ))}
                     <MobileLink to="/blog" icon={BookOpen} label="Blog" pathname={pathname} />
                   </nav>
+
+                  {!premiumLoading && !isPremium && (
+                    <>
+                      <Separator />
+                      <div className="p-2">
+                        <SheetClose asChild>
+                          <Button
+                            variant="ghost"
+                            className="h-11 w-full justify-start gap-3"
+                            onClick={() => openSupport("Payment issue")}
+                          >
+                            <LifeBuoy aria-hidden />
+                            Paid but Premium isn&apos;t active?
+                          </Button>
+                        </SheetClose>
+                      </div>
+                    </>
+                  )}
 
                   {onDashboard && onStartTour && (
                     <>
