@@ -16,27 +16,48 @@ const json = (body: unknown, status = 200) =>
 
 // Same Resend setup as the Connect emails (RESEND_API_KEY + FROM_EMAIL secrets). Best effort: a mail
 // problem must never undo the grant or the status change the admin just made.
-async function mailUser(to: string, subject: string, text: string): Promise<boolean> {
+async function mailUser(
+  db: ReturnType<typeof createClient>,
+  meta: { ticketId: string; kind: "reply" | "premium_granted" | "ticket_closed" },
+  to: string,
+  subject: string,
+  text: string,
+): Promise<boolean> {
   const key = Deno.env.get("RESEND_API_KEY");
-  if (!key || !to) return false;
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: Deno.env.get("FROM_EMAIL") ?? "onboarding@resend.dev",
-        reply_to: "support@harrytheblaze.site",
-        to: [to],
-        subject,
-        html: `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#44403c"><h2 style="color:#1c1917">Harry The Blaze · Support</h2><p style="line-height:1.7;white-space:pre-wrap">${esc(text)}</p><p style="color:#78716c;font-size:12px">Just reply to this email if anything still looks wrong.</p></div>`,
-      }),
-    });
-    if (!res.ok) console.error("support email failed", res.status, await res.text());
-    return res.ok;
-  } catch (e) {
-    console.error("support email error", e);
-    return false;
+  let ok = false;
+  let error: string | null = null;
+  if (!key || !to) {
+    error = "RESEND_API_KEY missing";
+  } else {
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: Deno.env.get("FROM_EMAIL") ?? "onboarding@resend.dev",
+          reply_to: "support@harrytheblaze.site",
+          to: [to],
+          subject,
+          html: `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#44403c"><h2 style="color:#1c1917">Harry The Blaze · Support</h2><p style="line-height:1.7;white-space:pre-wrap">${esc(text)}</p><p style="color:#78716c;font-size:12px">Just reply to this email if anything still looks wrong.</p></div>`,
+        }),
+      });
+      ok = res.ok;
+      if (!ok) error = `Resend ${res.status}: ${(await res.text()).slice(0, 300)}`;
+    } catch (e) {
+      error = e instanceof Error ? e.message : "send error";
+    }
   }
+  if (error) console.error("support email failed", error);
+  // Logging must never break the admin action that triggered the mail.
+  try {
+    await db.from("support_emails").insert({
+      ticket_id: meta.ticketId, kind: meta.kind, to_email: to, subject, body: text,
+      status: ok ? "sent" : "failed", error,
+    });
+  } catch (e) {
+    console.error("support email log failed", e);
+  }
+  return ok;
 }
 
 // The address on a ticket is typed by whoever filed it, so never mail it. Only mail the primary
@@ -69,6 +90,12 @@ serve(async (req: Request) => {
     const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
     const body = await req.json().catch(() => ({}));
 
+    if (body.action === "emails") {
+      const { data, error } = await db.from("support_emails").select("*").order("created_at", { ascending: false }).limit(LIMIT);
+      if (error) return json({ error: error.message }, 500);
+      return json({ ok: true, rows: data ?? [] });
+    }
+
     if (body.action === "count") {
       const { count, error } = await db.from("support_tickets").select("id", { count: "exact", head: true }).eq("status", "open");
       if (error) return json({ error: error.message }, 500);
@@ -93,7 +120,7 @@ serve(async (req: Request) => {
         to = data?.email ?? null;
       }
       if (!to) return json({ error: "Ticket not found" }, 404);
-      if (!(await mailUser(to, subject, message))) {
+      if (!(await mailUser(db, { ticketId: id, kind: "reply" }, to, subject, message))) {
         return json({ error: "The email could not be sent. Check RESEND_API_KEY and FROM_EMAIL in Supabase." }, 502);
       }
       if (body.resolve) {
@@ -153,7 +180,7 @@ serve(async (req: Request) => {
         if (uErr) return json({ error: uErr.message }, 500);
         const to = await verifiedEmail(ticket.user_id);
         const emailed = to
-          ? await mailUser(to, "Your Harry The Blaze Premium is now active", `Hi,\n\n${patch.admin_note}\n\nThanks for your patience, and sorry for the delay.`)
+          ? await mailUser(db, { ticketId: id, kind: "premium_granted" }, to, "Your Harry The Blaze Premium is now active", `Hi,\n\n${patch.admin_note}\n\nThanks for your patience, and sorry for the delay.`)
           : false;
         return json({ ok: true, clerk_synced: clerkSynced, emailed });
       }
@@ -167,7 +194,7 @@ serve(async (req: Request) => {
       let emailed = false;
       if (body.status !== "open" && note && note !== ticket.admin_note) {
         const to = await verifiedEmail(ticket.user_id);
-        if (to) emailed = await mailUser(to, "An update on your Harry The Blaze support request", note);
+        if (to) emailed = await mailUser(db, { ticketId: id, kind: "ticket_closed" }, to, "An update on your Harry The Blaze support request", note);
       }
       return json({ ok: true, emailed });
     }

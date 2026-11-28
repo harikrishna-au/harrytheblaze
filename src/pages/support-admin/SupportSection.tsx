@@ -10,10 +10,15 @@ interface Ticket {
   premium_granted: boolean; created_at: string; resolved_at: string | null;
   is_premium: boolean | null; payments: Payment[]; legacy?: boolean;
 }
-type Filter = "open" | "resolved" | "rejected" | "all";
+type Filter = "open" | "resolved" | "rejected" | "all" | "mail";
+interface SentEmail {
+  id: string; ticket_id: string | null; kind: string; to_email: string; subject: string; body: string;
+  status: "sent" | "failed"; error: string | null; created_at: string;
+}
+const KIND_LABEL: Record<string, string> = { reply: "Reply", premium_granted: "Premium granted", ticket_closed: "Ticket closed" };
 
 const FILTERS: { key: Filter; label: string }[] = [
-  { key: "open", label: "Open" }, { key: "resolved", label: "Resolved" }, { key: "rejected", label: "Rejected" }, { key: "all", label: "All" },
+  { key: "open", label: "Open" }, { key: "resolved", label: "Resolved" }, { key: "rejected", label: "Rejected" }, { key: "all", label: "All" }, { key: "mail", label: "Sent mail" },
 ];
 const STATUS_STYLE: Record<string, string> = {
   open: "bg-[#fdf8f0] text-[#8a6a3a] border-[#e8d5b0]",
@@ -171,6 +176,39 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
   );
 }
 
+function EmailLog() {
+  const [rows, setRows] = useState<SentEmail[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    adminSupport<{ rows: SentEmail[] }>({ action: "emails" })
+      .then((d) => setRows(d.rows))
+      .catch((e) => setError(e instanceof Error ? e.message : "Could not load"))
+      .finally(() => setLoading(false));
+  }, []);
+  if (loading) return <Loader2 className="mx-auto my-10 h-5 w-5 animate-spin text-stone-400" />;
+  if (error) return <p className="rounded-lg border border-red-200 bg-red-50 p-3 font-['Inter'] text-sm text-red-700">{error}</p>;
+  if (!rows.length) return <p className="py-16 text-center font-['Inter'] text-sm text-stone-400">No emails sent from the app yet.</p>;
+  return (
+    <div className="space-y-2">
+      <p className="font-['Inter'] text-xs text-stone-400">Emails sent from the app only. Mail you write in GoDaddy webmail isn't logged here.</p>
+      {rows.map((m) => (
+        <details key={m.id} className="rounded-xl border border-stone-200 bg-white p-3 shadow-sm">
+          <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 font-['Inter'] text-[13px]">
+            <span className="min-w-0 break-all"><span className="font-semibold text-stone-800">{m.to_email}</span> · {m.subject}</span>
+            <span className="flex items-center gap-1.5">
+              <span className="text-[11px] text-stone-400">{KIND_LABEL[m.kind] ?? m.kind} · {when(m.created_at)}</span>
+              <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${m.status === "sent" ? STATUS_STYLE.resolved : "border-red-200 bg-red-50 text-red-700"}`}>{m.status}</span>
+            </span>
+          </summary>
+          <p className="mt-2 whitespace-pre-wrap font-['Inter'] text-[13px] text-stone-600">{m.body}</p>
+          {m.error && <p className="mt-2 break-all font-['Inter'] text-xs text-red-600">{m.error}</p>}
+        </details>
+      ))}
+    </div>
+  );
+}
+
 export default function SupportSection({ onOpenCount }: { onOpenCount?: (n: number) => void }) {
   const [filter, setFilter] = useState<Filter>("open");
   const [rows, setRows] = useState<Ticket[]>([]);
@@ -178,6 +216,7 @@ export default function SupportSection({ onOpenCount }: { onOpenCount?: (n: numb
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    if (filter === "mail") { setLoading(false); return; }
     setLoading(true);
     setError(null);
     try {
@@ -215,12 +254,13 @@ export default function SupportSection({ onOpenCount }: { onOpenCount?: (n: numb
         ))}
       </div>
 
-      {error && <p className="rounded-lg border border-red-200 bg-red-50 p-3 font-['Inter'] text-sm text-red-700">{error}</p>}
-      {!error && !loading && rows.length === 0 && (
+      {filter === "mail" && <EmailLog />}
+      {filter !== "mail" && error && <p className="rounded-lg border border-red-200 bg-red-50 p-3 font-['Inter'] text-sm text-red-700">{error}</p>}
+      {filter !== "mail" && !error && !loading && rows.length === 0 && (
         <p className="py-16 text-center font-['Inter'] text-sm text-stone-400">{filter === "open" ? "All caught up. No open tickets." : "Nothing here."}</p>
       )}
       <div className="space-y-3">
-        {rows.map((t) => <TicketCard key={t.id} t={t} onChanged={load} />)}
+        {filter !== "mail" && rows.map((t) => <TicketCard key={t.id} t={t} onChanged={load} />)}
       </div>
     </div>
   );
