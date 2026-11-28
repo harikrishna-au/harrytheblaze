@@ -61,7 +61,8 @@ export default function Film() {
     let last = performance.now();
     let raf = 0;
     const tick = (now: number) => {
-      elapsed.current += Math.min(now - last, 100);
+      // The frame timestamp can be a hair older than performance.now(): never let time run backwards.
+      elapsed.current += Math.min(Math.max(now - last, 0), 100);
       last = now;
       const total = elapsed.current % (SCENE_MS * SCENES.length);
       setI(Math.floor(total / SCENE_MS));
@@ -76,7 +77,7 @@ export default function Film() {
     return () => cancelAnimationFrame(raf);
   }, [running]);
 
-  const s = SCENES[i];
+  const s = SCENES[Math.min(Math.max(i, 0), SCENES.length - 1)];
   return (
     <section className="film" aria-label="What is inside, in four short scenes">
       <div className="stage-o" data-grow>
