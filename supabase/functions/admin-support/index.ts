@@ -98,14 +98,16 @@ serve(async (req: Request) => {
       if (!email) return json({ error: "Enter an email." }, 400);
       const res = await fetch(`https://api.clerk.com/v1/users?email_address=${encodeURIComponent(email)}`, { headers: { Authorization: `Bearer ${secret}` } });
       if (!res.ok) return json({ error: `Clerk lookup failed (${res.status})` }, 502);
-      const users = (await res.json()) as any[];
+      // Only accounts where THIS address is verified: Clerk also matches addresses someone typed but never proved they own.
+      const users = ((await res.json()) as any[]).filter((u) =>
+        (u.email_addresses ?? []).some((e: any) => e.email_address?.toLowerCase() === email && e.verification?.status === "verified"));
       const out = [];
       for (const u of users) {
         const { data: pr } = await db.from("profiles").select("is_premium").eq("user_id", u.id).maybeSingle();
         out.push({
           user_id: u.id,
           name: [u.first_name, u.last_name].filter(Boolean).join(" ") || null,
-          emails: (u.email_addresses ?? []).map((e: any) => e.email_address),
+          emails: (u.email_addresses ?? []).map((e: any) => `${e.email_address}${e.verification?.status === "verified" ? "" : " (unverified)"}`),
           created_at: u.created_at,
           is_premium: Boolean(pr?.is_premium),
         });
@@ -119,6 +121,10 @@ serve(async (req: Request) => {
       if (!userId.startsWith("user_") || !secret) return json({ error: "Invalid user" }, 400);
       const check = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}`, { headers: { Authorization: `Bearer ${secret}` } });
       if (!check.ok) return json({ error: "That Clerk account does not exist." }, 404);
+      const acct = await check.json();
+      if (!(acct.email_addresses ?? []).some((e: any) => e.verification?.status === "verified")) {
+        return json({ error: "That account has no verified email address, so Premium was not granted." }, 400);
+      }
       const { error: pErr } = await db.from("profiles").upsert(
         { user_id: userId, is_premium: true, plan_type: "lifetime", premium_expires_at: null, updated_at: new Date().toISOString() },
         { onConflict: "user_id" },
