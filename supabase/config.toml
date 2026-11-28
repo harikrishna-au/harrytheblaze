@@ -80,3 +80,9 @@ verify_jwt = false
 
 [functions.se-premium-content]
 verify_jwt = false
+
+[functions.support-ticket]
+verify_jwt = false
+
+[functions.admin-support]
+verify_jwt = false

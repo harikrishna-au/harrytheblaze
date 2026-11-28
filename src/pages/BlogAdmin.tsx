@@ -3,7 +3,7 @@ import {
   Shield, LogOut, RefreshCw, Eye, EyeOff, Hourglass, BookOpen,
   XCircle, LayoutList, Users, Check, Trash2, ExternalLink, UserCheck, UserX,
   Briefcase, Plus, X, MapPin, Package, Link, ToggleLeft, ToggleRight,
-  Sparkles, ClipboardPaste, PenLine, Loader2, CalendarDays, BarChart3, IndianRupee
+  Sparkles, ClipboardPaste, PenLine, Loader2, CalendarDays, BarChart3, IndianRupee, LifeBuoy
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -14,9 +14,11 @@ import type { BlogStatus } from '@/lib/blog-utils';
 import ConnectAdmin from './ConnectAdmin';
 import AnalyticsSection from './analytics-admin/AnalyticsSection';
 import PaymentsSection from './analytics-admin/PaymentsSection';
+import SupportSection from './support-admin/SupportSection';
+import { adminSupport } from '@/lib/support-admin';
 
 type BlogTabFilter = BlogStatus | 'all';
-type MainTab = 'blog' | 'experts' | 'jobs' | 'connect' | 'analytics' | 'payments';
+type MainTab = 'blog' | 'experts' | 'jobs' | 'connect' | 'analytics' | 'payments' | 'support';
 
 async function connectAdminRequest(body: Record<string, unknown>) {
   const response = await fetch(
@@ -805,8 +807,12 @@ function AdminDashboard() {
   const [authed, setAuthed] = useState(true);
   const [mainTab, setMainTab] = useState<MainTab>(() => {
     const t = new URLSearchParams(window.location.search).get('tab');
-    return t === 'connect' || t === 'analytics' || t === 'payments' ? t : 'blog';
+    return t === 'connect' || t === 'analytics' || t === 'payments' || t === 'support' ? t : 'blog';
   });
+  const [openTickets, setOpenTickets] = useState(0);
+  useEffect(() => {
+    adminSupport<{ open: number }>({ action: 'count' }).then((d) => setOpenTickets(d.open)).catch(() => {});
+  }, []);
 
   if (!authed) return <AdminLogin onLogin={() => setAuthed(true)} />;
 
@@ -861,6 +867,13 @@ function AdminDashboard() {
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold font-['Inter'] transition-all whitespace-nowrap ${mainTab === 'payments' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700'}`}>
               <IndianRupee className="w-3.5 h-3.5" /> Payments
             </button>
+            <button onClick={() => setMainTab('support')}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold font-['Inter'] transition-all whitespace-nowrap ${mainTab === 'support' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700'}`}>
+              <LifeBuoy className="w-3.5 h-3.5" /> Support
+              {openTickets > 0 && (
+                <span className="min-w-[18px] rounded-full bg-red-500 px-1.5 text-center text-[10px] font-bold leading-[18px] text-white">{openTickets}</span>
+              )}
+            </button>
           </div>
 
           <button onClick={() => { logoutAdmin(); setAuthed(false); }}
@@ -877,6 +890,7 @@ function AdminDashboard() {
         {mainTab === 'connect' && <ConnectAdmin embedded />}
         {mainTab === 'analytics' && <AnalyticsSection />}
         {mainTab === 'payments' && <PaymentsSection />}
+        {mainTab === 'support' && <SupportSection onOpenCount={setOpenTickets} />}
       </main>
     </div>
   );

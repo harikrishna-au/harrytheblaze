@@ -1,0 +1,116 @@
+// Admin side of support tickets (/admin → Support). Same x-admin-key guard as the other admin tools.
+//   list          -> tickets + the reporter's premium flag and payment records, so the admin can verify the claim
+//   update        -> set status / note without touching premium
+//   grant_premium -> give the ticket's user lifetime premium (DB + Clerk), mark the ticket resolved
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireAdmin } from "../_shared/guard.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-admin-key, x-client-info",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+const LIMIT = 300;
+const STATUSES = ["open", "resolved", "rejected"];
+
+serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const denied = requireAdmin(req, corsHeaders, { scope: "admin-support", max: 120 });
+  if (denied) return denied;
+
+  try {
+    const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+    const body = await req.json().catch(() => ({}));
+
+    if (body.action === "count") {
+      const { count, error } = await db.from("support_tickets").select("id", { count: "exact", head: true }).eq("status", "open");
+      if (error) return json({ error: error.message }, 500);
+      return json({ ok: true, open: count ?? 0 });
+    }
+
+    if (body.action === "update" || body.action === "grant_premium") {
+      const id = String(body.id ?? "");
+      const { data: ticket, error: tErr } = await db.from("support_tickets").select("*").eq("id", id).maybeSingle();
+      if (tErr) return json({ error: tErr.message }, 500);
+      if (!ticket) return json({ error: "Ticket not found" }, 404);
+
+      const note = typeof body.admin_note === "string" ? body.admin_note.trim().slice(0, 1000) : ticket.admin_note;
+      const patch: Record<string, unknown> = { admin_note: note || null };
+
+      if (body.action === "grant_premium") {
+        if (!ticket.user_id) return json({ error: "This ticket has no linked account, so premium can't be granted." }, 400);
+        const { error: pErr } = await db.from("profiles").upsert(
+          { user_id: ticket.user_id, is_premium: true, plan_type: "lifetime", premium_expires_at: null, updated_at: new Date().toISOString() },
+          { onConflict: "user_id" },
+        );
+        if (pErr) return json({ error: pErr.message }, 500);
+
+        // Best effort: mirror to Clerk so the header badge flips without waiting for the client auto-heal.
+        let clerkSynced = false;
+        const clerkSecret = Deno.env.get("CLERK_SECRET_KEY");
+        if (clerkSecret) {
+          try {
+            const res = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(ticket.user_id)}/metadata`, {
+              method: "PATCH",
+              headers: { Authorization: `Bearer ${clerkSecret}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ public_metadata: { isPremium: true, planType: "lifetime", premiumExpiry: null } }),
+            });
+            clerkSynced = res.ok;
+            if (!res.ok) console.error("Clerk sync failed", res.status, await res.text());
+          } catch (e) {
+            console.error("Clerk sync error", e);
+          }
+        }
+        Object.assign(patch, {
+          premium_granted: true,
+          status: "resolved",
+          resolved_at: new Date().toISOString(),
+          admin_note: note || "Your payment was verified and Premium is now active. Refresh the page to see it.",
+        });
+        const { error: uErr } = await db.from("support_tickets").update(patch).eq("id", id);
+        if (uErr) return json({ error: uErr.message }, 500);
+        return json({ ok: true, clerk_synced: clerkSynced });
+      }
+
+      if (!STATUSES.includes(body.status)) return json({ error: "Invalid status" }, 400);
+      patch.status = body.status;
+      patch.resolved_at = body.status === "open" ? null : new Date().toISOString();
+      const { error: uErr } = await db.from("support_tickets").update(patch).eq("id", id);
+      if (uErr) return json({ error: uErr.message }, 500);
+      return json({ ok: true });
+    }
+
+    // list
+    const status = STATUSES.includes(body.status) ? body.status : null;
+    let q = db.from("support_tickets").select("*").order("created_at", { ascending: false }).limit(LIMIT);
+    if (status) q = q.eq("status", status);
+    const { data: tickets, error } = await q;
+    if (error) return json({ error: error.message }, 500);
+
+    const userIds = [...new Set((tickets ?? []).map((t) => t.user_id).filter(Boolean))] as string[];
+    const profiles: Record<string, { is_premium: boolean | null; plan_type: string | null }> = {};
+    const payments: Record<string, unknown[]> = {};
+    if (userIds.length) {
+      const [{ data: pr }, { data: tx }] = await Promise.all([
+        db.from("profiles").select("user_id, is_premium, plan_type").in("user_id", userIds),
+        db.from("payment_transactions").select("user_id, txnid, amount, status, provider_reference_id, created_at").in("user_id", userIds).order("created_at", { ascending: false }),
+      ]);
+      for (const p of pr ?? []) profiles[p.user_id] = p;
+      for (const t of tx ?? []) (payments[t.user_id] ??= []).push(t);
+    }
+
+    const rows = (tickets ?? []).map((t) => ({
+      ...t,
+      is_premium: t.user_id ? Boolean(profiles[t.user_id]?.is_premium) : null,
+      payments: t.user_id ? payments[t.user_id] ?? [] : [],
+    }));
+    const { count: open } = await db.from("support_tickets").select("id", { count: "exact", head: true }).eq("status", "open");
+    return json({ ok: true, open: open ?? 0, rows });
+  } catch (e) {
+    console.error(e);
+    return json({ error: e instanceof Error ? e.message : "Unexpected error" }, 500);
+  }
+});

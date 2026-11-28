@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, X, Send, ChevronDown, Loader2 } from "lucide-react";
-import { useUser } from "@clerk/clerk-react";
+import { useAuth, useUser } from "@clerk/clerk-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -15,6 +15,8 @@ const CATEGORIES = [
 
 export default function CustomerSupport() {
   const { user } = useUser();
+  const { getToken } = useAuth();
+  const [paymentRef, setPaymentRef] = useState("");
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState("");
   const [message, setMessage] = useState("");
@@ -32,23 +34,36 @@ export default function CustomerSupport() {
       return;
     }
 
+    if (category === "Payment issue" && !user) {
+      toast.error("Please sign in with the account you paid from.");
+      return;
+    }
+
     setLoading(true);
     try {
-      const { error } = await supabase.from("messages").insert({
-        expert_id: null,
-        sender_name: user?.fullName || "Anonymous",
-        sender_email: email.trim(),
-        subject: category || "Support Request",
-        body: message.trim(),
+      const token = await getToken();
+      const { data, error } = await supabase.functions.invoke("support-ticket", {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        body: {
+          action: "create",
+          category: category || "Other",
+          message: message.trim(),
+          email: email.trim(),
+          name: user?.fullName || null,
+          payment_ref: paymentRef.trim() || null,
+        },
       });
-
-      if (error) throw error;
+      if (error || data?.error) {
+        const body = await (error as { context?: Response } | null)?.context?.json?.().catch(() => null);
+        throw new Error(data?.error || body?.error || "");
+      }
 
       setSubmitted(true);
       setMessage("");
       setCategory("");
-    } catch {
-      toast.error("Failed to send. Email us at support@harrytheblaze.site");
+      setPaymentRef("");
+    } catch (e) {
+      toast.error(e instanceof Error && e.message ? e.message : "Failed to send. Email us at support@harrytheblaze.site");
     } finally {
       setLoading(false);
     }
@@ -154,9 +169,19 @@ export default function CustomerSupport() {
                       className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 font-['Inter'] text-[13px] text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-300"
                     />
 
+                    {category === "Payment issue" && (
+                      <input
+                        type="text"
+                        placeholder="Payment ID (pay_...) from your receipt"
+                        value={paymentRef}
+                        onChange={(e) => setPaymentRef(e.target.value)}
+                        className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 font-['Inter'] text-[13px] text-stone-700 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-300"
+                      />
+                    )}
+
                     {/* Message */}
                     <textarea
-                      placeholder="Describe your issue..."
+                      placeholder={category === "Payment issue" ? "I paid but Premium is not active..." : "Describe your issue..."}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       rows={3}
