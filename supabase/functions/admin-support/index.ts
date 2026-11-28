@@ -39,6 +39,24 @@ async function mailUser(to: string, subject: string, text: string): Promise<bool
   }
 }
 
+// The address on a ticket is typed by whoever filed it, so never mail it. Only mail the primary
+// address Clerk has verified for the linked account; tickets without an account get no email.
+async function verifiedEmail(userId: string | null): Promise<string | null> {
+  const secret = Deno.env.get("CLERK_SECRET_KEY");
+  if (!userId || !secret) return null;
+  try {
+    const res = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}`, {
+      headers: { Authorization: `Bearer ${secret}` },
+    });
+    if (!res.ok) return null;
+    const u = await res.json();
+    const primary = (u.email_addresses ?? []).find((e: any) => e.id === u.primary_email_address_id);
+    return primary?.verification?.status === "verified" ? primary.email_address : null;
+  } catch {
+    return null;
+  }
+}
+
 const LIMIT = 300;
 const STATUSES = ["open", "resolved", "rejected"];
 
@@ -106,11 +124,10 @@ serve(async (req: Request) => {
         });
         const { error: uErr } = await db.from("support_tickets").update(patch).eq("id", id);
         if (uErr) return json({ error: uErr.message }, 500);
-        const emailed = await mailUser(
-          ticket.email,
-          "Your Harry The Blaze Premium is now active",
-          `Hi${ticket.name ? " " + ticket.name : ""},\n\n${patch.admin_note}\n\nThanks for your patience, and sorry for the delay.`,
-        );
+        const to = await verifiedEmail(ticket.user_id);
+        const emailed = to
+          ? await mailUser(to, "Your Harry The Blaze Premium is now active", `Hi,\n\n${patch.admin_note}\n\nThanks for your patience, and sorry for the delay.`)
+          : false;
         return json({ ok: true, clerk_synced: clerkSynced, emailed });
       }
 
@@ -122,7 +139,8 @@ serve(async (req: Request) => {
       // Closing with a reply: tell the user. (Reopening or closing silently sends nothing.)
       let emailed = false;
       if (body.status !== "open" && note && note !== ticket.admin_note) {
-        emailed = await mailUser(ticket.email, "An update on your Harry The Blaze support request", note);
+        const to = await verifiedEmail(ticket.user_id);
+        if (to) emailed = await mailUser(to, "An update on your Harry The Blaze support request", note);
       }
       return json({ ok: true, emailed });
     }
