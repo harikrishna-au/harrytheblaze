@@ -28,11 +28,19 @@ serve(async (req: Request) => {
     if (body.action === "count") {
       const { count, error } = await db.from("support_tickets").select("id", { count: "exact", head: true }).eq("status", "open");
       if (error) return json({ error: error.message }, 500);
-      return json({ ok: true, open: count ?? 0 });
+      const { count: unread } = await db.from("messages").select("id", { count: "exact", head: true }).is("expert_id", null).eq("is_read", false);
+      return json({ ok: true, open: (count ?? 0) + (unread ?? 0) });
     }
 
     if (body.action === "update" || body.action === "grant_premium") {
       const id = String(body.id ?? "");
+      if (id.startsWith("msg:")) {
+        // Older widget messages live in `messages`; only read/unread applies to them.
+        if (body.action !== "update" || !["open", "resolved"].includes(body.status)) return json({ error: "Invalid action" }, 400);
+        const { error } = await db.from("messages").update({ is_read: body.status === "resolved" }).eq("id", id.slice(4)).is("expert_id", null);
+        if (error) return json({ error: error.message }, 500);
+        return json({ ok: true });
+      }
       const { data: ticket, error: tErr } = await db.from("support_tickets").select("*").eq("id", id).maybeSingle();
       if (tErr) return json({ error: tErr.message }, 500);
       if (!ticket) return json({ error: "Ticket not found" }, 404);
@@ -107,8 +115,24 @@ serve(async (req: Request) => {
       is_premium: t.user_id ? Boolean(profiles[t.user_id]?.is_premium) : null,
       payments: t.user_id ? payments[t.user_id] ?? [] : [],
     }));
+    // Older widget messages (support form wrote to `messages` before tickets existed).
+    let legacy: unknown[] = [];
+    if (status !== "rejected") {
+      let mq = db.from("messages").select("*").is("expert_id", null).order("created_at", { ascending: false }).limit(LIMIT);
+      if (status === "open") mq = mq.eq("is_read", false);
+      if (status === "resolved") mq = mq.eq("is_read", true);
+      const { data: msgs } = await mq;
+      legacy = (msgs ?? []).map((m) => ({
+        id: `msg:${m.id}`, user_id: null, email: m.sender_email, name: m.sender_name,
+        category: m.subject || "Support Request", message: m.body, payment_ref: null,
+        status: m.is_read ? "resolved" : "open", admin_note: null, premium_granted: false,
+        created_at: m.created_at, resolved_at: null, is_premium: null, payments: [], legacy: true,
+      }));
+    }
+    const all = [...rows, ...legacy].sort((a: any, b: any) => +new Date(b.created_at) - +new Date(a.created_at));
     const { count: open } = await db.from("support_tickets").select("id", { count: "exact", head: true }).eq("status", "open");
-    return json({ ok: true, open: open ?? 0, rows });
+    const { count: unread } = await db.from("messages").select("id", { count: "exact", head: true }).is("expert_id", null).eq("is_read", false);
+    return json({ ok: true, open: (open ?? 0) + (unread ?? 0), rows: all });
   } catch (e) {
     console.error(e);
     return json({ error: e instanceof Error ? e.message : "Unexpected error" }, 500);

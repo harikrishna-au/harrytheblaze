@@ -8,7 +8,7 @@ interface Ticket {
   id: string; user_id: string | null; email: string; name: string | null; category: string; message: string;
   payment_ref: string | null; status: "open" | "resolved" | "rejected"; admin_note: string | null;
   premium_granted: boolean; created_at: string; resolved_at: string | null;
-  is_premium: boolean | null; payments: Payment[];
+  is_premium: boolean | null; payments: Payment[]; legacy?: boolean;
 }
 type Filter = "open" | "resolved" | "rejected" | "all";
 
@@ -56,6 +56,7 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
           <p className="font-['Inter'] text-xs text-stone-500 break-all">{t.email} · {when(t.created_at)}</p>
         </div>
         <div className="flex items-center gap-1.5">
+          {t.legacy && <span className="rounded-full border border-stone-200 px-2 py-0.5 font-['Inter'] text-[11px] text-stone-400">message</span>}
           <span className="rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 font-['Inter'] text-[11px] font-semibold text-stone-600">{t.category}</span>
           <span className={`rounded-full border px-2 py-0.5 font-['Inter'] text-[11px] font-semibold capitalize ${STATUS_STYLE[t.status]}`}>{t.status}</span>
         </div>
@@ -88,9 +89,9 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
 
       {t.status === "open" ? (
         <div className="space-y-2">
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={1000}
+          {!t.legacy && <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={1000}
             placeholder="Reply shown to the user (optional)"
-            className="w-full resize-none rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 font-['Inter'] text-[13px] text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300" />
+            className="w-full resize-none rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 font-['Inter'] text-[13px] text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300" />}
           <div className="flex flex-wrap gap-2">
             {isPayment && t.user_id && !t.is_premium && (
               <button onClick={grant} disabled={busy}
@@ -100,12 +101,12 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
             )}
             <button onClick={() => run({ action: "update", status: "resolved" }, "Marked resolved")} disabled={busy}
               className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-2 font-['Inter'] text-[12px] font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Mark resolved
+              <CheckCircle2 className="h-3.5 w-3.5" /> {t.legacy ? "Mark read" : "Mark resolved"}
             </button>
-            <button onClick={() => run({ action: "update", status: "rejected" }, "Marked rejected")} disabled={busy}
+            {!t.legacy && <button onClick={() => run({ action: "update", status: "rejected" }, "Marked rejected")} disabled={busy}
               className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-2 font-['Inter'] text-[12px] font-semibold text-stone-500 hover:bg-stone-50 disabled:opacity-50">
               <XCircle className="h-3.5 w-3.5" /> Reject
-            </button>
+            </button>}
           </div>
         </div>
       ) : (
