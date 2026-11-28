@@ -34,6 +34,19 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
   const [mailOpen, setMailOpen] = useState(false);
   const [subject, setSubject] = useState(`Re: ${t.category}`);
   const [mailBody, setMailBody] = useState("");
+  const { saved, add, remove } = useSavedTemplates();
+  const [tplName, setTplName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const all: Template[] = [...TEMPLATES, ...saved];
+  const saveTemplate = () => {
+    const label = tplName.trim().slice(0, 60);
+    if (!label || !mailBody.trim()) { toast.error("Write the message and give the template a name."); return; }
+    if (TEMPLATES.some((x) => x.label === label)) { toast.error("That name is used by a built-in template."); return; }
+    add({ label, subject, body: mailBody });
+    toast.success(`Saved template "${label}"`);
+    setTplName("");
+    setSaving(false);
+  };
   const [resolveAfter, setResolveAfter] = useState(t.status === "open");
 
   const sendMail = async () => {
@@ -120,10 +133,10 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
         </button>
         {mailOpen && (
           <div className="mt-2 space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
-            <select value="" onChange={(e) => { const t = TEMPLATES[Number(e.target.value)]; if (t) { setSubject(t.subject); setMailBody(t.body); } }}
+            <select value="" onChange={(e) => { const t = all[Number(e.target.value)]; if (t) { setSubject(t.subject); setMailBody(t.body); } }}
               className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-['Inter'] text-[13px] text-stone-600">
               <option value="">Use a template…</option>
-              {TEMPLATES.map((t, i) => <option key={t.label} value={i}>{t.label}</option>)}
+              {all.map((t, i) => <option key={t.label} value={i}>{i >= TEMPLATES.length ? `★ ${t.label}` : t.label}</option>)}
             </select>
             <p className="font-['Inter'] text-xs text-stone-500">To: <span className="font-semibold text-stone-800 break-all">{t.email}</span></p>
             <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={150}
@@ -131,6 +144,28 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
             <textarea value={mailBody} onChange={(e) => setMailBody(e.target.value)} rows={5} maxLength={4000}
               placeholder="Write your reply. They can answer straight to support@harrytheblaze.site."
               className="w-full resize-none rounded-lg border border-stone-200 bg-white px-3 py-2 font-['Inter'] text-[13px] text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300" />
+            <div className="space-y-1.5">
+              {saving ? (
+                <div className="flex gap-2">
+                  <input value={tplName} onChange={(e) => setTplName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && saveTemplate()} placeholder="Template name" autoFocus maxLength={60}
+                    className="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 font-['Inter'] text-[12px] focus:outline-none focus:ring-2 focus:ring-stone-300" />
+                  <button onClick={saveTemplate} className="rounded-lg bg-stone-900 px-3 py-1.5 font-['Inter'] text-[12px] font-semibold text-white">Save</button>
+                  <button onClick={() => setSaving(false)} className="font-['Inter'] text-[12px] text-stone-500">Cancel</button>
+                </div>
+              ) : (
+                <button onClick={() => setSaving(true)} className="font-['Inter'] text-[12px] font-medium text-stone-500 underline underline-offset-2">Save this as a template</button>
+              )}
+              {saved.length > 0 && (
+                <p className="font-['Inter'] text-[11px] text-stone-400">
+                  Your templates (★):{" "}
+                  {saved.map((x) => (
+                    <span key={x.label} className="mr-2 whitespace-nowrap">{x.label}{" "}
+                      <button onClick={() => { if (window.confirm(`Delete template "${x.label}"?`)) remove(x.label); }} className="text-red-500 hover:underline">delete</button>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="flex items-center gap-1.5 font-['Inter'] text-xs text-stone-600">
                 <input type="checkbox" checked={resolveAfter} onChange={(e) => setResolveAfter(e.target.checked)} />
@@ -190,6 +225,21 @@ const TEMPLATES: { label: string; subject: string; body: string }[] = [
   { label: "Feature request noted", subject: "Re: your suggestion", body: "Hi,\n\nThanks for the suggestion, we have added it to our list. We will let you know if it goes live." },
   { label: "Meeting link", subject: "Re: your session", body: "Hi,\n\nSorry about the missing meeting link. Your booking is confirmed, and we have the link ready. Please reply and we will send it right away, or rebook a new slot for you at no cost." },
 ];
+
+// Templates you save from the reply box. Kept in this browser (localStorage), next to the built-in ones.
+const SAVED_KEY = "hb_support_templates";
+type Template = { label: string; subject: string; body: string };
+function useSavedTemplates() {
+  const [saved, setSaved] = useState<Template[]>(() => {
+    try { return JSON.parse(localStorage.getItem(SAVED_KEY) ?? "[]"); } catch { return []; }
+  });
+  const persist = (next: Template[]) => { setSaved(next); try { localStorage.setItem(SAVED_KEY, JSON.stringify(next)); } catch { /* storage full or blocked */ } };
+  return {
+    saved,
+    add: (t: Template) => persist([...saved.filter((x) => x.label !== t.label), t]),
+    remove: (label: string) => persist(saved.filter((x) => x.label !== label)),
+  };
+}
 
 function EmailLog() {
   const [rows, setRows] = useState<SentEmail[]>([]);
