@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { BadgeCheck, CheckCircle2, Loader2, RefreshCw, XCircle } from "lucide-react";
+import { BadgeCheck, CheckCircle2, Loader2, Mail, RefreshCw, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { adminSupport } from "@/lib/support-admin";
 
@@ -26,6 +26,26 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
   const [note, setNote] = useState(t.admin_note ?? "");
   const [busy, setBusy] = useState(false);
   const isPayment = t.category === "Payment issue";
+  const [mailOpen, setMailOpen] = useState(false);
+  const [subject, setSubject] = useState(`Re: ${t.category}`);
+  const [mailBody, setMailBody] = useState("");
+  const [resolveAfter, setResolveAfter] = useState(t.status === "open");
+
+  const sendMail = async () => {
+    if (!mailBody.trim()) { toast.error("Write a message first."); return; }
+    setBusy(true);
+    try {
+      const r = await adminSupport<{ to: string }>({ action: "reply", id: t.id, subject, message: mailBody, resolve: resolveAfter });
+      toast.success(`Email sent to ${r.to}`);
+      setMailOpen(false);
+      setMailBody("");
+      onChanged();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not send");
+    } finally {
+      setBusy(false);
+    }
+  };
   const paidRows = t.payments.filter((p) => p.status === "success");
 
   const run = async (body: Record<string, unknown>, ok: string) => {
@@ -86,6 +106,34 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
           </div>
         </div>
       )}
+
+
+      <div>
+        <button onClick={() => setMailOpen((v) => !v)}
+          className="flex items-center gap-1.5 font-['Inter'] text-xs font-semibold text-stone-600 hover:text-stone-900">
+          <Mail className="h-3.5 w-3.5" /> {mailOpen ? "Close email" : "Reply by email"}
+        </button>
+        {mailOpen && (
+          <div className="mt-2 space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
+            <p className="font-['Inter'] text-xs text-stone-500">To: <span className="font-semibold text-stone-800 break-all">{t.email}</span></p>
+            <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={150}
+              className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-['Inter'] text-[13px] text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300" />
+            <textarea value={mailBody} onChange={(e) => setMailBody(e.target.value)} rows={5} maxLength={4000}
+              placeholder="Write your reply. They can answer straight to support@harrytheblaze.site."
+              className="w-full resize-none rounded-lg border border-stone-200 bg-white px-3 py-2 font-['Inter'] text-[13px] text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300" />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="flex items-center gap-1.5 font-['Inter'] text-xs text-stone-600">
+                <input type="checkbox" checked={resolveAfter} onChange={(e) => setResolveAfter(e.target.checked)} />
+                {t.legacy ? "Mark read after sending" : "Mark resolved after sending"}
+              </label>
+              <button onClick={sendMail} disabled={busy}
+                className="flex items-center gap-1.5 rounded-lg bg-stone-900 px-3 py-2 font-['Inter'] text-[12px] font-semibold text-white hover:bg-stone-700 disabled:opacity-50">
+                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />} Send email
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
 
       {t.status === "open" ? (
         <div className="space-y-2">

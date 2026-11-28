@@ -76,6 +76,33 @@ serve(async (req: Request) => {
       return json({ ok: true, open: (count ?? 0) + (unread ?? 0) });
     }
 
+    // Admin-written email to whoever filed the ticket. The admin sees the recipient in the UI and writes
+    // the whole message, so the address is a deliberate choice, unlike the automatic mails below.
+    if (body.action === "reply") {
+      const id = String(body.id ?? "");
+      const subject = String(body.subject ?? "").trim().slice(0, 150) || "An update on your Harry The Blaze support request";
+      const message = String(body.message ?? "").trim().slice(0, 4000);
+      if (!message) return json({ error: "Write a message first." }, 400);
+      const legacy = id.startsWith("msg:");
+      let to: string | null = null;
+      if (legacy) {
+        const { data } = await db.from("messages").select("sender_email").eq("id", id.slice(4)).is("expert_id", null).maybeSingle();
+        to = data?.sender_email ?? null;
+      } else {
+        const { data } = await db.from("support_tickets").select("email").eq("id", id).maybeSingle();
+        to = data?.email ?? null;
+      }
+      if (!to) return json({ error: "Ticket not found" }, 404);
+      if (!(await mailUser(to, subject, message))) {
+        return json({ error: "The email could not be sent. Check RESEND_API_KEY and FROM_EMAIL in Supabase." }, 502);
+      }
+      if (body.resolve) {
+        if (legacy) await db.from("messages").update({ is_read: true }).eq("id", id.slice(4));
+        else await db.from("support_tickets").update({ status: "resolved", resolved_at: new Date().toISOString(), admin_note: message.slice(0, 1000) }).eq("id", id);
+      }
+      return json({ ok: true, to });
+    }
+
     if (body.action === "update" || body.action === "grant_premium") {
       const id = String(body.id ?? "");
       if (id.startsWith("msg:")) {
