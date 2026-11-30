@@ -438,7 +438,7 @@ const HackWithInfyPreviousYears = () => {
             Previous Year Questions
           </div>
           <h1 className="text-4xl sm:text-5xl font-head text-stone-900 leading-[1.08] mb-3">
-            Real HackWithInfy Problems
+            Past HackWithInfy Problems
           </h1>
           <p className="text-stone-500 text-[0.88rem] font-['Inter'] font-light">
             {QUESTIONS.length} questions from 2019–2025, compiled from public discussions and candidate reports. Click any card to see the problem and solution link.

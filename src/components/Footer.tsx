@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import LegalNote from "@/components/LegalNote";
 
 const LINKS = [
   { label: "About", to: "/about" },
@@ -24,6 +25,7 @@ const Footer = () => (
         ))}
       </nav>
     </div>
+    <LegalNote className="container mx-auto px-4 pb-4 text-center sm:px-6" />
   </footer>
 );
 

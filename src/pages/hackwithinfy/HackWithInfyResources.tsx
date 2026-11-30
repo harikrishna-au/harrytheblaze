@@ -66,7 +66,7 @@ const RESOURCES: Resource[] = [
   {
     id: "127XV5IolcMuWbVUh3dTCoDu9vPeToRgm",
     title: "Infosys SP Interview Preparation Guide",
-    desc: "Official-style SP interview prep guide covering technical depth, DSA expectations, and role-specific advice.",
+    desc: "Practical SP interview prep guide covering technical depth, DSA expectations, and role-specific advice.",
     tag: "SP Guide",
     type: "pdf",
     category: "SP Interview",
@@ -92,6 +92,13 @@ const RESOURCES: Resource[] = [
     ...ACCENT_TONE,
   },
 ];
+
+// Only files listed here are shown. A file goes in this list ONLY when we wrote it ourselves or hold
+// written permission from its author to share it. Everything else stays in RESOURCES above, unlisted,
+// so it can be re-enabled once permission is confirmed. (Unlisted on purpose: several of these were
+// written by third parties, and offering them in the paid area is a copyright risk.)
+const CLEARED_IDS = new Set<string>([]);
+const LISTED = RESOURCES.filter((r) => CLEARED_IDS.has(r.id));
 
 // Build the Google preview URL
 function previewUrl(res: Resource): string {
@@ -194,13 +201,15 @@ const HackWithInfyResources = () => {
             Prep Files
           </h1>
           <p className="text-stone-500 text-[0.88rem] font-['Inter'] font-light">
-            {RESOURCES.length} curated documents — click any card to open a full preview.
+            {LISTED.length > 0
+              ? `${LISTED.length} documents — click any card to open a full preview.`
+              : "We are reviewing the files in this section so that everything here is ours to share. In the meantime, the free questions, previous-year problem links and tips cover the same ground."}
           </p>
         </div>
 
         {/* Resource cards */}
         <div className="flex flex-col gap-3">
-          {RESOURCES.map((res) => (
+          {LISTED.map((res) => (
             <div
               key={res.id}
               onClick={() => res.type !== "zip" && setActivePreview(res)}

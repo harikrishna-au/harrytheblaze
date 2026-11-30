@@ -32,6 +32,9 @@ import BlogPost from "./pages/BlogPost";
 import BlogWrite from "./pages/BlogWrite";
 import BlogMyPosts from "./pages/BlogMyPosts";
 import BlogAdmin from "./pages/BlogAdmin";
+import CompaniesIndex from "./pages/companies/CompaniesIndex";
+import CompanyPage from "./pages/companies/CompanyPage";
+import PlanPage from "./pages/plan/PlanPage";
 import HackWithInfyLanding from "./pages/hackwithinfy/HackWithInfyLanding";
 import HackWithInfySyllabus from "./pages/hackwithinfy/HackWithInfySyllabus";
 import HackWithInfyResources from "./pages/hackwithinfy/HackWithInfyResources";
@@ -144,6 +147,10 @@ const App = () => {
               <Route path="/forge" element={<PremiumRoute><ForgePage /></PremiumRoute>} />
               <Route path="/forge/profile" element={<PremiumRoute><ForgeProfilePage /></PremiumRoute>} />
               <Route path="/radar" element={<PremiumRoute><RadarPage /></PremiumRoute>} />
+              {/* Every company is data: the index, each company page and the plan are built from lib/companies.ts */}
+              <Route path="/companies" element={<CompaniesIndex />} />
+              <Route path="/companies/:company" element={<CompanyPage />} />
+              <Route path="/plan" element={<PlanPage />} />
               <Route path="/placement" element={<PlacementPage />} />
               <Route path="/placement/:code" element={<PlacementPage />} />
               <Route path="/share" element={<Campaign />} />

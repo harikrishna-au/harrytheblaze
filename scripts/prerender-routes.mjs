@@ -12,16 +12,46 @@ const SITE = "https://www.harrytheblaze.site";
 const DIST = path.resolve("dist");
 const BRAND = "Harry The Blaze";
 
+// Keep in step with COMPANIES in src/lib/companies.ts (this script cannot import TypeScript).
+const COMPANY_PAGES = [
+  ["infosys", "Infosys"], ["accenture", "Accenture"], ["cognizant", "Cognizant"], ["tcs", "TCS"],
+  ["wipro", "Wipro"], ["capgemini", "Capgemini"], ["hcltech", "HCLTech"],
+];
+
 // Public pages only. Anything behind a login (dashboard, games, Connect) is not listed: Google would
 // just see the login screen.
 export const ROUTES = [
   {
     path: "/",
-    title: "Harry The Blaze | Placement Practice for Infosys and Accenture",
-    description: "Practise real placement rounds: cognitive games, communication tests, AI mock interviews and Infosys coding questions. Then book a 1:1 with someone just placed.",
-    h1: "Practise the real placement rounds, then talk to someone who just got placed",
-    blurb: "Cognitive games, communication rounds, AI mock interviews, Infosys coding questions and 20-minute calls with recently placed seniors, for engineering students in India.",
+    title: "Harry The Blaze | IT Placement Preparation for TCS, Infosys, Wipro, Accenture and more",
+    description: "Prepare for any IT placement: cognitive games, communication rounds, coding questions, AI mock interviews and a daily plan for your drive. Then book a 1:1 with someone just placed.",
+    h1: "IT placement preparation: pick your company, practise the rounds, get a daily plan",
+    blurb: "Cognitive games, communication rounds, coding questions, AI mock interviews, a daily plan for your drive and 20-minute calls with recently placed seniors, for engineering students in India.",
     priority: "1.0", freq: "weekly",
+  },
+  {
+    path: "/companies",
+    title: "IT Placement Preparation by Company | Harry The Blaze",
+    description: "Prepare for TCS, Infosys, Wipro, Accenture, Cognizant, Capgemini and HCLTech placements. See the commonly reported rounds, what to practise and a daily plan.",
+    h1: "IT placement preparation by company",
+    blurb: "Pick your company, see the commonly reported rounds and what to practise, then get a daily 20-minute plan. Independent practice, not affiliated with any company.",
+    priority: "0.9", freq: "weekly",
+  },
+  ...COMPANY_PAGES.map(([id, name]) => ({
+    path: `/companies/${id}`,
+    title: `${name} Placement Preparation | Harry The Blaze`,
+    description: `How to prepare for ${name} fresher hiring: the commonly reported rounds, what to practise, tips and a daily plan. Independent practice, not affiliated with ${name}.`,
+    h1: `Preparing for ${name}`,
+    blurb: `The commonly reported ${name} hiring rounds, what to practise for each and a daily plan. Independent practice material, not affiliated with ${name}.`,
+    priority: "0.8", freq: "monthly",
+  })),
+  {
+    path: "/plan",
+    title: "My Placement Plan: a daily 20-minute plan for any IT drive | Harry The Blaze",
+    description: "Pick your company and drive date, rate your skills, and get a readiness estimate and a day-by-day 20-minute practice plan. Free, no account needed.",
+    h1: "My placement plan",
+    blurb: "Choose your company and drive date, rate your skills and get a day-by-day 20-minute practice plan with a streak. Saved on your device.",
+    priority: "0.8", freq: "monthly",
   },
   {
     path: "/infosys-se",
@@ -58,9 +88,9 @@ export const ROUTES = [
   {
     path: "/hackwithinfy",
     title: "Infosys HackWithInfy Prep: SP and DSE | Harry The Blaze",
-    description: "Syllabus by role, previous-year questions, strategy and study resources for HackWithInfy and the Infosys SP and DSE coding tests.",
+    description: "Syllabus by role, previous-year problem links and strategy for HackWithInfy and the Infosys SP and DSE coding tests.",
     h1: "HackWithInfy and Infosys SP and DSE preparation hub",
-    blurb: "What each round tests, the syllabus by role, previous-year questions, tips and study resources for HackWithInfy and the Infosys coding tests.",
+    blurb: "What each round tests, the syllabus by role, previous-year problem links and tips for HackWithInfy and the Infosys coding tests.",
     priority: "0.8", freq: "monthly",
   },
   {
@@ -85,6 +115,8 @@ export const ROUTES = [
 ];
 
 const NAV = [
+  ["/companies", "IT placement preparation by company"],
+  ["/plan", "My placement plan"],
   ["/infosys-se", "Infosys System Engineer"],
   ["/coding-questions", "Infosys SP and DSE coding questions"],
   ["/hackwithinfy", "HackWithInfy prep hub"],

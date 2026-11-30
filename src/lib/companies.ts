@@ -1,0 +1,384 @@
+// One registry for every company the site prepares you for. A company is data, not a page type:
+// /companies and /companies/:id are built from this file, and so is the placement plan.
+//
+// Wording rule: everything here describes the *reported* shape of a hiring process in our own
+// words. Processes change every year, so each company page tells people to check the official
+// notice for their drive. No logos, no "official", no "actual questions".
+
+export type SkillId = "aptitude" | "reasoning" | "english" | "coding" | "cognitive" | "interview";
+
+export interface Skill {
+  id: SkillId;
+  label: string;
+  /** Shown beside the 1 to 5 self-rating on the plan page. */
+  prompt: string;
+  /** Where to practise it on this site. */
+  practice: { label: string; to: string };
+  /** One 20-minute task, used by the daily plan. */
+  task: string;
+}
+
+export const SKILLS: Record<SkillId, Skill> = {
+  aptitude: {
+    id: "aptitude",
+    label: "Quantitative aptitude",
+    prompt: "Percentages, ratios, time and work, probability, number systems",
+    practice: { label: "Formula cards and solved questions (SE Playbook)", to: "/infosys-se" },
+    task: "Revise 5 formula cards, then solve 6 aptitude questions against the clock.",
+  },
+  reasoning: {
+    id: "reasoning",
+    label: "Logical reasoning",
+    prompt: "Series, seating, blood relations, data sufficiency, puzzles",
+    practice: { label: "Timed reasoning mock", to: "/infosys-se/mock" },
+    task: "Do one timed reasoning set. Review every miss before you move on.",
+  },
+  english: {
+    id: "english",
+    label: "English and communication",
+    prompt: "Reading, grammar, writing, speaking clearly on a recording",
+    practice: { label: "Communication rounds", to: "/game/communication-patterns" },
+    task: "Do one communication round, then replay your answer and fix one habit.",
+  },
+  coding: {
+    id: "coding",
+    label: "Coding",
+    prompt: "Arrays, strings, hashing, recursion, basic DP, writing code that runs first time",
+    practice: { label: "Coding questions by topic", to: "/coding-questions" },
+    task: "Solve 1 question from your weakest topic, 20 minutes, no hints until the timer ends.",
+  },
+  cognitive: {
+    id: "cognitive",
+    label: "Cognitive games",
+    prompt: "Memory, pattern and speed games played on a clock",
+    practice: { label: "Cognitive games", to: "/dashboard" },
+    task: "Play two games you have not played this week and beat your last score.",
+  },
+  interview: {
+    id: "interview",
+    label: "Interviews (technical and HR)",
+    prompt: "Explaining projects, OOPs, DBMS, OS, and the HR basics",
+    practice: { label: "AI mock interview", to: "/ai-interview" },
+    task: "Answer 5 interview questions out loud, then listen back or run the AI mock.",
+  },
+};
+
+export const SKILL_IDS = Object.keys(SKILLS) as SkillId[];
+
+export interface Round {
+  name: string;
+  /** What this stage is reported to test, in plain words. */
+  what: string;
+  skills: SkillId[];
+}
+
+export interface Company {
+  id: string;
+  name: string;
+  /** One line under the name. */
+  line: string;
+  /** Typical fresher role families, as reported. Names only, no pay figures. */
+  roles: string[];
+  rounds: Round[];
+  /** How much each skill matters for this company, 1 (light) to 5 (heavy). Missing means 1. */
+  weight: Partial<Record<SkillId, number>>;
+  tips: string[];
+  faq: Array<{ q: string; a: string }>;
+  /** Company-specific tools that already exist on the site. */
+  hub?: { label: string; to: string; note: string };
+  /** "deep" means we have dedicated material. "overview" means the shared practice tools apply. */
+  depth: "deep" | "overview";
+}
+
+const WHAT_CHANGES = {
+  q: "Is this exactly what the company will ask?",
+  a: "No. Hiring processes change from year to year and between campuses. This page describes the commonly reported shape of the process in our own words. Treat it as a guide and check the official notice for your drive.",
+} as const;
+
+const NOT_AFFILIATED = {
+  q: "Is this affiliated with the company?",
+  a: "No. This is an independent practice platform. Company names are used only to say what the practice is for.",
+} as const;
+
+export const COMPANIES: Company[] = [
+  {
+    id: "infosys",
+    name: "Infosys",
+    line: "Coding-heavy for the specialist routes, aptitude and pseudocode for the system engineer route.",
+    roles: ["System Engineer", "Digital Specialist Engineer", "Specialist Programmer"],
+    rounds: [
+      { name: "Online test", what: "Reasoning, quantitative and verbal sections for the system engineer route. Timed coding questions for the specialist routes.", skills: ["aptitude", "reasoning", "english", "coding"] },
+      { name: "Technical interview", what: "Your projects, core CS subjects and a problem or two explained out loud.", skills: ["interview", "coding"] },
+      { name: "HR interview", what: "Background, relocation and shift flexibility, and why this company.", skills: ["interview", "english"] },
+    ],
+    weight: { aptitude: 3, reasoning: 3, english: 3, coding: 5, interview: 4, cognitive: 1 },
+    tips: [
+      "Decide your route early. The system engineer test rewards speed on aptitude. The specialist routes reward clean coding under time.",
+      "In a three-question coding round, bank the easy question first and leave the hard one for last.",
+      "Practise explaining a solution aloud. The interview is mostly you talking through your own work.",
+    ],
+    faq: [WHAT_CHANGES, NOT_AFFILIATED],
+    hub: { label: "Infosys prep hub", to: "/hackwithinfy", note: "Syllabus, tips, previous problems and the SE Playbook." },
+    depth: "deep",
+  },
+  {
+    id: "accenture",
+    name: "Accenture",
+    line: "Cognitive games, a technical MCQ section, coding and a communication round.",
+    roles: ["Associate Software Engineer", "Advanced Associate Software Engineer"],
+    rounds: [
+      { name: "Cognitive assessment", what: "Short timed games that test memory, pattern spotting and decision speed.", skills: ["cognitive", "reasoning"] },
+      { name: "Technical assessment", what: "Multiple-choice questions on pseudocode, networking, cloud and security basics, plus coding.", skills: ["coding", "aptitude"] },
+      { name: "Communication assessment", what: "A spoken and written English check, usually recorded.", skills: ["english"] },
+      { name: "Interview", what: "Projects, fundamentals and a short HR conversation.", skills: ["interview"] },
+    ],
+    weight: { cognitive: 5, english: 4, coding: 3, reasoning: 3, aptitude: 2, interview: 3 },
+    tips: [
+      "The games are about rhythm. Play them until the rules feel automatic, so the clock does not rattle you.",
+      "Do the communication round in a quiet room with your headphones on. Poor audio costs marks you did not earn.",
+      "Do not skip the technical MCQs. They are quick marks if you have seen the pseudocode patterns.",
+    ],
+    faq: [WHAT_CHANGES, NOT_AFFILIATED],
+    hub: { label: "Accenture games", to: "/dashboard/accenture", note: "Matrix Flow, Balloon Math, Hidden Maze and a communication round." },
+    depth: "deep",
+  },
+  {
+    id: "cognizant",
+    name: "Cognizant",
+    line: "A set of cognitive games, aptitude, and a communication round, with coding for some roles.",
+    roles: ["GenC", "GenC Next", "GenC Pro"],
+    rounds: [
+      { name: "Cognitive and aptitude", what: "Timed games and aptitude questions that test speed, memory and pattern recognition.", skills: ["cognitive", "aptitude", "reasoning"] },
+      { name: "Communication", what: "A spoken and written English check.", skills: ["english"] },
+      { name: "Coding", what: "Reported for the higher-tier roles. Basic problems on arrays, strings and logic.", skills: ["coding"] },
+      { name: "Interview", what: "Technical and HR conversation, usually on your resume and fundamentals.", skills: ["interview"] },
+    ],
+    weight: { cognitive: 5, aptitude: 3, reasoning: 3, english: 4, coding: 3, interview: 3 },
+    tips: [
+      "Play every game type at least twice before the drive. The second attempt is where the timing clicks.",
+      "Know which role tier your campus is hiring for. The coding round may not apply to every tier.",
+      "Keep your resume honest and short. Interviewers go straight to what you list.",
+    ],
+    faq: [WHAT_CHANGES, NOT_AFFILIATED],
+    hub: { label: "Cognizant games", to: "/dashboard/cognizant", note: "Nine cognitive games and a communication set." },
+    depth: "deep",
+  },
+  {
+    id: "tcs",
+    name: "TCS",
+    line: "A national qualifier test with a foundation section and an optional advanced section.",
+    roles: ["Ninja", "Digital", "Prime"],
+    rounds: [
+      { name: "National qualifier test", what: "A foundation section with numerical, verbal and reasoning questions. An advanced section adds harder aptitude and coding for the higher roles.", skills: ["aptitude", "reasoning", "english", "coding"] },
+      { name: "Technical interview", what: "Projects, core subjects and a coding question or two.", skills: ["interview", "coding"] },
+      { name: "Managerial and HR rounds", what: "Situational questions, your goals and basic HR checks.", skills: ["interview", "english"] },
+    ],
+    weight: { aptitude: 5, reasoning: 4, english: 4, coding: 3, interview: 3, cognitive: 1 },
+    tips: [
+      "The foundation section is a speed test. Accuracy matters, but unanswered questions cost you more than a wrong guess you could have avoided.",
+      "If you want the higher roles, the advanced section is where you separate yourself. Prepare coding for it.",
+      "Prepare one project you can explain end to end, including what you would change.",
+    ],
+    faq: [WHAT_CHANGES, NOT_AFFILIATED],
+    depth: "overview",
+  },
+  {
+    id: "wipro",
+    name: "Wipro",
+    line: "An online assessment with aptitude, written English and coding, then interviews.",
+    roles: ["Project Engineer", "Turbo", "Elite"],
+    rounds: [
+      { name: "Online assessment", what: "Aptitude, a written communication task and a coding section.", skills: ["aptitude", "reasoning", "english", "coding"] },
+      { name: "Technical interview", what: "Projects, fundamentals and a problem explained out loud.", skills: ["interview", "coding"] },
+      { name: "HR interview", what: "Background, flexibility and motivation.", skills: ["interview", "english"] },
+    ],
+    weight: { aptitude: 4, reasoning: 4, english: 5, coding: 4, interview: 3, cognitive: 1 },
+    tips: [
+      "The written English task is easy to underrate. Practise writing a clear 150-word response in ten minutes.",
+      "Write code that handles the edge cases. Hidden test cases decide your coding score.",
+      "Keep answers short in the HR round. Clear and calm beats long and rehearsed.",
+    ],
+    faq: [WHAT_CHANGES, NOT_AFFILIATED],
+    depth: "overview",
+  },
+  {
+    id: "capgemini",
+    name: "Capgemini",
+    line: "A game-based or aptitude screen, a pseudocode and English test, and coding for some roles.",
+    roles: ["Analyst", "Senior Analyst"],
+    rounds: [
+      { name: "Aptitude or game-based screen", what: "Short timed games or aptitude questions, depending on the drive.", skills: ["cognitive", "aptitude", "reasoning"] },
+      { name: "Technical and English test", what: "Pseudocode and fundamentals, plus an English check.", skills: ["coding", "english"] },
+      { name: "Interview", what: "Technical and HR conversation.", skills: ["interview"] },
+    ],
+    weight: { cognitive: 3, aptitude: 3, reasoning: 3, english: 4, coding: 4, interview: 3 },
+    tips: [
+      "Pseudocode questions are about tracing, not writing. Practise dry-running loops and recursion on paper.",
+      "Brush up on core CS basics. The technical round leans on fundamentals more than on tricks.",
+      "Practise one self-introduction until it takes under a minute and feels natural.",
+    ],
+    faq: [WHAT_CHANGES, NOT_AFFILIATED],
+    depth: "overview",
+  },
+  {
+    id: "hcltech",
+    name: "HCLTech",
+    line: "An online test of aptitude, verbal and technical questions, followed by interviews.",
+    roles: ["Graduate Engineer Trainee"],
+    rounds: [
+      { name: "Online test", what: "Aptitude, verbal and technical multiple-choice sections.", skills: ["aptitude", "reasoning", "english", "coding"] },
+      { name: "Technical interview", what: "Fundamentals, projects and basic coding logic.", skills: ["interview", "coding"] },
+      { name: "HR interview", what: "Background, goals and relocation.", skills: ["interview", "english"] },
+    ],
+    weight: { aptitude: 4, reasoning: 3, english: 4, coding: 3, interview: 3, cognitive: 1 },
+    tips: [
+      "Sectional timing matters. Practise moving on from a question you are stuck on after about a minute.",
+      "Revise your branch fundamentals. The technical round stays close to your syllabus.",
+      "Keep a short, true story ready for 'tell me about a challenge you faced'.",
+    ],
+    faq: [WHAT_CHANGES, NOT_AFFILIATED],
+    depth: "overview",
+  },
+];
+
+export const getCompany = (id: string | undefined) => COMPANIES.find((c) => c.id === id);
+
+// ─── Placement plan ───────────────────────────────────────────────────────────
+
+export type Ratings = Record<SkillId, number>;
+
+export interface PlanDay {
+  /** ISO date, YYYY-MM-DD. */
+  date: string;
+  kind: "skill" | "revision" | "rest";
+  skill?: SkillId;
+  title: string;
+}
+
+const MS_DAY = 86_400_000;
+
+/** Whole days between two ISO dates (local calendar days), b minus a. */
+export const daysBetween = (a: string, b: string) => {
+  const [ya, ma, da] = a.split("-").map(Number);
+  const [yb, mb, db] = b.split("-").map(Number);
+  return Math.round((Date.UTC(yb, mb - 1, db) - Date.UTC(ya, ma - 1, da)) / MS_DAY);
+};
+
+export const addDays = (iso: string, n: number) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d) + n * MS_DAY);
+  return t.toISOString().slice(0, 10);
+};
+
+export const todayISO = () => {
+  const n = new Date();
+  const p = (x: number) => String(x).padStart(2, "0");
+  return `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`;
+};
+
+const weightOf = (c: Company, s: SkillId) => c.weight[s] ?? 1;
+
+/**
+ * Readiness estimate, 0 to 100: your self-ratings weighted by how much each skill matters for
+ * this company. It is an estimate of how prepared you *feel*, not a measured score.
+ */
+export function readiness(company: Company, ratings: Ratings): number {
+  let got = 0;
+  let max = 0;
+  for (const s of SKILL_IDS) {
+    const w = weightOf(company, s);
+    const r = Math.min(5, Math.max(1, ratings[s] ?? 1));
+    got += w * (r - 1);
+    max += w * 4;
+  }
+  return max === 0 ? 0 : Math.round((got / max) * 100);
+}
+
+/** Skills ordered from the biggest gap to the smallest. Gap = importance x room to improve. */
+export function gaps(company: Company, ratings: Ratings): Array<{ skill: SkillId; gap: number }> {
+  return SKILL_IDS.map((skill) => ({
+    skill,
+    gap: weightOf(company, skill) * (5 - Math.min(5, Math.max(1, ratings[skill] ?? 1))),
+  }))
+    .filter((g) => g.gap > 0)
+    .sort((a, b) => b.gap - a.gap || a.skill.localeCompare(b.skill));
+}
+
+/**
+ * Build the day-by-day plan from `start` up to and including the day before `drive`.
+ * Practice days are shared out in proportion to the gaps, no skill repeats back to back when
+ * another is available, and the last two days before the drive are revision and rest.
+ * Capped at `maxDays` so a drive months away still gets a plan you can look at.
+ */
+export function buildPlan(company: Company, ratings: Ratings, start: string, drive: string, maxDays = 21): PlanDay[] {
+  const total = Math.max(0, daysBetween(start, drive));
+  const n = Math.min(total, maxDays);
+  if (n === 0) return [];
+
+  const g = gaps(company, ratings);
+  const days: PlanDay[] = [];
+
+  const tail = n >= 4 ? 2 : n >= 2 ? 1 : 0;
+  const practiceDays = n - tail;
+
+  // Largest-remainder share of practice days per skill.
+  const sum = g.reduce((s, x) => s + x.gap, 0);
+  const counts = new Map<SkillId, number>();
+  if (sum > 0 && practiceDays > 0) {
+    let used = 0;
+    const rem: Array<{ skill: SkillId; r: number }> = [];
+    for (const x of g) {
+      const exact = (x.gap / sum) * practiceDays;
+      const whole = Math.floor(exact);
+      counts.set(x.skill, whole);
+      used += whole;
+      rem.push({ skill: x.skill, r: exact - whole });
+    }
+    rem.sort((a, b) => b.r - a.r || a.skill.localeCompare(b.skill));
+    for (let i = 0; used < practiceDays; i++, used++) {
+      const k = rem[i % rem.length].skill;
+      counts.set(k, (counts.get(k) ?? 0) + 1);
+    }
+  }
+
+  // Deal the skills out round-robin by remaining count so the same one does not repeat.
+  const order: SkillId[] = [];
+  let last: SkillId | undefined;
+  for (let i = 0; i < practiceDays; i++) {
+    const pick = [...counts.entries()]
+      .filter(([, c]) => c > 0)
+      .sort((a, b) => (a[0] === last ? 1 : 0) - (b[0] === last ? 1 : 0) || b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+    if (!pick) break;
+    counts.set(pick[0], pick[1] - 1);
+    order.push(pick[0]);
+    last = pick[0];
+  }
+
+  order.forEach((skill, i) => {
+    days.push({ date: addDays(start, i), kind: "skill", skill, title: SKILLS[skill].task });
+  });
+  // If there is nothing to improve (every skill rated 5), fill with revision.
+  for (let i = days.length; i < practiceDays; i++) {
+    days.push({ date: addDays(start, i), kind: "revision", title: "Revise your notes and redo one set you got wrong." });
+  }
+
+  if (tail === 2) {
+    days.push({ date: addDays(start, n - 2), kind: "revision", title: "Light revision: redo your two weakest sets and read your notes. No new topics." });
+    days.push({ date: addDays(start, n - 1), kind: "rest", title: "Rest. Check your ID, login and internet. Sleep early." });
+  } else if (tail === 1) {
+    days.push({ date: addDays(start, n - 1), kind: "rest", title: "Rest. Check your ID, login and internet. Sleep early." });
+  }
+  return days;
+}
+
+/** Consecutive done days ending today (or yesterday, so the streak survives until you open the page). */
+export function streak(done: string[], today: string): number {
+  const set = new Set(done);
+  let cursor = set.has(today) ? today : addDays(today, -1);
+  let n = 0;
+  while (set.has(cursor)) {
+    n++;
+    cursor = addDays(cursor, -1);
+  }
+  return n;
+}

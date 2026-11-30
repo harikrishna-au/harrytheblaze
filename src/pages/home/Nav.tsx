@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { Btn } from "./ui";
 
 const LINKS: Array<[string, string]> = [
-  ["/infosys-sp-dse", "SP and DSE"],
-  ["/infosys-se", "Infosys SE"],
+  ["/companies", "Companies"],
+  ["/plan", "My plan"],
   ["#rounds", "Games"],
   ["#connect", "Connect 1:1"],
   ["#pricing", "Pricing"],

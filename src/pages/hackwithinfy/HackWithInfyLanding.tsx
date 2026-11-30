@@ -42,15 +42,14 @@ const ROUNDS = [
 
 const SECTIONS = [
   { title: "Infosys coding questions", path: "/coding-questions", tag: `${FREE_COUNT} free · ${TOTAL_PROBLEMS} in the full set`, desc: `Collected from people who got the SP and DSE roles, across ${CODING_TOPICS.length} topics, with a progress checklist.`, free: true },
-  { title: "Role-wise syllabus", path: "/hackwithinfy/syllabus", tag: "DSE · SP L1 · SP L2/L3", desc: "Exact topics for DSE and SP, for CS/IT and other streams. Know what to study." },
-  { title: "Previous year questions", path: "/hackwithinfy/previous-years", tag: "2019 to 2025 · Solutions", desc: "Real HackWithInfy questions with solutions and a topic breakdown." },
+  { title: "Role-wise syllabus", path: "/hackwithinfy/syllabus", tag: "DSE · SP L1 · SP L2/L3", desc: "Key topics for DSE and SP, for CS/IT and other streams. Know what to study." },
+  { title: "Previous year questions", path: "/hackwithinfy/previous-years", tag: "2019 to 2025 · Solutions", desc: "Past HackWithInfy problems compiled from public discussions and candidate reports, with solution links and a topic breakdown." },
   { title: "Strategy and tips", path: "/hackwithinfy/tips", tag: "Round 1 · Round 2 · Interview", desc: "Time management, scoring, how to choose a role, and the common mistakes." },
-  { title: "Study resources", path: "/hackwithinfy/resources", tag: "PDFs · Notes · Guides", desc: "Curated PDFs: DSA notes, CS fundamentals, the SP interview guide, last-mile prep." },
   { title: "Resume builder", path: "/forge", tag: "ATS-ready · LaTeX · Free", desc: "Build an ATS-friendly resume in minutes, tailored for Infosys DSE and SP roles." },
 ];
 
 const WHY = [
-  ["Real, not recycled", "Harry went through every round. These resources reflect what actually worked."],
+  ["First-hand experience", "Harry went through every round. These resources reflect what worked for him."],
   ["Last-minute friendly", "Built for quick revision. 48 hours before the test? Start here."],
   ["Every round covered", "Online test, advanced round and interview, role by role and stream by stream."],
 ];
@@ -173,7 +172,7 @@ const HackWithInfyLanding = () => {
               <div className="lg:col-span-5">
                 <h3 className={`${DISPLAY} text-[clamp(1.75rem,3.5vw,2.75rem)]`}>Harry's Infosys SP interview experience</h3>
                 <p className="mt-3 max-w-[40ch] text-base leading-relaxed">
-                  The exact interview he faced: the questions, the pressure, and how he handled it.
+                  His own account of the interview: what he was asked, the pressure, and how he handled it.
                 </p>
               </div>
               <div className="lg:col-span-7">
@@ -274,6 +273,10 @@ const HackWithInfyLanding = () => {
             </div>
           </div>
         </section>
+
+        <p className="mx-auto max-w-[900px] px-5 py-8 text-center text-xs leading-relaxed text-[var(--color-ink)]/60">
+          Independent practice platform. Not affiliated with, endorsed by or sponsored by Infosys. Infosys and HackWithInfy are trademarks of their respective owners and are used only to describe what this material prepares you for. Questions are compiled from public discussions and candidate reports, and we cannot promise a selection or a package. Check the official Infosys notice for your drive.
+        </p>
       </main>
     </div>
   );

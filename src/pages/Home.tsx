@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import { ArrowUpRight } from "lucide-react";
 import SEO from "@/components/SEO";
+import LegalNote from "@/components/LegalNote";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { supabase } from "@/integrations/supabase/client";
 import { joinNames, summariseExperts, type ConnectFacts } from "@/lib/connectStats";
@@ -77,14 +78,15 @@ export default function Home() {
     { to: "/infosys-se", n: "Infosys SE", w: "The SE Playbook and a full 54-question mock", f: "Eligibility, stages and topics", p: `₹${SE_PRICE}, once` },
     { to: primaryTo, n: "Accenture", w: "Matrix Flow, Balloon Math, Hidden Maze, communication round", f: "First levels, free account", p: `₹${PREMIUM_PRICE} Premium, once` },
     { to: primaryTo, n: "Cognizant", w: "Nine cognitive games and a communication set", f: "The games, with a free account", p: `₹${PREMIUM_PRICE} Premium, once` },
+    { to: "/companies", n: "TCS, Wipro, Capgemini, HCLTech", w: "Round-by-round overview and a daily plan", f: "No account needed", p: "Uses the shared practice tools" },
     { to: "/connect", n: "The interview itself", w: "A 20-minute call with a placed senior", f: "Browse seniors first", p: callPrice },
   ];
 
   return (
     <div ref={page} className="hx">
       <SEO
-        title="Harry The Blaze | Placement Practice for Infosys and Accenture"
-        description="Practise real placement rounds: cognitive games, communication tests, AI mock interviews and Infosys coding questions. Then book a 1:1 with someone just placed."
+        title="Harry The Blaze | IT Placement Preparation for TCS, Infosys, Wipro, Accenture and more"
+        description="Prepare for any IT placement: cognitive games, communication rounds, coding questions, AI mock interviews and a daily plan for your drive. Then book a 1:1 with someone just placed."
       />
 
       <Nav isSignedIn={!!isSignedIn} primaryTo={primaryTo} />
@@ -103,11 +105,11 @@ export default function Home() {
             </div>
             <div className="hero-b">
               <p className="lead" data-intro>
-                Infosys SP and DSE coding questions, SE test prep, placement games, communication rounds, and calls with people who were just
-                placed. Play a round on this page before you decide anything.
+                Pick your company, set your drive date and get a daily 20-minute plan. Practise with placement games, communication rounds,
+                coding questions and calls with people who were just placed. Play a round on this page before you decide anything.
               </p>
               <div className="cta" data-intro>
-                <Btn to="/coding-questions">Try {FREE_COUNT} questions free</Btn>
+                <Btn to="/plan">Make my free plan</Btn>
                 <Btn to="#try" kind="s" down>Play a round</Btn>
               </div>
             </div>
@@ -298,7 +300,7 @@ export default function Home() {
             </div></div>
           </div>
           <p className="small" style={{ marginTop: 24, fontSize: "0.875rem" }}>
-            Community-reported practice material, not official. Not affiliated with Infosys, Accenture or Cognizant.
+            Community-reported practice material, not official. Not affiliated with any company named on this site.
           </p>
         </section>
 
@@ -307,7 +309,7 @@ export default function Home() {
         <section className="closer" aria-labelledby="closer-title">
           <div className="wrap head">
             <Lines id="closer-title" className="h1" lines={["Your test date", <>is <em>already set.</em></>]} />
-            <Btn to="/coding-questions">Try {FREE_COUNT} questions free</Btn>
+            <Btn to="/plan">Make my free plan</Btn>
           </div>
           <div className="word" aria-hidden>
             <svg viewBox="0 0 1440 290"><text data-draw x="720" y="216" textAnchor="middle" fontSize="256" textLength="1380" lengthAdjust="spacingAndGlyphs">Harry The Blaze</text></svg>
@@ -322,6 +324,8 @@ export default function Home() {
             <InstallAppButton variant="outline" className="gap-2 px-6 font-semibold" />
           </div>
           <nav className="x" aria-label="Explore">
+            <Link to="/companies">All companies</Link>
+            <Link to="/plan">My placement plan</Link>
             <Link to="/infosys-se">Infosys System Engineer</Link>
             <Link to="/infosys-sp-dse">Infosys SP and DSE hiring</Link>
             <Link to="/infosys-sp-dse#taster">5-minute taster</Link>
@@ -335,6 +339,7 @@ export default function Home() {
             <Link to="/terms">Terms</Link>
             <Link to="/refund">Refund policy</Link>
           </nav>
+          <LegalNote />
         </div>
       </footer>
     </div>
