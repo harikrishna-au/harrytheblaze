@@ -21,8 +21,8 @@ h1.font-head :is(em, i, .italic) { font-family: "Instrument Serif", Georgia, ser
 [class~="shadow-[var(--shadow-card)]"] { box-shadow: var(--shadow-card); }
 [class~="shadow-[var(--shadow-offset)]"] { box-shadow: var(--shadow-offset); }
 /* Cards: sheets and cards get round corners wherever the page did not choose its own. */
-[class~="shadow-[var(--shadow-sheet)]"]:not([class*="rounded"]) { border-radius: 26px; }
-[class~="shadow-[var(--shadow-card)]"]:not([class*="rounded"]) { border-radius: 18px; }
+[class~="shadow-[var(--shadow-sheet)]"]:not([class*="rounded"]) { border-radius: 0; }
+[class~="shadow-[var(--shadow-card)]"]:not([class*="rounded"]) { border-radius: 0; }
 /* Flame blocks become the blush panel from the pricing card. */
 [class~="shadow-[var(--shadow-sheet)]"][class*="bg-[var(--color-accent)]"] { background: linear-gradient(180deg, #ffd9c8 0%, #fff3ed 48%, #fff 88%); box-shadow: 0 0 0 1px rgba(244, 88, 31, 0.4), 0 0 0 7px rgba(244, 88, 31, 0.1); }
 [class~="shadow-[var(--shadow-sheet)]"][class*="bg-[var(--color-ink)]"] { background: radial-gradient(48% 80% at 100% 0%, rgba(244, 88, 31, 0.34), transparent 70%), #14130f; }
@@ -30,18 +30,18 @@ h1.font-head :is(em, i, .italic) { font-family: "Instrument Serif", Georgia, ser
 [aria-hidden="true"][data-drop] { display: none; }
 
 /* Labels and buttons that were square. */
-:is(span, p, li, b, small)[class*="bg-["][class*="px-"][class*="py-"]:not([class*="rounded"]):not([class*="p-6"]) { border-radius: 999px; }
-:is(a, button)[class*="px-"]:is([class*="bg-[var(--color"], [class*="bg-foreground"], .bg-primary):not([class*="rounded"]):not([class*="shadow-[var(--shadow-sheet)]"]):not([class*="text-left"]):not([class*="justify-between"]) { border-radius: 999px; }
+:is(span, p, li, b, small)[class*="bg-["][class*="px-"][class*="py-"]:not([class*="rounded"]):not([class*="p-6"]) { border-radius: 0; }
+:is(a, button)[class*="px-"]:is([class*="bg-[var(--color"], [class*="bg-foreground"], .bg-primary):not([class*="rounded"]):not([class*="shadow-[var(--shadow-sheet)]"]):not([class*="text-left"]):not([class*="justify-between"]) { border-radius: 0; }
 :is(a, button)[class*="px-"]:is([class*="bg-[var(--color"])[class*="justify-between"]:not([class*="rounded"]),
-:is(a, button)[class*="text-left"]:is([class*="bg-[var(--color"]):not([class*="rounded"]) { border-radius: 14px; }
-:is(a, button)[class*="px-"]:is(.bg-neutral-900, .bg-neutral-950, .bg-stone-900, .bg-stone-950, .bg-black, [style*="--color-ink"]):not(.rounded-none) { border-radius: 999px; box-shadow: none !important; }
-:is(a, button)[class*="px-"]:is(.font-semibold, .font-bold, .font-medium).rounded-xl:is(.border):not(.text-left):not([class*="flex-col"]):not([class*="items-start"]) { border-radius: 999px; }
-:is(input, textarea, select)[class*="bg-["]:not([class*="rounded"]) { border-radius: 16px; }
+:is(a, button)[class*="text-left"]:is([class*="bg-[var(--color"]):not([class*="rounded"]) { border-radius: 0; }
+:is(a, button)[class*="px-"]:is(.bg-neutral-900, .bg-neutral-950, .bg-stone-900, .bg-stone-950, .bg-black, [style*="--color-ink"]):not(.rounded-none) { border-radius: 0; box-shadow: none !important; }
+:is(a, button)[class*="px-"]:is(.font-semibold, .font-bold, .font-medium).rounded-xl:is(.border):not(.text-left):not([class*="flex-col"]):not([class*="items-start"]) { border-radius: 0; }
+:is(input, textarea, select)[class*="bg-["]:not([class*="rounded"]) { border-radius: 0; }
 :is(input, textarea, select)[class*="border-[var(--color-ink)]"], [class*="border-2"]:is(input, textarea, select) { border: 1px solid var(--color-rule); }
 :is(input, textarea, select)[class*="border-[var(--color-ink)]"]:focus { border-color: var(--color-ink); }
 
 /* White cards on the older pages. */
-.bg-white:is(.rounded-2xl, .rounded-3xl):not(button) { border-radius: 24px; }
+.bg-white:is(.rounded-2xl, .rounded-3xl):not(button) { border-radius: 0; }
 .bg-white.rounded-2xl:is(.border, .shadow-sm):not(button) { box-shadow: 0 0 0 5px rgba(21, 20, 15, 0.025); }
 
 .num { font-variant-numeric: tabular-nums; }
@@ -53,9 +53,29 @@ h1.font-head :is(em, i, .italic) { font-family: "Instrument Serif", Georgia, ser
 /* Rules between rows are hairlines, not ink. */
 :is(div, ul, ol, li, section, header, p)[class*="border-[var(--color-ink)]"]:not([class*="border-dashed"]) { border-color: var(--color-rule); }
 /* Number squares. */
-:is(span, div)[class*="bg-[var(--color-accent)]"][class*="h-"][class*="w-"]:not([class*="rounded"]):not([class*="inset"]) { border-radius: 12px; }
+:is(span, div)[class*="bg-[var(--color-accent)]"][class*="h-"][class*="w-"]:not([class*="rounded"]):not([class*="inset"]) { border-radius: 0; }
 /* Grey intro cards in the games. */
-.bg-neutral-100.rounded-2xl.border-2 { background: #fff; border: 0; border-radius: 26px; box-shadow: var(--shadow-sheet); }
+.bg-neutral-100.rounded-2xl.border-2 { background: #fff; border: 0; border-radius: 0; box-shadow: var(--shadow-sheet); }
 /* Segmented switches and icon tiles. */
-div[class*="bg-[var(--color-paper-2)]"][class~="p-1"]:not([class*="rounded"]) { border-radius: 999px; }
-:is(span, div)[class*="bg-[var(--color-paper-2)]"][class*=" h-"][class*=" w-"]:not([class*="rounded"]):not([class*="w-full"]):not([class*="min-h"]) { border-radius: 12px; }
+div[class*="bg-[var(--color-paper-2)]"][class~="p-1"]:not([class*="rounded"]) { border-radius: 0; }
+:is(span, div)[class*="bg-[var(--color-paper-2)]"][class*=" h-"][class*=" w-"]:not([class*="rounded"]):not([class*="w-full"]):not([class*="min-h"]) { border-radius: 0; }
+
+/* ── Sharp edges ──────────────────────────────────────────────────────────────
+   Square corners and hard offset shadows across the whole site. This block comes last on purpose,
+   so it wins over the rounded rules above and over Tailwind's rounded-* utilities. True circles
+   (avatars, status dots, the balloons in the games) are left round: they are circles, not corners. */
+[class*="rounded"]:not(.rounded-full):not(.rounded-none),
+.rounded-full[class*="px-"],
+.rounded-full[class*="w-full"],
+.rounded-full[class*="flex-1"],
+.rounded-full[class*="max-w-"],
+.rounded-full[class*="fixed"],
+.rounded-full[class*="sticky"],
+:is(a, button, input, select, textarea, fieldset, figure, dialog, [role="dialog"]):not([role="switch"]),
+[style*="border-radius"]:not([style*="50%"]) { border-radius: 0 !important; }
+
+/* Hard shadows on the flame panels and buttons, and a press that sinks into the shadow. */
+[class~="shadow-[var(--shadow-sheet)]"][class*="bg-[var(--color-accent)]"] { box-shadow: var(--shadow-sheet); }
+.bg-white:is(.rounded-2xl, .rounded-3xl):not(button), .bg-neutral-100.rounded-2xl.border-2 { box-shadow: var(--shadow-card); }
+:is(a, button)[class*="bg-[var(--color-accent)]"][class*="px-"]:not(.shadow-none):not([disabled]) { box-shadow: var(--shadow-offset); transition: transform 0.12s, box-shadow 0.12s; }
+:is(a, button)[class*="bg-[var(--color-accent)]"][class*="px-"]:not([disabled]):active { box-shadow: none !important; transform: translate(4px, 4px); }

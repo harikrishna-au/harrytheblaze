@@ -367,3 +367,17 @@
   .hx .va, .hx .va.dig { animation: none !important; stroke-dashoffset: 0; }
   .hx .paper span, .hx .months span { animation: none !important; }
 }
+
+/* ── Sharp edges (landing page) ───────────────────────────────────────────────
+   Square corners and hard shadows. Circles that are really circles (dots, balloons, bubbles, the call
+   ring) keep border-radius: 50%. */
+.hx .tag, .hx .btn, .hx .btn i, .hx .nav, .hx .burger, .hx .chip b, .hx .stage-o, .hx .stage, .hx .ghost, .hx .qlist li,
+.hx .callbox div, .hx .bez, .hx .bez > .in, .hx .pick, .hx .g-btn, .hx .keys button, .hx .slots span, .hx .panel, .hx .track,
+.hx .clips span, .hx .tests span, .hx .callbar, .hx .gcard, .hx .gcard .art, .hx .viz, .hx .paper, .hx .paper span, .hx .call,
+.hx .inst button, .hx .bars span, .hx .vox span, .hx .months span, .hx .lines span, .hx .wave span, .hx .prog, .hx .dots span,
+.hx .burger span, .hx .sheet, .hx .term, .hx .radar { border-radius: 0 !important; }
+.hx .bez { background: transparent; box-shadow: none; padding: 0; }
+.hx .bez > .in { box-shadow: 5px 5px 0 var(--ink); border: 1px solid var(--ink); }
+.hx .chip b { box-shadow: 3px 3px 0 var(--ink); }
+.hx .btn { box-shadow: 4px 4px 0 var(--ink); }
+.hx .btn:active { box-shadow: none; transform: translate(4px, 4px); }
