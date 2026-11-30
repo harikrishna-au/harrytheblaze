@@ -1,16 +1,13 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check, Flame } from "lucide-react";
-import Header from "@/components/Header";
 import SEO from "@/components/SEO";
-import LegalNote from "@/components/LegalNote";
-import { useGsapReveal } from "@/hooks/useGsapReveal";
+import AppShell from "@/app/AppShell";
 import { track } from "@/lib/analytics";
 import {
   COMPANIES, SKILLS, SKILL_IDS, addDays, buildPlan, daysBetween, gaps, getCompany, readiness, streak, todayISO,
   type Ratings, type SkillId,
 } from "@/lib/companies";
-import { BTN, DISPLAY, SHEET, WRAP } from "../companies/ui";
 
 const KEY = "htb_plan_v1";
 
@@ -50,10 +47,8 @@ const RATING_WORDS = ["", "Not started", "Shaky", "Okay", "Good", "Strong"];
 
 const PlanPage = () => {
   const [params] = useSearchParams();
-  const page = useRef<HTMLDivElement>(null);
   const [saved, setSaved] = useState<Saved | null>(load);
   const [editing, setEditing] = useState(() => !load());
-  useGsapReveal(page, [editing]);
 
   const today = todayISO();
   const tomorrow = addDays(today, 1);
@@ -111,172 +106,134 @@ const PlanPage = () => {
   };
 
   return (
-    <div ref={page} className="min-h-screen bg-[var(--color-paper)] font-sans text-[var(--color-ink)]">
+    <AppShell>
       <SEO
         title="My Placement Plan: a daily 20-minute plan for any IT drive | Harry The Blaze"
         description="Pick your company and drive date, rate your skills, and get a readiness estimate and a day-by-day 20-minute practice plan."
       />
-      <Header />
-      <main className={`${WRAP} pb-16 pt-28 lg:pt-32`}>
+      <div className="ws-page">
         {editing || !view ? (
           <>
-            <p data-intro className="text-base font-medium text-[var(--color-muted)]">My Placement Plan</p>
-            <h1 data-intro className={`${DISPLAY} mt-3 text-[clamp(2.6rem,6vw,5rem)] leading-[0.92]`}>
-              Twenty minutes a day,
-              <em className="block">until the drive.</em>
-            </h1>
-            <p data-intro className="mt-5 max-w-[56ch] text-lg leading-snug">
+            <p className="ws-kicker"><b lang="sa">प्रवेश</b>Pravesh · your starting assessment</p>
+            <h1 className="ws-h1">Twenty minutes a day, <em>until the drive</em></h1>
+            <p className="ws-sub">
               Pick your company and drive date, then rate yourself honestly. We turn that into a readiness estimate and a day-by-day plan.
               It is saved on this device, no account needed.
             </p>
 
-            <form onSubmit={submit} className="mt-10 grid max-w-[760px] gap-8" noValidate>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <label className="grid gap-1.5 text-sm font-semibold">
+            <form onSubmit={submit} className="ws-form" noValidate>
+              <div className="ws-fields">
+                <label className="ws-field">
                   Company
-                  <select
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    className={`${SHEET} rounded-xl px-3 py-3 text-base font-normal`}
-                  >
+                  <select value={company} onChange={(e) => setCompany(e.target.value)} className="ws-select">
                     <option value="">Choose one</option>
                     {COMPANIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </label>
-                <label className="grid gap-1.5 text-sm font-semibold">
+                <label className="ws-field">
                   Drive or test date
-                  <input
-                    type="date"
-                    min={tomorrow}
-                    value={drive}
-                    onChange={(e) => setDrive(e.target.value)}
-                    className={`${SHEET} rounded-xl px-3 py-3 text-base font-normal`}
-                  />
+                  <input type="date" min={tomorrow} value={drive} onChange={(e) => setDrive(e.target.value)} className="ws-input" />
                 </label>
               </div>
 
-              <div className="grid gap-5">
-                <h2 className="text-lg font-semibold">How ready do you feel?</h2>
+              <div style={{ display: "grid", gap: 12 }}>
+                <h2 className="ws-h2">How ready do you feel?</h2>
                 {SKILL_IDS.map((s: SkillId) => (
-                  <fieldset key={s} className={`${SHEET} rounded-[20px] p-5`}>
-                    <legend className="px-1 text-base font-semibold">{SKILLS[s].label}</legend>
-                    <p className="text-sm text-[var(--color-muted)]">{SKILLS[s].prompt}</p>
-                    <div className="mt-3 flex flex-wrap items-center gap-2" role="radiogroup" aria-label={SKILLS[s].label}>
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          role="radio"
-                          aria-checked={ratings[s] === n}
-                          onClick={() => setRatings((r) => ({ ...r, [s]: n }))}
-                          className={`h-11 w-11 rounded-full text-base font-semibold ${ratings[s] === n ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--color-paper)]"}`}
-                        >
-                          {n}
-                        </button>
-                      ))}
-                      <span className="ml-1 text-sm text-[var(--color-muted)]">{RATING_WORDS[ratings[s]]}</span>
+                  <fieldset key={s} className="ws-rate">
+                    <legend>{SKILLS[s].label}</legend>
+                    <p>{SKILLS[s].prompt}</p>
+                    <div className="scale">
+                      <div className="seg" role="radiogroup" aria-label={SKILLS[s].label}>
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <button key={n} type="button" role="radio" aria-checked={ratings[s] === n} onClick={() => setRatings((r) => ({ ...r, [s]: n }))}>
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                      <span className="ws-muted">{RATING_WORDS[ratings[s]]}</span>
                     </div>
                   </fieldset>
                 ))}
               </div>
 
-              {error && <p role="alert" className="text-sm font-semibold text-[var(--color-accent-ink,#9a3412)]">{error}</p>}
-              <div className="flex flex-wrap items-center gap-4">
-                <button type="submit" className={`${BTN} bg-[var(--color-accent)]`}>
-                  Build my plan <ArrowRight className="h-4 w-4" aria-hidden />
-                </button>
-                {saved && (
-                  <button type="button" onClick={() => setEditing(false)} className="text-sm font-semibold underline underline-offset-4">
-                    Back to my plan
-                  </button>
-                )}
+              {error && <p role="alert" className="ws-err">{error}</p>}
+              <div className="ws-acts" style={{ marginTop: 0 }}>
+                <button type="submit" className="ws-btn primary">Build my plan <ArrowRight aria-hidden /></button>
+                {saved && <button type="button" onClick={() => setEditing(false)} className="ws-btn ghost">Back to my plan</button>}
               </div>
             </form>
           </>
         ) : (
           <>
-            <p data-intro className="text-base font-medium text-[var(--color-muted)]">My Placement Plan · {view.c.name}</p>
-            <h1 data-intro className={`${DISPLAY} mt-3 text-[clamp(2.6rem,6vw,5rem)] leading-[0.92]`}>
-              {view.daysLeft > 0 ? `${view.daysLeft} day${view.daysLeft === 1 ? "" : "s"} to go` : "The drive date has passed"}
+            <p className="ws-kicker"><b lang="sa">समावर्तन</b>Samavartan · {view.c.name}</p>
+            <h1 className="ws-h1">
+              {view.daysLeft > 0 ? <>{view.daysLeft} day{view.daysLeft === 1 ? "" : "s"} <em>to go</em></> : "The drive date has passed"}
             </h1>
 
             {view.daysLeft <= 0 ? (
-              <div className="mt-6">
-                <p className="max-w-[56ch] text-lg leading-snug">Set a new date to get a fresh plan.</p>
-                <button type="button" onClick={() => setEditing(true)} className={`${BTN} mt-6 bg-[var(--color-accent)]`}>Update my plan</button>
-              </div>
+              <>
+                <p className="ws-sub">Set a new date to get a fresh plan.</p>
+                <div className="ws-acts"><button type="button" onClick={() => setEditing(true)} className="ws-btn primary">Update my plan</button></div>
+              </>
             ) : (
               <>
-                <section data-intro className="mt-8 grid gap-5 lg:grid-cols-3" aria-label="Summary">
-                  <div className={`${SHEET} rounded-[20px] p-6`}>
-                    <p className="text-sm font-semibold text-[var(--color-muted)]">Readiness estimate</p>
-                    <p className="mt-1 font-display text-7xl leading-none">{view.score}<span className="text-3xl">/100</span></p>
-                    <p className="mt-3 text-sm text-[var(--color-muted)]">
+                <section className="ws-trio" aria-label="Summary">
+                  <div className="ws-card">
+                    <p className="ws-faint">Readiness estimate</p>
+                    <p className="big">{view.score}<small>/100</small></p>
+                    <span className="ws-bar" role="img" aria-label={`${view.score} out of 100`}><i style={{ width: `${view.score}%` }} /></span>
+                    <p className="ws-faint" style={{ marginTop: 6 }}>
                       Based on how you rated yourself, weighted by what {view.c.name} leans on. It is an estimate of how prepared you feel,
                       not a test result or a prediction.
                     </p>
                   </div>
-                  <div className={`${SHEET} rounded-[20px] p-6`}>
-                    <p className="text-sm font-semibold text-[var(--color-muted)]">Biggest gaps</p>
+                  <div className="ws-card">
+                    <p className="ws-faint">Biggest gaps</p>
                     {view.gap.length ? (
-                      <ol className="mt-2 grid gap-2">
+                      <ol style={{ margin: "4px 0 0", paddingLeft: 20, display: "grid", gap: 6 }}>
                         {view.gap.map((g) => (
-                          <li key={g.skill}>
-                            <Link to={SKILLS[g.skill].practice.to} className="text-base font-semibold underline underline-offset-4">
-                              {SKILLS[g.skill].label}
-                            </Link>
-                          </li>
+                          <li key={g.skill}><Link to={SKILLS[g.skill].practice.to} className="ws-link">{SKILLS[g.skill].label}</Link></li>
                         ))}
                       </ol>
                     ) : (
-                      <p className="mt-2 text-base">You rated yourself strong everywhere. Use the plan to stay sharp.</p>
+                      <p>You rated yourself strong everywhere. Use the plan to stay sharp.</p>
                     )}
                   </div>
-                  <div className={`${SHEET} rounded-[20px] p-6`}>
-                    <p className="text-sm font-semibold text-[var(--color-muted)]">Streak</p>
-                    <p className="mt-1 flex items-center gap-2 font-display text-7xl leading-none">
-                      <Flame className="h-10 w-10 text-[var(--color-accent)]" aria-hidden />{view.streak}
-                    </p>
-                    <p className="mt-3 text-sm text-[var(--color-muted)]">Days in a row you ticked off. Miss a day and it starts again.</p>
+                  <div className="ws-card">
+                    <p className="ws-faint">Plan streak</p>
+                    <p className="big"><Flame aria-hidden />{view.streak}</p>
+                    <p className="ws-faint">Days in a row you ticked off. Miss a day and it starts again.</p>
                   </div>
                 </section>
 
-                <section className="mt-12" aria-labelledby="days-title">
-                  <h2 id="days-title" className={`${DISPLAY} text-[clamp(1.8rem,4vw,3rem)]`}>Your daily plan</h2>
+                <section className="ws-sec" aria-labelledby="days-title">
+                  <h2 id="days-title" className="ws-h2">Your daily plan</h2>
                   {daysBetween(saved!.start, saved!.drive) > view.plan.length && (
-                    <p className="mt-2 text-sm text-[var(--color-muted)]">Showing the first {view.plan.length} days. Come back and update the plan as the drive gets closer.</p>
+                    <p className="ws-faint">Showing the first {view.plan.length} days. Come back and update the plan as the drive gets closer.</p>
                   )}
-                  <ol className="mt-6 grid max-w-[820px] gap-3">
+                  <ol className="ws-days">
                     {view.plan.map((d) => {
                       const done = saved!.done.includes(d.date);
                       const isToday = d.date === today;
                       const future = d.date > today;
                       return (
-                        <li
-                          key={d.date}
-                          className={`${SHEET} flex items-start gap-4 rounded-[20px] p-4 ${isToday ? "outline outline-2 outline-[var(--color-accent)]" : ""} ${future ? "opacity-70" : ""}`}
-                        >
+                        <li key={d.date} className="ws-day" data-today={isToday} data-future={future}>
                           <button
                             type="button"
                             onClick={() => toggle(d.date)}
                             aria-pressed={done}
                             aria-label={`${done ? "Unmark" : "Mark"} ${fmt(d.date)} as done`}
                             disabled={future}
-                            className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[var(--color-ink)] ${done ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : ""} disabled:opacity-40`}
                           >
-                            {done && <Check className="h-5 w-5" aria-hidden />}
+                            <span className="ws-tick" data-on={done}>{done && <Check strokeWidth={3} aria-hidden />}</span>
                           </button>
                           <div>
-                            <p className="text-sm font-semibold text-[var(--color-muted)]">
+                            <p className="when">
                               {isToday ? "Today" : fmt(d.date)}
                               {d.skill ? ` · ${SKILLS[d.skill].label}` : d.kind === "rest" ? " · Rest" : " · Revision"}
                             </p>
-                            <p className="mt-0.5 text-base leading-snug">{d.title}</p>
-                            {d.skill && (
-                              <Link to={SKILLS[d.skill].practice.to} className="mt-1 inline-block text-sm font-semibold underline underline-offset-4">
-                                {SKILLS[d.skill].practice.label}
-                              </Link>
-                            )}
+                            <p className="task">{d.title}</p>
+                            {d.skill && <Link to={SKILLS[d.skill].practice.to} className="ws-link" style={{ fontSize: 13 }}>{SKILLS[d.skill].practice.label}</Link>}
                           </div>
                         </li>
                       );
@@ -284,19 +241,18 @@ const PlanPage = () => {
                   </ol>
                 </section>
 
-                <div className="mt-10 flex flex-wrap items-center gap-5">
-                  <button type="button" onClick={() => setEditing(true)} className={`${BTN} bg-[var(--color-paper-3)]`}>Update my ratings</button>
-                  <Link to={`/companies/${view.c.id}`} className="text-sm font-semibold underline underline-offset-4">{view.c.name} overview</Link>
-                  <Link to="/connect" className="text-sm font-semibold underline underline-offset-4">Talk to someone placed</Link>
-                  <button type="button" onClick={reset} className="text-sm font-semibold text-[var(--color-muted)] underline underline-offset-4">Start over</button>
+                <div className="ws-acts" style={{ marginTop: 24 }}>
+                  <button type="button" onClick={() => setEditing(true)} className="ws-btn">Update my ratings</button>
+                  <Link to={`/companies/${view.c.id}`} className="ws-link">{view.c.name} overview</Link>
+                  <Link to="/connect" className="ws-link">Talk to someone placed</Link>
+                  <button type="button" onClick={reset} className="ws-link ws-faint">Start over</button>
                 </div>
               </>
             )}
           </>
         )}
-        <LegalNote className="mt-14" />
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 };
 

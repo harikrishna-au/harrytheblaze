@@ -108,7 +108,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <aside className="ws-side" aria-label="Sections">
         <nav className="ws-nav" aria-label="Main">
           {NAV.map(({ to, label, dev, icon: Icon }) => (
-            <NavLink key={to} to={to} aria-current={pathname === to ? "page" : undefined}>
+            <NavLink key={to} to={to} aria-current={pathname === to || pathname.startsWith(`${to}/`) ? "page" : undefined}>
               <Icon aria-hidden />{label}{dev && <span className="dev" lang="sa" aria-hidden>{dev}</span>}
             </NavLink>
           ))}
@@ -131,7 +131,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       )}
       <nav className="ws-tabs" aria-label="Main">
         {TABS.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} aria-current={pathname === to ? "page" : undefined}><Icon aria-hidden />{label}</NavLink>
+          <NavLink key={to} to={to} aria-current={pathname === to || pathname.startsWith(`${to}/`) ? "page" : undefined}><Icon aria-hidden />{label}</NavLink>
         ))}
         <button type="button" onClick={() => setSheet((s) => !s)} aria-expanded={sheet} aria-label="More">
           {sheet ? <X aria-hidden /> : <Menu aria-hidden />}More

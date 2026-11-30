@@ -120,7 +120,7 @@ Only motion that answers an action: a tick drawing in, a row expanding, a count 
 
 ## 9. What is built, and what is next
 
-Built (see `src/app/`): the shell with light and dark themes, Today with the daily problem and the register, the problem table with search, topic, difficulty and status filters (state kept in the URL), keyboard `/` for search, and the paywall row. The companies and plan pages still use the marketing look and should move into the shell next.
+Built (see `src/app/`): the shell with light and dark themes, Today with the daily problem and the register, the problem table with search, topic, difficulty and status filters (state kept in the URL), keyboard `/` for search, and the paywall row. Path, Plan, Companies and each company page now sit in the shell in the Gurukul theme (design system: Gurukul artifact). Games, mocks, AI interview and Connect still use the marketing look.
 
 ## 10. Roadmap to LeetCode and HackerRank level
 
