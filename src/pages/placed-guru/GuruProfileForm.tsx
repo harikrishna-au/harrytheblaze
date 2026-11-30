@@ -382,6 +382,12 @@ const GuruProfileForm = ({ userId, expertId, initialData, onSuccess, onCancel }:
         )}
       </div>
 
+      <p className="mb-4 text-xs leading-relaxed text-[var(--color-muted)] font-['Inter']">
+        By submitting, you confirm that the details above are true and that on your calls you will share your own experience and advice only.
+        Do not share confidential test content or anything covered by a confidentiality agreement you signed. See the{' '}
+        <a href="/terms" className="underline">Terms</a> and <a href="/privacy" className="underline">Privacy Policy</a>.
+      </p>
+
       {/* ── Actions ────────────────────────────────────────────────── */}
       <div className={onCancel ? 'flex gap-3' : ''}>
         {onCancel && (

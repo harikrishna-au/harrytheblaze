@@ -13,7 +13,7 @@ const policies = [
   },
   {
     title: "Cancellation",
-    body: "You can cancel your subscription at any time. Your access to premium features will continue until the end of your current billing period, after which it will not renew.",
+    body: "Our purchases are one-time payments. There is no subscription and nothing renews, so there is nothing to cancel. Your access stays active for as long as we offer the product.",
   },
   {
     title: "Contact Us",

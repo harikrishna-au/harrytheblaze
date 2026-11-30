@@ -15,7 +15,7 @@ interface PaymentPopupProps {
     onClose: () => void;
 }
 
-import { LIST_PRICE, PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE } from "@/lib/promo";
+import { LIST_PRICE, PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";
 
 const currentBasePrice = () => (PROMO_ACTIVE ? PROMO_PRICE : REGULAR_PRICE);
 
@@ -66,7 +66,9 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
     if (!isOpen) return null;
 
     const finalAmount = appliedAmount ?? currentBasePrice();
-    const savings = LIST_PRICE - finalAmount;
+    // What we show as the "before" price: the real price we charge, unless list prices are switched on.
+    const referencePrice = SHOW_LIST_PRICES ? LIST_PRICE : currentBasePrice();
+    const savings = referencePrice - finalAmount;
 
     const handleApplyCoupon = async () => {
         const code = coupon.trim();
@@ -112,10 +114,10 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
                 <div className="bg-[var(--color-accent)] p-5 shadow-[var(--shadow-offset)] rounded-[20px]">
                     <div className="flex items-baseline gap-4">
                         <p className="font-display font-normal leading-none text-[clamp(3.5rem,14vw,5rem)]">₹{finalAmount}</p>
-                        {savings > 0 && <p className="text-xl line-through opacity-70">₹{LIST_PRICE}</p>}
+                        {savings > 0 && <p className="text-xl line-through opacity-70">₹{referencePrice}</p>}
                     </div>
                     {savings > 0 && (
-                        <p className="mt-2 text-sm font-semibold">₹{savings} off the list price</p>
+                        <p className="mt-2 text-sm font-semibold">₹{savings} off</p>
                     )}
                 </div>
 

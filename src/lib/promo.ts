@@ -11,6 +11,14 @@ export const PROMO_PRICE = 99;
 export const REGULAR_PRICE = 299;
 export const LIST_PRICE = 500;
 
+/**
+ * Struck-through "list" prices (LIST_PRICE here, SE_LIST_PRICE in sePremium.ts) and "₹X off" labels
+ * are shown ONLY while this is true. Turn it on only if that higher price was really charged to
+ * customers before: showing a crossed-out price that was never charged is a misleading discount
+ * under Indian consumer law. The prices you actually charge are always shown.
+ */
+export const SHOW_LIST_PRICES = false;
+
 export const isPromoLive = () => PROMO_ACTIVE;
 
 /** When this browser session first saw the offer; falls back to now if storage is blocked. */

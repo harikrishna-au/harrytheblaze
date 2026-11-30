@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Check, X } from "lucide-react";
 import { useSePurchase } from "@/hooks/useSePurchase";
 import { SE_LIST_PRICE, SE_PRICE } from "@/lib/sePremium";
+import { SHOW_LIST_PRICES } from "@/lib/promo";
 
 interface Props {
   isOpen: boolean;
@@ -48,9 +49,9 @@ export default function SePaymentPopup({ isOpen, onClose, onUnlocked }: Props) {
         <div className="bg-[var(--color-accent)] p-5 shadow-[var(--shadow-offset)] rounded-[20px]">
           <div className="flex items-baseline gap-4">
             <p className="font-display text-[clamp(3.5rem,14vw,5rem)] font-normal leading-none">₹{SE_PRICE}</p>
-            <p className="text-xl line-through opacity-70">₹{SE_LIST_PRICE}</p>
+            {SHOW_LIST_PRICES && <p className="text-xl line-through opacity-70">₹{SE_LIST_PRICE}</p>}
           </div>
-          <p className="mt-2 text-sm font-semibold">₹{SE_LIST_PRICE - SE_PRICE} off</p>
+          {SHOW_LIST_PRICES && <p className="mt-2 text-sm font-semibold">₹{SE_LIST_PRICE - SE_PRICE} off</p>}
         </div>
 
         <ul className="divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)] text-[15px]">

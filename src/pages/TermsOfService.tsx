@@ -25,11 +25,15 @@ const terms = [
   },
   {
     title: "Contributions and Takedown Requests",
-    body: "If you share information about a hiring process, share only what you are free to share and do not breach any confidentiality agreement you signed. If you are a rights holder and believe something on this site should be removed or corrected, email nallanahk@gmail.com with the page link and details. We will review it promptly and remove content where appropriate.",
+    body: "If you share information about a hiring process, or submit a blog post or other content, you confirm it is your own and that you are free to share it, and you allow us to publish it on this website. Do not share anything covered by a confidentiality agreement you signed. If you are a rights holder and believe something on this site should be removed or corrected, email nallanahk@gmail.com with the page link and details. We will review it promptly and remove content where appropriate.",
   },
   {
     title: "Privacy",
     body: "How we collect and use your personal data is described in our Privacy Policy at /privacy. By using this website you confirm that you have read it.",
+  },
+  {
+    title: "Governing Law",
+    body: "These terms are governed by the laws of India.",
   },
   {
     title: "Limitations",

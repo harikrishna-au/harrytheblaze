@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Harry The Blaze",
   "short_name": "The Blaze",
-  "description": "Campus placement prep: cognitive games, communication rounds, Infosys questions and 1:1 sessions with recently placed seniors.",
+  "description": "Campus placement prep: cognitive games, communication rounds, Infosys practice problems and 1:1 sessions with recently placed seniors.",
   "lang": "en-IN",
   "start_url": "/dashboard?source=pwa",
   "scope": "/",
@@ -18,7 +18,7 @@
   ],
   "shortcuts": [
     { "name": "Practice games", "short_name": "Games", "url": "/dashboard?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Infosys questions", "short_name": "Infosys", "url": "/hackwithinfy?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Infosys practice", "short_name": "Infosys", "url": "/hackwithinfy?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Connect 1:1", "short_name": "Connect", "url": "/connect?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

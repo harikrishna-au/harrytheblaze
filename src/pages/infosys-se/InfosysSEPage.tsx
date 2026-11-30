@@ -12,6 +12,7 @@ import { useSeAccess } from "@/hooks/useSeAccess";
 import { toast } from "sonner";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { SE_LIST_PRICE, SE_PRICE, rememberSeUnlock, seCall, takeSeUnlock } from "@/lib/sePremium";
+import { SHOW_LIST_PRICES } from "@/lib/promo";
 import {
   ELIGIBILITY, DOCUMENTS, ROUTES, STAGES, WHAT_DECIDES,
   TEST_SECTIONS, CAMPUS_VARIANT, TOPICS, TEST_RULES, INTERVIEW_CHECKS,
@@ -127,7 +128,7 @@ export default function InfosysSEPage() {
   const BuyPrice = ({ className = "" }: { className?: string }) => (
     <span className={`inline-flex items-baseline gap-2 ${className}`}>
       <span className="font-display text-3xl leading-none tabular-nums">₹{price}</span>
-      <span className="text-sm line-through tabular-nums opacity-70">₹{SE_LIST_PRICE}</span>
+      {SHOW_LIST_PRICES && <span className="text-sm line-through tabular-nums opacity-70">₹{SE_LIST_PRICE}</span>}
     </span>
   );
 
@@ -635,7 +636,7 @@ export default function InfosysSEPage() {
                       <p className={`${DISPLAY} text-4xl leading-none sm:text-5xl`}>{SE_GUIDE.title}</p>
                       <p className="mt-5 flex items-baseline gap-3">
                         <span className="font-display text-[clamp(3.5rem,12vw,5.5rem)] leading-none tabular-nums">₹{price}</span>
-                        <span className="text-xl line-through opacity-70 tabular-nums">₹{SE_LIST_PRICE}</span>
+                        {SHOW_LIST_PRICES && <span className="text-xl line-through opacity-70 tabular-nums">₹{SE_LIST_PRICE}</span>}
                       </p>
                       <p className="mt-2 text-sm font-semibold">One payment. No subscription, no renewal.</p>
                       <ul className="mt-5 divide-y divide-[var(--color-ink)]/25 border-y border-[var(--color-ink)]/25 text-[15px]">

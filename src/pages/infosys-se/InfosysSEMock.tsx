@@ -9,6 +9,7 @@ import SEO from "@/components/SEO";
 import SePaymentPopup from "@/components/SePaymentPopup";
 import { useSeAccess } from "@/hooks/useSeAccess";
 import { SE_LIST_PRICE, SE_PRICE, rememberSeUnlock, seCall, takeSeUnlock } from "@/lib/sePremium";
+import { SHOW_LIST_PRICES } from "@/lib/promo";
 import type { MockQuestion, MockSection } from "./mockTypes";
 
 // ─── Shared styles (same vocabulary as the rest of the site) ──────────────────
@@ -287,7 +288,7 @@ export default function InfosysSEMock() {
             ) : (
               <button disabled={loading} onClick={unlock} className={BTN_FLAME}>
                 <Lock className="h-4 w-4" aria-hidden /> Unlock the mock · ₹{SE_PRICE}
-                <span className="text-sm line-through opacity-60">₹{SE_LIST_PRICE}</span>
+                {SHOW_LIST_PRICES && <span className="text-sm line-through opacity-60">₹{SE_LIST_PRICE}</span>}
               </button>
             )}
             {!access && !loading && (

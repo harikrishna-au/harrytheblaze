@@ -8,7 +8,7 @@ import { openConsentSettings } from "@/lib/consent";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { supabase } from "@/integrations/supabase/client";
 import { joinNames, summariseExperts, type ConnectFacts } from "@/lib/connectStats";
-import { LIST_PRICE } from "@/lib/promo";
+import { LIST_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";
 import { SE_LIST_PRICE, SE_PRICE } from "@/lib/sePremium";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { CQ, GAMES, PREMIUM_PRICE, SHOW_LIST_PRICE, waveHeights } from "./home/facts";
@@ -278,7 +278,7 @@ export default function Home() {
             </div></div>
             <div className="bez"><div className="in price">
               <h3 className="mono">Infosys SE Playbook</h3>
-              <p className="amt"><s>₹{SE_LIST_PRICE}</s><b><small>₹</small>{SE_PRICE}</b><span>once</span></p>
+              <p className="amt">{SHOW_LIST_PRICES && <s>₹{SE_LIST_PRICE}</s>}<b><small>₹</small>{SE_PRICE}</b><span>once</span></p>
               <ul className="ticks">
                 <li>30 ranked formula cards</li>
                 <li>86 solved questions</li>

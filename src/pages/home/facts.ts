@@ -1,4 +1,4 @@
-import { LIST_PRICE, PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE } from "@/lib/promo";
+import { LIST_PRICE, PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";
 import { CODING_TOPICS } from "@/pages/coding-questions/data";
 
 // Counted from the data, so the page can never drift from the product.
@@ -13,7 +13,7 @@ export const CQ = (() => {
 export const SAMPLE_QUESTIONS = CODING_TOPICS.slice(0, 5).map((t) => t.problems[0]);
 
 export const PREMIUM_PRICE = PROMO_ACTIVE ? PROMO_PRICE : REGULAR_PRICE;
-export const SHOW_LIST_PRICE = PREMIUM_PRICE < LIST_PRICE;
+export const SHOW_LIST_PRICE = SHOW_LIST_PRICES && PREMIUM_PRICE < LIST_PRICE;
 
 // Mirrors the Cognitive Games page: three in the Accenture set, nine in the Cognizant set.
 export const GAMES = [

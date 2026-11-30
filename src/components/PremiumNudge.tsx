@@ -4,7 +4,7 @@ import { useAuth } from "@clerk/clerk-react";
 import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { track } from "@/lib/analytics";
-import { LIST_PRICE, PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE } from "@/lib/promo";
+import { LIST_PRICE, PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 
 const SESSION_KEY = "hb_nudge_shown";
@@ -77,7 +77,7 @@ export default function PremiumNudge() {
           </p>
           <p className="mt-3 flex items-baseline gap-2">
             <span className="font-display text-4xl leading-none">₹{price}</span>
-            {price < LIST_PRICE && <span className="text-sm line-through opacity-60">₹{LIST_PRICE}</span>}
+            {SHOW_LIST_PRICES && price < LIST_PRICE && <span className="text-sm line-through opacity-60">₹{LIST_PRICE}</span>}
             <span className="text-sm text-[var(--color-muted)]">one time, no renewal</span>
           </p>
           <div className="mt-4 flex gap-3">

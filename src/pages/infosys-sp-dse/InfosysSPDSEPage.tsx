@@ -7,7 +7,7 @@ import SEO from "@/components/SEO";
 import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
-import { LIST_PRICE, PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE } from "@/lib/promo";
+import { LIST_PRICE, PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";
 import { rememberSeUnlock, takeSeUnlock } from "@/lib/sePremium";
 import HiringTaster from "./HiringTaster";
 import { FAQ, ROLES, ROUNDS, SCORING_NOTES, TIME_SPLIT, questionFacts } from "./data";
@@ -95,7 +95,7 @@ export default function InfosysSPDSEPage() {
   const Price = ({ className = "" }: { className?: string }) => (
     <span className={`inline-flex items-baseline gap-2 ${className}`}>
       <span className="font-display text-3xl leading-none tabular-nums">₹{price}</span>
-      {price < LIST_PRICE && <span className="text-sm line-through tabular-nums opacity-70">₹{LIST_PRICE}</span>}
+      {SHOW_LIST_PRICES && price < LIST_PRICE && <span className="text-sm line-through tabular-nums opacity-70">₹{LIST_PRICE}</span>}
     </span>
   );
 

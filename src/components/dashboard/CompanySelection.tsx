@@ -5,6 +5,7 @@ import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { cn } from "@/lib/utils";
 import { useSeAccess } from "@/hooks/useSeAccess";
 import { SE_LIST_PRICE, SE_PRICE } from "@/lib/sePremium";
+import { SHOW_LIST_PRICES } from "@/lib/promo";
 import { ConnectFeature } from "./ConnectFeature";
 
 const PREMIUM_RESOURCES_URL =
@@ -201,7 +202,7 @@ export const CompanySelection = ({ onSelectCompany, isPremium, onSubscribe }: Co
             {!seLoading && hasSe ? null : (
               <p className="flex items-baseline gap-2">
                 <span className="font-display text-5xl leading-none">₹{SE_PRICE}</span>
-                <span className="text-base line-through opacity-70">₹{SE_LIST_PRICE}</span>
+                {SHOW_LIST_PRICES && <span className="text-base line-through opacity-70">₹{SE_LIST_PRICE}</span>}
               </p>
             )}
             <span className="inline-flex items-center gap-2 bg-[var(--color-ink)] px-5 py-3 text-[15px] font-semibold text-[var(--color-paper)] transition-[transform,box-shadow] duration-[120ms] rounded-full">
