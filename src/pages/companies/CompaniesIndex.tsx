@@ -11,7 +11,7 @@ const CompaniesIndex = () => (
       description="Prepare for TCS, Infosys, Wipro, Accenture, Cognizant, Capgemini and HCLTech placements. See the commonly reported rounds, what to practise and a daily plan."
     />
     <div className="ws-page">
-      <p className="ws-kicker"><b lang="sa">समावर्तन</b>Samavartan · every IT placement, one place</p>
+      <p className="ws-kicker">Every IT placement, one place</p>
       <h1 className="ws-h1">Pick your company. <em>Practise the right things.</em></h1>
       <p className="ws-sub">
         Most IT drives test the same handful of skills in a different order. Choose the company you are facing, see the rounds that are

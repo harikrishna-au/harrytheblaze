@@ -6,7 +6,7 @@ import { CODING_TOPICS, FREE_IDS } from "@/pages/coding-questions/data";
 import { usePractice } from "./practice";
 
 /**
- * The student journey as the six stages of a Gurukul education (see docs/ui-guidelines.md, "Student journey").
+ * The student journey in six stages, from the first assessment to the drive.
  * Every stage maps to screens that already exist; the status lines use only data the app really has.
  */
 export type StageId = "pravesh" | "sadhana" | "abhyas" | "pariksha" | "shastrartha" | "samavartan";
@@ -23,13 +23,13 @@ export const loadPlan = (): SavedPlan | null => {
   }
 };
 
-export const STAGES: Array<{ id: StageId; name: string; dev: string; latin: string; what: string }> = [
-  { id: "pravesh", name: "Enter", dev: "प्रवेश", latin: "Pravesh", what: "Rate six skills honestly, then choose your company and drive date. This is your starting assessment." },
-  { id: "sadhana", name: "Daily practice", dev: "साधना", latin: "Sadhana", what: "Solve today's problem and mark it done. One problem a day keeps the fire lit." },
-  { id: "abhyas", name: "Practice by topic", dev: "अभ्यास", latin: "Abhyas", what: "Work through the problem list topic by topic until each meter is full." },
-  { id: "pariksha", name: "Sit the rounds", dev: "परीक्षा", latin: "Pariksha", what: "Play the cognitive games and communication rounds on the clock, then take a full mock." },
-  { id: "shastrartha", name: "Defend your answers", dev: "शास्त्रार्थ", latin: "Shastrartha", what: "Debate was the Gurukul's final exam. Yours is the interview: practise with the AI, then talk to a placed senior." },
-  { id: "samavartan", name: "Walk out placed", dev: "समावर्तन", latin: "Samavartan", what: "Follow your day-by-day plan to the drive date and read your company's page." },
+export const STAGES: Array<{ id: StageId; name: string; what: string }> = [
+  { id: "pravesh", name: "Enter", what: "Rate six skills honestly, then choose your company and drive date. This is your starting assessment." },
+  { id: "sadhana", name: "Daily practice", what: "Solve today's problem and mark it done. One problem a day keeps the fire lit." },
+  { id: "abhyas", name: "Practice by topic", what: "Work through the problem list topic by topic until each meter is full." },
+  { id: "pariksha", name: "Sit the rounds", what: "Play the cognitive games and communication rounds on the clock, then take a full mock." },
+  { id: "shastrartha", name: "Defend your answers", what: "Practise interview answers out loud with the AI, then talk to someone who was placed recently." },
+  { id: "samavartan", name: "Walk out placed", what: "Follow your day-by-day plan to the drive date and read your company's page." },
 ];
 
 export interface Journey {

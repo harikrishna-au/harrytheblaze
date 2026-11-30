@@ -17,26 +17,25 @@ const initialTheme = (): Theme => {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 };
 
-// Sidebar order follows the student journey (the six ashramas, see PathPage). The Devanagari name is a
-// quiet second label; the English one always carries the meaning.
+// Sidebar order follows the student journey (see PathPage).
 const NAV = [
-  { to: "/path", label: "Path", dev: "मार्ग", icon: Footprints },
-  { to: "/today", label: "Today", dev: "साधना", icon: Home },
-  { to: "/coding-questions", label: "Problems", dev: "अभ्यास", icon: Code2 },
-  { to: "/dashboard", label: "Tests", dev: "परीक्षा", icon: Timer },
-  { to: "/ai-interview", label: "Interviews", dev: "शास्त्रार्थ", icon: MessagesSquare },
-  { to: "/plan", label: "Plan", dev: "समावर्तन", icon: CalendarCheck },
-  { to: "/companies", label: "Companies", dev: "", icon: Building2 },
+  { to: "/path", label: "Path", icon: Footprints },
+  { to: "/today", label: "Today", icon: Home },
+  { to: "/coding-questions", label: "Problems", icon: Code2 },
+  { to: "/dashboard", label: "Tests", icon: Timer },
+  { to: "/ai-interview", label: "Interviews", icon: MessagesSquare },
+  { to: "/plan", label: "Plan", icon: CalendarCheck },
+  { to: "/companies", label: "Companies", icon: Building2 },
 ];
 // Mobile tab bar: five slots, the daily loop first.
 const TABS = ["/today", "/coding-questions", "/path", "/plan"].map((to) => NAV.find((n) => n.to === to)!);
 const MORE = [
-  { to: "/dashboard", label: "Games and rounds", dev: "परीक्षा" },
-  { to: "/infosys-se/mock", label: "Mock tests", dev: "" },
-  { to: "/ai-interview", label: "AI interview", dev: "शास्त्रार्थ" },
-  { to: "/connect", label: "Talk to a senior", dev: "" },
-  { to: "/companies", label: "Companies", dev: "" },
-  { to: "/blog", label: "Blog", dev: "" },
+  { to: "/dashboard", label: "Games and rounds" },
+  { to: "/infosys-se/mock", label: "Mock tests" },
+  { to: "/ai-interview", label: "AI interview" },
+  { to: "/connect", label: "Talk to a senior" },
+  { to: "/companies", label: "Companies" },
+  { to: "/blog", label: "Blog" },
 ];
 const SIDE_MORE = MORE.filter((m) => !NAV.some((n) => n.to === m.to));
 
@@ -89,7 +88,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <a href="#main" className="skip">Skip to content</a>
 
       <header className="ws-top">
-        <Link to="/today" className="ws-brand"><img src="/favicon.svg" alt="" />Harry The Blaze <small lang="sa">गुरुकुल</small></Link>
+        <Link to="/today" className="ws-brand"><img src="/favicon.svg" alt="" />Harry The Blaze</Link>
         <form className="ws-search" role="search" onSubmit={go}>
           <Search aria-hidden />
           <input ref={search} data-search type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search problems" aria-label="Search problems" />
@@ -107,9 +106,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
       <aside className="ws-side" aria-label="Sections">
         <nav className="ws-nav" aria-label="Main">
-          {NAV.map(({ to, label, dev, icon: Icon }) => (
+          {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} aria-current={pathname === to || pathname.startsWith(`${to}/`) ? "page" : undefined}>
-              <Icon aria-hidden />{label}{dev && <span className="dev" lang="sa" aria-hidden>{dev}</span>}
+              <Icon aria-hidden />{label}
             </NavLink>
           ))}
         </nav>
@@ -126,7 +125,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
       {sheet && (
         <div className="ws-sheet" role="menu" aria-label="More">
-          {MORE.map((m) => <Link key={m.to} to={m.to} role="menuitem">{m.label}{m.dev && <span className="dev" lang="sa" aria-hidden>{m.dev}</span>}</Link>)}
+          {MORE.map((m) => <Link key={m.to} to={m.to} role="menuitem">{m.label}</Link>)}
         </div>
       )}
       <nav className="ws-tabs" aria-label="Main">

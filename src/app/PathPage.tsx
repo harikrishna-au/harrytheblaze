@@ -6,7 +6,7 @@ import AppShell from "./AppShell";
 import { STAGES, useJourney, type StageId } from "./journey";
 
 /**
- * The Path: the six stages of a Gurukul education, drawn as a stepwell. Each step's left block widens,
+ * The Path: six stages from the first assessment to the drive. Each step's left block widens,
  * so the column reads as stairs going down. Status lines come only from data the app really has.
  */
 export default function PathPage() {
@@ -44,10 +44,9 @@ export default function PathPage() {
     <AppShell>
       <SEO title="Your path | Harry The Blaze" description="Six stages from your first assessment to placement day: daily practice, topic practice, timed rounds, interviews and your drive plan." />
       <div className="ws-page">
-        <p className="ws-kicker"><b lang="sa">मार्ग</b>Marg</p>
         <h1 className="ws-h1">Your path to <em>placement</em></h1>
         <p className="ws-sub">
-          Six stages, the way a Gurukul moved a student from the first day to graduation. You are on step {j.index + 1} of 6.
+          Six stages from your first assessment to the drive. You are on step {j.index + 1} of 6.
         </p>
 
         <ol className="ws-path" aria-label={`Your path, step ${j.index + 1} of 6`}>
@@ -60,7 +59,6 @@ export default function PathPage() {
                 <div className="body">
                   <div className="name">
                     <b>{s.name}</b>
-                    <i><span lang="sa">{s.dev}</span> {s.latin}</i>
                     {now && <span className="ws-now">You are here</span>}
                     {st === "done" && <span className="sr">Done</span>}
                   </div>

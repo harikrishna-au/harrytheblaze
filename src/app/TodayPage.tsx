@@ -68,7 +68,6 @@ export default function TodayPage() {
     <AppShell>
       <SEO title="Today | Harry The Blaze" description="Your daily practice problem, streak and placement plan." />
       <div className="ws-page">
-        <p className="ws-kicker"><b lang="sa">साधना</b>Sadhana</p>
         <h1 className="ws-h1">Today</h1>
         <p className="ws-sub">
           {dateLabel}.{" "}
@@ -154,8 +153,7 @@ export default function TodayPage() {
                 {STAGES.map((s) => <span key={s.id} data-state={journey.states[s.id] === "ahead" ? undefined : journey.states[s.id]} />)}
               </div>
               <p className="ws-pad" style={{ margin: 0, paddingTop: 4 }}>
-                Step {journey.index + 1} of 6: <b>{STAGES[journey.index].name}</b>{" "}
-                <span className="ws-faint" lang="sa">{STAGES[journey.index].dev}</span>
+                Step {journey.index + 1} of 6: <b>{STAGES[journey.index].name}</b>
               </p>
             </section>
             <section className="ws-panel" aria-labelledby="reg-h">

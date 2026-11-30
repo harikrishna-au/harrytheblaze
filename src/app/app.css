@@ -1,7 +1,7 @@
 /* Product screens in the Gurukul theme: shell, Path, Today, problem list.
    Rules live in docs/ui-guidelines.md; the published design system mirrors the component part of this file.
-   Everything is scoped under .ws so the marketing pages are untouched. Square corners, 1px borders,
-   one fire (agni) per screen. */
+   Everything is scoped under .ws so the marketing pages are untouched. Apple-style continuous corners,
+   hairline borders, one fire (agni) per screen. */
 
 /* @tokens-start — names match tokens.json in the design system */
 .ws {
@@ -10,7 +10,8 @@
   --agni: #f4581f; --on-agni: #16120c; --agni-text: #b13a0c;
   --neel: #2a3a8c; --neel-tint: #e4e7f5;
   --tulsi: #17694f; --haldi: #875a00; --sindoor: #b12a22;
-  --shadow-press: 3px 3px 0 #16120c;
+  --shadow-press: 0 1px 2px rgba(22, 18, 12, 0.14), 0 6px 16px -4px rgba(244, 88, 31, 0.45);
+  --shadow-widget: 0 1px 2px rgba(22, 18, 12, 0.04), 0 8px 24px -8px rgba(22, 18, 12, 0.12);
   color-scheme: light;
 }
 .ws[data-theme="dark"] {
@@ -19,7 +20,8 @@
   --agni: #ff6a33; --on-agni: #16120c; --agni-text: #ff8a5c;
   --neel: #9aa8ff; --neel-tint: #1c2240;
   --tulsi: #4cc3a3; --haldi: #e8b04a; --sindoor: #f0776e;
-  --shadow-press: 3px 3px 0 rgba(241, 236, 226, 0.85);
+  --shadow-press: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px -4px rgba(255, 106, 51, 0.4);
+  --shadow-widget: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 28px -10px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 /* @tokens-end */
@@ -34,7 +36,7 @@
   font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
-.ws *, .ws *::before, .ws *::after { box-sizing: border-box; border-radius: 0; }
+.ws *, .ws *::before, .ws *::after { box-sizing: border-box; }
 .ws a { color: inherit; text-decoration: none; }
 .ws button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .ws :focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
@@ -117,7 +119,7 @@
 .ws-btn:hover { background: var(--raised); }
 .ws-btn.primary { background: var(--agni); color: var(--on-agni); box-shadow: var(--shadow-press); }
 .ws-btn.primary:hover { background: var(--agni); filter: brightness(1.05); }
-.ws-btn.primary:active { box-shadow: none; transform: translate(3px, 3px); }
+.ws-btn.primary:active { transform: scale(0.97); }
 .ws-btn.ghost { border-color: transparent; background: none; padding: 0 10px; }
 .ws-btn.ghost:hover { background: var(--raised); }
 .ws-btn[aria-pressed="true"].done { background: var(--raised); }
@@ -315,3 +317,71 @@ a.ws-card:hover { border-color: var(--line-strong); }
   body.ws-active [data-support-panel] { bottom: calc(124px + env(safe-area-inset-bottom)) !important; right: 12px !important; max-width: calc(100vw - 24px); }
 }
 @media (prefers-reduced-motion: reduce) { .ws * { transition: none !important; animation: none !important; } }
+
+/* ── Curves ───────────────────────────────────────────────────────────────────
+   Apple-style corners: widgets 20px, controls 12px, chips and meters fully round, and nested corners
+   kept concentric (inner radius = outer radius minus the gap). Where the browser supports it, the
+   corners become true continuous squircles like iOS; elsewhere they fall back to a plain radius. */
+.ws { --r-widget: 20px; --r-ctl: 12px; --r-sm: 8px; --r-xs: 5px; --r-pill: 999px; }
+.ws-panel, .ws-card, .ws-patra, .ws-path, .ws-list, .ws-days, .ws-rate { border-radius: var(--r-widget); overflow: hidden; box-shadow: var(--shadow-widget); }
+.ws-panel, .ws-card, .ws-path, .ws-list, .ws-days, .ws-rate { border-color: color-mix(in oklab, var(--line) 70%, transparent); }
+a.ws-card { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }
+@media (hover: hover) { a.ws-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-widget), 0 14px 32px -16px rgba(22, 18, 12, 0.25); } }
+.ws-patra { border-color: var(--line); }
+.ws-patra > div { border-top-style: solid; border-bottom-style: solid; border-width: 1px; }
+
+.ws-btn { border-radius: var(--r-ctl); }
+.ws-btn:not(.primary) { border-color: var(--line); }
+.ws-btn:not(.primary):hover { border-color: var(--ink-3); }
+.ws-btn.primary { border-color: transparent; }
+.ws-btn.ghost { border-radius: var(--r-sm); }
+.ws-pill, .ws-now, .ws-chips li, .ws-chips a { border-radius: var(--r-pill); }
+.ws-pill { padding: 0 14px; }
+.ws-input, .ws-select, .ws-search input { border-radius: var(--r-ctl); }
+.ws-search kbd { border-radius: var(--r-xs); }
+.ws-ibtn, .ws-streak, .ws-signin { border-radius: var(--r-ctl); }
+.ws .skip { border-radius: var(--r-sm); }
+.ws-note { border-radius: var(--r-ctl); }
+.ws-tick { border-radius: 6px; }
+.ws-err { border-radius: var(--r-sm); }
+
+/* Segmented controls like iOS: a recessed track, the chosen segment a raised tile. */
+.ws-seg, .ws-rate .seg { border: 0; padding: 3px; gap: 2px; background: var(--raised); border-radius: var(--r-ctl); }
+.ws-seg button, .ws-rate .seg button { border: 0; border-radius: calc(var(--r-ctl) - 3px); min-height: 38px; background: transparent; }
+.ws-rate .seg button { width: 42px; height: 38px; }
+.ws-seg button[aria-pressed="true"], .ws-rate .seg button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(22, 18, 12, 0.12), 0 2px 8px -2px rgba(22, 18, 12, 0.12); }
+.ws[data-theme="dark"] .ws-seg button[aria-pressed="true"], .ws[data-theme="dark"] .ws-rate .seg button[aria-checked="true"] { background: #2a3048; }
+
+/* Meters and the path summary are capsules. */
+.ws-bar, .ws-bar > i, .ws-bar::after, .ws-mini-path span { border-radius: var(--r-pill); }
+.ws-bar { overflow: hidden; border: 0; height: 8px; }
+.ws-mini-path { gap: 4px; }
+
+/* Sidebar and tabs: rounded selection tiles instead of edge rules. */
+.ws-nav, .ws-more { padding: 0 8px; }
+.ws-nav a, .ws-more a { border-left: 0; border-radius: 10px; padding: 0 12px; margin: 1px 0; }
+.ws-nav a[aria-current="page"] { background: var(--raised); }
+.ws-nav a[aria-current="page"] svg { color: var(--agni); }
+.ws-more p { padding: 0 12px 6px; }
+.ws-tabs a[aria-current="page"] { box-shadow: none; }
+.ws-tabs a[aria-current="page"] svg { color: var(--agni); }
+.ws-sheet { border-radius: 20px 20px 0 0; border-top: 1px solid var(--line); box-shadow: 0 -12px 32px -12px rgba(22, 18, 12, 0.25); padding: 8px; }
+.ws-sheet a { border-radius: var(--r-ctl); }
+
+/* Register: rounded day tiles, like an activity grid. */
+.ws-reg-grid { border: 0; gap: 3px; }
+.ws-reg-cell { border-radius: 4px; box-shadow: none; background: var(--raised); }
+.ws-reg-cell[data-on="true"] { background: var(--ink); color: var(--surface); }
+.ws-reg-cell[data-future="true"] { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.ws-reg-cell[data-today="true"] { outline-offset: 1px; }
+.ws-reg-days { gap: 3px; }
+
+/* Path: round step numbers; the stepwell wells keep their stair shape inside the rounded card. */
+.ws-step > .well span { border-radius: 50%; }
+.ws-day[data-today="true"] { box-shadow: inset 3px 0 0 var(--agni); }
+
+@supports (corner-shape: squircle) {
+  .ws { --r-widget: 28px; --r-ctl: 16px; }
+  .ws-panel, .ws-card, .ws-patra, .ws-path, .ws-list, .ws-days, .ws-rate, .ws-btn, .ws-input, .ws-select, .ws-search input,
+  .ws-seg, .ws-rate .seg, .ws-note, .ws-nav a, .ws-more a, .ws-sheet { corner-shape: squircle; }
+}

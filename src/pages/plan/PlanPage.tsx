@@ -114,7 +114,7 @@ const PlanPage = () => {
       <div className="ws-page">
         {editing || !view ? (
           <>
-            <p className="ws-kicker"><b lang="sa">प्रवेश</b>Pravesh · your starting assessment</p>
+            <p className="ws-kicker">Your starting assessment</p>
             <h1 className="ws-h1">Twenty minutes a day, <em>until the drive</em></h1>
             <p className="ws-sub">
               Pick your company and drive date, then rate yourself honestly. We turn that into a readiness estimate and a day-by-day plan.
@@ -165,7 +165,7 @@ const PlanPage = () => {
           </>
         ) : (
           <>
-            <p className="ws-kicker"><b lang="sa">समावर्तन</b>Samavartan · {view.c.name}</p>
+            <p className="ws-kicker">My placement plan · {view.c.name}</p>
             <h1 className="ws-h1">
               {view.daysLeft > 0 ? <>{view.daysLeft} day{view.daysLeft === 1 ? "" : "s"} <em>to go</em></> : "The drive date has passed"}
             </h1>

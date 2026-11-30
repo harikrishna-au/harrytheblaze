@@ -86,7 +86,6 @@ export default function ProblemsPage() {
         description="Coding practice problems for the Infosys SP and DSE rounds, grouped by topic and linked to public problem pages. 50 free, the full set for Premium."
       />
       <div className="ws-page">
-        <p className="ws-kicker"><b lang="sa">अभ्यास</b>Abhyas</p>
         <h1 className="ws-h1">Problems</h1>
         <p className="ws-sub">
           Practice problems for the Infosys SP and DSE coding rounds, grouped by topic. Each one links to a public problem page.
