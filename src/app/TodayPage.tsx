@@ -1,0 +1,166 @@
+import { useMemo } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "@clerk/clerk-react";
+import { ArrowRight, Check, ExternalLink } from "lucide-react";
+import SEO from "@/components/SEO";
+import { usePremiumStatus } from "@/hooks/usePremiumStatus";
+import { useCodingProgress } from "@/hooks/useCodingProgress";
+import { COMPANIES, buildPlan, daysBetween, getCompany, type Ratings } from "@/lib/companies";
+import { CODING_TOPICS, FREE_IDS } from "@/pages/coding-questions/data";
+import AppShell from "./AppShell";
+import Register from "./Register";
+import { dailyProblem, sourceName, usePractice } from "./practice";
+
+interface SavedPlan { company: string; drive: string; start: string; ratings: Ratings; done: string[] }
+
+const loadPlan = (): SavedPlan | null => {
+  try {
+    const p = JSON.parse(localStorage.getItem("htb_plan_v1") || "null");
+    return p && getCompany(p.company) && p.drive && p.start ? (p as SavedPlan) : null;
+  } catch {
+    return null;
+  }
+};
+
+export default function TodayPage() {
+  const { isSignedIn } = useAuth();
+  const { isPremium } = usePremiumStatus();
+  const { done, toggle } = useCodingProgress();
+  const { dates, today, streak, longest, record, undo } = usePractice();
+
+  const canSee = (id: string) => isPremium || FREE_IDS.has(id);
+  const daily = useMemo(() => dailyProblem(today, canSee), [today, isPremium]); // eslint-disable-line react-hooks/exhaustive-deps
+  const plan = useMemo(loadPlan, []);
+
+  const planInfo = useMemo(() => {
+    if (!plan) return null;
+    const c = getCompany(plan.company)!;
+    const left = daysBetween(today, plan.drive);
+    const task = buildPlan(c, plan.ratings, plan.start, plan.drive).find((d) => d.date === today);
+    return { c, left, task, doneToday: plan.done.includes(today) };
+  }, [plan, today]);
+
+  const topics = useMemo(
+    () =>
+      CODING_TOPICS.map((t) => {
+        const open = t.problems.filter((p) => canSee(p.id));
+        return { t, open: open.length, doneCount: open.filter((p) => done.has(p.id)).length };
+      })
+        .filter((x) => x.open > x.doneCount)
+        .sort((a, b) => b.doneCount / b.open - a.doneCount / a.open || b.open - a.open)
+        .slice(0, 5),
+    [done, isPremium], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const totalDone = CODING_TOPICS.reduce((n, t) => n + t.problems.filter((p) => canSee(p.id) && done.has(p.id)).length, 0);
+
+  const mark = (id: string) => {
+    const was = done.has(id);
+    toggle(id);
+    if (was) undo(); else record();
+  };
+
+  const dateLabel = new Date(`${today}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  const isDone = daily ? done.has(daily.problem.id) : false;
+
+  return (
+    <AppShell>
+      <SEO title="Today | Harry The Blaze" description="Your daily practice problem, streak and placement plan." />
+      <div className="ws-page">
+        <h1 className="ws-h1">Today</h1>
+        <p className="ws-sub">
+          {dateLabel}.{" "}
+          {planInfo && planInfo.left > 0 ? (
+            <>{planInfo.c.name} drive in {planInfo.left} {planInfo.left === 1 ? "day" : "days"}. <Link to="/plan" className="ws-link">Open plan</Link></>
+          ) : (
+            <><Link to="/plan" className="ws-link">Set your drive date</Link> to get a daily plan.</>
+          )}
+        </p>
+
+        <div className="ws-today">
+          <div style={{ display: "grid", gap: 16 }}>
+            {daily && (
+              <section className="ws-daily" aria-labelledby="daily-h">
+                <p className="ws-faint">Today's problem</p>
+                <h2 id="daily-h">{daily.problem.title}</h2>
+                <div className="meta">
+                  <span className={`ws-diff ${daily.problem.difficulty}`}>{daily.problem.difficulty}</span>
+                  <span>{daily.topic.title}</span>
+                  {daily.problem.link && <span>on {sourceName(daily.problem.link)}</span>}
+                </div>
+                <div className="acts">
+                  {daily.problem.link && (
+                    <a className="ws-btn primary" href={daily.problem.link} target="_blank" rel="noopener noreferrer">
+                      Solve <ExternalLink aria-hidden />
+                    </a>
+                  )}
+                  <button type="button" className="ws-btn done" aria-pressed={isDone} onClick={() => mark(daily.problem.id)}>
+                    <Check aria-hidden /> {isDone ? "Done today" : "Mark done"}
+                  </button>
+                </div>
+                <p className="ws-faint" style={{ marginTop: 14 }}>
+                  Opens in a new tab. Come back and mark it done to fill today's box in the register.
+                </p>
+              </section>
+            )}
+
+            {planInfo?.task && planInfo.left > 0 && (
+              <section className="ws-panel" aria-labelledby="plan-h">
+                <div className="ws-panel-h">
+                  <h2 id="plan-h" className="ws-h2">Today in your plan</h2>
+                  <Link to="/plan" className="ws-link">{planInfo.doneToday ? "Done" : "Open"}</Link>
+                </div>
+                <p className="ws-pad" style={{ margin: 0 }}>{planInfo.task.title}</p>
+              </section>
+            )}
+
+            <section className="ws-panel" aria-labelledby="cont-h">
+              <div className="ws-panel-h">
+                <h2 id="cont-h" className="ws-h2">Keep going</h2>
+                <Link to="/coding-questions" className="ws-link">All problems</Link>
+              </div>
+              {topics.length ? (
+                <ul className="ws-topics">
+                  {topics.map(({ t, open, doneCount }) => (
+                    <li key={t.id}>
+                      <Link to={`/coding-questions?topic=${t.id}`}>
+                        <span>{t.title}</span>
+                        <span className="ws-bar" role="img" aria-label={`${doneCount} of ${open} done`}><i style={{ width: `${(doneCount / open) * 100}%` }} /></span>
+                        <span className="n">{doneCount}/{open}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="ws-empty">You have finished every open problem. Unlock the full set for more.</p>
+              )}
+            </section>
+
+            <section className="ws-panel" aria-labelledby="co-h">
+              <div className="ws-panel-h"><h2 id="co-h" className="ws-h2">Prepare by company</h2><Link to="/companies" className="ws-link">See all</Link></div>
+              <div className="ws-companies">
+                {COMPANIES.map((c) => <Link key={c.id} to={`/companies/${c.id}`}>{c.name}</Link>)}
+                <Link to="/companies" style={{ fontWeight: 600 }}>All companies</Link>
+              </div>
+            </section>
+          </div>
+
+          <aside style={{ display: "grid", gap: 16 }} aria-label="Your progress">
+            <section className="ws-panel" aria-labelledby="reg-h">
+              <div className="ws-panel-h"><h2 id="reg-h" className="ws-h2">Register</h2><span className="ws-faint">Last 12 weeks</span></div>
+              <div className="ws-stats">
+                <div><b>{streak}</b><span>day streak</span></div>
+                <div><b>{longest}</b><span>longest</span></div>
+                <div><b>{totalDone}</b><span>solved</span></div>
+              </div>
+              <Register dates={dates} today={today} />
+              <p className="ws-faint ws-pad" style={{ paddingTop: 0 }}>
+                A tick for every day you solve a problem or finish a plan day.
+                {!isSignedIn && <> <Link to="/login" className="ws-link">Sign in</Link> to keep ticked problems across devices.</>}
+              </p>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </AppShell>
+  );
+}

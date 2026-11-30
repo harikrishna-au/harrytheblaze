@@ -35,6 +35,8 @@ import BlogAdmin from "./pages/BlogAdmin";
 import CompaniesIndex from "./pages/companies/CompaniesIndex";
 import CompanyPage from "./pages/companies/CompanyPage";
 import PlanPage from "./pages/plan/PlanPage";
+import TodayPage from "./app/TodayPage";
+import ProblemsPage from "./app/ProblemsPage";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ConsentBanner from "@/components/ConsentBanner";
 import HackWithInfyLanding from "./pages/hackwithinfy/HackWithInfyLanding";
@@ -234,7 +236,8 @@ const App = () => {
               <Route path="/infosys-sp-dse" element={<InfosysSPDSEPage />} />
 
               {/* Coding Questions — Premium */}
-              <Route path="/coding-questions" element={<CodingQuestionsPage />} />
+              <Route path="/coding-questions" element={<ProblemsPage />} />
+              <Route path="/today" element={<TodayPage />} />
 
               {/* Admin */}
               <Route path="/admin" element={<BlogAdmin />} />

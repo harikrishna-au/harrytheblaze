@@ -99,7 +99,7 @@ export default function CustomerSupport() {
       {/* Floating button */}
       <motion.button
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-6 right-6 z-[200] w-13 h-13 flex items-center justify-center rounded-full bg-stone-900 text-white shadow-lg hover:bg-stone-700 active:scale-95 transition-colors"
+        data-support-fab className="fixed bottom-6 right-6 z-[200] w-13 h-13 flex items-center justify-center rounded-full bg-stone-900 text-white shadow-lg hover:bg-stone-700 active:scale-95 transition-colors"
         style={{ width: 52, height: 52 }}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
@@ -126,7 +126,7 @@ export default function CustomerSupport() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="fixed bottom-24 right-6 z-[199] w-[320px] rounded-3xl bg-white border border-stone-100 shadow-2xl overflow-hidden"
+            data-support-panel className="fixed bottom-24 right-6 z-[199] w-[320px] rounded-3xl bg-white border border-stone-100 shadow-2xl overflow-hidden"
             style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.12)" }}
           >
             {/* Header */}

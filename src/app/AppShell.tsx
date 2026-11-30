@@ -1,0 +1,129 @@
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
+import { Building2, CalendarCheck, Code2, Flame, Home, Menu, Moon, Search, Sun, X } from "lucide-react";
+import LegalNote from "@/components/LegalNote";
+import { usePractice } from "./practice";
+import "./app.css";
+
+const THEME_KEY = "htb_theme";
+type Theme = "light" | "dark";
+
+const initialTheme = (): Theme => {
+  try {
+    const s = localStorage.getItem(THEME_KEY);
+    if (s === "light" || s === "dark") return s;
+  } catch { /* fall through */ }
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+};
+
+const NAV = [
+  { to: "/today", label: "Today", icon: Home },
+  { to: "/coding-questions", label: "Problems", icon: Code2 },
+  { to: "/companies", label: "Companies", icon: Building2 },
+  { to: "/plan", label: "Plan", icon: CalendarCheck },
+];
+const MORE = [
+  { to: "/infosys-se/mock", label: "Mock tests" },
+  { to: "/dashboard", label: "Games and rounds" },
+  { to: "/ai-interview", label: "AI interview" },
+  { to: "/connect", label: "Talk to a senior" },
+  { to: "/blog", label: "Blog" },
+];
+
+/** The frame for every product screen: top bar, sidebar on desktop, tab bar on mobile. */
+export default function AppShell({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [sheet, setSheet] = useState(false);
+  const [q, setQ] = useState("");
+  const { streak } = usePractice();
+  const nav = useNavigate();
+  const { pathname } = useLocation();
+  const search = useRef<HTMLInputElement>(null);
+
+  useEffect(() => { setSheet(false); }, [pathname]);
+
+  // Lets the support bubble (outside the shell) sit above the mobile tab bar.
+  useEffect(() => {
+    document.body.classList.add("ws-active");
+    return () => document.body.classList.remove("ws-active");
+  }, []);
+
+  // "/" jumps to search, like on the sites students already use.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      const el = document.querySelector<HTMLInputElement>("[data-page-search]") ?? search.current;
+      if (el) { e.preventDefault(); el.focus(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const flip = () => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch { /* this visit only */ }
+  };
+
+  const go = (e: FormEvent) => {
+    e.preventDefault();
+    const v = q.trim();
+    nav(v ? `/coding-questions?q=${encodeURIComponent(v)}` : "/coding-questions");
+  };
+
+  return (
+    <div className="ws" data-theme={theme}>
+      <a href="#main" className="skip">Skip to content</a>
+
+      <header className="ws-top">
+        <Link to="/today" className="ws-brand"><img src="/favicon.svg" alt="" />Harry The Blaze</Link>
+        <form className="ws-search" role="search" onSubmit={go}>
+          <Search aria-hidden />
+          <input ref={search} data-search type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search problems" aria-label="Search problems" />
+        </form>
+        <div className="ws-end">
+          <Link to="/today" className="ws-streak" aria-label={`${streak} day streak`}><Flame aria-hidden />{streak}</Link>
+          <button type="button" className="ws-ibtn" onClick={flip} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
+            {theme === "dark" ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
+          </button>
+          <SignedIn><span style={{ padding: "0 6px", display: "inline-flex" }}><UserButton afterSignOutUrl="/" /></span></SignedIn>
+          <SignedOut><Link to="/login" className="ws-signin">Sign in</Link></SignedOut>
+        </div>
+      </header>
+
+      <aside className="ws-side" aria-label="Sections">
+        <nav className="ws-nav" aria-label="Main">
+          {NAV.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} aria-current={pathname === to ? "page" : undefined}><Icon aria-hidden />{label}</NavLink>
+          ))}
+        </nav>
+        <nav className="ws-more" aria-label="More">
+          <p>More</p>
+          {MORE.map((m) => <Link key={m.to} to={m.to}>{m.label}</Link>)}
+        </nav>
+      </aside>
+
+      <main id="main" className="ws-main">
+        {children}
+        <LegalNote className="ws-legal" />
+      </main>
+
+      {sheet && (
+        <div className="ws-sheet" role="menu" aria-label="More">
+          {MORE.map((m) => <Link key={m.to} to={m.to} role="menuitem">{m.label}</Link>)}
+        </div>
+      )}
+      <nav className="ws-tabs" aria-label="Main">
+        {NAV.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} aria-current={pathname === to ? "page" : undefined}><Icon aria-hidden />{label}</NavLink>
+        ))}
+        <button type="button" onClick={() => setSheet((s) => !s)} aria-expanded={sheet} aria-label="More">
+          {sheet ? <X aria-hidden /> : <Menu aria-hidden />}More
+        </button>
+      </nav>
+    </div>
+  );
+}

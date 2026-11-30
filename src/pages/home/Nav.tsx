@@ -4,7 +4,7 @@ import { Btn } from "./ui";
 
 const LINKS: Array<[string, string]> = [
   ["/companies", "Companies"],
-  ["/plan", "My plan"],
+  ["/today", "Practice"],
   ["#rounds", "Games"],
   ["#connect", "Connect 1:1"],
   ["#pricing", "Pricing"],
