@@ -10,6 +10,7 @@ import { CODING_TOPICS, FREE_IDS } from "@/pages/coding-questions/data";
 import AppShell from "./AppShell";
 import Register from "./Register";
 import { dailyProblem, sourceName, usePractice } from "./practice";
+import { STAGES, useJourney } from "./journey";
 
 interface SavedPlan { company: string; drive: string; start: string; ratings: Ratings; done: string[] }
 
@@ -31,6 +32,7 @@ export default function TodayPage() {
   const canSee = (id: string) => isPremium || FREE_IDS.has(id);
   const daily = useMemo(() => dailyProblem(today, canSee), [today, isPremium]); // eslint-disable-line react-hooks/exhaustive-deps
   const plan = useMemo(loadPlan, []);
+  const journey = useJourney();
 
   const planInfo = useMemo(() => {
     if (!plan) return null;
@@ -66,6 +68,7 @@ export default function TodayPage() {
     <AppShell>
       <SEO title="Today | Harry The Blaze" description="Your daily practice problem, streak and placement plan." />
       <div className="ws-page">
+        <p className="ws-kicker"><b lang="sa">साधना</b>Sadhana</p>
         <h1 className="ws-h1">Today</h1>
         <p className="ws-sub">
           {dateLabel}.{" "}
@@ -79,8 +82,8 @@ export default function TodayPage() {
         <div className="ws-today">
           <div style={{ display: "grid", gap: 16 }}>
             {daily && (
-              <section className="ws-daily" aria-labelledby="daily-h">
-                <p className="ws-faint">Today's problem</p>
+              <section className="ws-patra" aria-labelledby="daily-h"><div>
+                <p className="ws-faint" style={{ margin: 0 }}>Today's problem</p>
                 <h2 id="daily-h">{daily.problem.title}</h2>
                 <div className="meta">
                   <span className={`ws-diff ${daily.problem.difficulty}`}>{daily.problem.difficulty}</span>
@@ -100,7 +103,7 @@ export default function TodayPage() {
                 <p className="ws-faint" style={{ marginTop: 14 }}>
                   Opens in a new tab. Come back and mark it done to fill today's box in the register.
                 </p>
-              </section>
+              </div></section>
             )}
 
             {planInfo?.task && planInfo.left > 0 && (
@@ -145,6 +148,16 @@ export default function TodayPage() {
           </div>
 
           <aside style={{ display: "grid", gap: 16 }} aria-label="Your progress">
+            <section className="ws-panel" aria-labelledby="path-h">
+              <div className="ws-panel-h"><h2 id="path-h" className="ws-h2">Your path</h2><Link to="/path" className="ws-link">Open</Link></div>
+              <div className="ws-mini-path" aria-hidden>
+                {STAGES.map((s) => <span key={s.id} data-state={journey.states[s.id] === "ahead" ? undefined : journey.states[s.id]} />)}
+              </div>
+              <p className="ws-pad" style={{ margin: 0, paddingTop: 4 }}>
+                Step {journey.index + 1} of 6: <b>{STAGES[journey.index].name}</b>{" "}
+                <span className="ws-faint" lang="sa">{STAGES[journey.index].dev}</span>
+              </p>
+            </section>
             <section className="ws-panel" aria-labelledby="reg-h">
               <div className="ws-panel-h"><h2 id="reg-h" className="ws-h2">Register</h2><span className="ws-faint">Last 12 weeks</span></div>
               <div className="ws-stats">

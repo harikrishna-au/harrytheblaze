@@ -37,6 +37,7 @@ import CompanyPage from "./pages/companies/CompanyPage";
 import PlanPage from "./pages/plan/PlanPage";
 import TodayPage from "./app/TodayPage";
 import ProblemsPage from "./app/ProblemsPage";
+import PathPage from "./app/PathPage";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ConsentBanner from "@/components/ConsentBanner";
 import HackWithInfyLanding from "./pages/hackwithinfy/HackWithInfyLanding";
@@ -238,6 +239,7 @@ const App = () => {
               {/* Coding Questions — Premium */}
               <Route path="/coding-questions" element={<ProblemsPage />} />
               <Route path="/today" element={<TodayPage />} />
+              <Route path="/path" element={<PathPage />} />
 
               {/* Admin */}
               <Route path="/admin" element={<BlogAdmin />} />

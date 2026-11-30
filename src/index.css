@@ -21,21 +21,21 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Japandi Sanctuary Palette - Warm, Minimal, Earthy */
+    /* Gurukul palette: Prabhat (dawn, light) here, Ratri (night, dark) in .dark. Values mirror src/tokens.css. */
 
     /* Base: Warm Paper / Rice Paper */
-    --background: 40 33% 99%;
+    --background: 40 43% 93%;
     /* #fcfcf9 - Warm Off-White */
-    --foreground: 50 17% 7%;
+    --foreground: 36 29% 7%;
     /* #423e3b - Soft Charcoal/Iron */
 
     /* Cards: Matte, Handcrafted Feel */
-    --card: 0 0% 100%;
+    --card: 42 100% 98%;
     /* #f2efe9 - Stone/Beige */
-    --card-foreground: 50 17% 7%;
+    --card-foreground: 36 29% 7%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 50 17% 7%;
+    --popover: 42 100% 98%;
+    --popover-foreground: 36 29% 7%;
 
     /* Primary: Deep Moss / Zen Garden Green */
     --primary: 16 91% 54%;
@@ -43,32 +43,32 @@ All colors MUST be HSL.
     --flame: 16 91% 54%;
     /* Bright flame (#F25C1F): large poster blocks only, always with ink text */
     /* #557d6b - Muted Sage/Moss */
-    --primary-foreground: 50 17% 7%;
+    --primary-foreground: 36 29% 7%;
 
     /* Secondary: Terracotta / Warm Wood */
-    --secondary: 24 35% 58%;
+    --secondary: 230 54% 36%;
     /* #bd8c6d - Warm Wood/Clay */
     --secondary-foreground: 0 0% 100%;
 
     /* Muted: River Stone Gray */
-    --muted: 41 40% 92%;
-    --muted-foreground: 37 8% 39%;
+    --muted: 41 41% 88%;
+    --muted-foreground: 36 13% 37%;
 
     /* Accent: Soft Cream / Bamboo */
-    --accent: 41 40% 93%;
-    --accent-foreground: 50 17% 7%;
+    --accent: 41 41% 88%;
+    --accent-foreground: 36 29% 7%;
 
-    --destructive: 0 55% 60%;
+    --destructive: 3 68% 41%;
     --destructive-foreground: 0 0% 98%;
 
     /* Border: Subtle, like pencil lines */
-    --border: 40 19% 88%;
-    --input: 40 19% 85%;
-    --ring: 50 17% 7%;
+    --border: 40 33% 80%;
+    --input: 40 33% 80%;
+    --ring: 36 29% 7%;
     /* Moss Focus Ring */
 
     /* Radius: Gentle, crafted curves (not fully round, not sharp) */
-    --radius: 0.875rem;
+    --radius: 0rem;
 
     /* Transition: Slow design, gentle easing */
     --transition-smooth: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
@@ -76,38 +76,38 @@ All colors MUST be HSL.
 
   /* Dark Mode: "Evening Tea Room" - Dim, warm, cozy (NOT pitch black) */
   .dark {
-    --background: 30 6% 14%;
+    --background: 228 33% 6%;
     /* #262422 - Dark Wood/Charcoal */
-    --foreground: 40 10% 90%;
+    --foreground: 40 35% 92%;
     /* #ebe9e4 - Washi Paper White */
 
-    --card: 30 6% 18%;
+    --card: 227 29% 9%;
     /* #2e2b29 - slightly lighter wood */
-    --card-foreground: 40 10% 90%;
+    --card-foreground: 40 35% 92%;
 
-    --popover: 30 6% 14%;
-    --popover-foreground: 40 10% 90%;
+    --popover: 227 29% 9%;
+    --popover-foreground: 40 35% 92%;
 
-    --primary: 156 15% 50%;
+    --primary: 16 100% 60%;
     /* #6d8e80 - Lighter Moss */
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 36 29% 7%;
 
-    --secondary: 24 30% 65%;
+    --secondary: 231 100% 80%;
     /* #c49a7f - Light Clay */
-    --secondary-foreground: 30 6% 14%;
+    --secondary-foreground: 228 33% 6%;
 
-    --muted: 30 6% 25%;
-    --muted-foreground: 40 5% 60%;
+    --muted: 227 26% 13%;
+    --muted-foreground: 43 9% 52%;
 
-    --accent: 30 6% 22%;
-    --accent-foreground: 40 10% 90%;
+    --accent: 227 26% 13%;
+    --accent-foreground: 40 35% 92%;
 
     --destructive: 0 50% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 6% 25%;
-    --input: 30 6% 25%;
-    --ring: 156 15% 50%;
+    --border: 227 23% 20%;
+    --input: 227 23% 20%;
+    --ring: 40 35% 92%;
   }
 }
 
@@ -272,9 +272,10 @@ All colors MUST be HSL.
 }
 .prose-content > * + * { margin-top: 1.25rem; }
 .prose-content h2 {
-  font-family: "Inter", sans-serif;
-  font-weight: 500;
-  letter-spacing: -0.04em;
+  font-family: var(--font-display);
+  font-stretch: 106%;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   font-size: clamp(1.6rem, 3.2vw, 2rem);
   line-height: 1.1;
   margin-top: 3rem;
@@ -291,9 +292,9 @@ All colors MUST be HSL.
 .prose-content li + li { margin-top: 0.6rem; }
 .prose-content li::marker { color: var(--color-muted); }
 .prose-content strong { font-weight: 700; }
-.prose-content a { color: #c2410c; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.prose-content a { color: var(--color-neel); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
 .prose-content a:hover { text-decoration-thickness: 2px; }
-.prose-content code { padding: 1px 6px; background: var(--color-paper-2); font-size: 0.9em; font-family: ui-monospace, monospace; }
+.prose-content code { padding: 1px 6px; background: var(--color-neel-tint); color: var(--color-neel); font-size: 0.9em; font-family: ui-monospace, monospace; }
 .prose-content blockquote { padding: 0.75rem 1rem; border-left: 4px solid var(--color-accent); background: var(--color-paper-3); }
 .prose-content h2 { scroll-margin-top: 6rem; }
 html { scroll-behavior: smooth; }

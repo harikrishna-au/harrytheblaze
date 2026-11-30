@@ -8,11 +8,13 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1360px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: #fdfcfa; --color-paper-2: #f3eee3; --color-paper-3: #ffffff;
-  --color-ink: #15140f; --color-ink-2: #2b2923; --color-muted: #6b655b;
-  --color-rule: #e6e2da;
-  --color-accent: #f4581f; --color-accent-ink: #15140f; --color-focus: #15140f;
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif; --font-body: "Inter", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
-  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --shadow-card: 0 1px 0 rgba(21, 20, 15, 0.2), 0 4px 10px rgba(21, 20, 15, 0.1); --shadow-sheet: 6px 6px 0 var(--color-ink); --shadow-offset: 4px 4px 0 var(--color-ink); --display-weight: 400;
-  --tracking-display: -0.05em;
+  --color-paper: #f5f0e6; --color-paper-2: #ede5d4; --color-paper-3: #fffcf5;
+  --color-ink: #16120c; --color-ink-2: #2c261d; --color-muted: #6b6152;
+  --color-rule: #ddd2bc;
+  --color-accent: #f4581f; --color-accent-ink: #16120c; --color-focus: #16120c;
+  /* Gurukul: indigo (neel) for knowledge and code, fire text (agni-text), the night ground (ratri). */
+  --color-neel: #2a3a8c; --color-neel-tint: #e4e7f5; --color-agni-text: #b13a0c; --color-ratri: #0a0c14; --color-ratri-2: #11141f;
+  --font-display: "Anek Latin", "Inter", ui-sans-serif, system-ui, sans-serif; --font-body: "Inter", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --shadow-card: 0 1px 0 rgba(21, 20, 15, 0.2), 0 4px 10px rgba(21, 20, 15, 0.1); --shadow-sheet: 6px 6px 0 var(--color-ink); --shadow-offset: 4px 4px 0 var(--color-ink); --display-weight: 600;
+  --tracking-display: -0.02em;
 }

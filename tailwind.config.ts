@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
-        serif: ["Instrument Serif", "Iowan Old Style", "Georgia", "serif"],
-        mono: ["DM Mono", "ui-monospace", "SF Mono", "Menlo", "monospace"],
+        display: ["Anek Latin", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["Tiro Devanagari Sanskrit", "Iowan Old Style", "Georgia", "serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "SF Mono", "Menlo", "monospace"],
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       colors: {
