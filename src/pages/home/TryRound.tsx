@@ -173,7 +173,7 @@ export default function TryRound({ startTo }: { startTo: string }) {
       <div className="head">
         <span className="tag">Try it here</span>
         <Lines id="try-title" lines={["Don't read about it.", <em key="e">Play it.</em>]} />
-        <p className="lead" data-up>Short versions of three real rounds, right on this page. No account, nothing to install.</p>
+        <p className="lead" data-up>Short practice versions of three common round types, right on this page. No account, nothing to install.</p>
       </div>
       <div className="try" data-up>
         <div className="bez">

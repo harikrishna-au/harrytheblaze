@@ -227,7 +227,7 @@ export const CompanySelection = ({ onSelectCompany, isPremium, onSubscribe }: Co
               Infosys SP and DSE coding questions
             </h2>
             <p className="mt-3 max-w-[56ch] text-base leading-relaxed">
-              Collected from a survey of people who got the roles, section by section, with references for each.
+              Practice problems for the Infosys coding rounds, grouped by topic, each linked to a public problem page.
               {isPremium ? "" : " Open 50 now, the rest with Premium."}
             </p>
           </div>

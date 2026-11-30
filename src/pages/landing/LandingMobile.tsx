@@ -104,7 +104,7 @@ export const LandingMobile = ({
 
       <section id="auth-section" className="px-5 pt-4 pb-16 scroll-mt-4">
         <h1 className="font-display font-normal uppercase text-[2.75rem] text-[var(--color-ink)] leading-[0.95]">
-          {view === "sign-in" ? "Welcome back" : <>Practice the <em>real rounds.</em></>}
+          {view === "sign-in" ? "Welcome back" : <>Practice the <em>placement rounds.</em></>}
         </h1>
         <p className="font-['Inter'] text-[14px] text-[var(--color-ink)] mt-1.5 mb-5 leading-snug">
           {view === "sign-in"

@@ -72,15 +72,15 @@ export const ROUTES = [
   {
     path: "/coding-questions",
     title: "Infosys SP and DSE Coding Questions | Harry The Blaze",
-    description: "Hundreds of coding questions collected from people who got the Infosys SP and DSE roles, section by section. Open 50 free and track your progress.",
+    description: "Hundreds of coding practice problems for the Infosys SP and DSE rounds, grouped by topic and linked to public problem pages. Open 50 free and track your progress.",
     h1: "Infosys SP and DSE coding questions",
-    blurb: "Coding questions reported by candidates who got the Infosys Specialist Programmer and Digital Specialist Engineer roles, grouped by topic with a progress checklist.",
+    blurb: "Coding practice problems for the Infosys Specialist Programmer and Digital Specialist Engineer rounds, grouped by topic and linked to public problem pages, with a progress checklist.",
     priority: "0.9", freq: "weekly",
   },
   {
     path: "/infosys-sp-dse",
     title: "Infosys SP and DSE: Hiring Rounds, Scoring and Coding Questions",
-    description: "How Infosys SP and DSE hiring works: the rounds, how the coding test is scored, a free 5-minute taster, and 327 coding questions collected from people who got the roles.",
+    description: "How Infosys SP and DSE hiring works: the rounds, how the coding test is scored, a free 5-minute taster, and 327 coding practice problems linked to public problem pages.",
     h1: "Infosys SP and DSE: the hiring rounds, how the coding test is scored and 327 coding questions",
     blurb: "The online and advanced coding rounds and the interview, how candidates say the first round is scored, a free taster you can sit without an account, and the question set.",
     priority: "0.9", freq: "weekly",

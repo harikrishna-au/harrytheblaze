@@ -1,7 +1,7 @@
 import { Briefcase, FileText, MessageCircle, Target } from "lucide-react";
 
 const BENEFITS = [
-  { icon: Briefcase, title: "Real interview insight", body: "Hear what was actually asked and how the rounds ran." },
+  { icon: Briefcase, title: "Interview insight", body: "Hear how the rounds ran and what to prepare first." },
   { icon: Target, title: "Know what to focus on", body: "Skip the noise. Learn what mattered in their prep." },
   { icon: FileText, title: "Resume & profile feedback", body: "A quick honest review from someone who got through." },
   { icon: MessageCircle, title: "Ask anything, 20 minutes", body: "One live call, one meeting link sent to both of you." },

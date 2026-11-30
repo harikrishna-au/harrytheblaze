@@ -41,7 +41,7 @@ const ROUNDS = [
 ];
 
 const SECTIONS = [
-  { title: "Infosys coding questions", path: "/coding-questions", tag: `${FREE_COUNT} free · ${TOTAL_PROBLEMS} in the full set`, desc: `Collected from people who got the SP and DSE roles, across ${CODING_TOPICS.length} topics, with a progress checklist.`, free: true },
+  { title: "Infosys coding questions", path: "/coding-questions", tag: `${FREE_COUNT} free · ${TOTAL_PROBLEMS} in the full set`, desc: `Practice problems for the SP and DSE coding rounds, across ${CODING_TOPICS.length} topics, with a progress checklist.`, free: true },
   { title: "Role-wise syllabus", path: "/hackwithinfy/syllabus", tag: "DSE · SP L1 · SP L2/L3", desc: "Key topics for DSE and SP, for CS/IT and other streams. Know what to study." },
   { title: "Previous year questions", path: "/hackwithinfy/previous-years", tag: "2019 to 2025 · Solutions", desc: "Past HackWithInfy problems compiled from public discussions and candidate reports, with solution links and a topic breakdown." },
   { title: "Strategy and tips", path: "/hackwithinfy/tips", tag: "Round 1 · Round 2 · Interview", desc: "Time management, scoring, how to choose a role, and the common mistakes." },

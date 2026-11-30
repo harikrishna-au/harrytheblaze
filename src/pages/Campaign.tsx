@@ -34,7 +34,7 @@ const CONTENT = {
     placed: {
         eyebrow: 'For recently placed seniors',
         title: 'Your interview is someone’s next prep.',
-        body: 'You just went through the rounds that juniors are scared of. Give one student 20 minutes of what was actually asked, how it ran, and what you would do differently.',
+        body: 'You just went through the rounds that juniors are scared of. Give one student 20 minutes on how the rounds ran, how you prepared, and what you would do differently. Share your experience, not confidential test content.',
         cta: { label: 'Share your experience', to: '/placed-guru' },
         second: { label: 'See how Connect looks', to: '/connect' },
         stepsTitle: 'What you actually do',
@@ -44,7 +44,7 @@ const CONTENT = {
             { icon: CalendarClock, title: 'Pick your own slots', body: 'You choose the days and hours you are free. Nothing gets booked outside them.' },
             { icon: IndianRupee, title: 'Set your own price', body: 'You decide what a 20-minute session costs. Our team schedules the call and sends one link to both of you.' },
         ],
-        asked: ['What the rounds were', 'What was asked in each', 'How you prepared', 'Resume and profile feedback'],
+        asked: ['What the rounds were', 'What each round covered', 'How you prepared', 'Resume and profile feedback'],
         faqs: [
             ['How much time does this take?', 'Setting up takes a few minutes. After that, a call is 20 minutes, only in slots you opened.'],
             ['What does the call look like?', 'A 20-minute 1-on-1 call. Our team confirms the slot and sends one meeting link to both of you.'],
@@ -66,7 +66,7 @@ const CONTENT = {
             { icon: Mic, title: 'Communication rounds', body: 'Speaking, listening, reading and writing tasks, with feedback on your answers.' },
             { icon: PhoneCall, title: 'Connect 1:1', body: 'Pick a senior, pay, and our team confirms the slot and emails one meeting link to both of you.' },
         ],
-        asked: ['What was actually asked', 'How the rounds ran', 'Resume feedback', 'What to prep first'],
+        asked: ['What the rounds covered', 'How the rounds ran', 'Resume feedback', 'What to prep first'],
         faqs: [
             ['Is the call instant?', 'No. Calls are scheduled by our team, so your request shows as pending until the meeting link arrives.'],
             ['How long is a call?', '20 minutes, one student with one senior.'],

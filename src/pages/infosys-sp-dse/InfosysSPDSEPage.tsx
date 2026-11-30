@@ -109,7 +109,7 @@ export default function InfosysSPDSEPage() {
     <div ref={page} className={`min-h-screen bg-[var(--color-paper)] font-sans text-[var(--color-ink)] ${owned ? "" : "pb-24 sm:pb-0"}`}>
       <SEO
         title="Infosys SP and DSE: Hiring Rounds, Scoring and Coding Questions"
-        description="How Infosys SP and DSE hiring works: the rounds, how the coding test is scored, a free 5-minute taster, and 327 coding questions collected from people who got the roles."
+        description="How Infosys SP and DSE hiring works: the rounds, how the coding test is scored, a free 5-minute taster, and 327 coding practice problems linked to public problem pages."
         canonical={PAGE_URL}
         jsonLd={faqLd}
       />
@@ -160,8 +160,8 @@ export default function InfosysSPDSEPage() {
               Infosys SP and DSE. <em>See how you get hired.</em>
             </h1>
             <p data-intro className="mt-6 max-w-[44ch] text-[clamp(1.125rem,0.35vw+1rem,1.375rem)] leading-snug">
-              The rounds, how the coding test is scored, and a 5-minute taster you can sit right now. Then {facts.total} coding questions
-              collected from people who got the roles.
+              The rounds, how the coding test is scored, and a 5-minute taster you can sit right now. Then {facts.total} coding practice problems,
+              grouped by topic.
             </p>
             <div data-intro className="mt-9 flex flex-col gap-5 sm:flex-row">
               <a href="#taster" className={BTN_FLAME}>
@@ -286,7 +286,7 @@ export default function InfosysSPDSEPage() {
             id="questions"
             num="04"
             title={`${facts.total} questions, ${facts.topics.length} topics`}
-            lead={`Collected from a survey of people who got the SP and DSE roles, section by section. ${facts.leetcode} link to LeetCode and ${facts.gfg} to GeeksforGeeks, so you practise on the real judge.`}
+            lead={`Practice problems for the SP and DSE coding rounds, grouped by topic. ${facts.leetcode} link to LeetCode and ${facts.gfg} to GeeksforGeeks, so you practise on a public judge.`}
           />
 
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-12">

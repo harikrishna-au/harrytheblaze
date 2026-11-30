@@ -29,7 +29,7 @@ const STEPS = [
     },
 ];
 
-const TOPICS = ['What was actually asked', 'How the rounds ran', 'Resume feedback', 'What to prep first'];
+const TOPICS = ['What the rounds covered', 'How the rounds ran', 'Resume feedback', 'What to prep first'];
 
 const sortExperts = (list: Expert[], sort: SortKey) => {
     const copy = [...list];
@@ -161,8 +161,8 @@ const ConnectPage = () => {
                             <em>just got placed.</em>
                         </h1>
                         <p data-intro className="font-['Inter'] text-base sm:text-lg text-[var(--color-ink)] leading-relaxed mt-5 max-w-xl">
-                            Practice gets you ready for the round. A senior who sat in that exact interview tells you what it
-                            was really like, and what you would do differently.
+                            Practice gets you ready for the round. A senior who went through a similar interview tells you what it
+                            was like, and what they would do differently.
                         </p>
 
                         <ul className="flex flex-wrap gap-2 mt-6" aria-label="What students ask about">

@@ -6,7 +6,7 @@ const VOX = waveHeights(64);
 const STEPS = [
   { k: "01 Pick", t: "Start from the test you have.", b: "Infosys SP and DSE, Infosys SE, Accenture or Cognizant. Start there and leave the rest for later." },
   { k: "02 Games", t: `${GAMES.length} games, played like test day.`, b: "Three in the Accenture set and nine in the Cognizant set. Timed, scored, and with your best score kept." },
-  { k: "03 Code", t: `${TOTAL_PROBLEMS} questions, topic by topic.`, b: `Reported by people who got the SP and DSE roles. Each bar is one of ${CQ.topics} topics. Open ${FREE_COUNT} free.` },
+  { k: "03 Code", t: `${TOTAL_PROBLEMS} questions, topic by topic.`, b: `Practice problems for the SP and DSE coding rounds. Each bar is one of ${CQ.topics} topics. Open ${FREE_COUNT} free.` },
   { k: "04 Speak", t: "Say it out loud, on the clock.", b: "Reading aloud, repeating, fill in the blank, a spoken topic, an email. Then AI feedback on how it went." },
   { k: "05 Call", t: "Ask someone who sat it.", b: "Book a 20-minute call with a placed senior and ask what the round was really like." },
 ];

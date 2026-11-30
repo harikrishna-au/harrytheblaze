@@ -94,7 +94,7 @@ export default function CodingQuestionsPage() {
     <div ref={page} className="min-h-screen bg-[var(--color-paper)] font-sans text-[var(--color-ink)]">
       <SEO
         title="Infosys SP & DSE Coding Questions | Harry The Blaze"
-        description="Coding questions collected from a survey of people who got Infosys SP and DSE roles. 50 free, the full set for Premium."
+        description="Coding practice problems for the Infosys SP and DSE rounds, grouped by topic and linked to public problem pages. 50 free, the full set for Premium."
       />
 
       <div className="mx-auto min-w-0 max-w-[1180px] px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
@@ -114,14 +114,14 @@ export default function CodingQuestionsPage() {
               className="font-display font-normal uppercase leading-[0.95] tracking-[0.005em]"
               style={{ fontSize: "clamp(2.5rem, 5.5vw, 4.5rem)" }}
             >
-              Infosys questions, reported by candidates
+              Infosys coding practice problems
             </h1>
             <p data-intro className="mt-4 max-w-[60ch] text-base leading-snug sm:text-lg">
-              These questions were collected from a survey of people who got into the Infosys SP and DSE roles,
-              with references for every one. The full set is for Premium members.
+              Practice problems for the Infosys SP and DSE coding rounds, grouped by topic. Each one links to a public
+              problem page. The full set is for Premium members.
             </p>
             <p data-intro className="mt-2 max-w-[60ch] text-xs leading-snug opacity-70">
-              Community-reported practice material, not official. Not affiliated with or endorsed by Infosys.
+              Independent practice material, not official exam content. Not affiliated with or endorsed by Infosys or any other company.
             </p>
           </div>
 

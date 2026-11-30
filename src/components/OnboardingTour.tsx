@@ -47,7 +47,7 @@ const LANDING_STEPS: TourStep[] = [
     {
         targetId: 'onboarding-infosys-card',
         title: "Infosys coding questions",
-        description: "Questions collected from people who got the Infosys SP and DSE roles. 50 are free, the full set comes with Premium.",
+        description: "Practice problems for the Infosys SP and DSE coding rounds, linked to public problem pages. 50 are free, the full set comes with Premium.",
     },
     {
         targetId: 'onboarding-connect-card',

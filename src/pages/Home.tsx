@@ -35,7 +35,7 @@ const STATEMENT = "You can read about the rounds for weeks. Then the clock start
 
 const WHY = [
   { k: "01 Games", t: "The rounds, not a lecture", b: `${GAMES.length} cognitive games and two sets of communication rounds, with the clock running. The timing stops being a surprise.` },
-  { k: "02 Code", t: "Questions people actually reported", b: `${TOTAL_PROBLEMS} Infosys SP and DSE questions from people who got the roles, sorted into ${CQ.topics} topics with a link for each.` },
+  { k: "02 Code", t: "Practice problems, by topic", b: `${TOTAL_PROBLEMS} coding problems for the Infosys SP and DSE rounds, sorted into ${CQ.topics} topics and linked to public problem pages.` },
   { k: "03 People", t: "Someone who sat it last year", b: "A 20-minute live call with a placed senior. Ask what to skip and what they would do differently." },
 ];
 
@@ -101,7 +101,7 @@ export default function Home() {
           <div className="wrap">
             <span className="tag" data-intro>Placement practice for engineering students</span>
             <div className="hero-h">
-              <Lines as="h1" className="h1" intro lines={["Practice the", <em key="e">real rounds.</em>]} />
+              <Lines as="h1" className="h1" intro lines={["Practice the", <em key="e">placement rounds.</em>]} />
             </div>
             <div className="hero-b">
               <p className="lead" data-intro>

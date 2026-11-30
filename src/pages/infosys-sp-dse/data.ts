@@ -245,7 +245,7 @@ export function topicFor(problem: (typeof PROBLEMS)[number]) {
 export const FAQ = [
   {
     q: "Are these the exact questions Infosys asks?",
-    a: "No one outside Infosys can promise that, and we do not. The set was collected from a survey of people who got the SP and DSE roles, section by section, with a reference for each. Use it to learn the patterns the tests lean on, not to bet on one question appearing.",
+    a: "No. Nobody outside Infosys can promise what will be asked, and we do not. These are practice problems on the topics coding rounds are commonly reported to lean on, each linked to a public problem page. Use them to build the skills, not to bet on one question appearing.",
   },
   {
     q: "Do I need to sign up to try it?",
