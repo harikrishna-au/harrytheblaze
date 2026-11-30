@@ -194,6 +194,7 @@ export const LandingMobile = ({
             { label: "Connect 1:1", to: "/connect" },
             { label: "About", to: "/about" },
             { label: "Terms", to: "/terms" },
+            { label: "Privacy", to: "/privacy" },
           ].map(({ label, to }) => (
             <Link key={label} to={to} className="inline-flex items-center justify-center min-h-[44px] px-2.5 text-[12px] font-['Inter'] text-[var(--color-muted)]">
               {label}

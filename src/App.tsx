@@ -35,6 +35,8 @@ import BlogAdmin from "./pages/BlogAdmin";
 import CompaniesIndex from "./pages/companies/CompaniesIndex";
 import CompanyPage from "./pages/companies/CompanyPage";
 import PlanPage from "./pages/plan/PlanPage";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import ConsentBanner from "@/components/ConsentBanner";
 import HackWithInfyLanding from "./pages/hackwithinfy/HackWithInfyLanding";
 import HackWithInfySyllabus from "./pages/hackwithinfy/HackWithInfySyllabus";
 import HackWithInfyResources from "./pages/hackwithinfy/HackWithInfyResources";
@@ -124,12 +126,14 @@ const App = () => {
             <PremiumNudge />
             <AnalyticsTracker />
             <InstallPrompt />
+            <ConsentBanner />
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Landing />} />
               <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
               <Route path="/dashboard/:companyId" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
               <Route path="/terms" element={<TermsOfService />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/refund" element={<RefundPolicy />} />
               <Route path="/about" element={<AboutUs />} />
               <Route path="/coupon-stats" element={<Navigate to="/admin?tab=payments" replace />} />

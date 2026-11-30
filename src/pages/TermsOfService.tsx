@@ -28,6 +28,10 @@ const terms = [
     body: "If you share information about a hiring process, share only what you are free to share and do not breach any confidentiality agreement you signed. If you are a rights holder and believe something on this site should be removed or corrected, email nallanahk@gmail.com with the page link and details. We will review it promptly and remove content where appropriate.",
   },
   {
+    title: "Privacy",
+    body: "How we collect and use your personal data is described in our Privacy Policy at /privacy. By using this website you confirm that you have read it.",
+  },
+  {
     title: "Limitations",
     body: "In no event shall we or our suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on this website, even if we or an authorised representative has been notified orally or in writing of the possibility of such damage.",
   },

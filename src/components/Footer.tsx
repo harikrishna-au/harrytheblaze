@@ -6,6 +6,7 @@ import LegalNote from "@/components/LegalNote";
 const LINKS = [
   { label: "About", to: "/about" },
   { label: "Terms", to: "/terms" },
+  { label: "Privacy", to: "/privacy" },
   { label: "Refund Policy", to: "/refund" },
   { label: "Blog", to: "/blog" },
 ];

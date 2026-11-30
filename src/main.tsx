@@ -27,6 +27,9 @@ import "./theme.css";
 import { HelmetProvider } from 'react-helmet-async';
 import { registerServiceWorker } from "./lib/pwa";
 import "./lib/install"; // captures the browser's install prompt as early as possible
+import { initConsentedTrackers } from "./lib/consent";
+
+initConsentedTrackers(); // loads the ad pixel only if the visitor already accepted
 
 createRoot(document.getElementById("root")!).render(
   <HelmetProvider>

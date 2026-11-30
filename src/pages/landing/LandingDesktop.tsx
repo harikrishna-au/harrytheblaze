@@ -124,6 +124,7 @@ export const LandingDesktop = ({
         {[
           { label: "About", to: "/about" },
           { label: "Terms", to: "/terms" },
+          { label: "Privacy", to: "/privacy" },
           { label: "Connect 1:1", to: "/connect" },
           { label: "Be a Guru", to: "/placed-guru" },
         ].map(({ label, to }) => (

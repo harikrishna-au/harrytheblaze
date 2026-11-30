@@ -7,7 +7,8 @@ export const LEGAL_NOTE =
 export const LegalNote = ({ className = "" }: { className?: string }) => (
   <p className={`text-xs leading-relaxed text-[var(--color-ink)]/60 ${className}`}>
     {LEGAL_NOTE}{" "}
-    <Link to="/terms" className="underline underline-offset-2">Terms and takedown requests</Link>
+    <Link to="/terms" className="underline underline-offset-2">Terms and takedown requests</Link>{" · "}
+    <Link to="/privacy" className="underline underline-offset-2">Privacy</Link>
   </p>
 );
 

@@ -6,6 +6,8 @@ declare global {
 }
 
 export const META_PIXEL_ID = "4433802600216830";
+/** Both ad accounts. Neither loads until the visitor accepts (see lib/consent.ts). */
+export const META_PIXEL_IDS = [META_PIXEL_ID, "1859478665504625"];
 
 export function trackMeta(
   event: string,

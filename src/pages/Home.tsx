@@ -4,6 +4,7 @@ import { useAuth } from "@clerk/clerk-react";
 import { ArrowUpRight } from "lucide-react";
 import SEO from "@/components/SEO";
 import LegalNote from "@/components/LegalNote";
+import { openConsentSettings } from "@/lib/consent";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { supabase } from "@/integrations/supabase/client";
 import { joinNames, summariseExperts, type ConnectFacts } from "@/lib/connectStats";
@@ -337,6 +338,8 @@ export default function Home() {
             <Link to="/about">About</Link>
             <Link to="/placed-guru">Be a Guru</Link>
             <Link to="/terms">Terms</Link>
+            <Link to="/privacy">Privacy</Link>
+            <button type="button" onClick={openConsentSettings} style={{ padding: "8px 0" }}>Cookie settings</button>
             <Link to="/refund">Refund policy</Link>
           </nav>
           <LegalNote />

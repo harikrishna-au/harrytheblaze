@@ -12,6 +12,8 @@ interface Testimonial {
   role: string;
   stars: number;
   w: number; // px width — creates the brick-wall misalignment
+  /** Set true ONLY when this is a real person who agreed to be quoted, and you hold proof (message, form or email). Unverified ones are never shown. */
+  verified?: boolean;
 }
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
@@ -185,6 +187,10 @@ export const TestimonialScroller = () => {
   const section = useRef<HTMLElement>(null);
   useGsapReveal(section);
 
+  const row1 = ROW_1.filter((t) => t.verified === true);
+  const row2 = ROW_2.filter((t) => t.verified === true);
+  if (!row1.length && !row2.length) return null;
+
   return (
     <section ref={section} className="w-full overflow-hidden bg-[var(--color-paper-2)]" aria-labelledby="reviews-title">
       <div className="mx-auto max-w-[1360px] px-4 pt-20 sm:px-8 sm:pt-24 lg:px-12">
@@ -198,8 +204,8 @@ export const TestimonialScroller = () => {
       </div>
 
       <div data-reveal className="mt-10 pb-20 sm:pb-24">
-        <Row items={ROW_1} />
-        <Row items={ROW_2} reverse />
+        {row1.length > 0 && <Row items={row1} />}
+        {row2.length > 0 && <Row items={row2} reverse />}
       </div>
     </section>
   );

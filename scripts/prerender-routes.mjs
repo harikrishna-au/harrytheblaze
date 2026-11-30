@@ -110,6 +110,7 @@ export const ROUTES = [
     priority: "0.5", freq: "monthly",
   },
   { path: "/login", title: "Sign up free | Harry The Blaze", description: "Create a free account in under a minute. Practise placement rounds and book a 1:1 with someone who just got placed.", h1: "Create your free account", blurb: "Free account in under a minute. No credit card.", priority: null },
+  { path: "/privacy", title: "Privacy Policy | Harry The Blaze", description: "What personal data Harry The Blaze collects, why, who we share it with, and the choices you have.", h1: "Privacy policy", blurb: "What personal data we collect, why, who we share it with, and your choices.", priority: "0.4", freq: "monthly" },
   { path: "/terms", title: "Terms of Service | Harry The Blaze", description: "The terms for using Harry The Blaze.", h1: "Terms of service", blurb: "The terms for using Harry The Blaze.", priority: "0.2", freq: "yearly" },
   { path: "/refund", title: "Refund Policy | Harry The Blaze", description: "How refunds work for Harry The Blaze purchases.", h1: "Refund policy", blurb: "How refunds work for Harry The Blaze purchases.", priority: "0.2", freq: "yearly" },
 ];
