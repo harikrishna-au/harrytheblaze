@@ -37,6 +37,7 @@ import CompanyPage from "./pages/companies/CompanyPage";
 import PlanPage from "./pages/plan/PlanPage";
 import TodayPage from "./app/TodayPage";
 import ProblemsPage from "./app/ProblemsPage";
+import { ShellLayout } from "./app/AppShell";
 import PathPage from "./app/PathPage";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ConsentBanner from "@/components/ConsentBanner";
@@ -133,6 +134,13 @@ const App = () => {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Landing />} />
+              <Route path="/oauth/google/callback" element={<GoogleOAuthCallback />} />
+              {/* Admin keeps its own full-width console layout. */}
+              <Route path="/admin" element={<BlogAdmin />} />
+              <Route path="/admin/blog" element={<BlogAdmin />} />
+              <Route path="/admin/connect" element={<Navigate to="/admin?tab=connect" replace />} />
+              {/* Every other screen shares one frame: the app shell (sidebar, top bar, tab bar). */}
+              <Route element={<ShellLayout />}>
               <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
               <Route path="/dashboard/:companyId" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
               <Route path="/terms" element={<TermsOfService />} />
@@ -165,7 +173,6 @@ const App = () => {
               <Route path="/connect" element={<PrivateRoute><ConnectPage /></PrivateRoute>} />
               <Route path="/connect/:expertId" element={<PrivateRoute><ConnectPage /></PrivateRoute>} />
               <Route path="/placed-guru" element={<PrivateRoute><PlacedGuruPage /></PrivateRoute>} />
-              <Route path="/oauth/google/callback" element={<GoogleOAuthCallback />} />
 
               {/* Matrix Flow Game */}
               <Route path="/game/matrix" element={<PrivateRoute><Guidelines /></PrivateRoute>} />
@@ -241,12 +248,9 @@ const App = () => {
               <Route path="/today" element={<TodayPage />} />
               <Route path="/path" element={<PathPage />} />
 
-              {/* Admin */}
-              <Route path="/admin" element={<BlogAdmin />} />
-              <Route path="/admin/blog" element={<BlogAdmin />} />
-              <Route path="/admin/connect" element={<Navigate to="/admin?tab=connect" replace />} />
 
               <Route path="*" element={<NotFound />} />
+              </Route>
             </Routes>
           </BrowserRouter>
         </TooltipProvider>

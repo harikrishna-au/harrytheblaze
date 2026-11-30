@@ -1,3 +1,4 @@
+import { useInShell } from "@/app/AppShell";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -11,7 +12,7 @@ const LINKS = [
   { label: "Blog", to: "/blog" },
 ];
 
-const Footer = () => (
+const FooterBar = () => (
   <footer className="bg-background">
     <Separator />
     <div className="container mx-auto flex flex-col items-center justify-between gap-2 px-4 py-4 sm:flex-row sm:px-6">
@@ -29,5 +30,8 @@ const Footer = () => (
     <LegalNote className="container mx-auto px-4 pb-4 text-center sm:px-6" />
   </footer>
 );
+
+/** The shell already carries the legal note, so the footer only shows outside it. */
+const Footer = () => (useInShell() ? null : <FooterBar />);
 
 export default Footer;

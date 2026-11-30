@@ -39,6 +39,7 @@ import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { cn } from "@/lib/utils";
 import { openSupport } from "@/lib/support";
+import { useInShell } from "@/app/AppShell";
 
 interface HeaderProps {
   /** Opens the dashboard onboarding tour; the Tour button only shows on /dashboard. */
@@ -85,7 +86,7 @@ const MenuLinkRow = ({ item }: { item: NavItem }) => (
   </NavigationMenuLink>
 );
 
-const Header = ({ onStartTour }: HeaderProps) => {
+const HeaderBar = ({ onStartTour }: HeaderProps) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { isPremium, loading: premiumLoading } = usePremiumStatus();
@@ -416,6 +417,23 @@ const MobileLink = ({
         </Link>
       </Button>
     </SheetClose>
+  );
+};
+
+/**
+ * Inside the app shell the sidebar is the navigation, so the old top header steps aside.
+ * Only the dashboard tour button survives, as a quiet bar at the top of the page.
+ */
+const Header = (props: HeaderProps) => {
+  const inShell = useInShell();
+  if (!inShell) return <HeaderBar {...props} />;
+  if (!props.onStartTour) return null;
+  return (
+    <div className="ws-pagebar">
+      <button type="button" className="ws-btn ghost" onClick={props.onStartTour}>
+        <HelpCircle aria-hidden /> Take the tour
+      </button>
+    </div>
   );
 };
 

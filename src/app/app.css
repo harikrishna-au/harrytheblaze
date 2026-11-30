@@ -37,8 +37,9 @@
   font-variant-numeric: tabular-nums;
 }
 .ws *, .ws *::before, .ws *::after { box-sizing: border-box; }
-.ws a { color: inherit; text-decoration: none; }
-.ws button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+/* Zero-specificity resets, so the utility classes on older pages still win inside the shell. */
+:where(.ws) a { color: inherit; text-decoration: none; }
+:where(.ws) button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .ws :focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
 .ws ::selection { background: var(--neel-tint); color: var(--ink); }
 .ws .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -384,4 +385,43 @@ a.ws-card { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }
   .ws { --r-widget: 28px; --r-ctl: 16px; }
   .ws-panel, .ws-card, .ws-patra, .ws-path, .ws-list, .ws-days, .ws-rate, .ws-btn, .ws-input, .ws-select, .ws-search input,
   .ws-seg, .ws-rate .seg, .ws-note, .ws-nav a, .ws-more a, .ws-sheet { corner-shape: squircle; }
+}
+
+/* ── Older pages inside the shell ─────────────────────────────────────────────
+   Pages built before the shell expected their own fixed header: they pad their tops for it, fill the
+   screen and paint their own background. Inside the shell those jobs belong to the frame. */
+.ws-legacy { font-size: 16px; line-height: 1.5; font-variant-numeric: normal; }
+.ws-legacy > :is(.pt-16, .pt-20, .pt-24, .pt-28, .pt-32, .pt-36, .pt-40, .sm\:pt-16, .sm\:pt-20, .sm\:pt-24, .sm\:pt-28, .sm\:pt-32, .sm\:pt-36, .sm\:pt-40, .md\:pt-16, .md\:pt-20, .md\:pt-24, .md\:pt-28, .md\:pt-32, .md\:pt-36, .md\:pt-40, .lg\:pt-16, .lg\:pt-20, .lg\:pt-24, .lg\:pt-28, .lg\:pt-32, .lg\:pt-36, .lg\:pt-40),
+.ws-legacy > * > :is(.pt-16, .pt-20, .pt-24, .pt-28, .pt-32, .pt-36, .pt-40, .sm\:pt-16, .sm\:pt-20, .sm\:pt-24, .sm\:pt-28, .sm\:pt-32, .sm\:pt-36, .sm\:pt-40, .md\:pt-16, .md\:pt-20, .md\:pt-24, .md\:pt-28, .md\:pt-32, .md\:pt-36, .md\:pt-40, .lg\:pt-16, .lg\:pt-20, .lg\:pt-24, .lg\:pt-28, .lg\:pt-32, .lg\:pt-36, .lg\:pt-40),
+.ws-legacy > * > * > :is(.pt-16, .pt-20, .pt-24, .pt-28, .pt-32, .pt-36, .pt-40, .sm\:pt-16, .sm\:pt-20, .sm\:pt-24, .sm\:pt-28, .sm\:pt-32, .sm\:pt-36, .sm\:pt-40, .md\:pt-16, .md\:pt-20, .md\:pt-24, .md\:pt-28, .md\:pt-32, .md\:pt-36, .md\:pt-40, .lg\:pt-16, .lg\:pt-20, .lg\:pt-24, .lg\:pt-28, .lg\:pt-32, .lg\:pt-36, .lg\:pt-40) { padding-top: 24px !important; }
+.ws-legacy .min-h-screen { min-height: calc(100dvh - 56px); }
+.ws-legacy > :first-child { background-color: transparent; }
+.ws-legacy > :is(.bg-background, [class*="bg-[var(--color-paper)]"], .bg-white, .bg-neutral-50, .bg-stone-50, .bg-gray-50) { background: transparent; }
+.ws-pagebar { display: flex; justify-content: flex-end; max-width: 1180px; margin: 0 auto; padding: 12px 16px 0; }
+.ws-pagebar .ws-btn svg { width: 16px; height: 16px; }
+@media (max-width: 1023px) { .ws-wide { display: none !important; } }
+
+/* Dark (Ratri) for the older pages: their colour variables and the most common fixed Tailwind colours. */
+.ws[data-theme="dark"] {
+  --color-paper: #0a0c14; --color-paper-2: #191d2b; --color-paper-3: #11141f;
+  --color-ink: #f1ece2; --color-ink-2: #d8d2c6; --color-muted: #a39d8f; --color-rule: #282d40; --color-focus: #f1ece2;
+  --color-neel: #9aa8ff; --color-neel-tint: #1c2240; --color-agni-text: #ff8a5c;
+}
+.ws[data-theme="dark"] .ws-legacy [class*="bg-[var(--color-accent)]"]:not([class*="bg-[var(--color-accent)]/"]), .ws[data-theme="dark"] .ws-legacy .bg-primary { color: #16120c; }
+.ws[data-theme="dark"] .ws-legacy :is(.bg-white, .bg-neutral-50, .bg-gray-50, .bg-stone-50, .bg-slate-50, .bg-zinc-50) { background-color: var(--surface); }
+.ws[data-theme="dark"] .ws-legacy :is(.bg-neutral-100, .bg-gray-100, .bg-stone-100, .bg-slate-100, .bg-zinc-100, .bg-neutral-200, .bg-gray-200) { background-color: var(--raised); }
+.ws[data-theme="dark"] .ws-legacy :is(.text-black, .text-neutral-900, .text-neutral-800, .text-gray-900, .text-gray-800, .text-stone-900, .text-slate-900, .text-zinc-900) { color: var(--ink); }
+.ws[data-theme="dark"] .ws-legacy :is(.text-neutral-700, .text-neutral-600, .text-gray-700, .text-gray-600, .text-stone-600, .text-slate-600, .text-slate-700, .text-zinc-600) { color: var(--ink-2); }
+.ws[data-theme="dark"] .ws-legacy :is(.text-neutral-500, .text-neutral-400, .text-gray-500, .text-gray-400, .text-stone-500, .text-slate-500, .text-zinc-500) { color: var(--ink-3); }
+.ws[data-theme="dark"] .ws-legacy :is(.border-neutral-100, .border-neutral-200, .border-neutral-300, .border-gray-100, .border-gray-200, .border-gray-300, .border-stone-200, .border-slate-200) { border-color: var(--line); }
+.ws[data-theme="dark"] .ws-legacy .bg-white.text-black, .ws[data-theme="dark"] .ws-legacy .bg-white .text-black { color: var(--ink); }
+/* Older pages that drew their own brand bar: the shell already shows the brand, so hide the duplicate. */
+.ws-legacy :is(header, nav) a:has(> img[src="/favicon.svg"]) { display: none; }
+.ws-legacy header > div:has(> a > img[src="/favicon.svg"]) { justify-content: flex-end; }
+.ws-legacy header:has(> a:only-child[href="/"]) { display: none; }
+/* Game stages that take the whole screen while playing sit above the shell's top bar. */
+.ws-legacy .fixed.inset-0:is(.w-screen, .h-screen) { z-index: 40; }
+/* On phones, a page's own sticky bottom bar sits just above the shell's tab bar instead of covering it. */
+@media (max-width: 1023px) {
+  .ws-legacy .fixed:is(.bottom-0, .inset-x-0.bottom-0):not(.inset-0) { bottom: calc(56px + env(safe-area-inset-bottom)) !important; }
 }

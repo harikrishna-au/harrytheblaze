@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
+import { useInShell } from "@/app/AppShell";
 
 interface PageWrapperProps {
   children: ReactNode;
@@ -9,8 +10,9 @@ interface PageWrapperProps {
 }
 
 const PageWrapper = ({ children, showHeader = true, showFooter = true }: PageWrapperProps) => {
+  const inShell = useInShell();
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
+    <div className={inShell ? "flex flex-col text-foreground" : "min-h-screen flex flex-col bg-background text-foreground"}>
       {showHeader && <Header />}
       <main className="flex-1 flex items-center justify-center">
         <div className="container mx-auto px-4 py-12">
