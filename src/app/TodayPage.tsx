@@ -10,7 +10,7 @@ import { CODING_TOPICS, FREE_IDS } from "@/pages/coding-questions/data";
 import AppShell from "./AppShell";
 import Register from "./Register";
 import { dailyProblem, sourceName, usePractice } from "./practice";
-import { STAGES, useJourney } from "./journey";
+import { useJourney } from "./journey";
 
 interface SavedPlan { company: string; drive: string; start: string; ratings: Ratings; done: string[] }
 
@@ -150,10 +150,10 @@ export default function TodayPage() {
             <section className="ws-panel" aria-labelledby="path-h">
               <div className="ws-panel-h"><h2 id="path-h" className="ws-h2">Your path</h2><Link to="/path" className="ws-link">Open</Link></div>
               <div className="ws-mini-path" aria-hidden>
-                {STAGES.map((s) => <span key={s.id} data-state={journey.states[s.id] === "ahead" ? undefined : journey.states[s.id]} />)}
+                {journey.steps.map((s, i) => <span key={s.key} data-state={journey.states[i] === "ahead" ? undefined : journey.states[i]} />)}
               </div>
               <p className="ws-pad" style={{ margin: 0, paddingTop: 4 }}>
-                Step {journey.index + 1} of 6: <b>{STAGES[journey.index].name}</b>
+                {journey.chosen ? <>Step {journey.index + 1} of {journey.steps.length}: <b>{journey.steps[journey.index].name}</b></> : <><Link to="/path" className="ws-link">Tell us where you are</Link> to get a path made for you.</>}
               </p>
             </section>
             <section className="ws-panel" aria-labelledby="reg-h">

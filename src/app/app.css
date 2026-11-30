@@ -211,7 +211,7 @@
 @media (min-width: 760px) { .ws-step { grid-template-columns: calc(56px + var(--i, 0) * 16px) minmax(0, 1fr); } }
 
 /* Path summary on Today */
-.ws-mini-path { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 16px 16px 8px; }
+.ws-mini-path { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 16px 16px 8px; }
 .ws-mini-path span { height: 8px; background: var(--raised); border: 1px solid var(--line); }
 .ws-mini-path span[data-state="done"] { background: var(--ink); border-color: var(--ink); }
 .ws-mini-path span[data-state="now"] { background: var(--agni); border-color: var(--agni); }
@@ -425,3 +425,19 @@ a.ws-card { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }
 @media (max-width: 1023px) {
   .ws-legacy .fixed:is(.bottom-0, .inset-x-0.bottom-0):not(.inset-0) { bottom: calc(56px + env(safe-area-inset-bottom)) !important; }
 }
+
+/* Group picker on the Path: "Where are you right now?" as nine selectable tiles. */
+.ws-picker { margin-top: 24px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-widget); box-shadow: var(--shadow-widget); }
+.ws-picks { display: grid; gap: 8px; margin-top: 16px; }
+@media (min-width: 640px) { .ws-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .ws-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ws-pick { position: relative; display: grid; gap: 2px; text-align: left; padding: 14px 40px 14px 16px; min-height: 64px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--ground); transition: border-color 0.12s, background 0.12s; }
+.ws-pick:hover { border-color: var(--ink-3); }
+.ws-pick b { font-weight: 600; }
+.ws-pick span { color: var(--ink-3); font-size: 13px; }
+.ws-pick[aria-checked="true"] { border-color: var(--agni); background: var(--surface); box-shadow: inset 0 0 0 1px var(--agni); }
+.ws-pick .tick { position: absolute; right: 14px; top: 16px; width: 18px; height: 18px; color: var(--agni); }
+.ws-picker + .ws-path { margin-top: 16px; }
+/* Scrollbars follow the shell's theme (the site-wide rule on html is always light). */
+.ws, .ws * { scrollbar-color: var(--ink-3) transparent; }
+.ws-side { scrollbar-width: thin; }
