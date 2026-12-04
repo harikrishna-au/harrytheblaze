@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
-import { Flame, HelpCircle, Maximize, Menu, Minimize, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
+import { Compass, Flame, HelpCircle, Maximize, Menu, Minimize, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
@@ -198,6 +198,11 @@ function ShellFrame({ children }: { children: ReactNode }) {
           </form>
           <div className="ws-end">
             <Link to="/today" className="ws-streak" data-lit={lit} aria-label={`${streak} day streak${lit ? "" : ", not practised today"}`}><Flame aria-hidden />{streak}</Link>
+            <SignedIn>
+              <Link to="/welcome" className="ws-personal" title="Answer six questions again for a fresh plan" aria-label="Personalise your plan">
+                <Compass size={18} aria-hidden /><span>Personalise</span>
+              </Link>
+            </SignedIn>
             <button type="button" className="ws-ibtn ws-tourbtn" onClick={() => window.dispatchEvent(new CustomEvent(START_TOUR_EVENT))} aria-label="Take the tour">
               <HelpCircle size={18} aria-hidden /><span>Tour</span>
             </button>

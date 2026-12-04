@@ -621,3 +621,9 @@ button:hover > .htb-bar { transform: translateY(-4px); }
 .htb-react { display: inline-block; animation: htb-react 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes htb-react { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .htb-bubble, .htb-wiggle, .htb-spark, .htb-react, .htb-opt[data-picked="true"] .htb-fillbar { animation: none !important; } .htb-opt[data-picked="true"] .htb-fillbar { transform: scaleX(1); } }
+
+/* Top bar: redo the first-run questions. Flame-filled, so it reads as the one personal action. */
+.ws-personal { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; background: var(--agni); color: var(--on-agni); border: 2px solid var(--line-strong); box-shadow: 3px 3px 0 var(--line-strong); font-size: 14px; font-weight: 700; white-space: nowrap; transition: transform 0.12s, box-shadow 0.12s; }
+.ws-personal:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line-strong); }
+.ws-personal svg { flex: none; }
+@media (max-width: 639px) { .ws-personal { padding: 0 9px; min-height: 40px; } .ws-personal span { display: none; } }

@@ -1,5 +1,5 @@
 import {
-  BookOpen, Brain, LayoutGrid, ListChecks, Building2, CalendarCheck, Code2, FileText, Footprints, Home, MessageCircle, MessagesSquare, Mic, ScrollText, Target, Timer, Users,
+  BookOpen, Brain, Compass, LayoutGrid, Building2, CalendarCheck, Code2, FileText, Footprints, Home, MessageCircle, MessagesSquare, Mic, ScrollText, Target, Timer, Users,
   type LucideIcon,
 } from "lucide-react";
 import { COMPANIES } from "@/lib/companies";
@@ -28,7 +28,6 @@ export const SECTIONS: Section[] = [
     items: [
       { to: "/dashboard", label: "All tools", hint: "Every tool in one place, by section", icon: LayoutGrid, words: "home overview dashboard everything menu" },
       { to: "/today", label: "Today", hint: "Your problem for the day and your streak", icon: Home, words: "home daily streak" },
-      { to: "/welcome", label: "My plan quiz", hint: "Answer the six questions again for a fresh plan", icon: ListChecks, words: "onboarding questions setup redo retake personalise personalize start over" },
       { to: "/path", label: "My path", hint: "Step-by-step route for where you are right now", icon: Footprints, words: "roadmap guide steps start" },
     ],
   },
@@ -95,6 +94,7 @@ const INDEX: Hit[] = [
   ...GAMES.map(([name, to]) => ({ key: to, to, label: name, hint: "Cognitive game", group: "Games", icon: Brain, words: "game" })),
   ...COMPANIES.map((c) => ({ key: `c-${c.id}`, to: `/companies/${c.id}`, label: c.name, hint: "Rounds, roles and tips", group: "Companies", icon: Building2, words: c.roles.join(" ") })),
   ...CODING_TOPICS.map((t) => ({ key: `t-${t.id}`, to: `/coding-questions?q=${encodeURIComponent(t.title)}`, label: `${t.title} problems`, hint: `${t.problems.length} problems`, group: "Problem topics", icon: Code2, words: t.title })),
+  { key: "personalise", to: "/welcome", label: "Personalise your plan", hint: "Answer the six questions again for a fresh plan", group: "Go to", icon: Compass, words: "onboarding questions setup redo retake quiz start over" },
   { key: "faq-help", to: "/about", label: "About us", hint: "Who runs this and why", group: "Go to", icon: ScrollText, words: "contact team" },
   { key: "faq-support", to: "/refund", label: "Refunds and billing", hint: "Refund policy", group: "Go to", icon: MessageCircle, words: "payment premium price cancel" },
 ].map(({ words, ...h }: Hit & { words?: string }) => Object.assign(h, { _hay: `${h.label} ${h.hint} ${words ?? ""}`.toLowerCase() }));
