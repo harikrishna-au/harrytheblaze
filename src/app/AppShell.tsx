@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
-import { Flame, Maximize, Menu, Minimize, Moon, Search, Sun, X } from "lucide-react";
+import { Flame, Maximize, Menu, Minimize, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
 import "./app.css";
 
 const THEME_KEY = "htb_theme";
+const SIDE_KEY = "htb_side";
 type Theme = "light" | "dark";
 
 const initialTheme = (): Theme => {
@@ -52,6 +53,9 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const [full, setFull] = useState(false);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
+  const [min, setMin] = useState<boolean>(() => { try { return localStorage.getItem(SIDE_KEY) === "min"; } catch { return false; } });
+  const navRef = useRef<HTMLElement>(null);
+  const ind = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(0);
   const { streak, dates, today } = usePractice();
   const lit = dates.includes(today);
@@ -77,6 +81,10 @@ function ShellFrame({ children }: { children: ReactNode }) {
   // "/" jumps to search, like on the sites students already use.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "[" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const t = e.target as HTMLElement | null;
+        if (!t || !(t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) { toggleSide(); return; }
+      }
       if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
@@ -114,10 +122,34 @@ function ShellFrame({ children }: { children: ReactNode }) {
   };
   const here = currentDest(pathname);
 
+  const toggleSide = () => setMin((v) => {
+    try { localStorage.setItem(SIDE_KEY, v ? "full" : "min"); } catch { /* this visit only */ }
+    return !v;
+  });
+
+  // The flame block slides to whichever item is current, instead of each item lighting up on its own.
+  useLayoutEffect(() => {
+    const nav = navRef.current, el = ind.current;
+    if (!nav || !el) return;
+    const place = () => {
+      const cur = nav.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (!cur) { el.style.opacity = "0"; return; }
+      el.style.opacity = "1";
+      el.style.height = `${cur.offsetHeight}px`;
+      el.style.width = `${cur.offsetWidth}px`;
+      el.style.transform = `translate(${cur.offsetLeft}px, ${cur.offsetTop}px)`;
+    };
+    place();
+    // After the width animation settles, re-measure.
+    const t = window.setTimeout(place, 300);
+    window.addEventListener("resize", place);
+    return () => { window.clearTimeout(t); window.removeEventListener("resize", place); };
+  }, [pathname, min]);
+
   return (
     <ShellContext.Provider value={ctx}>
       {/* "dark" also flips the shadcn colour variables used by the older pages. */}
-      <div className={`ws${theme === "dark" ? " dark" : ""}`} data-theme={theme}>
+      <div className={`ws${theme === "dark" ? " dark" : ""}`} data-theme={theme} data-side={min ? "min" : "full"}>
         <a href="#main" className="skip">Skip to content</a>
 
         <header className="ws-top">
@@ -166,18 +198,24 @@ function ShellFrame({ children }: { children: ReactNode }) {
         </header>
 
         <aside className="ws-side" aria-label="Sections">
-          <nav className="ws-nav" aria-label="Main">
+          <nav className="ws-nav" aria-label="Main" ref={navRef}>
+            <span className="ws-ind" ref={ind} aria-hidden />
             {SECTIONS.map((sec) => (
               <div key={sec.id} className="ws-group">
                 <p>{sec.label}</p>
                 {sec.items.map((d) => (
-                  <Link key={d.to} to={d.to} aria-current={here === d ? "page" : undefined} title={d.hint}>
-                    <d.icon aria-hidden />{d.label}
+                  <Link key={d.to} to={d.to} aria-current={here === d ? "page" : undefined} title={min ? d.label : d.hint}>
+                    <d.icon aria-hidden /><span className="lbl">{d.label}</span>
                   </Link>
                 ))}
               </div>
             ))}
           </nav>
+          <button type="button" className="ws-collapse" onClick={toggleSide} aria-pressed={min}
+            aria-label={min ? "Expand sidebar" : "Collapse sidebar"} title={`${min ? "Expand" : "Collapse"} sidebar ( [ )`}>
+            {min ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
+            <span className="lbl">Collapse</span>
+          </button>
         </aside>
 
         <main id="main" className={`ws-main${native ? "" : " ws-legacy"}`}>
