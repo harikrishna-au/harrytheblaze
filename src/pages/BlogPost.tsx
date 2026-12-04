@@ -142,7 +142,7 @@ export default function BlogPost() {
 
       <Header />
 
-        <main className="relative z-10 mx-auto w-full max-w-[1180px] px-5 sm:px-8 pt-10 sm:pt-12 pb-24">
+        <main className="relative z-10 mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 pt-8 sm:pt-10 pb-24">
         {/* Back */}
         <button
           onClick={() => navigate('/blog')}
@@ -152,7 +152,7 @@ export default function BlogPost() {
           All Blogs
         </button>
 
-        <article className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-14">
+        <article className="grid gap-10 lg:grid-cols-[minmax(0,50rem)_320px] lg:justify-between lg:gap-12">
          <div className="min-w-0">
           {/* Header */}
           <header>
@@ -164,7 +164,7 @@ export default function BlogPost() {
             </div>
 
             <h1
-              className="blog-title text-[var(--color-ink)] leading-[1.1] tracking-[-0.03em] [text-wrap:balance] max-w-[26ch]"
+              className="blog-title text-[var(--color-ink)] leading-[1.1] tracking-[-0.03em] [text-wrap:balance] max-w-[30ch]"
               style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.75rem)', fontFamily: 'Inter, sans-serif' }}
             >
               {blog.title}
@@ -207,7 +207,7 @@ export default function BlogPost() {
 
           {/* Body + sidebar */}
           <div className="mt-8">
-            <div className="min-w-0 max-w-[44rem]">
+            <div className="min-w-0">
               {blog.excerpt && (
                 <p
                   className="text-[18px] text-[var(--color-ink)] leading-relaxed mb-8 pl-4 py-1"
