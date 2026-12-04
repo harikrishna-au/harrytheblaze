@@ -8,13 +8,13 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1360px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: #f5f0e6; --color-paper-2: #ede5d4; --color-paper-3: #fffcf5;
-  --color-ink: #16120c; --color-ink-2: #2c261d; --color-muted: #6b6152;
-  --color-rule: #ddd2bc;
-  --color-accent: #f4581f; --color-accent-ink: #16120c; --color-focus: #16120c;
+  --color-paper: #F7F5EF; --color-paper-2: #E9E4DA; --color-paper-3: #FDFCF9;
+  --color-ink: #130E0B; --color-ink-2: #29231D; --color-muted: #564B42;
+  --color-rule: #CECAC2;
+  --color-accent: #F25820; --color-accent-ink: #130E0B; --color-focus: #130E0B;
   /* Gurukul: indigo (neel) for knowledge and code, fire text (agni-text), the night ground (ratri). */
-  --color-neel: #2a3a8c; --color-neel-tint: #e4e7f5; --color-agni-text: #b13a0c; --color-ratri: #0a0c14; --color-ratri-2: #11141f;
-  --font-display: "Anek Latin", "Inter", ui-sans-serif, system-ui, sans-serif; --font-body: "Inter", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
-  --radius-card: 22px; --radius-ctl: 12px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: 0 1px 2px rgba(22, 18, 12, 0.05), 0 8px 24px -8px rgba(22, 18, 12, 0.14); --shadow-sheet: 0 1px 2px rgba(22, 18, 12, 0.05), 0 18px 40px -16px rgba(22, 18, 12, 0.22); --shadow-offset: 0 1px 2px rgba(22, 18, 12, 0.14), 0 8px 20px -6px rgba(244, 88, 31, 0.45); --display-weight: 600;
-  --tracking-display: -0.02em;
+  --color-neel: #130E0B; --color-neel-tint: #E9E4DA; --color-agni-text: #A93A0C; --color-ratri: #130E0B; --color-ratri-2: #1D1814;
+  --font-display: "Anton", Impact, sans-serif; --font-body: "Inter", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --radius-card: 0px; --radius-ctl: 0px; --radius-pill: 0px; --rule-hair: 1px; --shadow-card: 4px 4px 0 #130E0B; --shadow-sheet: 6px 6px 0 #130E0B; --shadow-offset: 4px 4px 0 #130E0B; --display-weight: 400;
+  --tracking-display: 0.005em;
 }

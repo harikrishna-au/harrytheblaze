@@ -5,29 +5,29 @@
 
 /* @tokens-start — names match tokens.json in the design system */
 .ws {
-  --ground: #f5f0e6; --surface: #fffcf5; --raised: #ede5d4; --line: #ddd2bc; --line-strong: #16120c; --tara: #e3d9c6;
-  --ink: #16120c; --ink-2: #4a4236; --ink-3: #6b6152;
-  --agni: #f4581f; --on-agni: #16120c; --agni-text: #b13a0c;
-  --neel: #2a3a8c; --neel-tint: #e4e7f5;
-  --tulsi: #17694f; --haldi: #875a00; --sindoor: #b12a22;
-  --shadow-press: 0 1px 2px rgba(22, 18, 12, 0.14), 0 6px 16px -4px rgba(244, 88, 31, 0.45);
-  --shadow-widget: 0 1px 2px rgba(22, 18, 12, 0.04), 0 8px 24px -8px rgba(22, 18, 12, 0.12);
+  --ground: #F7F5EF; --surface: #FDFCF9; --raised: #E9E4DA; --line: #CECAC2; --line-strong: #130E0B; --tara: #E3DDD0;
+  --ink: #130E0B; --ink-2: #29231D; --ink-3: #564B42;
+  --agni: #F25820; --on-agni: #130E0B; --agni-text: #A93A0C;
+  --neel: #130E0B; --neel-tint: #E9E4DA;
+  --tulsi: #21763C; --haldi: #875a00; --sindoor: #b12a22;
+  --shadow-press: 4px 4px 0 #130E0B;
+  --shadow-widget: 4px 4px 0 #130E0B;
   color-scheme: light;
 }
 .ws[data-theme="dark"] {
-  --ground: #0a0c14; --surface: #11141f; --raised: #191d2b; --line: #282d40; --line-strong: #f1ece2; --tara: #1f2436;
-  --ink: #f1ece2; --ink-2: #b8b2a5; --ink-3: #8e8879;
-  --agni: #ff6a33; --on-agni: #16120c; --agni-text: #ff8a5c;
-  --neel: #9aa8ff; --neel-tint: #1c2240;
-  --tulsi: #4cc3a3; --haldi: #e8b04a; --sindoor: #f0776e;
-  --shadow-press: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px -4px rgba(255, 106, 51, 0.4);
-  --shadow-widget: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 28px -10px rgba(0, 0, 0, 0.6);
+  --ground: #130E0B; --surface: #1D1814; --raised: #29231D; --line: #3B342C; --line-strong: #F7F5EF; --tara: #221C17;
+  --ink: #F7F5EF; --ink-2: #CECAC2; --ink-3: #A39D93;
+  --agni: #FF6A33; --on-agni: #130E0B; --agni-text: #FF8A5C;
+  --neel: #F7F5EF; --neel-tint: #29231D;
+  --tulsi: #4cc38a; --haldi: #e8b04a; --sindoor: #f0776e;
+  --shadow-press: 4px 4px 0 #F7F5EF;
+  --shadow-widget: 4px 4px 0 #3B342C;
   color-scheme: dark;
 }
 /* @tokens-end */
 
 .ws {
-  --display: "Anek Latin", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --display: "Anton", Impact, sans-serif;
   --shastra: "Tiro Devanagari Sanskrit", "Iowan Old Style", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   /* The star chart: a quiet dot grid on the 24px pitch, like the graduations on a Jantar Mantar dial. */
@@ -441,3 +441,28 @@ a.ws-card { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }
 /* Scrollbars follow the shell's theme (the site-wide rule on html is always light). */
 .ws, .ws * { scrollbar-color: var(--ink-3) transparent; }
 .ws-side { scrollbar-width: thin; }
+
+
+/* ── Ink & Flame ──────────────────────────────────────────────────────────────
+   The portfolio theme: Anton caps for display, square corners, 2px ink borders, hard offset shadows
+   that press in on hover. Comes last so it wins over the Curves block above. */
+.ws { --r-widget: 0px; --r-ctl: 0px; --r-sm: 0px; --r-xs: 0px; --r-pill: 0px; }
+.ws :is(h1, h2, h3, .font-display, .ws-display) { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; font-stretch: normal; }
+.ws :is(h1, h2, h3) em { font-family: inherit; font-style: normal; color: var(--agni-text); font-size: 1em; }
+.ws-panel, .ws-card, .ws-patra, .ws-path, .ws-list, .ws-days, .ws-rate { border: 2px solid var(--line-strong); box-shadow: var(--shadow-widget); overflow: visible; }
+a.ws-card:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line-strong); }
+.ws-btn { border: 2px solid var(--line-strong); box-shadow: var(--shadow-widget); }
+.ws-btn:not(.primary), .ws-btn:not(.primary):hover { border-color: var(--line-strong); }
+.ws-btn.primary { border-color: var(--line-strong); box-shadow: var(--shadow-widget); }
+.ws-btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line-strong); }
+.ws-btn.ghost { box-shadow: none; border-color: transparent; }
+.ws-input, .ws-select, .ws-search input { border: 2px solid var(--line-strong); }
+.ws-seg, .ws-rate .seg { border: 2px solid var(--line-strong); padding: 0; gap: 0; background: var(--surface); }
+.ws-seg button, .ws-rate .seg button { border-radius: 0; }
+.ws-seg button[aria-pressed="true"], .ws-rate .seg button[aria-checked="true"],
+.ws[data-theme="dark"] .ws-seg button[aria-pressed="true"], .ws[data-theme="dark"] .ws-rate .seg button[aria-checked="true"] { background: var(--agni); color: var(--on-agni); box-shadow: none; }
+.ws-bar { border: 1px solid var(--line-strong); height: 10px; }
+.ws-nav a, .ws-more a { border-radius: 0; }
+.ws-nav a[aria-current="page"] { background: transparent; box-shadow: inset 3px 0 0 var(--agni); }
+.ws-sheet { border-radius: 0; border-top: 2px solid var(--line-strong); box-shadow: none; }
+.ws-sheet a { border-radius: 0; }

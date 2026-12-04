@@ -24,29 +24,29 @@ All colors MUST be HSL.
     /* Gurukul palette: Prabhat (dawn, light) here, Ratri (night, dark) in .dark. Values mirror src/tokens.css. */
 
     /* Base: Warm Paper / Rice Paper */
-    --background: 40 43% 93%;
+    --background: 43 28% 95%;
     /* #fcfcf9 - Warm Off-White */
-    --foreground: 36 29% 7%;
+    --foreground: 22 33% 6%;
     /* #423e3b - Soft Charcoal/Iron */
 
     /* Cards: Matte, Handcrafted Feel */
-    --card: 42 100% 98%;
+    --card: 45 40% 98%;
     /* #f2efe9 - Stone/Beige */
-    --card-foreground: 36 29% 7%;
+    --card-foreground: 22 33% 6%;
 
     --popover: 42 100% 98%;
     --popover-foreground: 36 29% 7%;
 
     /* Primary: Deep Moss / Zen Garden Green */
-    --primary: 16 91% 54%;
+    --primary: 16 89% 54%;
     /* Flame orange (#C2410C): buttons and links, white text passes 4.5:1 */
     --flame: 16 91% 54%;
     /* Bright flame (#F25C1F): large poster blocks only, always with ink text */
     /* #557d6b - Muted Sage/Moss */
-    --primary-foreground: 36 29% 7%;
+    --primary-foreground: 22 33% 6%;
 
     /* Secondary: Terracotta / Warm Wood */
-    --secondary: 230 54% 36%;
+    --secondary: 22 33% 6%;
     /* #bd8c6d - Warm Wood/Clay */
     --secondary-foreground: 0 0% 100%;
 
@@ -68,7 +68,7 @@ All colors MUST be HSL.
     /* Moss Focus Ring */
 
     /* Radius: Gentle, crafted curves (not fully round, not sharp) */
-    --radius: 0.875rem;
+    --radius: 0px;
 
     /* Transition: Slow design, gentle easing */
     --transition-smooth: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
@@ -90,7 +90,7 @@ All colors MUST be HSL.
 
     --primary: 16 100% 60%;
     /* #6d8e80 - Lighter Moss */
-    --primary-foreground: 36 29% 7%;
+    --primary-foreground: 22 33% 6%;
 
     --secondary: 231 100% 80%;
     /* #c49a7f - Light Clay */
@@ -299,3 +299,9 @@ All colors MUST be HSL.
 .prose-content h2 { scroll-margin-top: 6rem; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Ink & Flame overrides over the Gurukul theme sheet */
+.font-display, h1, h2, h3 { font-family: "Anton", Impact, sans-serif !important; font-weight: 400 !important; text-transform: uppercase !important; letter-spacing: 0.005em !important; font-stretch: normal !important; }
+:is(h1,h2,h3,.font-display) > em, :is(h1,h2,h3,.font-display) em.acc { font-family: inherit !important; font-style: normal !important; color: var(--color-agni-text) !important; font-size: 1em !important; }
+[class*="rounded"] { border-radius: 0 !important; }
+.rounded-full:not([class*="px-"]):not([class*="py-"]) { border-radius: 9999px !important; }

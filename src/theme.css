@@ -70,3 +70,7 @@ div[class*="bg-[var(--color-paper-2)]"][class~="p-1"]:not([class*="rounded"]) { 
 @supports (corner-shape: squircle) {
   [class~="shadow-[var(--shadow-sheet)]"], [class~="shadow-[var(--shadow-card)]"], .bg-white:is(.rounded-2xl, .rounded-3xl), .rounded-xl, .rounded-2xl, .rounded-3xl, [class*="rounded-["] { corner-shape: squircle; }
 }
+
+/* Ink & Flame: Anton caps, no flame serif accent, square everything, hard offset shadows. */
+.font-display, h1, h2, h3 { font-family: "Anton", Impact, sans-serif !important; font-weight: 400 !important; text-transform: uppercase !important; letter-spacing: 0.005em !important; font-stretch: normal !important; }
+:is(h1, h2, h3, .font-display) > em, :is(h1, h2, h3, .font-display) em.acc, h1.font-head :is(em, i, .italic) { font-family: inherit !important; font-style: normal !important; font-size: 1em !important; }

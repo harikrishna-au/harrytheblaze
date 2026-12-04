@@ -1,9 +1,9 @@
 /* Public landing page only. Everything is scoped under .hx so no other screen is affected. */
 .hx {
-  --bg: #f5f0e6; --ink: #16120c; --body: #4a4236; --mute: #6b6152; --line: rgba(22, 18, 12, 0.13);
-  --flame: #f4581f; --flame-ink: #b13a0c; --sand: #ede5d4; --pine: #2a3a8c; --night: #0a0c14; --night-2: #11141f; --tara: #e3d9c6;
+  --bg: #F7F5EF; --ink: #130E0B; --body: #29231D; --mute: #564B42; --line: rgba(19, 14, 11, 0.2);
+  --flame: #F25820; --flame-ink: #A93A0C; --sand: #E9E4DA; --pine: #130E0B; --night: #130E0B; --night-2: #1D1814; --tara: #E3DDD0;
   --sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --disp: "Anek Latin", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --disp: "Anton", Impact, sans-serif;
   --serif: "Tiro Devanagari Sanskrit", "Iowan Old Style", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -375,3 +375,24 @@
 .hx { background: radial-gradient(circle at 1px 1px, rgba(22, 18, 12, 0.07) 1px, transparent 1.5px) 0 0 / 24px 24px, var(--bg); }
 .hx :is(.call, .stage, .panel, .viz) { background-image: radial-gradient(circle at 1px 1px, #1f2436 1px, transparent 1.5px); background-size: 24px 24px; }
 .hx :is(.call, .stage, .panel, .viz, [class*="dark"]) :is(.h1, .h2, .h3, .statement) em { color: #ff8a5c; }
+
+
+/* ── Ink & Flame ─ the portfolio theme: Anton caps, square corners, 2px ink borders, hard offset shadows. */
+.hx :is(.h1, .h2, .h3, .statement) { font-family: var(--disp); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; font-stretch: normal; }
+.hx :is(.h1, .h2, .h3, .statement) em, .hx .scene-t span + span b { font-family: inherit; font-style: normal; letter-spacing: inherit; }
+.hx .btn { border-radius: 0; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 6px 7px 6px 22px; transition: transform 0.12s, box-shadow 0.12s; }
+.hx .btn i { border-radius: 0; }
+.hx .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.hx .btn.s { box-shadow: 4px 4px 0 var(--ink); }
+.hx .btn.k { color: var(--bg); }
+@media (hover: hover) { .hx .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); } .hx .btn.p:hover { box-shadow: 2px 2px 0 var(--ink); } }
+.hx .nav { border-radius: 0; border: 2px solid var(--ink); background: #FDFCF9; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 4px 4px 0 var(--ink); }
+.hx .burger { border-radius: 0; }
+.hx .tag, .hx .chip b, .hx .ghost, .hx .qlist li, .hx .stage-o, .hx .stage { border-radius: 0; }
+.hx .tag { border: 2px solid var(--ink); background: #FDFCF9; }
+.hx .stage-o { background: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+.hx .wave span, .hx .dots span { border-radius: 0; }
+.hx :is(.h1, .h2) { line-height: 1; }
+.hx .scene-t { font-family: var(--disp); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; line-height: 1.02; }
+.hx .scene-t span + span b { font-family: inherit; font-style: normal; }
+.hx :is(.h1, .h2) .ln { line-height: 1.14; margin-bottom: -0.16em; }
