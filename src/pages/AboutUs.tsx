@@ -9,7 +9,7 @@ const sections = [
   },
   {
     title: "Our Mission",
-    body: "Our mission is to make placement preparation accessible, structured, and effective for every student — regardless of college tier or background. We believe every student deserves a fair shot at top companies.",
+    body: "Our mission is to make placement preparation accessible, structured, and effective for every student, regardless of college tier or background. We believe every student deserves a fair shot at top companies.",
   },
   {
     title: "Contact",

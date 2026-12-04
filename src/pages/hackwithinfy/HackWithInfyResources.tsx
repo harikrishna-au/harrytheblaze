@@ -28,7 +28,7 @@ const RESOURCES: Resource[] = [
   {
     id: "1T-dgK3xA4LzZdL-BIFDFoikAu-nB3uwj",
     title: "Complete Infosys Prep Bundle",
-    desc: "Full collection of Infosys prep materials zipped together — all PDFs, DOCX guides, and question sets in one download.",
+    desc: "Full collection of Infosys prep materials zipped together, all PDFs, DOCX guides, and question sets in one download.",
     tag: "Full Bundle",
     type: "zip",
     category: "Bundle",
@@ -37,7 +37,7 @@ const RESOURCES: Resource[] = [
   // ── Individual files (preview only) ──────────────────────────────────────
   {
     id: "1H98Ntbv2l0sEONpXWf0yy92qmi46W7mx",
-    title: "HackWithInfy — DSA",
+    title: "HackWithInfy. DSA",
     desc: "Curated DSA topics and problem types mapped to HackWithInfy Round 1 & Round 2. Essential foundation.",
     tag: "DSA",
     type: "pdf",
@@ -47,7 +47,7 @@ const RESOURCES: Resource[] = [
   {
     id: "1D6nrO9wRSeg0Ple5_rRMMFdmQke3k92c",
     title: "50 Common Coding Questions for Interviews",
-    desc: "50 must-know interview coding problems that cover arrays, strings, trees, graphs, and DP — curated for Infosys.",
+    desc: "50 must-know interview coding problems that cover arrays, strings, trees, graphs, and DP, curated for Infosys.",
     tag: "Problem Set",
     type: "pdf",
     category: "Core Prep",
@@ -56,8 +56,8 @@ const RESOURCES: Resource[] = [
   },
   {
     id: "1nfr_MHDGiQncC6AbN3W83aYaosQe1IxF",
-    title: "CS Fundamentals — By RitikRaj (2025)",
-    desc: "Comprehensive CS fundamentals guide covering OOPs, OS, DBMS, Networks — tailored for placement interviews.",
+    title: "CS Fundamentals. By RitikRaj (2025)",
+    desc: "Comprehensive CS fundamentals guide covering OOPs, OS, DBMS, Networks, tailored for placement interviews.",
     tag: "CS Fundamentals",
     type: "pdf",
     category: "CS Fundamentals",
@@ -75,7 +75,7 @@ const RESOURCES: Resource[] = [
   },
   {
     id: "1NhEvCW-vbqTkIxvkO9oqatQcEUbEgrid",
-    title: "Infosys DSE — Last Mile Prep",
+    title: "Infosys DSE. Last Mile Prep",
     desc: "Quick revision guide for the final days before your Infosys DSE round. Key topics, patterns, and tips.",
     tag: "Last Mile",
     type: "docx",
@@ -84,7 +84,7 @@ const RESOURCES: Resource[] = [
   },
   {
     id: "1oQNyG_j-oegIL4WWU8XjUab_jK1hi5Fh",
-    title: "Infosys SP — Prep Doc",
+    title: "Infosys SP. Prep Doc",
     desc: "In-depth prep document for the Specialist Programmer track. Covers advanced DSA, system design basics, and interview Q&A.",
     tag: "SP Prep",
     type: "docx",
@@ -202,7 +202,7 @@ const HackWithInfyResources = () => {
           </h1>
           <p className="text-stone-500 text-[0.88rem] font-['Inter'] font-light">
             {LISTED.length > 0
-              ? `${LISTED.length} documents — click any card to open a full preview.`
+              ? `${LISTED.length} documents, click any card to open a full preview.`
               : "We are reviewing the files in this section so that everything here is ours to share. In the meantime, the free questions, previous-year problem links and tips cover the same ground."}
           </p>
         </div>
@@ -318,7 +318,7 @@ const HackWithInfyResources = () => {
           style={{ background: INFY_BG, border: `1px solid ${INFY_BDR}` }}
         >
           <p className="text-[12.5px] font-['Inter'] text-stone-500">
-            All materials open in a full online preview — no download needed.
+            All materials open in a full online preview, no download needed.
           </p>
           <p className="text-xs font-['Inter'] mt-1" style={{ color: INFY_BLUE }}>
             Use the LaTeX resume builder to pair your prep with a strong resume.

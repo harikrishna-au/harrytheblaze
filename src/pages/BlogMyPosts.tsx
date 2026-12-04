@@ -171,7 +171,7 @@ export default function BlogMyPosts() {
                     )}
                     {blog.status === 'pending' && (
                       <p className="mt-1.5 text-xs font-['Inter'] text-[#8a6a3a]">
-                        Under review — usually approved within 24 hours.
+                        Under review, usually approved within 24 hours.
                       </p>
                     )}
                   </div>

@@ -176,7 +176,7 @@ export const LandingDesktop = ({
                           {v === "sign-up" ? "Sign Up" : "Sign In"}
                         </span>
                         <span className="text-xs font-medium opacity-75">
-                          {v === "sign-up" ? "New here — it's free" : "I have an account"}
+                          {v === "sign-up" ? "New here, it's free" : "I have an account"}
                         </span>
                       </button>
                     );

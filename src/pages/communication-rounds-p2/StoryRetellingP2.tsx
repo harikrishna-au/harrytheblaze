@@ -8,7 +8,7 @@ import { useSpeechRecognition } from '../communication-rounds/hooks/useSpeechRec
 const PERSONAL_QUESTIONS = [
     "What is your favourite food and why do you enjoy it?",
     "Describe the city or town where you are currently staying.",
-    "Tell me about your hometown — what makes it special to you?",
+    "Tell me about your hometown, what makes it special to you?",
     "What do you like to do in your free time or on weekends?",
     "Describe your daily routine from morning to evening.",
     "Who is the most influential person in your life and why?",
@@ -86,7 +86,7 @@ export function StoryRetellingP2() {
     return (
         <P2Layout
             title="Personal Questions"
-            description="Answer each question by speaking — you have 1 minute per question"
+            description="Answer each question by speaking, you have 1 minute per question"
             accent="#7c3aed"
         >
             <div className="space-y-6">

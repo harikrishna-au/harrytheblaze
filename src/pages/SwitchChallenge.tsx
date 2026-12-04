@@ -129,7 +129,6 @@ export default function SwitchChallenge() {
         <div className="max-w-sm mx-auto px-4 pt-28 pb-12 text-center">
           <div className="w-16 h-16 rounded-2xl mx-auto mb-6 flex items-center justify-center text-3xl"
             style={{ background: 'rgba(5,150,105,0.1)', border: '1.5px solid rgba(5,150,105,0.2)' }}>
-            🔀
           </div>
           <h1 className="text-5xl font-serif text-stone-900 mb-3">Switch Challenge</h1>
           <p className="text-stone-500 text-sm font-['Inter'] leading-relaxed mb-6 max-w-[270px] mx-auto">
@@ -139,10 +138,10 @@ export default function SwitchChallenge() {
           <div className="rounded-2xl p-4 mb-8 text-left" style={{ background: '#fff', border: '1.5px solid rgba(0,0,0,0.07)' }}>
             <div className="text-xs font-bold text-stone-400 font-['Inter'] uppercase tracking-wider mb-3">Rules</div>
             <div className="space-y-2 text-sm font-['Inter'] text-stone-600">
-              <div>🔢 Number task: <strong>ODD</strong> (left) or <strong>EVEN</strong> (right)</div>
-              <div>🔤 Letter task: <strong>VOWEL</strong> (left) or <strong>CONSONANT</strong> (right)</div>
-              <div>⚡ Task switches every 3 trials</div>
-              <div>⏱ 8 seconds per trial</div>
+              <div>Number task: <strong>ODD</strong> (left) or <strong>EVEN</strong> (right)</div>
+              <div>Letter task: <strong>VOWEL</strong> (left) or <strong>CONSONANT</strong> (right)</div>
+              <div>Task switches every 3 trials</div>
+              <div>8 seconds per trial</div>
             </div>
           </div>
           <button
@@ -212,8 +211,8 @@ export default function SwitchChallenge() {
             <ArrowLeft className="w-4 h-4" /> Quit
           </button>
           <div className="flex items-center gap-4">
-            {streak >= 3 && <span className="text-amber-500 font-bold text-xs font-['Inter']">🔥 {streak}</span>}
-            <div className={`text-sm font-['Inter'] font-bold ${timeLeft <= 3 ? 'text-red-500' : 'text-stone-500'}`}>⏱ {timeLeft}s</div>
+            {streak >= 3 && <span className="text-amber-500 font-bold text-xs font-['Inter']">{streak}</span>}
+            <div className={`text-sm font-['Inter'] font-bold ${timeLeft <= 3 ? 'text-red-500' : 'text-stone-500'}`}>{timeLeft}s</div>
             <div className="text-stone-800 font-bold font-['Inter'] text-sm">{score} pts</div>
           </div>
         </div>
@@ -232,12 +231,12 @@ export default function SwitchChallenge() {
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold font-['Inter'] uppercase tracking-wider"
             style={{ background: taskBg, color: taskColor, border: `1px solid ${taskColor}33` }}
           >
-            {trial.task === 'number' ? '🔢' : '🔤'}
+            {trial.task === 'number' ? '123' : 'ABC'}
             {trial.task === 'number' ? 'Number Task' : 'Letter Task'}
           </div>
           {isSwitch && (
             <span className="text-xs font-bold text-orange-500 font-['Inter'] animate-pulse uppercase tracking-wider">
-              ⚡ SWITCH!
+              SWITCH!
             </span>
           )}
         </div>
@@ -278,7 +277,7 @@ export default function SwitchChallenge() {
             className="text-center text-sm font-bold font-['Inter'] mb-4"
             style={{ color: lastResult === 'correct' ? '#059669' : lastResult === 'wrong' ? '#ef4444' : '#d97706' }}
           >
-            {lastResult === 'correct' ? '✓ Correct!' : lastResult === 'wrong' ? '✗ Wrong' : '⏱ Too slow!'}
+            {lastResult === 'correct' ? '✓ Correct!' : lastResult === 'wrong' ? '✗ Wrong' : 'Too slow!'}
           </div>
         )}
 

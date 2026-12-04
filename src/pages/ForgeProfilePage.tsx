@@ -189,7 +189,7 @@ export default function ForgeProfilePage() {
                       <div>
                         {savedData.education.filter(e => e.degree || e.institution).map((edu, i, arr) => (
                           <TRow key={i}
-                            title={`${edu.degree}${edu.branch ? ` — ${edu.branch}` : ""}`}
+                            title={`${edu.degree}${edu.branch ? `, ${edu.branch}` : ""}`}
                             sub={edu.institution}
                             right={edu.year}
                             rightSub={edu.cgpa ? `CGPA ${edu.cgpa}` : undefined}

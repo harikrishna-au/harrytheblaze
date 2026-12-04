@@ -94,7 +94,7 @@ export function RepeatSentenceP2() {
                 {/* Step 1 — Listen */}
                 <div className={`bg-emerald-50 border-2 border-emerald-200 rounded-xl p-6 transition-opacity ${phase !== 'listen' ? 'opacity-50' : ''}`}>
                     <p className="text-center text-sm font-bold text-emerald-700 uppercase tracking-widest mb-4">
-                        Step 1 — Listen
+                        Step 1. Listen
                     </p>
                     {/* speechRate 0.85 = slightly slower than normal */}
                     <AudioPlayer
@@ -111,7 +111,7 @@ export function RepeatSentenceP2() {
                 {(phase === 'repeat' || phase === 'done') && (
                     <div className="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-6 space-y-4">
                         <p className="text-center text-sm font-bold text-emerald-700 uppercase tracking-widest">
-                            Step 2 — Repeat
+                            Step 2. Repeat
                         </p>
 
                         {/* Timer */}

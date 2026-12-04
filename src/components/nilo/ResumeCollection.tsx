@@ -99,7 +99,7 @@ export const ResumeCollection = ({
                     </div>
                     <h1 className="text-2xl font-bold text-gray-900">Add Your Resume</h1>
                     <p className="text-gray-500 text-sm max-w-sm mx-auto">
-                        Upload your PDF — text is extracted locally and never stored.
+                        Upload your PDF, text is extracted locally and never stored.
                         Or paste it directly below.
                     </p>
                 </div>
@@ -172,7 +172,7 @@ export const ResumeCollection = ({
                 {/* Text area — editable preview or manual paste */}
                 <div className="relative">
                     <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-                        Resume Text {fileName ? "(extracted — edit if needed)" : "(paste manually)"}
+                        Resume Text {fileName ? "(extracted, edit if needed)" : "(paste manually)"}
                     </label>
                     <textarea
                         value={resumeText}

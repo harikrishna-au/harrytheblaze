@@ -130,7 +130,7 @@ export function SpeakingTopicRound() {
                 </div>
 
                 <div className="bg-stone-50 p-8 rounded-xl border-2 border-stone-200">
-                    <h3 className="text-xl font-bold text-stone-900 mb-4 text-center">📝 Your Topic</h3>
+                    <h3 className="text-xl font-bold text-stone-900 mb-4 text-center">Your Topic</h3>
                     <p className="text-lg text-neutral-800 text-center leading-relaxed">
                         {currentQuestion?.promptText}
                     </p>
@@ -159,7 +159,7 @@ export function SpeakingTopicRound() {
                         <div className="flex flex-col items-center gap-4">
                             {speechError && (
                                 <div className="w-full bg-red-50 border border-red-200 p-4 rounded-lg text-red-700 text-sm">
-                                    ⚠️ {speechError}
+                                    {speechError}
                                 </div>
                             )}
 

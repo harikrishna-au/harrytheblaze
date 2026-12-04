@@ -110,7 +110,7 @@ export function useSpeechRecognition(): SpeechRecognitionResult {
             // not the user's connection. Silently auto-retry a couple of times.
             if (event.error === 'network' && networkRetries.current < MAX_NETWORK_RETRIES) {
                 networkRetries.current += 1;
-                console.warn(`Speech 'network' error — auto-retry ${networkRetries.current}/${MAX_NETWORK_RETRIES}`);
+                console.warn(`Speech 'network' error, auto-retry ${networkRetries.current}/${MAX_NETWORK_RETRIES}`);
                 try { recognition.stop(); } catch (e) { /* ignore */ }
                 recognitionRef.current = null;
                 setTimeout(() => {
@@ -123,7 +123,7 @@ export function useSpeechRecognition(): SpeechRecognitionResult {
             // Map errors...
             switch (event.error) {
                 case 'network':
-                    errorMessage = "The speech service dropped briefly. Tap Retry to continue — this is usually a temporary hiccup, not your connection.";
+                    errorMessage = "The speech service dropped briefly. Tap Retry to continue, this is usually a temporary hiccup, not your connection.";
                     break;
                 case 'not-allowed':
                 case 'service-not-allowed':

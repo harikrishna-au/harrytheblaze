@@ -107,7 +107,6 @@ const AIInterview = () => {
                         <div className="relative">
                             <div className="w-16 h-16 border-4 border-stone-100 border-t-stone-800 rounded-full animate-spin" />
                             <div className="absolute inset-0 flex items-center justify-center">
-                                <span className="text-xl grayscale opacity-80">🤖</span>
                             </div>
                         </div>
                         <div className="text-center space-y-3">
@@ -129,7 +128,7 @@ const AIInterview = () => {
                         /* --- GET READY SCREEN --- */
                         <div className="flex flex-col items-center justify-center min-h-[70vh] animate-in fade-in zoom-in-95 duration-500 px-4">
                             <div className="bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-stone-200 max-w-md w-full text-center space-y-7 relative overflow-hidden">
-                                <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-rose-400 to-rose-600" />
+                                <div className="absolute top-0 left-0 w-full h-1.5 bg-[var(--color-paper-3)]" />
 
                                 {/* Type badge */}
                                 <div className="flex justify-center pt-2">
@@ -153,7 +152,7 @@ const AIInterview = () => {
                                 <div className="bg-stone-50 rounded-2xl p-5 text-left space-y-3 border border-stone-100">
                                     <p className="text-xs font-bold text-stone-400 uppercase tracking-widest">Quick tips</p>
                                     {[
-                                        interviewType === "hr" ? "Use the STAR method for behavioral answers" : "Think aloud — explain your reasoning",
+                                        interviewType === "hr" ? "Use the STAR method for behavioral answers" : "Think aloud, explain your reasoning",
                                         "Speak clearly; the mic transcribes your voice",
                                         "Use earphones to prevent echo",
                                     ].map((tip, i) => (

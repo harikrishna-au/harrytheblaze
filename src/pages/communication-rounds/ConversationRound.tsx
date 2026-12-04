@@ -136,7 +136,7 @@ export function ConversationRound() {
                 {stage === 'context' && (
                     <div className="space-y-4">
                         <div className="text-center">
-                            <h3 className="text-lg font-bold text-stone-900 mb-2">📖 Listen to the Context</h3>
+                            <h3 className="text-lg font-bold text-stone-900 mb-2">Listen to the Context</h3>
                             <p className="text-sm text-neutral-600">{currentQuestion.promptText}</p>
                         </div>
                         <AudioPlayer
@@ -157,7 +157,7 @@ export function ConversationRound() {
 
                         <div className="space-y-4">
                             <div className="text-center">
-                                <h3 className="text-lg font-bold text-stone-900 mb-2">🎧 Listen to the Question</h3>
+                                <h3 className="text-lg font-bold text-stone-900 mb-2">Listen to the Question</h3>
                             </div>
                             <AudioPlayer
                                 text={currentSubQuestion.audioSrc || currentSubQuestion.text || ''}
@@ -193,7 +193,7 @@ export function ConversationRound() {
                         <div className="flex flex-col items-center gap-4">
                             {speechError && (
                                 <div className="w-full bg-red-50 border border-red-200 p-4 rounded-lg text-red-700 text-sm">
-                                    ⚠️ Microphone error: {speechError}. Please allow microphone access.
+                                    Microphone error: {speechError}. Please allow microphone access.
                                 </div>
                             )}
 

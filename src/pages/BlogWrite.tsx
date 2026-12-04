@@ -10,7 +10,6 @@ import { BlogTypeTag } from '@/components/blog/BlogTypeTag';
 import { submitBlog } from '@/hooks/useBlogs';
 import { BLOG_TYPES, type BlogType } from '@/lib/blog-utils';
 
-const COVER_EMOJIS = ['📝', '🎯', '🧠', '🏆', '🗣️', '📄', '🌐', '🏢', '💡', '🚀', '⚡', '🎓'];
 
 export default function BlogWrite() {
   const { user } = useUser();
@@ -21,7 +20,7 @@ export default function BlogWrite() {
   const [type, setType] = useState<BlogType>('general');
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
-  const [coverEmoji, setCoverEmoji] = useState('📝');
+  const [coverEmoji] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const addTag = () => {
@@ -32,7 +31,7 @@ export default function BlogWrite() {
 
   const handleSubmit = async () => {
     if (!title.trim()) return toast.error('Please add a title');
-    if (content.trim().length < 500) return toast.error('Content too short — min 500 characters');
+    if (content.trim().length < 500) return toast.error('Content too short, min 500 characters');
     if (!user) return;
 
     setSubmitting(true);
@@ -121,29 +120,6 @@ export default function BlogWrite() {
         </div>
 
         <div className="space-y-7">
-
-          {/* ── Cover emoji ── */}
-          <div>
-            <label className="block text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-3">
-              Cover Emoji
-            </label>
-            <div className="flex gap-2 flex-wrap">
-              {COVER_EMOJIS.map(e => (
-                <button
-                  key={e}
-                  type="button"
-                  onClick={() => setCoverEmoji(e)}
-                  className={`text-2xl w-11 h-11 rounded-xl border transition-all duration-200 active:scale-95 ${
-                    coverEmoji === e
-                      ? 'border-stone-400 bg-stone-100 shadow-sm scale-110'
-                      : 'border-stone-200 bg-white hover:bg-stone-50 hover:border-stone-300'
-                  }`}
-                >
-                  {e}
-                </button>
-              ))}
-            </div>
-          </div>
 
           {/* ── Title ── */}
           <div>
@@ -234,7 +210,7 @@ export default function BlogWrite() {
           {/* ── Content ── */}
           <div>
             <label className="block text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
-              Content <span className="text-stone-400 font-normal normal-case">* — Markdown supported</span>
+              Content <span className="text-stone-400 font-normal normal-case">*. Markdown supported</span>
             </label>
             <BlogEditor value={content} onChange={setContent} />
             <div className="flex justify-between mt-1.5">
@@ -254,7 +230,6 @@ export default function BlogWrite() {
             className="p-4 rounded-xl border border-stone-200/60 flex items-start gap-3 shadow-sm"
             style={{ background: '#f2efe9' }}
           >
-            <span className="text-xl flex-shrink-0">{coverEmoji}</span>
             <div className="flex-1 min-w-0">
               <div className="mb-1.5">
                 <BlogTypeTag type={type} size="sm" />

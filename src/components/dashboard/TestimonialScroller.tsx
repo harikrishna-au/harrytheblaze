@@ -11,7 +11,7 @@ interface Testimonial {
   author: string;
   role: string;
   stars: number;
-  w: number; // px width — creates the brick-wall misalignment
+  w: number; // px width, creates the brick-wall misalignment
   /** Set true ONLY when this is a real person who agreed to be quoted, and you hold proof (message, form or email). Unverified ones are never shown. */
   verified?: boolean;
 }
@@ -48,7 +48,7 @@ const ROW_1: Testimonial[] = [
     w: 215,
   },
   {
-    text: "Overall, my experience was excellent. Well designed and the practice structure is really helpful — better than any YouTube playlist I tried.",
+    text: "Overall, my experience was excellent. Well designed and the practice structure is really helpful, better than any YouTube playlist I tried.",
     author: "User Feedback",
     role: "Platform User",
     stars: 5,
@@ -65,14 +65,14 @@ const ROW_1: Testimonial[] = [
 
 const ROW_2: Testimonial[] = [
   {
-    text: "The AI interview feedback was brutally honest — and that's exactly what I needed. Real improvement, not validation.",
+    text: "The AI interview feedback was brutally honest, and that's exactly what I needed. Real improvement, not validation.",
     author: "Sneha K.",
     role: "Final Year, CSE",
     stars: 5,
     w: 355,
   },
   {
-    text: "Ha sir, no option for unselecting the bubble — excellent work either way. This helps to practice more, hope you keep it like that.",
+    text: "Ha sir, no option for unselecting the bubble, excellent work either way. This helps to practice more, hope you keep it like that.",
     author: "Student",
     role: "Campus Applicant",
     stars: 5,
@@ -93,14 +93,14 @@ const ROW_2: Testimonial[] = [
     w: 430,
   },
   {
-    text: "Thanks for your portal buddy — really helped with cognitive assessment. Company conducted the selection yesterday for on campus.",
+    text: "Thanks for your portal buddy, really helped with cognitive assessment. Company conducted the selection yesterday for on campus.",
     author: "On-Campus Student",
     role: "Placed Candidate",
     stars: 5,
     w: 320,
   },
   {
-    text: "Add the updated Communication Round pattern from Round 1 till final selection — would be extremely helpful for future candidates.",
+    text: "Add the updated Communication Round pattern from Round 1 till final selection, would be extremely helpful for future candidates.",
     author: "Community Member",
     role: "Student",
     stars: 4,

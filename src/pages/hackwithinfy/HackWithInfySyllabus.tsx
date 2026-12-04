@@ -103,7 +103,7 @@ const SYLLABUS: Section[] = [
 
 const CS_FUNDAMENTALS = [
   {
-    title: "CS/IT Students — Technical Focus",
+    title: "CS/IT Students. Technical Focus",
     items: [
       "Algorithms & Data Structures",
       "Automata Theory & Compilers",
@@ -115,7 +115,7 @@ const CS_FUNDAMENTALS = [
     ],
   },
   {
-    title: "Other Stream Students — Technical Focus",
+    title: "Other Stream Students. Technical Focus",
     items: [
       "Algorithms & Data Structures",
       "Computer Networks (basics)",
@@ -211,7 +211,7 @@ const HackWithInfySyllabus = () => {
             Role-wise Syllabus
           </div>
           <h1 className="text-4xl sm:text-5xl font-head text-stone-900 leading-[1.08] mb-3">
-            What to Study — by Role
+            What to Study, by Role
           </h1>
           <p className="text-stone-500 text-[0.88rem] font-['Inter'] font-light">
             Topics are cumulative: SP includes all DSE topics plus advanced algorithms.

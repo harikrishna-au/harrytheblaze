@@ -193,7 +193,7 @@ const QUESTIONS: Question[] = [
     link: "https://www.geeksforgeeks.org/sieve-of-eratosthenes/",
   },
   {
-    title: "Substring Deletion — Minimum Cost",
+    title: "Substring Deletion. Minimum Cost",
     year: 2022,
     round: "Round 1",
     difficulty: "Hard",
@@ -294,7 +294,7 @@ const QUESTIONS: Question[] = [
     round: "Round 1",
     difficulty: "Medium",
     topics: ["Strings", "Sliding Window", "Hashing"],
-    desc: "Find length of the longest substring containing at most K distinct characters. Sliding window with a frequency map — shrink left when distinct count exceeds K.",
+    desc: "Find length of the longest substring containing at most K distinct characters. Sliding window with a frequency map, shrink left when distinct count exceeds K.",
     link: "https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/",
   },
   {

@@ -7,7 +7,7 @@ import { useRecordOnFinish } from "@/hooks/useActivityResults";
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface Question {
   label: string;
-  grid: (string | number)[];    // 9 items — index 8 is the "?" cell
+  grid: (string | number)[];    // 9 items, index 8 is the "?" cell
   options: (string | number)[];  // 4 options (will be shuffled at load time)
   answer: string | number;
   hint: string;
@@ -39,7 +39,7 @@ const RAW_QUESTIONS: Question[] = [
     grid:    [1, 3, 5, 7, 9, 11, 13, 15, '?'],
     options: [16, 17, 18, 19],
     answer:  17,
-    hint: 'Odd numbers — each step +2.',
+    hint: 'Odd numbers, each step +2.',
   },
   {
     label: 'Complete the matrix',
@@ -67,7 +67,7 @@ const RAW_QUESTIONS: Question[] = [
     grid:    [2, 4, 6, 8, 10, 12, 14, 16, '?'],
     options: [17, 18, 19, 20],
     answer:  18,
-    hint: 'Even numbers — each step +2.',
+    hint: 'Even numbers, each step +2.',
   },
   {
     label: 'Complete the matrix',
@@ -130,7 +130,7 @@ const RAW_QUESTIONS: Question[] = [
     grid:    [4, 7, 10, 13, 16, 19, 22, 25, '?'],
     options: [26, 27, 28, 30],
     answer:  28,
-    hint: 'Arithmetic sequence — common difference 3.',
+    hint: 'Arithmetic sequence, common difference 3.',
   },
   {
     label: 'Find the missing number',
@@ -174,7 +174,7 @@ const RAW_QUESTIONS: Question[] = [
     grid:    [1, 2, 4, 8, 16, 32, 64, 128, '?'],
     options: [192, 248, 256, 512],
     answer:  256,
-    hint: 'Powers of 2 — each doubles.',
+    hint: 'Powers of 2, each doubles.',
   },
   {
     label: 'Find the missing number',
@@ -269,7 +269,7 @@ const RAW_QUESTIONS: Question[] = [
     grid:    [1, 3, 6, 10, 15, 21, 28, 36, '?'],
     options: [42, 44, 45, 48],
     answer:  45,
-    hint: 'Triangular numbers — differences increase by 1 each time.',
+    hint: 'Triangular numbers, differences increase by 1 each time.',
   },
   {
     label: 'Find the missing number',
@@ -299,7 +299,7 @@ const RAW_QUESTIONS: Question[] = [
     grid:    [59, 61, 67, 71, 73, 79, 83, 89, '?'],
     options: [91, 93, 97, 99],
     answer:  97,
-    hint: 'Consecutive prime numbers — check divisibility.',
+    hint: 'Consecutive prime numbers, check divisibility.',
   },
 
   // ── Row/column arithmetic ──────────────────────────────────────────────────
@@ -466,7 +466,7 @@ const RAW_QUESTIONS: Question[] = [
     grid:    ['A', 'C', 'E', 'G', 'I', 'K', 'M', 'O', '?'],
     options: ['P', 'Q', 'R', 'S'],
     answer:  'Q',
-    hint: 'Every other letter — skip one each time.',
+    hint: 'Every other letter, skip one each time.',
   },
   {
     label: 'Find the missing letter',
@@ -637,7 +637,7 @@ export default function GridChallenge() {
         <div className="mb-3">
           <div className="flex justify-between text-xs text-stone-400 font-['Inter'] mb-1.5">
             <span>Question {qIdx + 1} / {TOTAL_QUESTIONS}</span>
-            {streak >= 2 && <span className="text-amber-500 font-semibold">🔥 {streak} streak</span>}
+            {streak >= 2 && <span className="text-amber-500 font-semibold">{streak} streak</span>}
           </div>
           <div className="h-1.5 bg-stone-100 rounded-full overflow-hidden">
             <div
@@ -716,7 +716,7 @@ export default function GridChallenge() {
         {/* Hint after answer */}
         {answered && (
           <div className="mt-3 px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-100 text-stone-500 text-xs font-['Inter']">
-            💡 {q.hint}
+            {q.hint}
           </div>
         )}
       </div>

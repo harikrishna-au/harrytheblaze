@@ -45,7 +45,7 @@ export const SNAPSHOT = [
 export const ELIGIBILITY: { title: string; body: string }[] = [
   {
     title: "Marks",
-    body: "60% or 6.0 CGPA in 10th, 12th/diploma and graduation, as stated in the 2026 drive notices. Always read your own drive's notice — the cut-off is printed there.",
+    body: "60% or 6.0 CGPA in 10th, 12th/diploma and graduation, as stated in the 2026 drive notices. Always read your own drive's notice, the cut-off is printed there.",
   },
   {
     title: "Degrees",
@@ -65,18 +65,18 @@ export const ELIGIBILITY: { title: string; body: string }[] = [
   },
   {
     title: "Batches",
-    body: "Each drive states the graduating batches it is open to. The 2026 SP/DSE drives took 2026 and 2027 graduates — confirm yours in the notice.",
+    body: "Each drive states the graduating batches it is open to. The 2026 SP/DSE drives took 2026 and 2027 graduates, confirm yours in the notice.",
   },
 ];
 
 export const DOCUMENTS = [
   "10th and 12th/diploma mark sheets and certificates; all semester mark sheets; provisional/degree certificate when issued",
   "Aadhaar and PAN",
-  "A passport — or apply now. Without one, Infosys runs a criminal-record check instead",
+  "A passport, or apply now. Without one, Infosys runs a criminal-record check instead",
   "A one-page résumé (PDF) with the same details you put on the application",
   "At least four passport-size photos (you need them at joining)",
   "Working webcam, microphone and stable internet for proctored online tests",
-  "An e-mail ID and phone number you will keep for at least a year — all offer communication goes there",
+  "An e-mail ID and phone number you will keep for at least a year, all offer communication goes there",
 ];
 
 // ─── 2. Hiring stages ─────────────────────────────────────────────────────────
@@ -159,7 +159,7 @@ export const TEST_SECTIONS: { name: string; q: number; min: number; level: strin
 ];
 
 export const CAMPUS_VARIANT =
-  "Some campus drives in 2024–25 ran a seven-section, two-hour test, sometimes on offline computers at the college: numerical ability, logical reasoning, English grammar, pseudocode, puzzles, verbal ability and a 200-word essay. Interviewers have later asked candidates about the essay they wrote — write something you can talk about.";
+  "Some campus drives in 2024–25 ran a seven-section, two-hour test, sometimes on offline computers at the college: numerical ability, logical reasoning, English grammar, pseudocode, puzzles, verbal ability and a 200-word essay. Interviewers have later asked candidates about the essay they wrote, write something you can talk about.";
 
 // ─── 4. Topics ────────────────────────────────────────────────────────────────
 export const TOPICS: { section: string; topics: string[]; tip: string }[] = [
@@ -175,7 +175,7 @@ export const TOPICS: { section: string; topics: string[]; tip: string }[] = [
       "Permutations, combinations, probability",
       "Clocks, cubes, mensuration",
     ],
-    tip: "Long, wordy and logical rather than formula-heavy. You can afford about 3.5 minutes per question — do the sure ones first, then the long ones.",
+    tip: "Long, wordy and logical rather than formula-heavy. You can afford about 3.5 minutes per question, do the sure ones first, then the long ones.",
   },
   {
     section: "Logical reasoning",
@@ -190,7 +190,7 @@ export const TOPICS: { section: string; topics: string[]; tip: string }[] = [
       "Letter & number series",
       "Data interpretation",
     ],
-    tip: "Do set-based puzzles first — one diagram carries 3–5 questions. Solve the diagram once, carefully, and the follow-ups are free.",
+    tip: "Do set-based puzzles first, one diagram carries 3–5 questions. Solve the diagram once, carefully, and the follow-ups are free.",
   },
   {
     section: "Verbal ability",
@@ -217,7 +217,7 @@ export const TOPICS: { section: string; topics: string[]; tip: string }[] = [
       "Bitwise AND / OR / XOR and shifts",
       "String operations",
     ],
-    tip: "Draw a trace table — one column per variable, one row per loop iteration. Slower on the first question, faster on the rest.",
+    tip: "Draw a trace table, one column per variable, one row per loop iteration. Slower on the first question, faster on the rest.",
   },
   {
     section: "Puzzle solving",
@@ -238,16 +238,16 @@ export const TOPICS: { section: string; topics: string[]; tip: string }[] = [
 ];
 
 export const TEST_RULES = [
-  "No negative marking has been reported for the SE test — never leave a question blank. Guess smartly in the last 30 seconds of every section.",
+  "No negative marking has been reported for the SE test, never leave a question blank. Guess smartly in the last 30 seconds of every section.",
   "Every section is timed separately and unused time does not carry over. In maths, check the timer after question 3 (should be ≤ 11 min) and after question 7 (≤ 25 min).",
-  "Neighbouring candidates often get different question papers — there is no point copying.",
+  "Neighbouring candidates often get different question papers, there is no point copying.",
   "Before the test: ID, webcam, quiet room, and check whether rough sheets are allowed.",
 ];
 
 // ─── 5. The interview ─────────────────────────────────────────────────────────
 export const INTERVIEW_CHECKS = {
   trainable: [
-    "Clear fundamentals in one language — not five half-known ones",
+    "Clear fundamentals in one language, not five half-known ones",
     "You can explain your own project and code",
     "You think aloud and admit what you don't know",
   ],
@@ -259,7 +259,7 @@ export const INTERVIEW_CHECKS = {
 };
 
 export const INTRO_TEMPLATE =
-  "Who — “I’m Priya, a final-year B.Tech CSE student from XYZ Institute, Hyderabad, CGPA 8.1.” → What I build — “I work mainly in Java and SQL; my final-year project is a library management system with Spring Boot and MySQL used by about 600 students.” → Proof — “I did a two-month internship fixing bugs in a billing module and I’ve solved about 250 problems on LeetCode.” → Why here — “I want to start my career in a company that trains freshers properly and works on large client systems — that’s why Infosys.”";
+  "Who, “I’m Priya, a final-year B.Tech CSE student from XYZ Institute, Hyderabad, CGPA 8.1.” → What I build, “I work mainly in Java and SQL; my final-year project is a library management system with Spring Boot and MySQL used by about 600 students.” → Proof, “I did a two-month internship fixing bugs in a billing module and I’ve solved about 250 problems on LeetCode.” → Why here, “I want to start my career in a company that trains freshers properly and works on large client systems, that’s why Infosys.”";
 
 export const INTERVIEW_QA: { group: string; items: { q: string; a: string }[] }[] = [
   {
@@ -267,14 +267,14 @@ export const INTERVIEW_QA: { group: string; items: { q: string; a: string }[] }[
     items: [
       {
         q: "Write a program to check whether a string is a palindrome.",
-        a: "Two pointers from both ends, comparing characters until they meet — O(n) time, O(1) extra space. Write the loop on paper: i = 0, j = n − 1; while i < j, if s[i] != s[j] return false; i++, j--; return true.",
+        a: "Two pointers from both ends, comparing characters until they meet. O(n) time, O(1) extra space. Write the loop on paper: i = 0, j = n − 1; while i < j, if s[i] != s[j] return false; i++, j--; return true.",
       },
       {
         q: "How do you check if a number is prime efficiently?",
-        a: "Trial division only up to √n, skipping even numbers after 2. If no divisor ≤ √n exists, n is prime — O(√n). For many numbers up to N, use the sieve of Eratosthenes.",
+        a: "Trial division only up to √n, skipping even numbers after 2. If no divisor ≤ √n exists, n is prime. O(√n). For many numbers up to N, use the sieve of Eratosthenes.",
       },
       {
-        q: "Compiler vs interpreter — where does Java fit?",
+        q: "Compiler vs interpreter, where does Java fit?",
         a: "A compiler translates the whole program before running; an interpreter executes statement by statement. Java does both: javac compiles to bytecode, then the JVM interprets and JIT-compiles hot code.",
       },
       {
@@ -282,7 +282,7 @@ export const INTERVIEW_QA: { group: string; items: { q: string; a: string }[] }[
         a: "Array: contiguous memory, O(1) access by index, costly insertion in the middle. Linked list: nodes with pointers, O(n) access, O(1) insert/delete once you have the node, extra memory for pointers.",
       },
       {
-        q: "Stack vs queue — real examples?",
+        q: "Stack vs queue, real examples?",
         a: "Stack is LIFO: undo, function calls, browser back button, bracket matching. Queue is FIFO: printer jobs, BFS, ticket booking, message queues.",
       },
     ],
@@ -296,7 +296,7 @@ export const INTERVIEW_QA: { group: string; items: { q: string; a: string }[] }[
       },
       {
         q: "Overloading vs overriding?",
-        a: "Overloading: same name, different parameter lists, same class — resolved at compile time. Overriding: a subclass redefines a parent method with the same signature — resolved at run time.",
+        a: "Overloading: same name, different parameter lists, same class, resolved at compile time. Overriding: a subclass redefines a parent method with the same signature, resolved at run time.",
       },
       {
         q: "Abstract class vs interface?",
@@ -304,7 +304,7 @@ export const INTERVIEW_QA: { group: string; items: { q: string; a: string }[] }[
       },
       {
         q: "Is Java pass-by-value or pass-by-reference?",
-        a: "Always pass-by-value. For objects, the value passed is a copy of the reference — a method can change the object's fields but cannot make the caller's variable point to a new object.",
+        a: "Always pass-by-value. For objects, the value passed is a copy of the reference, a method can change the object's fields but cannot make the caller's variable point to a new object.",
       },
     ],
   },
@@ -321,7 +321,7 @@ export const INTERVIEW_QA: { group: string; items: { q: string; a: string }[] }[
       },
       {
         q: "Process vs thread? What is a deadlock?",
-        a: "A process has its own memory space; a thread is a lightweight unit inside a process that shares its memory. Deadlock: processes each wait for a resource another holds. It needs mutual exclusion, hold-and-wait, no pre-emption and circular wait — break any one to prevent it.",
+        a: "A process has its own memory space; a thread is a lightweight unit inside a process that shares its memory. Deadlock: processes each wait for a resource another holds. It needs mutual exclusion, hold-and-wait, no pre-emption and circular wait, break any one to prevent it.",
       },
       {
         q: "What happens when you type google.com in a browser?",
@@ -355,11 +355,11 @@ export const INTERVIEW_QA: { group: string; items: { q: string; a: string }[] }[
       },
       {
         q: "Are you comfortable with night shifts?",
-        a: "Say yes — client time zones sometimes require it. Flexibility matters more than the shift you actually get.",
+        a: "Say yes, client time zones sometimes require it. Flexibility matters more than the shift you actually get.",
       },
       {
         q: "Why Infosys?",
-        a: "Three specific reasons: (1) training at the Global Education Centre in Mysuru, (2) scale and variety of client projects, (3) something current — Infosys Topaz (AI), the Springboard learning platform, or a course you completed there.",
+        a: "Three specific reasons: (1) training at the Global Education Centre in Mysuru, (2) scale and variety of client projects, (3) something current. Infosys Topaz (AI), the Springboard learning platform, or a course you completed there.",
       },
       {
         q: "Do you have any questions for us?",
@@ -380,7 +380,7 @@ export const INTERVIEW_QA: { group: string; items: { q: string; a: string }[] }[
       },
       {
         q: "8 identical balls, one heavier. Find it in two weighings.",
-        a: "Weigh 3 vs 3. If balanced, weigh the remaining 2 against each other. If not, take the heavier group of 3 and weigh 1 vs 1 — if balanced, it's the third.",
+        a: "Weigh 3 vs 3. If balanced, weigh the remaining 2 against each other. If not, take the heavier group of 3 and weigh 1 vs 1, if balanced, it's the third.",
       },
     ],
   },
@@ -435,7 +435,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Do they check my CGPA conversion and backlogs?",
-    a: "Yes. During onboarding you upload every mark sheet and background verification checks them. A percentage typed wrongly on the application can delay or cancel an offer — use your university's conversion formula and keep the certificate that states it.",
+    a: "Yes. During onboarding you upload every mark sheet and background verification checks them. A percentage typed wrongly on the application can delay or cancel an offer, use your university's conversion formula and keep the certificate that states it.",
   },
   {
     q: "Is SE the end of the road?",

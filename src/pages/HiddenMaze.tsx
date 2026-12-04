@@ -461,13 +461,13 @@ const HiddenMaze = () => {
                         {/* Practice Mode */}
                         <div
                             onClick={() => handleModeSelect('practice')}
-                            className="bg-gradient-to-br from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border-2 border-amber-200 hover:border-amber-500 rounded-3xl p-8 cursor-pointer transition-all duration-300 group relative overflow-hidden"
+                            className="bg-[var(--color-paper-3)] border-2 border-amber-200 hover:border-amber-500 rounded-3xl p-8 cursor-pointer transition-all duration-300 group relative overflow-hidden"
                         >
                             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity text-amber-600">
                                 <Crosshair className="w-32 h-32" />
                             </div>
                             <div className="space-y-4 relative z-10">
-                                <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                <div className="w-16 h-16 bg-[var(--color-paper-3)] text-white rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
                                     <Crosshair className="w-8 h-8" />
                                 </div>
                                 <div>
@@ -719,7 +719,7 @@ const HiddenMaze = () => {
                         <div>
                             <h2 className="text-2xl font-black text-neutral-900">Level {FREE_LEVELS + 1} Locked</h2>
                             <p className="text-neutral-600 mt-2">
-                                You've cleared the {FREE_LEVELS} free levels. Go <strong>Premium</strong> to unlock Levels {FREE_LEVELS + 1}-6 — the ones that decide your placement.
+                                You've cleared the {FREE_LEVELS} free levels. Go <strong>Premium</strong> to unlock Levels {FREE_LEVELS + 1}-6, the ones that decide your placement.
                             </p>
                             <p className="text-neutral-500 text-sm italic mt-3">
                                 “{PREMIUM_LEVELS_QUOTE}”

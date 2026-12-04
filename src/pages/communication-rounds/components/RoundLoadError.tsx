@@ -20,7 +20,7 @@ export function RoundLoadError({ onRetry, message }: RoundLoadErrorProps) {
             <div className="space-y-1">
                 <h3 className="text-lg font-bold text-neutral-900">Couldn't load this question</h3>
                 <p className="text-sm text-neutral-600 max-w-sm">
-                    {message || "We couldn't reach the question server. This is usually temporary — check your connection and try again."}
+                    {message || "We couldn't reach the question server. This is usually temporary, check your connection and try again."}
                 </p>
             </div>
             <Button onClick={onRetry} className="bg-neutral-900 hover:bg-neutral-800 h-11 px-6 gap-2">

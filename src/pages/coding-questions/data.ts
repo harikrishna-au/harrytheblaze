@@ -473,7 +473,7 @@ export const CODING_TOPICS: TopicSection[] = [
   },
   {
     id: "strings",
-    title: "Strings — Advanced Algorithms",
+    title: "Strings. Advanced Algorithms",
     color: "#be185d",
     bg: "rgba(190,24,93,0.07)",
     border: "rgba(190,24,93,0.18)",

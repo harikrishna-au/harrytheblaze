@@ -34,7 +34,7 @@ export default function Blog() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
-    name: 'Harry The Blaze — Community Blogs',
+    name: 'Harry The Blaze. Community Blogs',
     description: 'Interview experiences, aptitude strategies, and placement success stories shared by students.',
     url: 'https://www.harrytheblaze.site/blog',
     publisher: {
@@ -54,7 +54,7 @@ export default function Blog() {
     <div ref={page} className="relative min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
       <SEO
         title="Placement Blog: Infosys Roles, Salary and Interview Guides"
-        description="Interview experiences, aptitude strategies, resume tips, and placement success stories — shared by students, for students."
+        description="Interview experiences, aptitude strategies, resume tips, and placement success stories, shared by students, for students."
         canonical="https://www.harrytheblaze.site/blog"
         keywords="campus placement blogs, interview experience, aptitude strategy, placement success story, resume tips, off campus placement India, Harry The Blaze"
         jsonLd={jsonLd}

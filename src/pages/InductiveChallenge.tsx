@@ -328,7 +328,6 @@ export default function InductiveChallenge() {
             className="w-16 h-16 rounded-2xl mx-auto mb-6 flex items-center justify-center text-3xl"
             style={{ background: 'rgba(124,58,237,0.1)', border: '1.5px solid rgba(124,58,237,0.2)' }}
           >
-            🔍
           </div>
           <h1 className="text-5xl font-serif text-stone-900 mb-1">Inductive Challenge</h1>
           <p className="text-[13px] text-stone-400 font-['Inter'] mb-6">Recognition</p>
@@ -344,10 +343,10 @@ export default function InductiveChallenge() {
           <div className="rounded-2xl p-4 mb-8 text-left" style={{ background: '#fff', border: '1.5px solid rgba(0,0,0,0.07)' }}>
             <div className="text-xs font-bold text-stone-400 font-['Inter'] uppercase tracking-wider mb-3">Rules</div>
             <div className="space-y-2 text-sm font-['Inter'] text-stone-600">
-              <div>⏱ 30 seconds per level</div>
-              <div>✅ +3 marks for correct answer</div>
-              <div>❌ −1 mark for wrong answer</div>
-              <div>🎯 {TOTAL_LEVELS} levels total</div>
+              <div>30 seconds per level</div>
+              <div>+3 marks for correct answer</div>
+              <div>−1 mark for wrong answer</div>
+              <div>{TOTAL_LEVELS} levels total</div>
             </div>
           </div>
 
@@ -373,7 +372,7 @@ export default function InductiveChallenge() {
         <div className="max-w-sm mx-auto px-4 pt-28 pb-12 text-center">
           <Trophy className="w-14 h-14 mx-auto text-amber-500 mb-4" />
           <h2 className="text-5xl font-serif text-stone-900 mb-2">Complete!</h2>
-          <p className="text-stone-400 text-sm font-['Inter'] mb-8">Inductive Challenge — {TOTAL_LEVELS} levels</p>
+          <p className="text-stone-400 text-sm font-['Inter'] mb-8">Inductive Challenge, {TOTAL_LEVELS} levels</p>
           <div className="grid grid-cols-3 gap-3 mb-8">
             {([
               [score, 'Score'],
@@ -422,7 +421,7 @@ export default function InductiveChallenge() {
           </button>
           <div className="flex items-center gap-4">
             <div className={`text-sm font-['Inter'] font-bold ${timeLeft <= 6 ? 'text-red-500 animate-pulse' : 'text-stone-500'}`}>
-              ⏱ {timeLeft}s
+              {timeLeft}s
             </div>
             <div className="text-stone-800 font-bold font-['Inter'] text-sm">{score} pts</div>
           </div>
@@ -502,7 +501,7 @@ export default function InductiveChallenge() {
             {lastCorrect
               ? '✓ Correct! +3 points'
               : timeLeft === 0
-              ? `⏱ Time's up! −0 points`
+              ? `Time's up! −0 points`
               : `✗ Wrong! Correct: grids ${ci1 + 1} & ${ci2 + 1}`}
           </div>
         )}

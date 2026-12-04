@@ -110,7 +110,7 @@ function StepContent({ step, data, onChange }: { step: number; data: ResumeData;
           throw new Error(reason || error.message);
         }
         if (data?.error) throw new Error(data.error);
-        if (!data?.points?.length) throw new Error("Refactor failed — try adding more detail.");
+        if (!data?.points?.length) throw new Error("Refactor failed, try adding more detail.");
         setMode(entryKey, "points");
         onCh(data.points.join("\n"));
       } catch (err: any) {
@@ -302,7 +302,7 @@ function StepContent({ step, data, onChange }: { step: number; data: ResumeData;
   if (step === 4) return (
     <div className="space-y-4">
       {data.experience.length === 0 && (
-        <p className="text-stone-400 text-sm font-['Inter'] text-center py-4">No experience yet — add your first internship or role.</p>
+        <p className="text-stone-400 text-sm font-['Inter'] text-center py-4">No experience yet, add your first internship or role.</p>
       )}
       {data.experience.map((exp, i) => (
         <div key={i} className="pb-4 border-b border-stone-100 last:border-0 last:pb-0">
@@ -682,10 +682,10 @@ export default function ForgePage() {
                       In the editor, <span className="font-semibold text-stone-700">select all</span> the existing code (Ctrl+A / ⌘+A) and <span className="font-semibold text-stone-700">paste</span> your copied code.
                     </>,
                     <>
-                      Click the green <span className="font-semibold text-stone-700">Recompile</span> button — your resume PDF appears on the right.
+                      Click the green <span className="font-semibold text-stone-700">Recompile</span> button, your resume PDF appears on the right.
                     </>,
                     <>
-                      Hit <span className="font-semibold text-stone-700">Download PDF</span> (the download icon) — done! 🎉
+                      Hit <span className="font-semibold text-stone-700">Download PDF</span> (the download icon), done! 
                     </>,
                   ].map((step, i) => (
                     <li key={i} className="flex items-start gap-2.5 text-xs font-['Inter'] text-stone-500">

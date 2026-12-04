@@ -104,7 +104,6 @@ export default function BARTGame() {
       <div style={{ background: 'var(--color-paper)', minHeight: '100vh' }}>
         <Header />
         <div className="max-w-sm mx-auto px-4 pt-28 pb-12 text-center">
-          <div className="text-5xl mb-4">🎈</div>
           <h1 className="text-5xl font-serif text-stone-900 mb-3">BART</h1>
           <p className="text-stone-500 text-sm font-['Inter'] font-light mb-1">Balloon Analogue Risk Task</p>
           <p className="text-stone-500 text-sm font-['Inter'] leading-relaxed mb-6 max-w-[270px] mx-auto mt-3">
@@ -114,11 +113,11 @@ export default function BARTGame() {
           <div className="rounded-2xl p-4 mb-8 text-left" style={{ background: '#fff', border: '1.5px solid rgba(0,0,0,0.07)' }}>
             <div className="text-xs font-bold text-stone-400 font-['Inter'] uppercase tracking-wider mb-3">Rules</div>
             <div className="space-y-2 text-sm font-['Inter'] text-stone-600">
-              <div>🎈 15 balloons total</div>
-              <div>💰 +{PTS_PER_PUMP} pts per pump (if collected)</div>
-              <div>💥 Pop = 0 pts for that balloon</div>
-              <div>⚡ Each balloon has a random pop point</div>
-              <div>🎯 Optimal strategy: moderate risk</div>
+              <div>15 balloons total</div>
+              <div>+{PTS_PER_PUMP} pts per pump (if collected)</div>
+              <div>Pop = 0 pts for that balloon</div>
+              <div>Each balloon has a random pop point</div>
+              <div>Optimal strategy: moderate risk</div>
             </div>
           </div>
           <button
@@ -136,7 +135,7 @@ export default function BARTGame() {
   if (phase === 'end') {
     const avgPumps = history.length > 0 ? Math.round(history.filter(h => h.state === 'collected').reduce((a, b) => a + b.pumps, 0) / Math.max(1, history.filter(h => h.state === 'collected').length)) : 0;
     const poppedCount = history.filter(h => h.state === 'popped').length;
-    const riskProfile = avgPumps < 20 ? 'Conservative 🛡️' : avgPumps < 45 ? 'Balanced ⚖️' : 'Risk-Taker 🔥';
+    const riskProfile = avgPumps < 20 ? 'Conservative' : avgPumps < 45 ? 'Balanced' : 'Risk-Taker';
     return (
       <div style={{ background: 'var(--color-paper)', minHeight: '100vh' }}>
         <Header />
@@ -156,8 +155,8 @@ export default function BARTGame() {
           </div>
           <div className="grid grid-cols-3 gap-3 mb-8">
             {[
-              [poppedCount, '💥 Popped'],
-              [TOTAL_BALLOONS - poppedCount, '✅ Banked'],
+              [poppedCount, 'Popped'],
+              [TOTAL_BALLOONS - poppedCount, 'Banked'],
               [avgPumps, 'Avg Pumps'],
             ].map(([val, label]) => (
               <div key={String(label)} className="rounded-2xl py-3 px-2" style={{ background: '#fff', border: '1.5px solid rgba(0,0,0,0.07)' }}>
@@ -175,7 +174,7 @@ export default function BARTGame() {
                 title={`${h.pumps} pumps, +${h.earned}pts`}
                 className="text-base"
               >
-                {h.state === 'popped' ? '💥' : '🎈'}
+                {h.state === 'popped' ? '×' : '●'}
               </div>
             ))}
           </div>
@@ -204,7 +203,7 @@ export default function BARTGame() {
             <ArrowLeft className="w-4 h-4" /> Quit
           </button>
           <div className="flex items-center gap-4">
-            <div className="text-stone-500 text-sm font-['Inter']">🎈 {balloonNum} / {TOTAL_BALLOONS}</div>
+            <div className="text-stone-500 text-sm font-['Inter']">{balloonNum} / {TOTAL_BALLOONS}</div>
             <div className="text-stone-800 font-bold font-['Inter'] text-sm">{totalScore} pts</div>
           </div>
         </div>
@@ -255,8 +254,8 @@ export default function BARTGame() {
                 transition: 'width 0.1s, height 0.1s',
               }}
             >
-              {state === 'popped' && <span className="text-4xl">💥</span>}
-              {state === 'collected' && <span className="text-4xl">✅</span>}
+              {state === 'popped' && <span className="text-2xl font-bold">Popped</span>}
+              {state === 'collected' && <span className="text-2xl font-bold">Banked</span>}
             </div>
           </div>
 
@@ -314,7 +313,7 @@ export default function BARTGame() {
                 boxShadow: isPumping ? '0 4px 20px rgba(0,0,0,0.2)' : '0 2px 10px rgba(8,145,178,0.1)',
               }}
             >
-              🎈 Pump
+              Pump
             </button>
             <button
               onClick={collect}
@@ -326,7 +325,7 @@ export default function BARTGame() {
                 border: `2px solid ${pumps > 0 ? 'rgba(5,150,105,0.3)' : 'rgba(0,0,0,0.06)'}`,
               }}
             >
-              ✅ Collect
+              Collect
             </button>
           </div>
         ) : (
@@ -336,8 +335,8 @@ export default function BARTGame() {
               style={{ color: state === 'popped' ? '#ef4444' : '#059669' }}
             >
               {state === 'popped'
-                ? `💥 Balloon popped after ${pumps} pumps! +0 pts`
-                : `✅ Collected ${pumps} pumps = +${pumps * PTS_PER_PUMP} pts!`}
+                ? `Balloon popped after ${pumps} pumps! +0 pts`
+                : `Collected ${pumps} pumps = +${pumps * PTS_PER_PUMP} pts!`}
             </div>
             <button
               onClick={nextBalloon}

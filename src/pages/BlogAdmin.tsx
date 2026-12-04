@@ -285,7 +285,7 @@ function ExpertsSection() {
   const handleApprove = async (id: string) => {
     try {
       await connectAdminRequest({ action: 'set_expert_approval', expert_id: id, approved: true });
-      toast.success('Expert approved — they are now visible on /connect');
+      toast.success('Expert approved, they are now visible on /connect');
       reload();
     } catch {
       toast.error('Failed to approve.');
@@ -610,7 +610,7 @@ function JobsSection() {
           {/* AI paste panel */}
           {entryMode === 'ai' && (
             <div className="space-y-3">
-              <p className="text-xs font-['Inter'] text-stone-400">Paste the full job description, LinkedIn post, or any raw text — AI will extract the fields.</p>
+              <p className="text-xs font-['Inter'] text-stone-400">Paste the full job description, LinkedIn post, or any raw text. AI will extract the fields.</p>
               <textarea
                 rows={7}
                 value={rawText}

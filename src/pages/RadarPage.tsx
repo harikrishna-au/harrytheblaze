@@ -279,7 +279,7 @@ export default function RadarPage() {
               </div>
               <p className="font-head font-bold text-stone-800 text-xl">No profile to scan</p>
               <p className="font-['Inter'] text-stone-400 text-sm max-w-xs mx-auto">
-                Build your resume in Forge first — Radar uses your skills to match you with real openings.
+                Build your resume in Forge first. Radar uses your skills to match you with real openings.
               </p>
               <button onClick={() => navigate("/forge")}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold font-['Inter'] hover:bg-stone-700 active:scale-95 transition-all">
@@ -351,7 +351,7 @@ export default function RadarPage() {
                     <div className="text-center py-24 space-y-3">
                       <Zap className="w-10 h-10 text-stone-300 mx-auto" />
                       <p className="font-head font-bold text-stone-700 text-lg">No openings yet</p>
-                      <p className="font-['Inter'] text-stone-400 text-sm">Check back soon — new roles are added regularly.</p>
+                      <p className="font-['Inter'] text-stone-400 text-sm">Check back soon, new roles are added regularly.</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

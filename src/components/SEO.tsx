@@ -15,7 +15,7 @@ interface SEOProps {
 
 const SEO = ({
     title = "Harry The Blaze",
-    description = "Cognitive skill training platform for MNC assessments — game-based aptitude and communication simulations",
+    description = "Cognitive skill training platform for MNC assessments, game-based aptitude and communication simulations",
     name = "Harry The Blaze",
     type = "website",
     keywords = "Harry the Blaze, cognitive assessment, MNC practice, aptitude training, game-based assessment, communication round, placement preparation",

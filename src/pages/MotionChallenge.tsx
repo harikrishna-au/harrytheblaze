@@ -130,7 +130,6 @@ export default function MotionChallenge() {
         <div className="max-w-sm mx-auto px-4 pt-28 pb-12 text-center">
           <div className="w-16 h-16 rounded-2xl mx-auto mb-6 flex items-center justify-center text-3xl"
             style={{ background: 'rgba(8,145,178,0.1)', border: '1.5px solid rgba(8,145,178,0.2)' }}>
-            🎯
           </div>
           <h1 className="text-5xl font-serif text-stone-900 mb-3">Motion Challenge</h1>
           <p className="text-stone-500 text-sm font-['Inter'] leading-relaxed mb-8 max-w-[260px] mx-auto">
@@ -202,10 +201,10 @@ export default function MotionChallenge() {
           </button>
           <div className="flex items-center gap-4">
             {combo >= 3 && (
-              <span className="text-amber-500 font-bold text-xs font-['Inter'] animate-pulse">🔥 ×{combo}</span>
+              <span className="text-amber-500 font-bold text-xs font-['Inter'] animate-pulse">×{combo}</span>
             )}
             <div className={`text-sm font-['Inter'] font-bold ${timeLeft <= 10 ? 'text-red-500' : 'text-stone-500'}`}>
-              ⏱ {timeLeft}s
+              {timeLeft}s
             </div>
             <div className="text-stone-800 font-bold font-['Inter'] text-sm">{score} pts</div>
           </div>

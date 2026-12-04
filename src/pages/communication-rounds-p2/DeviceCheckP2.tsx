@@ -24,7 +24,7 @@ export function DeviceCheckP2() {
                         <div className="bg-stone-50 p-6 rounded-xl border-2 border-stone-200">
                             <div className="flex items-center gap-3 mb-3">
                                 <Volume2 className="w-7 h-7 text-stone-900" />
-                                <h3 className="text-lg font-bold text-stone-900">Step 1 — Speaker Test</h3>
+                                <h3 className="text-lg font-bold text-stone-900">Step 1. Speaker Test</h3>
                             </div>
                             <p className="text-neutral-700 text-sm">
                                 Click "Play Audio". If you can hear the message, click "I Can Hear It".
@@ -40,7 +40,7 @@ export function DeviceCheckP2() {
                             <div className="flex justify-center">
                                 <Button onClick={() => setStep('microphone')} size="lg" className="h-12 px-8 bg-green-600 hover:bg-green-700">
                                     <CheckCircle className="w-5 h-5 mr-2" />
-                                    I Can Hear It — Continue
+                                    I Can Hear It. Continue
                                 </Button>
                             </div>
                         )}
@@ -52,7 +52,7 @@ export function DeviceCheckP2() {
                         <div className="bg-stone-50 p-6 rounded-xl border-2 border-stone-200">
                             <div className="flex items-center gap-3 mb-3">
                                 <Mic className="w-7 h-7 text-stone-900" />
-                                <h3 className="text-lg font-bold text-stone-900">Step 2 — Microphone Test</h3>
+                                <h3 className="text-lg font-bold text-stone-900">Step 2. Microphone Test</h3>
                             </div>
                             <p className="text-neutral-700 text-sm mb-3">Record yourself saying:</p>
                             <p className="text-base font-semibold text-stone-900 italic">
@@ -83,7 +83,7 @@ export function DeviceCheckP2() {
                                 <div className="flex justify-center">
                                     <Button onClick={() => setStep('complete')} size="lg" className="h-12 px-8 bg-green-600 hover:bg-green-700">
                                         <CheckCircle className="w-5 h-5 mr-2" />
-                                        Microphone Works — Continue
+                                        Microphone Works. Continue
                                     </Button>
                                 </div>
                             </div>

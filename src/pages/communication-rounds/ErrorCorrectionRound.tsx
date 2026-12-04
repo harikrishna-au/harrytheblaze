@@ -105,7 +105,7 @@ export function ErrorCorrectionRound() {
 
                 <div className="space-y-4">
                     <div className="text-center">
-                        <h3 className="text-lg font-bold text-red-900 mb-2">🎧 Listen to the Sentence with an Error</h3>
+                        <h3 className="text-lg font-bold text-red-900 mb-2">Listen to the Sentence with an Error</h3>
                         <p className="text-sm text-neutral-600">Identify the error and repeat the corrected sentence</p>
                     </div>
                     <AudioPlayer
@@ -125,7 +125,7 @@ export function ErrorCorrectionRound() {
                 <div className="flex flex-col items-center gap-4">
                     {speechError && (
                         <div className="w-full bg-red-50 border border-red-200 p-4 rounded-lg text-red-700 text-sm">
-                            ⚠️ {speechError}
+                            {speechError}
                         </div>
                     )}
 

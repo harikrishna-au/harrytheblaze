@@ -106,7 +106,7 @@ export function FillBlankRound() {
 
                 <div className="space-y-4">
                     <div className="text-center">
-                        <h3 className="text-lg font-bold text-orange-900 mb-2">🎧 Listen to the Sentence with a Blank</h3>
+                        <h3 className="text-lg font-bold text-orange-900 mb-2">Listen to the Sentence with a Blank</h3>
                         <p className="text-sm text-neutral-600">Fill in the missing word and repeat the full sentence</p>
                     </div>
                     <AudioPlayer
@@ -126,7 +126,7 @@ export function FillBlankRound() {
                 <div className="flex flex-col items-center gap-4">
                     {speechError && (
                         <div className="w-full bg-red-50 border border-red-200 p-4 rounded-lg text-red-700 text-sm">
-                            ⚠️ {speechError}
+                            {speechError}
                         </div>
                     )}
 

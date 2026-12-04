@@ -90,7 +90,7 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
 
       trackMetaInitiateCheckout({
         value: totalAmount,
-        contentName: `Connect 1:1 — ${expert.name}`,
+        contentName: `Connect 1:1, ${expert.name}`,
       });
 
       const options = {
@@ -135,7 +135,7 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
               track("connect_booking_paid", { expert_id: expert.id, amount: totalAmount });
               trackMetaPurchase({
                 value: totalAmount,
-                contentName: `Connect 1:1 — ${expert.name}`,
+                contentName: `Connect 1:1, ${expert.name}`,
                 contentIds: [expert.id],
                 eventID: response.razorpay_payment_id,
               });
@@ -153,7 +153,7 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
             }
           } catch (err: unknown) {
             console.error('[PaymentHandler] Verification error:', err);
-            toast.error('Verification failed — your payment may have been captured.', {
+            toast.error('Verification failed, your payment may have been captured.', {
               description: `Contact support with Order ID: ${orderId}`,
               duration: 12000,
             });

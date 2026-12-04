@@ -32,7 +32,7 @@ function buildHtml(data: ResumeData): string {
   const eduHtml = education.filter(e => e.institution || e.degree).map(e => `
     <div class="entry">
       <div class="row"><span class="bold">${esc(e.institution)}</span><span class="right">${esc(e.year)}</span></div>
-      <div class="row sub"><span>${esc(e.degree)}${e.branch ? ` — ${esc(e.branch)}` : ""}</span>${e.cgpa ? `<span class="right">${esc(e.cgpa)}</span>` : ""}</div>
+      <div class="row sub"><span>${esc(e.degree)}${e.branch ? `, ${esc(e.branch)}` : ""}</span>${e.cgpa ? `<span class="right">${esc(e.cgpa)}</span>` : ""}</div>
     </div>`).join("");
 
   const allSkills = [
@@ -66,7 +66,7 @@ function buildHtml(data: ResumeData): string {
 
   const certHtml = certifications.filter(c => c.name).map(c => `
     <div class="row sub">
-      <span>${esc(c.name)}${c.issuer ? ` — ${esc(c.issuer)}` : ""}</span>
+      <span>${esc(c.name)}${c.issuer ? `, ${esc(c.issuer)}` : ""}</span>
       ${c.date ? `<span class="right">${esc(c.date)}</span>` : ""}
     </div>`).join("");
 

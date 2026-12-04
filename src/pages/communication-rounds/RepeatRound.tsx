@@ -105,7 +105,7 @@ export function RepeatRound() {
 
                 <div className="space-y-4">
                     <div className="text-center">
-                        <h3 className="text-lg font-bold text-green-900 mb-2">🎧 Listen to the Sentence</h3>
+                        <h3 className="text-lg font-bold text-green-900 mb-2">Listen to the Sentence</h3>
                     </div>
                     <AudioPlayer
                         text={currentQuestion?.audioSrc || ''}
@@ -118,7 +118,7 @@ export function RepeatRound() {
                 <div className="flex flex-col items-center gap-4">
                     {speechError && (
                         <div className="w-full bg-red-50 border border-red-200 p-4 rounded-lg text-red-700 text-sm">
-                            ⚠️ Microphone error: {speechError}. Please allow microphone access.
+                            Microphone error: {speechError}. Please allow microphone access.
                         </div>
                     )}
 

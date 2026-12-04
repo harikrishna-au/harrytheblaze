@@ -26,7 +26,7 @@ const ACTIVE_PATTERN = {
     num: "01",
     name: "Accenture",
     path: "/game/communication",
-    desc: "Full Communication Round simulation — conversation, listening, reading aloud, repeat sentences, fill-in-the-blank, error correction, speaking topic, and written email.",
+    desc: "Full Communication Round simulation, conversation, listening, reading aloud, repeat sentences, fill-in-the-blank, error correction, speaking topic, and written email.",
     tag: "All Sections · AI Feedback",
     color: "#1c1917",
     bg: "rgba(28,25,23,0.05)",
@@ -39,7 +39,7 @@ const PATTERN_2 = {
     num: "02",
     name: "Cognizant",
     path: "/game/communication-p2",
-    desc: "Read sentences aloud, listen and repeat, spoken Q&A, sentence rearrangement, and story retelling — a fresh set of skills with AI feedback.",
+    desc: "Read sentences aloud, listen and repeat, spoken Q&A, sentence rearrangement, and story retelling, a fresh set of skills with AI feedback.",
     tag: "5 Sections · AI Feedback",
     color: "#1c1917",
     bg: "rgba(28,25,23,0.05)",
@@ -50,11 +50,11 @@ const PATTERN_2 = {
 
 const PATTERN_2_SECTIONS = [
     { label: "Microphone Setup", detail: "Quick device check before the assessment begins", icon: MonitorCheck, tag: "Pre-check", tagColor: "text-stone-400", tagBg: "bg-stone-100" },
-    { label: "Section A — Read the Sentence", detail: "5 sentences · Read each sentence aloud clearly", icon: BookOpen, tag: "Reading", tagColor: "text-cyan-600", tagBg: "bg-cyan-50" },
-    { label: "Section B — Listen & Repeat", detail: "5 sentences · Listen to audio and repeat accurately", icon: Repeat2, tag: "Speaking", tagColor: "text-stone-900", tagBg: "bg-stone-50" },
-    { label: "Section C — Spoken Q&A", detail: "4 questions · Listen to question and answer verbally", icon: MessageSquare, tag: "Speaking", tagColor: "text-stone-900", tagBg: "bg-stone-50" },
-    { label: "Section D — Sentence Rearrangement", detail: "4 puzzles · Tap words to form the correct sentence", icon: PencilLine, tag: "Grammar", tagColor: "text-amber-600", tagBg: "bg-amber-50" },
-    { label: "Section E — Story Retelling", detail: "1 story · Listen then retell in your own words", icon: Radio, tag: "Speaking", tagColor: "text-stone-900", tagBg: "bg-stone-50" },
+    { label: "Section A. Read the Sentence", detail: "5 sentences · Read each sentence aloud clearly", icon: BookOpen, tag: "Reading", tagColor: "text-cyan-600", tagBg: "bg-cyan-50" },
+    { label: "Section B. Listen & Repeat", detail: "5 sentences · Listen to audio and repeat accurately", icon: Repeat2, tag: "Speaking", tagColor: "text-stone-900", tagBg: "bg-stone-50" },
+    { label: "Section C. Spoken Q&A", detail: "4 questions · Listen to question and answer verbally", icon: MessageSquare, tag: "Speaking", tagColor: "text-stone-900", tagBg: "bg-stone-50" },
+    { label: "Section D. Sentence Rearrangement", detail: "4 puzzles · Tap words to form the correct sentence", icon: PencilLine, tag: "Grammar", tagColor: "text-amber-600", tagBg: "bg-amber-50" },
+    { label: "Section E. Story Retelling", detail: "1 story · Listen then retell in your own words", icon: Radio, tag: "Speaking", tagColor: "text-stone-900", tagBg: "bg-stone-50" },
     { label: "AI Score Analysis", detail: "Fluency · Grammar · Vocabulary · Pronunciation breakdown", icon: BarChart2, tag: "Feedback", tagColor: "text-stone-500", tagBg: "bg-stone-100" },
 ];
 
@@ -74,7 +74,7 @@ const PATTERN_SECTIONS = [
         tagBg: "bg-stone-100",
     },
     {
-        label: "Section A — Conversation",
+        label: "Section A. Conversation",
         detail: "6 questions · Have a natural spoken conversation with AI",
         icon: MessageSquare,
         tag: "Speaking",
@@ -82,7 +82,7 @@ const PATTERN_SECTIONS = [
         tagBg: "bg-stone-50",
     },
     {
-        label: "Section B — Listening Comprehension",
+        label: "Section B. Listening Comprehension",
         detail: "6 questions · Listen to audio clips and answer questions",
         icon: Headphones,
         tag: "Listening",
@@ -90,7 +90,7 @@ const PATTERN_SECTIONS = [
         tagBg: "bg-stone-50",
     },
     {
-        label: "Section C — Reading Aloud",
+        label: "Section C. Reading Aloud",
         detail: "8 questions · Read passages aloud for pronunciation scoring",
         icon: BookOpen,
         tag: "Reading",
@@ -98,7 +98,7 @@ const PATTERN_SECTIONS = [
         tagBg: "bg-emerald-50",
     },
     {
-        label: "Section D — Repeat Sentences",
+        label: "Section D. Repeat Sentences",
         detail: "8 questions · Listen and repeat sentences accurately",
         icon: Repeat2,
         tag: "Speaking",
@@ -106,7 +106,7 @@ const PATTERN_SECTIONS = [
         tagBg: "bg-stone-50",
     },
     {
-        label: "Section E — Fill in the Blank",
+        label: "Section E. Fill in the Blank",
         detail: "5 questions · Complete sentences with the correct word",
         icon: PencilLine,
         tag: "Vocabulary",
@@ -114,7 +114,7 @@ const PATTERN_SECTIONS = [
         tagBg: "bg-amber-50",
     },
     {
-        label: "Section F — Error Correction",
+        label: "Section F. Error Correction",
         detail: "5 questions · Identify and correct grammatical errors",
         icon: AlertCircle,
         tag: "Grammar",
@@ -122,7 +122,7 @@ const PATTERN_SECTIONS = [
         tagBg: "bg-rose-50",
     },
     {
-        label: "Section G — Speaking Topic",
+        label: "Section G. Speaking Topic",
         detail: "3 questions · Speak for 60 seconds on a given topic",
         icon: Radio,
         tag: "Speaking",
@@ -826,7 +826,7 @@ function PatternsContent() {
 export function CommunicationPatternsPage() {
     return (
         <PageWrapper>
-            <SEO title="Communication Round — Select Company" />
+            <SEO title="Communication Round. Select Company" />
             <Header />
             <div className="pt-20 flex justify-center">
                 <PatternsContent />

@@ -239,7 +239,7 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
   ] as [string, string | undefined][]).filter(([, v]) => !!v) as [string, string][];
   const ago = postedAgo(job.created_at);
   const url = typeof window !== "undefined" ? window.location.href : "";
-  const text = encodeURIComponent(`${job.title}${job.company ? ` at ${job.company}` : ""} — apply here: `);
+  const text = encodeURIComponent(`${job.title}${job.company ? ` at ${job.company}` : ""}, apply here: `);
   const facts = [
     { icon: Briefcase, label: "Job type", value: job.type },
     job.package_lpa ? { icon: IndianRupee, label: "Package", value: `₹${job.package_lpa} LPA` } : null,

@@ -151,7 +151,7 @@ export function QASpokenP2() {
         const pct = (paraLeft / PARA_TIME) * 100;
         const color = paraLeft > 20 ? '#e11d48' : '#d97706';
         return (
-            <P2Layout title="Spoken Q&A" description="Read carefully — the paragraph disappears soon" accent="#e11d48">
+            <P2Layout title="Spoken Q&A" description="Read carefully, the paragraph disappears soon" accent="#e11d48">
                 <div className="space-y-5">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
@@ -177,7 +177,7 @@ export function QASpokenP2() {
                     </p>
 
                     <Button onClick={skipPara} variant="outline" size="sm" className="w-full">
-                        I'm ready — hide paragraph now
+                        I'm ready, hide paragraph now
                     </Button>
                 </div>
             </P2Layout>

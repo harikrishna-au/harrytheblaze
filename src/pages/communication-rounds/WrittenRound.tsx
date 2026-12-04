@@ -102,7 +102,7 @@ export function WrittenRound() {
             <div className="space-y-6">
                 {/* Scenario Description */}
                 <div className="bg-stone-50 p-6 rounded-xl border-2 border-stone-200">
-                    <h3 className="text-lg font-bold text-stone-900 mb-3">📋 Scenario:</h3>
+                    <h3 className="text-lg font-bold text-stone-900 mb-3">Scenario:</h3>
                     <p className="text-neutral-800 leading-relaxed">
                         {question.promptText}
                     </p>

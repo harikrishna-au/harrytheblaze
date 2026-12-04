@@ -98,7 +98,7 @@ export function DeviceCheckRound() {
                         <div className="flex flex-col items-center gap-4">
                             {speechError && (
                                 <div className="w-full bg-red-50 border border-red-200 p-4 rounded-lg text-red-700 text-sm">
-                                    ⚠️ Microphone error: {speechError}. Please allow microphone access in your browser settings.
+                                    Microphone error: {speechError}. Please allow microphone access in your browser settings.
                                 </div>
                             )}
 

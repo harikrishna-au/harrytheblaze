@@ -105,7 +105,7 @@ export default function AnalyticsSection() {
       if (!res.ok) {
         throw new Error(
           res.status === 401 ? "Admin session expired. Log out and log in again."
-            : body?.hint ? `${body.error} — ${body.hint}` : body?.error || `Request failed (${res.status})`,
+            : body?.hint ? `${body.error}, ${body.hint}` : body?.error || `Request failed (${res.status})`,
         );
       }
       setData(body as Response);

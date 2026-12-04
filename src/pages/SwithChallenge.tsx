@@ -179,7 +179,6 @@ export default function SwithChallenge() {
             className="w-16 h-16 rounded-2xl mx-auto mb-6 flex items-center justify-center text-3xl"
             style={{ background: 'rgba(234,179,8,0.1)', border: '1.5px solid rgba(234,179,8,0.2)' }}
           >
-            🔁
           </div>
           <h1 className="text-5xl font-serif text-stone-900 mb-3">Mapping Challenge</h1>
           <p className="text-[13px] text-stone-500 font-['Inter'] leading-relaxed mb-1">Power of Logical Thinking</p>
@@ -221,10 +220,10 @@ export default function SwithChallenge() {
           <div className="rounded-2xl p-4 mb-8 text-left" style={{ background: '#fff', border: '1.5px solid rgba(0,0,0,0.07)' }}>
             <div className="text-xs font-bold text-stone-400 font-['Inter'] uppercase tracking-wider mb-3">Rules</div>
             <div className="space-y-2 text-sm font-['Inter'] text-stone-600">
-              <div>⏱ 20 seconds per question</div>
-              <div>✅ +3 marks for each correct answer</div>
-              <div>❌ −1 mark for each wrong answer</div>
-              <div>🎯 {TOTAL_ROUNDS} questions total</div>
+              <div>20 seconds per question</div>
+              <div>+3 marks for each correct answer</div>
+              <div>−1 mark for each wrong answer</div>
+              <div>{TOTAL_ROUNDS} questions total</div>
             </div>
           </div>
 
@@ -249,7 +248,7 @@ export default function SwithChallenge() {
         <div className="max-w-sm mx-auto px-4 pt-28 pb-12 text-center">
           <Trophy className="w-14 h-14 mx-auto text-amber-500 mb-4" />
           <h2 className="text-5xl font-serif text-stone-900 mb-2">Complete!</h2>
-          <p className="text-stone-400 text-sm font-['Inter'] mb-8">Mapping Challenge — {TOTAL_ROUNDS} questions</p>
+          <p className="text-stone-400 text-sm font-['Inter'] mb-8">Mapping Challenge, {TOTAL_ROUNDS} questions</p>
           <div className="grid grid-cols-3 gap-3 mb-8">
             {([
               [score, 'Score'],
@@ -296,7 +295,7 @@ export default function SwithChallenge() {
           </button>
           <div className="flex items-center gap-4">
             <div className={`text-sm font-['Inter'] font-bold ${timeLeft <= 5 ? 'text-red-500' : 'text-stone-500'}`}>
-              ⏱ {timeLeft}s
+              {timeLeft}s
             </div>
             <div className="text-stone-800 font-bold font-['Inter'] text-sm">{score} pts</div>
           </div>
@@ -400,8 +399,8 @@ export default function SwithChallenge() {
             {chosen === round.correctCode
               ? '✓ Correct! +3'
               : chosen
-              ? `✗ Wrong — answer was ${round.correctCode}`
-              : `⏱ Time's up — answer was ${round.correctCode}`}
+              ? `✗ Wrong, answer was ${round.correctCode}`
+              : `Time's up, answer was ${round.correctCode}`}
           </div>
         )}
       </div>

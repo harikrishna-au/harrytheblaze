@@ -309,7 +309,6 @@ export default function DualTaskChallenge() {
         <div className="max-w-sm mx-auto px-4 pt-28 pb-12 text-center">
           <div className="w-16 h-16 rounded-2xl mx-auto mb-6 flex items-center justify-center text-3xl"
             style={{ background: 'rgba(5,150,105,0.1)', border: '1.5px solid rgba(5,150,105,0.2)' }}>
-            🧩
           </div>
           <h1 className="text-5xl font-serif text-stone-900 mb-1">Grid Challenge</h1>
           <p className="text-[13px] text-stone-400 font-['Inter'] mb-6">Power of Attention & Memory</p>
@@ -317,21 +316,21 @@ export default function DualTaskChallenge() {
           <div className="rounded-2xl p-4 mb-4 text-left" style={{ background: '#fff', border: '1.5px solid rgba(0,0,0,0.07)' }}>
             <div className="text-xs font-bold text-stone-400 font-['Inter'] uppercase tracking-wider mb-2">How it works</div>
             <div className="space-y-2 text-sm font-['Inter'] text-stone-500">
-              <p>1. A grid of circles is shown — <strong className="text-stone-700">one blinks</strong> for 2 s. Remember it.</p>
+              <p>1. A grid of circles is shown, <strong className="text-stone-700">one blinks</strong> for 2 s. Remember it.</p>
               <p>2. Two shape patterns appear for 6 s. Decide: <strong className="text-stone-700">symmetric or not?</strong></p>
               <p>3. Repeat steps 1 & 2 three times per level.</p>
-              <p>4. <strong className="text-stone-700">Recall</strong> — tap the 3 circles that blinked, in the order shown.</p>
+              <p>4. <strong className="text-stone-700">Recall</strong>, tap the 3 circles that blinked, in the order shown.</p>
             </div>
           </div>
 
           <div className="rounded-2xl p-4 mb-8 text-left" style={{ background: '#fff', border: '1.5px solid rgba(0,0,0,0.07)' }}>
             <div className="text-xs font-bold text-stone-400 font-['Inter'] uppercase tracking-wider mb-3">Rules</div>
             <div className="space-y-2 text-sm font-['Inter'] text-stone-600">
-              <div>👁 Highlighted circle appears for 2 s</div>
-              <div>⏱ Patterns visible for 6 s</div>
-              <div>✅ +3 marks per correct answer</div>
-              <div>❌ −1 mark per wrong answer</div>
-              <div>🎯 {TOTAL_LEVELS} levels total</div>
+              <div>Highlighted circle appears for 2 s</div>
+              <div>Patterns visible for 6 s</div>
+              <div>+3 marks per correct answer</div>
+              <div>−1 mark per wrong answer</div>
+              <div>{TOTAL_LEVELS} levels total</div>
             </div>
           </div>
 
@@ -355,7 +354,7 @@ export default function DualTaskChallenge() {
         <div className="max-w-sm mx-auto px-4 pt-28 pb-12 text-center">
           <Trophy className="w-14 h-14 mx-auto text-amber-500 mb-4" />
           <h2 className="text-5xl font-serif text-stone-900 mb-2">Complete!</h2>
-          <p className="text-stone-400 text-sm font-['Inter'] mb-8">Grid Challenge — {TOTAL_LEVELS} levels</p>
+          <p className="text-stone-400 text-sm font-['Inter'] mb-8">Grid Challenge, {TOTAL_LEVELS} levels</p>
           <div className="grid grid-cols-3 gap-3 mb-8">
             {([
               [score, 'Score'],
@@ -443,10 +442,10 @@ export default function DualTaskChallenge() {
           <div className="flex flex-col items-center gap-4">
             <div className="text-center">
               <p className="text-xs font-bold text-amber-600 font-['Inter'] uppercase tracking-wider mb-1">
-                👁 Watch the circle!
+                Watch the circle!
               </p>
               <p className="text-xs text-stone-400 font-['Inter']">
-                Round {roundNum + 1} of {ROUNDS_PER} — remember this position
+                Round {roundNum + 1} of {ROUNDS_PER}, remember this position
               </p>
             </div>
             <CircleGrid blinkPos={currentRound.blinkPos} />
@@ -506,10 +505,10 @@ export default function DualTaskChallenge() {
           <div className="flex flex-col items-center gap-4">
             <div className="text-center">
               <p className="text-xs font-bold text-stone-900 font-['Inter'] uppercase tracking-wider mb-1">
-                🧠 Recall
+                Recall
               </p>
               <p className="text-xs text-stone-400 font-['Inter']">
-                Tap the {ROUNDS_PER} circles that blinked — <strong>in the order they appeared</strong>
+                Tap the {ROUNDS_PER} circles that blinked, <strong>in the order they appeared</strong>
               </p>
             </div>
 

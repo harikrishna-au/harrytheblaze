@@ -111,14 +111,14 @@ export function ReadingAloudRound() {
                 <div className="flex flex-col items-center gap-4">
                     {speechError && (
                         <div className="w-full bg-red-50 border border-red-200 p-4 rounded-lg text-red-700 text-sm flex flex-col items-center gap-2">
-                            <p>⚠️ Error: {speechError}</p>
+                            <p>Error: {speechError}</p>
                             <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={startRecording}
                                 className="bg-white hover:bg-red-50 text-red-700 border-red-200"
                             >
-                                🔄 Retry
+                                Retry
                             </Button>
                         </div>
                     )}

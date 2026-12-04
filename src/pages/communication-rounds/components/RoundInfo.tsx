@@ -23,13 +23,13 @@ export function RoundInfo({ section, title, description, skillsTested, onStart }
 
                 {/* Task Description */}
                 <div className="bg-white p-6 rounded-xl border-2 border-neutral-200 space-y-4">
-                    <h3 className="text-lg font-bold text-neutral-900">📋 Task Description</h3>
+                    <h3 className="text-lg font-bold text-neutral-900">Task Description</h3>
                     <p className="text-neutral-700 leading-relaxed">{description}</p>
                 </div>
 
                 {/* Skills Tested */}
                 <div className="bg-stone-50 p-6 rounded-xl border-2 border-stone-200 space-y-4">
-                    <h3 className="text-lg font-bold text-stone-900">🎯 Skills Tested</h3>
+                    <h3 className="text-lg font-bold text-stone-900">Skills Tested</h3>
                     <div className="flex flex-wrap gap-2">
                         {skillsTested.map((skill, idx) => (
                             <span
