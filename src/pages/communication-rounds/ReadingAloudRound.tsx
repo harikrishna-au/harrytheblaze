@@ -80,7 +80,6 @@ export function ReadingAloudRound() {
         return (
             <RoundLayout title="Reading Aloud" description="Read the sentences clearly" showNavigation={false}>
                 <div className="text-center py-12">
-                    <div className="w-16 h-16 border-4 border-stone-200 border-t-stone-900 rounded-full animate-spin mx-auto mb-4"></div>
                     <p className="text-neutral-600">Loading questions...</p>
                 </div>
             </RoundLayout>

@@ -587,3 +587,8 @@ a.ws-card:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--li
 .ws-ob p { margin: 0; }
 .ws-ob .ws-btn { min-height: 36px; background: var(--line-strong); color: var(--surface); box-shadow: none; }
 body.htb-welcome [data-consent-banner] { bottom: 104px !important; }
+
+/* Phones: keep the cookie notice and the support bubble clear of the bottom tab bar. */
+@media (max-width: 1023px) { body.htb-welcome [data-consent-banner] { bottom: 112px !important; } }
+@media (max-width: 1023px) { body.ws-active [data-consent-banner] { bottom: 68px; } }
+@media (max-width: 1023px) { body.ws-active:has([data-consent-banner]) [data-support-fab] { bottom: 236px !important; } body.htb-welcome:has([data-consent-banner]) [data-support-fab] { bottom: 280px !important; } }

@@ -82,7 +82,6 @@ export function FillBlankRound() {
         return (
             <RoundLayout title="Fill in the Missing Word" description="Complete the sentence" showNavigation={false}>
                 <div className="text-center py-12">
-                    <div className="w-16 h-16 border-4 border-stone-200 border-t-stone-900 rounded-full animate-spin mx-auto mb-4"></div>
                     <p className="text-neutral-600">Loading questions...</p>
                 </div>
             </RoundLayout>

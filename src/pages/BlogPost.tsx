@@ -64,8 +64,6 @@ export default function BlogPost() {
       <div className="min-h-screen" style={{ background: 'var(--color-paper)' }}>
         <Header />
         <main className="container mx-auto px-6 pt-28 pb-20 max-w-2xl text-center">
-          <div className="w-16 h-16 bg-[var(--color-paper-3)] flex items-center justify-center mx-auto mb-5 shadow-[var(--shadow-sheet)]">
-          </div>
           <h2 className="font-display font-normal uppercase text-[var(--color-ink)] text-5xl mb-3">Blog not found</h2>
           <p className="text-[var(--color-ink)] text-base mb-7">
             This post may have been removed or the link is incorrect.

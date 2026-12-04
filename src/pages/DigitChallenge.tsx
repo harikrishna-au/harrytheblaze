@@ -99,9 +99,6 @@ export default function DigitChallenge() {
       <div style={{ background: 'var(--color-paper)', minHeight: '100vh' }}>
         <Header />
         <div className="max-w-sm mx-auto px-4 pt-28 pb-12 text-center">
-          <div className="w-16 h-16 rounded-2xl mx-auto mb-6 flex items-center justify-center text-3xl"
-            style={{ background: 'rgba(217,119,6,0.1)', border: '1.5px solid rgba(217,119,6,0.2)' }}>
-          </div>
           <h1 className="text-5xl font-serif text-stone-900 mb-3">Digit Challenge</h1>
           <p className="text-stone-500 text-sm font-['Inter'] leading-relaxed mb-6 max-w-[270px] mx-auto">
             Digits flash one at a time. Memorise them, then type the full sequence in order.
@@ -110,7 +107,7 @@ export default function DigitChallenge() {
             <div className="text-xs font-bold text-stone-400 font-['Inter'] uppercase tracking-wider mb-3">How it works</div>
             <div className="space-y-2 text-sm font-['Inter'] text-stone-600">
               <div>Digits flash for 0.6s each</div>
-              <div>⌨Type them back after the sequence</div>
+              <div>Type them back after the sequence</div>
               <div>Correct → +1 digit next round</div>
               <div>3 lives, wrong answer costs 1</div>
             </div>

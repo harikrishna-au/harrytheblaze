@@ -64,7 +64,6 @@ export function SummaryRound() {
                 showNavigation={false}
             >
                 <div className="flex flex-col items-center justify-center py-12 space-y-4">
-                    <div className="w-16 h-16 border-4 border-stone-200 border-t-stone-900 rounded-full animate-spin"></div>
                     <p className="text-neutral-600">Analyzing your vocabulary, grammar, and fluency with AI...</p>
                 </div>
             </RoundLayout>

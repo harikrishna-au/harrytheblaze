@@ -19,21 +19,21 @@ export const ConsentBanner = () => {
     setOpen(false);
   };
   const btn =
-    "min-h-[44px] rounded-full bg-[var(--color-paper-3)] px-5 text-sm font-semibold text-[var(--color-ink)] " +
+    "min-h-[44px] flex-1 border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] px-5 text-sm font-semibold sm:flex-none text-[var(--color-ink)] " +
     "shadow-[var(--shadow-offset)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]";
 
   return (
     <div
       role="dialog"
       aria-label="Cookie and tracking choices"
-      data-consent-banner className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[560px] rounded-[20px] bg-[var(--color-paper)] p-5 text-[var(--color-ink)] shadow-[var(--shadow-sheet)] sm:left-6 sm:right-auto"
+      data-consent-banner className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[560px] rounded-[20px] bg-[var(--color-paper)] p-4 text-[var(--color-ink)] sm:p-5 shadow-[var(--shadow-sheet)] sm:left-6 sm:right-auto"
     >
-      <p className="text-sm leading-relaxed">
+      <p className="text-[13px] leading-snug sm:text-sm sm:leading-relaxed">
         With your OK, we load a Meta (Facebook) advertising pixel so we can measure our ads. If you decline, it never loads. Our own basic
         usage analytics run either way and store no name or email.{" "}
         <Link to="/privacy" className="font-semibold underline underline-offset-2">Privacy Policy</Link>
       </p>
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-3 flex gap-3 sm:mt-4">
         <button type="button" className={btn} onClick={() => choose("granted")}>Accept</button>
         <button type="button" className={btn} onClick={() => choose("denied")}>Decline</button>
       </div>

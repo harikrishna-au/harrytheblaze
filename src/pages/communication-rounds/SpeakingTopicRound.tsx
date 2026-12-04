@@ -107,7 +107,6 @@ export function SpeakingTopicRound() {
         return (
             <RoundLayout title="Speaking on a Topic" description="Speak for 45 seconds" showNavigation={false}>
                 <div className="text-center py-12">
-                    <div className="w-16 h-16 border-4 border-stone-200 border-t-stone-900 rounded-full animate-spin mx-auto mb-4"></div>
                     <p className="text-neutral-600">Loading questions...</p>
                 </div>
             </RoundLayout>

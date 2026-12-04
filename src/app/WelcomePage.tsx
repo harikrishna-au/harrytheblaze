@@ -133,7 +133,7 @@ export default function WelcomePage() {
           {step === -1 && (
             <section>
               <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]">Welcome{first ? `, ${first}` : ""}</p>
-              <h1 className="mt-3 font-display text-[clamp(2.5rem,6vw,4.25rem)] font-normal uppercase leading-none">
+              <h1 className="mt-3 font-display text-[clamp(2.5rem,6vw,4.25rem)] font-normal uppercase leading-[1.15]">
                 Let's build <mark className="bg-[var(--color-accent)] px-2 text-[var(--color-ink)] [box-decoration-break:clone]">your plan</mark>
               </h1>
               <p className="mt-5 max-w-[48ch] text-[19px] leading-snug text-[var(--color-muted)]">
