@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Hammer, RefreshCw, User, GraduationCap, Wrench,
-  FolderGit2, Briefcase, Award, ChevronLeft, ChevronRight, ChevronDown, Check, Plus, Trash2, Trophy, Wand2, Loader2, Copy, X, FileCode, Eye,
+  FolderGit2, Briefcase, Award, ChevronLeft, ChevronRight, ChevronDown, Check, Plus, Trash2, Trophy, Wand2, Loader2, Copy, X, FileCode, Eye, Download,
 } from "lucide-react";
 import Header from "@/components/Header";
 import ResumeUploader from "./forge/ResumeUploader";
@@ -11,6 +11,7 @@ import ResumePreview from "./forge/ResumePreview";
 import { ResumeData, emptyResume, Education, Project, Experience, Certification } from "./forge/types";
 import { supabase } from "@/integrations/supabase/client";
 import { generateLatex } from "./forge/latexGenerator";
+import { buildResumePdf } from "./forge/pdfGenerator";
 import { useResume } from "@/hooks/useResume";
 
 /* ─── Primitive field components ─── */
@@ -391,6 +392,8 @@ export default function ForgePage() {
   const [latexOutput, setLatex]   = useState<string | null>(null);
   const [copied, setCopied]       = useState(false);
   const [previewOpen, setPreview] = useState(false);
+  const [pdfUrl, setPdfUrl]       = useState<string | null>(null);
+  const closePdf = () => setPdfUrl((u) => { if (u) URL.revokeObjectURL(u); return null; });
 
   // Load saved resume once it arrives
   useEffect(() => {
@@ -406,8 +409,11 @@ export default function ForgePage() {
   const handleDone = () => {
     if (!data) return;
     if (isSignedIn) save(data);
-    setLatex(generateLatex(data));
+    // Build the PDF right here in the browser; nothing is uploaded.
+    const url = URL.createObjectURL(buildResumePdf(data));
+    setPdfUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
   };
+  const showLatex = () => { if (data) setLatex(generateLatex(data)); };
 
 
   const handleCopy = () => {
@@ -591,7 +597,7 @@ export default function ForgePage() {
                           ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</>
                           : saveStatus === "saved"
                           ? <><Check className="w-4 h-4" /> Saved!</>
-                          : <><FileCode className="w-4 h-4" /> LaTeX</> }
+                          : <><Download className="w-4 h-4" /> Get PDF</> }
                       </button>
                     </div>
                   )}
@@ -603,6 +609,32 @@ export default function ForgePage() {
 
         </AnimatePresence>
       </div>
+
+      {/* ── PDF ready ── */}
+      {pdfUrl && data && (
+        <div role="dialog" aria-modal="true" aria-label="Your resume PDF" className="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 p-3 sm:p-6">
+          <div className="flex h-full max-h-[920px] w-full max-w-4xl flex-col border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] shadow-[6px_6px_0_var(--color-ink)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--color-ink)] px-4 py-3">
+              <p className="font-['Inter'] text-[15px] font-bold">Your resume is ready</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={pdfUrl}
+                  download={`${(data.personal.name || "resume").trim().replace(/\s+/g, "-")}-resume.pdf`}
+                  className="inline-flex items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-4 py-2 font-['Inter'] text-sm font-semibold shadow-[3px_3px_0_var(--color-ink)] active:translate-x-0.5 active:translate-y-0.5"
+                >
+                  <Download className="h-4 w-4" /> Download PDF
+                </a>
+                <button onClick={closePdf} className="border-2 border-[var(--color-ink)] px-4 py-2 font-['Inter'] text-sm font-semibold hover:bg-[var(--color-paper-2)]">Back to editing</button>
+              </div>
+            </div>
+            <iframe title="Resume PDF preview" src={pdfUrl} className="min-h-0 w-full flex-1 bg-white" />
+            <p className="border-t border-[var(--color-rule)] px-4 py-2 font-['Inter'] text-xs text-[var(--color-muted)]">
+              Made on your device, not uploaded. Prefer LaTeX for Overleaf?{" "}
+              <button onClick={showLatex} className="underline underline-offset-2 hover:text-[var(--color-ink)]">Get the LaTeX code</button>
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* ── LaTeX Output Modal ── */}
       <AnimatePresence>
