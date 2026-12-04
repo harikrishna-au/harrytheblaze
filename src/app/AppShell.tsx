@@ -141,10 +141,12 @@ function ShellFrame({ children }: { children: ReactNode }) {
       el.style.transform = `translate(${cur.offsetLeft}px, ${cur.offsetTop}px)`;
     };
     place();
-    // After the width animation settles, re-measure.
+    // After the width animation settles, and whenever the sidebar changes size (fonts loading, window height), measure again.
     const t = window.setTimeout(place, 300);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
+    ro?.observe(nav);
     window.addEventListener("resize", place);
-    return () => { window.clearTimeout(t); window.removeEventListener("resize", place); };
+    return () => { window.clearTimeout(t); ro?.disconnect(); window.removeEventListener("resize", place); };
   }, [pathname, min]);
 
   return (

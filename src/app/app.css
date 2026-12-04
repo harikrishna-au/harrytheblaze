@@ -553,3 +553,22 @@ a.ws-card:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--li
 .ws-tourbtn { gap: 6px; font-size: 14px; font-weight: 600; }
 @media (max-width: 639px) { .ws-tourbtn span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .htb-card, .htb-pulse, .htb-burst, .htb-confetti { animation: none !important; } }
+
+/* Sidebar never scrolls: spacing scales with the window height, and on short windows the group labels step aside. */
+@media (min-width: 1024px) {
+  .ws-side { overflow: hidden; padding: 8px 0; }
+  .ws-nav a { min-height: clamp(28px, 4vh, 38px); margin: 1px 0; }
+  .ws-nav .ws-group { padding-bottom: 0; }
+  .ws-group p { padding-bottom: clamp(2px, 0.6vh, 6px); }
+  .ws-group + .ws-group { margin-top: clamp(4px, 1vh, 8px); padding-top: clamp(6px, 1.2vh, 12px); }
+  .ws-collapse { min-height: clamp(32px, 4.4vh, 40px); }
+  .ws[data-side="min"] .ws-nav a { min-height: clamp(34px, 4.8vh, 44px); }
+}
+@media (min-width: 1024px) and (max-height: 860px) {
+  .ws[data-side="full"] .ws-group p { display: none; }
+}
+@media (min-width: 1024px) and (max-height: 600px) {
+  .ws-nav a { min-height: 24px; margin: 0; font-size: 13px; }
+  .ws-group + .ws-group { margin-top: 2px; padding-top: 2px; }
+  .ws-collapse { min-height: 28px; margin-top: 2px; }
+}
