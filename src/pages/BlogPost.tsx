@@ -142,29 +142,30 @@ export default function BlogPost() {
 
       <Header />
 
-        <main className="relative z-10 mx-auto w-full max-w-[1100px] px-5 sm:px-8 pt-24 sm:pt-28 pb-24">
+        <main className="relative z-10 mx-auto w-full max-w-[1180px] px-5 sm:px-8 pt-10 sm:pt-12 pb-24">
         {/* Back */}
         <button
           onClick={() => navigate('/blog')}
-          className="flex items-center gap-1.5 text-[15px] text-[var(--color-ink)] underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)] mb-8 group"
+          className="flex items-center gap-1.5 text-[15px] text-[var(--color-ink)] underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)] mb-6 group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
           All Blogs
         </button>
 
-        <article>
-          {/* Header: full width */}
-          <header className="max-w-[56rem]">
+        <article className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-14">
+         <div className="min-w-0">
+          {/* Header */}
+          <header>
             <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap mb-4">
               <BlogTypeTag type={blog.type} />
-              {blog.tags?.slice(0, 4).map(t => (
+              {blog.tags?.slice(0, 2).map(t => (
                 <span key={t} className="text-xs font-medium text-[var(--color-muted)]">#{t}</span>
               ))}
             </div>
 
             <h1
-              className="font-display font-normal uppercase text-[var(--color-ink)] leading-[1.02] tracking-[0.005em] [text-wrap:balance]"
-              style={{ fontSize: 'clamp(2rem, 4.6vw, 3.5rem)' }}
+              className="blog-title text-[var(--color-ink)] leading-[1.1] tracking-[-0.03em] [text-wrap:balance] max-w-[26ch]"
+              style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.75rem)', fontFamily: 'Inter, sans-serif' }}
             >
               {blog.title}
             </h1>
@@ -205,8 +206,8 @@ export default function BlogPost() {
           </header>
 
           {/* Body + sidebar */}
-          <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:gap-16">
-            <div className="min-w-0">
+          <div className="mt-8">
+            <div className="min-w-0 max-w-[44rem]">
               {blog.excerpt && (
                 <p
                   className="text-[18px] text-[var(--color-ink)] leading-relaxed mb-8 pl-4 py-1"
@@ -236,9 +237,12 @@ export default function BlogPost() {
               </div>
             </div>
 
-            {/* Sidebar: sticky on desktop */}
+            </div>
+          </div>
+
+            {/* Sidebar: starts level with the title, sticky on desktop */}
             <aside className="min-w-0">
-              <div className="lg:sticky lg:top-28 space-y-6">
+              <div className="lg:sticky lg:top-20 space-y-8">
                 {headings.length > 1 && (
                   <nav aria-label="On this page" className="hidden lg:block">
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)] mb-3">On this page</p>
@@ -257,31 +261,18 @@ export default function BlogPost() {
                   </nav>
                 )}
 
-                <div className="p-5 flex items-center gap-4 bg-[var(--color-paper-3)] shadow-[var(--shadow-sheet)]">
-                  <div className="w-11 h-11 flex items-center justify-center text-base font-bold text-[var(--color-ink)] flex-shrink-0 bg-[var(--color-accent)]">
-                    {authorDisplay.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-display font-normal uppercase text-[var(--color-ink)] text-xl leading-none">{authorDisplay}</p>
-                    <p className="text-[13px] text-[var(--color-muted)] mt-1">Contributed to the community</p>
-                  </div>
-                </div>
-
                 {relatedBlogs.length > 0 && (
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)] mb-3">More {blogTypeLabel}</p>
-                    <div className="flex flex-col gap-3">
+                    <div className="flex flex-col border-t-2 border-[var(--color-ink)]">
                       {relatedBlogs.map(r => (
                         <Link
                           key={r.id}
                           to={`/blog/${r.slug}`}
-                          className="flex items-start gap-3 p-4 bg-[var(--color-paper-3)] shadow-[var(--shadow-card)] hover:-translate-y-0.5 transition-transform duration-200"
+                          className="group block border-b border-[var(--color-rule)] py-3"
                         >
-                          <span className="text-xl flex-shrink-0 leading-none mt-0.5">{r.cover_emoji}</span>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-display font-normal uppercase text-[var(--color-ink)] text-lg leading-tight line-clamp-2">{r.title}</p>
-                            <p className="text-xs text-[var(--color-muted)] mt-1">{r.read_time} min read</p>
-                          </div>
+                          <p className="font-sans text-[15px] font-semibold normal-case leading-snug text-[var(--color-ink)] line-clamp-3 group-hover:underline underline-offset-4">{r.title}</p>
+                          <p className="mt-1 text-xs text-[var(--color-muted)]">{r.read_time} min read</p>
                         </Link>
                       ))}
                     </div>
@@ -289,7 +280,6 @@ export default function BlogPost() {
                 )}
               </div>
             </aside>
-          </div>
         </article>
       </main>
     </div>
