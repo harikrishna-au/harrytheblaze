@@ -22,6 +22,137 @@ const Title = ({ q }: { q: Question }) => {
   );
 };
 
+
+/** A burst of sparks from a picked option. Vectors are fixed per mount, so a pick always looks a little different. */
+const Sparks = () => {
+  const bits = useMemo(() => Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2 + Math.random() * 0.5, d = 38 + Math.random() * 40;
+    return { dx: Math.cos(a) * d, dy: Math.sin(a) * d, s: 5 + Math.random() * 5, c: i % 3 === 0 ? "var(--color-ink)" : "var(--color-accent)" };
+  }), []);
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-0 z-20">
+      {bits.map((b, i) => (
+        <i key={i} className="htb-spark" style={{ width: b.s, height: b.s, background: b.c, ["--dx" as string]: `${b.dx}px`, ["--dy" as string]: `${b.dy}px` }} />
+      ))}
+    </span>
+  );
+};
+
+interface OptsProps { q: Question; picked: string | undefined; multi: string[]; onPick: (id: string) => void }
+
+/** Each question gets its own way of choosing, so the six screens never feel like the same form. */
+const Options = ({ q, picked, multi, onPick }: OptsProps) => {
+  const opts = q.options ?? [];
+  const idx = Math.max(0, opts.findIndex((o) => o.id === picked));
+
+  // Stairs: seven steps up to "placed". The flame climbs to the step you stand on.
+  if (q.layout === "stairs") {
+    return (
+      <div className="relative mt-8 grid gap-2.5" role="radiogroup" aria-label={q.title}>
+        {opts.map((o, i) => {
+          const on = picked === o.id;
+          return (
+            <button key={o.id} role="radio" aria-checked={on} onClick={() => onPick(o.id)} data-picked={on} data-dim={!!picked && !on}
+              className="htb-opt htb-stair group relative flex items-center gap-4 overflow-hidden border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] px-4 py-3 text-left text-[16px] font-semibold sm:text-[17px]"
+              style={{ ["--i" as string]: i, ["--n" as string]: opts.length }}>
+              <span className="htb-fillbar" aria-hidden />
+              <span className={`relative z-10 flex h-7 w-7 flex-none items-center justify-center border-2 border-[var(--color-ink)] font-display text-base ${on ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--color-paper-2)]"}`}>{i + 1}</span>
+              <span className="relative z-10 leading-snug">{o.label}</span>
+              {on && <Sparks />}
+            </button>
+          );
+        })}
+        <span aria-hidden className="pointer-events-none absolute -top-5 right-0 hidden text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)] sm:block">Placed ↑</span>
+        {picked && <span aria-hidden className="htb-flame" style={{ ["--k" as string]: idx }} />}
+      </div>
+    );
+  }
+
+  // Bubbles: company names float as stamps; picking one makes it pop and tilt.
+  if (q.layout === "bubbles") {
+    return (
+      <div className="mt-8 flex flex-wrap gap-3" role="group" aria-label={q.title}>
+        {opts.map((o, i) => {
+          const on = multi.includes(o.id);
+          return (
+            <button key={o.id} role="checkbox" aria-checked={on} onClick={() => onPick(o.id)} data-picked={on}
+              className="htb-bubble relative border-2 border-[var(--color-ink)] px-5 py-3 text-[17px] font-bold"
+              style={{ ["--r" as string]: `${((i * 37) % 7) - 3}deg`, ["--d" as string]: `${i * 60}ms`, background: on ? "var(--color-accent)" : "var(--color-paper-3)" }}>
+              {o.label}
+              {on && <span className="htb-stamp" aria-hidden>✓</span>}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // Track: time runs left to right; the flame slides to the date you pick.
+  if (q.layout === "track") {
+    const pos = picked ? idx / Math.max(1, opts.length - 1) : 0;
+    return (
+      <div className="mt-12" role="radiogroup" aria-label={q.title}>
+        <div className="relative mx-4 h-2 border-2 border-[var(--color-ink)] bg-[var(--color-paper-2)]">
+          <span className="absolute inset-y-0 left-0 bg-[var(--color-accent)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: `${pos * 100}%` }} />
+          <span aria-hidden className="htb-marker" style={{ left: `${pos * 100}%`, opacity: picked ? 1 : 0.35 }} />
+        </div>
+        <div className="mt-5 grid" style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0,1fr))` }}>
+          {opts.map((o, i) => {
+            const on = picked === o.id;
+            return (
+              <button key={o.id} role="radio" aria-checked={on} onClick={() => onPick(o.id)} data-picked={on}
+                className="group flex flex-col items-center gap-2 px-1 py-2 text-center">
+                <span className={`flex h-9 w-9 items-center justify-center border-2 border-[var(--color-ink)] font-display text-lg transition-all duration-300 ${on ? "scale-125 bg-[var(--color-accent)] shadow-[3px_3px_0_var(--color-ink)]" : "bg-[var(--color-paper-3)] group-hover:-translate-y-1"}`}>{i + 1}</span>
+                <span className={`text-[12.5px] leading-tight sm:text-[14px] ${on ? "font-bold" : "font-medium text-[var(--color-muted)]"}`}>{o.short ?? o.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // Bars: like signal strength, the more time you give, the more bars light up.
+  if (q.layout === "bars") {
+    return (
+      <div className="mt-10 grid grid-cols-4 items-end gap-3 sm:gap-5" role="radiogroup" aria-label={q.title}>
+        {opts.map((o, i) => {
+          const on = picked === o.id;
+          const lit = picked ? i <= idx && picked !== "vary" : false;
+          const h = 56 + i * 44;
+          return (
+            <button key={o.id} role="radio" aria-checked={on} onClick={() => onPick(o.id)} data-picked={on}
+              className="group flex flex-col items-stretch gap-2 text-center">
+              <span className={`htb-bar relative block border-2 border-[var(--color-ink)] ${lit || on ? "bg-[var(--color-accent)]" : "bg-[var(--color-paper-3)] group-hover:bg-[var(--color-paper-2)]"} ${o.id === "vary" && on ? "htb-wiggle" : ""}`} style={{ height: h }}>
+                {on && <Sparks />}
+              </span>
+              <span className={`text-[13px] leading-tight sm:text-[15px] ${on ? "font-bold" : "font-medium text-[var(--color-muted)]"}`}>{o.short ?? o.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // Cards (default): the picked card floods with flame from the left while the rest step back.
+  return (
+    <div className="mt-8 grid gap-3" role="radiogroup" aria-label={q.title}>
+      {opts.map((o, i) => {
+        const on = picked === o.id;
+        return (
+          <button key={o.id} role="radio" aria-checked={on} onClick={() => onPick(o.id)} data-picked={on} data-dim={!!picked && !on}
+            className="htb-opt group relative flex items-center gap-4 overflow-hidden border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] px-4 py-3.5 text-left text-[17px] font-semibold">
+            <span className="htb-fillbar" aria-hidden />
+            <span className={`relative z-10 flex h-7 w-7 flex-none items-center justify-center border-2 border-[var(--color-ink)] text-[13px] font-bold ${on ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--color-paper-2)]"}`}>{on ? <Check className="h-4 w-4" aria-hidden /> : i + 1}</span>
+            <span className="relative z-10 leading-snug">{o.label}</span>
+            {on && <Sparks />}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
 export default function WelcomePage() {
   const nav = useNavigate();
   const { user } = useUser();
@@ -35,6 +166,7 @@ export default function WelcomePage() {
   const [dir, setDir] = useState(1);
   const [answers, setAnswers] = useState<Answers>({});
   const [pay, setPay] = useState(false);
+  const [reaction, setReaction] = useState("");
   const advance = useRef<number>();
 
   // Lift the cookie notice above the stat strip while the questions are on screen, so neither hides the other.
@@ -47,6 +179,7 @@ export default function WelcomePage() {
   const pct = step < 0 ? 0 : Math.min(100, Math.round((Math.min(step, total) / total) * 100));
 
   const go = useCallback((to: number) => {
+    setReaction("");
     setDir(to >= step ? 1 : -1);
     setStep(to);
   }, [step]);
@@ -73,8 +206,9 @@ export default function WelcomePage() {
       return;
     }
     setAnswers((a) => ({ ...a, [q.id]: id }));
+    setReaction(q.options?.find((o) => o.id === id)?.reaction ?? "");
     window.clearTimeout(advance.current);
-    advance.current = window.setTimeout(() => go(step + 1), 380);
+    advance.current = window.setTimeout(() => go(step + 1), 1150);
   };
 
   const canContinue = !q ? true : q.kind === "multi" ? (answers.companies?.length ?? 0) > 0 : q.kind === "text" ? true : !!(answers as Record<string, unknown>)[q.id];
@@ -162,26 +296,13 @@ export default function WelcomePage() {
                   className="mt-8 w-full resize-none border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-4 text-[17px] leading-relaxed placeholder:text-[var(--color-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                 />
               ) : (
-                <div role={q.kind === "multi" ? "group" : "radiogroup"} aria-label={q.title} className={`mt-8 grid gap-3 ${q.kind === "multi" ? "grid-cols-2 sm:grid-cols-3" : "sm:grid-cols-1"}`}>
-                  {q.options!.map((o, n) => {
-                    const on = q.kind === "multi" ? !!answers.companies?.includes(o.id) : (answers as Record<string, unknown>)[q.id] === o.id;
-                    return (
-                      <button
-                        key={o.id}
-                        role={q.kind === "multi" ? "checkbox" : "radio"}
-                        aria-checked={on}
-                        onClick={() => pick(o.id)}
-                        className={`group flex items-center gap-4 border-2 border-[var(--color-ink)] px-4 py-3.5 text-left text-[17px] font-semibold transition-[transform,box-shadow,background-color] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] ${on ? "bg-[var(--color-accent)] shadow-[4px_4px_0_var(--color-ink)]" : "bg-[var(--color-paper-3)]"}`}
-                      >
-                        <span className={`flex h-7 w-7 flex-none items-center justify-center border-2 border-[var(--color-ink)] text-[13px] font-bold ${on ? "bg-[var(--color-ink)] text-[var(--color-paper)]" : "bg-[var(--color-paper-2)]"}`}>
-                          {on ? <Check className="h-4 w-4" aria-hidden /> : q.kind === "single" ? n + 1 : ""}
-                        </span>
-                        <span className="leading-snug">{o.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <Options q={q} picked={(answers as Record<string, string | undefined>)[q.id]} multi={answers.companies ?? []} onPick={pick} />
               )}
+
+              {/* The moment you pick, the app answers back. */}
+              <p className="mt-5 min-h-[28px] text-[17px] font-semibold text-[var(--color-agni-text)]" aria-live="polite">
+                {reaction && <span key={reaction} className="htb-react">{reaction}</span>}
+              </p>
 
               {(q.kind !== "single" || false) && (
                 <div className="mt-6 flex items-center gap-4">
