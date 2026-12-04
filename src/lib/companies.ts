@@ -139,7 +139,7 @@ export const COMPANIES: Company[] = [
       "Do not skip the technical MCQs. They are quick marks if you have seen the pseudocode patterns.",
     ],
     faq: [WHAT_CHANGES, NOT_AFFILIATED],
-    hub: { label: "Accenture games", to: "/dashboard/accenture", note: "Matrix Flow, Balloon Math, Hidden Maze and a communication round." },
+    hub: { label: "Accenture games", to: "/games", note: "Matrix Flow, Balloon Math, Hidden Maze and a communication round." },
     depth: "deep",
   },
   {
@@ -160,7 +160,7 @@ export const COMPANIES: Company[] = [
       "Keep your resume honest and short. Interviewers go straight to what you list.",
     ],
     faq: [WHAT_CHANGES, NOT_AFFILIATED],
-    hub: { label: "Cognizant games", to: "/dashboard/cognizant", note: "Nine cognitive games and a communication set." },
+    hub: { label: "Cognizant games", to: "/games", note: "Nine cognitive games and a communication set." },
     depth: "deep",
   },
   {

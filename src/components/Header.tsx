@@ -55,7 +55,7 @@ interface NavItem {
 
 // One source of truth for navigation: desktop menu and mobile sheet both read from here.
 const PRACTICE: NavItem[] = [
-  { to: "/dashboard/accenture", label: "Cognitive Puzzles", description: "Matrix Flow, Balloon Math, Maze", icon: Layers },
+  { to: "/games", label: "Cognitive Puzzles", description: "Matrix Flow, Balloon Math, Maze", icon: Layers },
   { to: "/game/communication-patterns", label: "Communication Tests", description: "Reading, listening, speaking", icon: Mic2 },
   { to: "/ai-interview", label: "AI Mock Interview", description: "Live interviewer, instant feedback", icon: Bot },
   { to: "/coding-questions", label: "Coding Questions", description: "330+ DSA problems with a checklist", icon: Code2 },

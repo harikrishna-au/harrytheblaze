@@ -21,9 +21,11 @@ import { PromoBanner } from "@/components/PromoBanner";
 
 import { useSearchParams, useParams, useNavigate } from "react-router-dom";
 
-const Dashboard = () => {
+const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
   const [searchParams] = useSearchParams();
-  const { companyId } = useParams();
+  const params = useParams();
+  // /games shows the games page without naming a company in the URL.
+  const companyId = forceGames ? "games" : params.companyId;
   const navigate = useNavigate();
 
   const [showSupportPopup, setShowSupportPopup] = useState(false);

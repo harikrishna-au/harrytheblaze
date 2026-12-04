@@ -142,6 +142,9 @@ const App = () => {
               {/* Every other screen shares one frame: the app shell (sidebar, top bar, tab bar). */}
               <Route element={<ShellLayout />}>
               <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+              <Route path="/games" element={<PrivateRoute><Dashboard forceGames /></PrivateRoute>} />
+              <Route path="/dashboard/accenture" element={<Navigate to="/games" replace />} />
+              <Route path="/dashboard/cognizant" element={<Navigate to="/games" replace />} />
               <Route path="/dashboard/:companyId" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
               <Route path="/terms" element={<TermsOfService />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />

@@ -34,7 +34,7 @@ export const SECTIONS: Section[] = [
     id: "practice", label: "Practice",
     items: [
       { to: "/coding-questions", label: "Coding problems", hint: "Every topic, easy to hard, with progress", icon: Code2, words: "dsa arrays strings dp trees leetcode" },
-      { to: "/dashboard/accenture", label: "Cognitive games", hint: "Timed games used in company assessments", icon: Brain, match: ["/game", "/dashboard", "/accenture"], words: "puzzle matrix balloon maze sudoku memory aptitude" },
+      { to: "/games", label: "Cognitive games", hint: "Timed games used in company assessments", icon: Brain, match: ["/game", "/dashboard", "/accenture"], words: "puzzle matrix balloon maze sudoku memory aptitude" },
       { to: "/game/communication-patterns", label: "Communication tests", hint: "Read aloud, listen and answer on the clock", icon: Mic, words: "speaking english voice fluency" },
       { to: "/infosys-se/mock", label: "Mock tests", hint: "Full timed practice test", icon: Timer, match: ["/infosys-se", "/infosys-sp-dse", "/hackwithinfy"], words: "infosys exam hackwithinfy" },
     ],
@@ -65,7 +65,7 @@ export const SECTIONS: Section[] = [
 
 export const ALL: Dest[] = SECTIONS.flatMap((s) => s.items);
 /** Bottom bar on phones: the four things used every day. The rest is under More. */
-export const TAB_PATHS = ["/today", "/coding-questions", "/dashboard/accenture", "/companies"];
+export const TAB_PATHS = ["/today", "/coding-questions", "/games", "/companies"];
 
 const under = (p: string, to: string) => p === to || p.startsWith(`${to}/`);
 

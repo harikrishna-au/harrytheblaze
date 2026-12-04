@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useRef, type ElementType } from "react";
+import { useRef } from "react";
 import { ArrowLeft, ArrowUpRight, Cpu, Zap, Navigation, Crown, Check } from "lucide-react";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { useActivityResults } from "@/hooks/useActivityResults";
@@ -177,65 +177,59 @@ interface GameLike {
   tag: string;
 }
 
-// One card for every game. The whole card is a link (stretched anchor), and the
-// optional Premium tag is a separate button sitting above it, so nothing nests.
+// One card for every game. The whole card is a link (stretched anchor), and the optional tag
+// (Extra levels / New) is a separate button above it, so nothing nests.
+// Reading order: what skill it trains, the name, what you do, then where you stand and the action.
 function GameCard({
   game,
-  glyph,
   result,
   badge,
 }: {
   game: GameLike;
-  glyph: ElementType | string;
   result?: ActivityResult;
   badge?: { label: string; onClick?: () => void };
 }) {
-  const Glyph = typeof glyph === "string" ? null : glyph;
   return (
-    <article className="group relative flex h-full flex-col gap-3 bg-[var(--color-paper-3)] p-5 shadow-[var(--shadow-sheet)] transition-transform duration-200 hover:-translate-y-1 focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[var(--color-focus)] sm:p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="font-display text-4xl leading-none tabular-nums">{game.num}</span>
-          <span className="flex h-9 w-9 items-center justify-center bg-[var(--color-paper-2)] text-lg" aria-hidden>
-            {Glyph ? <Glyph className="h-5 w-5" /> : (glyph as string)}
-          </span>
+    <article className="group relative flex h-full flex-col border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[var(--color-focus)]">
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <div className="flex min-h-[24px] items-center justify-between gap-3">
+          <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--color-agni-text)]">{game.tag}</p>
+          {badge &&
+            (badge.onClick ? (
+              <button
+                onClick={badge.onClick}
+                className="relative z-10 inline-flex items-center gap-1 border border-[var(--color-ink)] bg-[var(--color-accent)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-ink)]"
+              >
+                <Crown className="h-3 w-3" aria-hidden />
+                {badge.label}
+              </button>
+            ) : (
+              <span className="border border-[var(--color-ink)] px-2 py-0.5 text-[11px] font-bold">{badge.label}</span>
+            ))}
         </div>
-        {badge &&
-          (badge.onClick ? (
-            <button
-              onClick={badge.onClick}
-              className="relative z-10 inline-flex items-center gap-1 bg-[var(--color-accent)] px-2 py-1 text-xs font-semibold text-[var(--color-ink)] transition-[transform,box-shadow] rounded-full"
-            >
-              <Crown className="h-3 w-3" aria-hidden />
-              {badge.label}
-            </button>
-          ) : (
-            <span className="bg-[var(--color-paper-2)] px-2 py-1 text-xs font-semibold">{badge.label}</span>
-          ))}
+
+        <div role="heading" aria-level={3} className="font-sans text-[1.35rem] font-extrabold normal-case leading-[1.15] tracking-[-0.02em]">
+          <Link to={game.path} className="after:absolute after:inset-0 after:content-[''] focus:outline-none">
+            {game.name}
+          </Link>
+        </div>
+        <p className="line-clamp-3 text-[14.5px] leading-relaxed text-[var(--color-muted)]">{game.desc}</p>
       </div>
 
-      <h3 className="font-display text-3xl font-normal uppercase leading-[1.02]">
-        <Link to={game.path} className="after:absolute after:inset-0 after:content-[''] focus:outline-none">
-          {game.name}
-        </Link>
-      </h3>
-      <p className="text-[15px] leading-relaxed">{game.desc}</p>
-
-      {result && (
-        <p className="flex items-center gap-2 text-sm">
-          <span className="flex h-4 w-4 items-center justify-center bg-[var(--color-accent)]" aria-hidden>
-            <Check className="h-3 w-3" strokeWidth={3} />
-          </span>
-          <span className="font-semibold">{formatBestScore(result)}</span>
-          <span className="text-[var(--color-muted)]">· {formatAttempts(result)}</span>
-        </p>
-      )}
-
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-[var(--color-rule)] pt-3">
-        <span className="text-sm text-[var(--color-muted)]">{game.tag}</span>
-        <span className="inline-flex items-center gap-1 text-[15px] font-semibold underline decoration-transparent underline-offset-4 group-hover:decoration-[var(--color-ink)]">
-          {result ? "Play again" : "Play now"}
-          <ArrowUpRight className="h-4 w-4" aria-hidden />
+      <div className="flex items-center justify-between gap-3 border-t-2 border-[var(--color-ink)] px-5 py-3 text-sm">
+        {result ? (
+          <p className="flex min-w-0 items-center gap-2">
+            <span className="flex h-4 w-4 flex-none items-center justify-center bg-[var(--color-accent)]" aria-hidden>
+              <Check className="h-3 w-3" strokeWidth={3} />
+            </span>
+            <span className="truncate"><b className="font-semibold">{formatBestScore(result)}</b> <span className="text-[var(--color-muted)]">· {formatAttempts(result)}</span></span>
+          </p>
+        ) : (
+          <span className="text-[var(--color-muted)]">Not played yet</span>
+        )}
+        <span className="inline-flex flex-none items-center gap-1 font-semibold">
+          {result ? "Play again" : "Play"}
+          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
         </span>
       </div>
     </article>
@@ -246,7 +240,7 @@ function GroupHeading({ name, count, blurb }: { name: string; count: number; blu
   return (
     <div data-reveal className="mb-5 mt-12 border-b-2 border-[var(--color-ink)] pb-3 first:mt-0">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="font-display text-4xl font-normal uppercase leading-none sm:text-5xl">{name}</h2>
+        <h2 className="font-display text-3xl font-normal uppercase leading-none sm:text-4xl">{name}</h2>
         <span className="text-sm text-[var(--color-muted)]">{count} games</span>
       </div>
       <p className="mt-2 max-w-[60ch] text-[15px]">{blurb}</p>
@@ -271,7 +265,7 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
   const pct = Math.round((gamesPlayed / totalGames) * 100);
 
   return (
-    <div ref={page} className="mx-auto w-full max-w-[1100px] px-1 pb-16 pt-2 sm:px-4">
+    <div ref={page} className="mx-auto w-full max-w-[1240px] px-1 pb-16 pt-2 sm:px-4">
       <Link
         to="/dashboard"
         className="mb-6 inline-flex min-h-[44px] items-center gap-2 text-[15px] underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]"
@@ -281,11 +275,11 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
       </Link>
 
       <header>
-        <p data-intro className="text-base font-medium text-[var(--color-muted)]">Cognitive assessment prep</p>
+        <p data-intro className="text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]">Cognitive assessment prep</p>
         <h1
           data-intro
           className="mt-2 font-display font-normal uppercase leading-[0.95] tracking-[0.005em]"
-          style={{ fontSize: "clamp(2.75rem, 7vw, 5rem)" }}
+          style={{ fontSize: "clamp(2.25rem, 4.8vw, 3.75rem)" }}
         >
           Cognitive <em>games</em>
         </h1>
@@ -312,12 +306,11 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
           count={ACCENTURE_GAMES.length}
           blurb="Modelled on the Accenture cognitive assessment: pattern logic, numerical fluency and spatial memory."
         />
-        <div id="onboarding-tr-group" data-reveal-group className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <div id="onboarding-tr-group" data-reveal-group className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 lg:gap-6">
           {ACCENTURE_GAMES.map((g) => (
             <GameCard
               key={g.num}
               game={g}
-              glyph={g.Icon}
               result={results[g.path]}
               badge={g.hasPremium && !isPremium ? { label: "Extra levels", onClick: onSubscribe } : undefined}
             />
@@ -329,12 +322,11 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
           count={COGNIZANT_GAMES.length}
           blurb="Modelled on the Cognizant assessment pack: logic, memory, reaction speed and risk appetite."
         />
-        <div data-reveal-group className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <div data-reveal-group className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 lg:gap-6">
           {COGNIZANT_GAMES.map((g) => (
             <GameCard
               key={g.num}
               game={g}
-              glyph={g.emoji}
               result={results[g.path]}
               badge={results[g.path] ? undefined : { label: "New" }}
             />
