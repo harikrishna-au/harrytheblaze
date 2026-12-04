@@ -7,33 +7,30 @@ interface BlogFiltersProps {
   onChange: (type: FilterType) => void;
 }
 
-const ALL_FILTERS: { key: FilterType; label: string; emoji: string }[] = [
-  { key: 'all', label: 'All Posts', emoji: '✨' },
-  ...Object.entries(BLOG_TYPES).map(([key, val]) => ({
-    key: key as BlogType,
-    label: val.label,
-    emoji: val.emoji,
-  })),
+const ALL_FILTERS: { key: FilterType; label: string }[] = [
+  { key: 'all', label: 'All' },
+  ...Object.entries(BLOG_TYPES).map(([key, val]) => ({ key: key as BlogType, label: val.label })),
 ];
 
+/** A quiet tab row: one line, scrolls sideways on a phone, the chosen category underlined in flame. */
 export function BlogFilters({ active, onChange }: BlogFiltersProps) {
   return (
-    <div className="flex items-center gap-2 flex-wrap">
-      {ALL_FILTERS.map(({ key, label, emoji }) => {
+    <div role="tablist" aria-label="Blog category" className="-mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      {ALL_FILTERS.map(({ key, label }) => {
         const isActive = active === key;
         return (
           <button
             key={key}
             type="button"
-            aria-pressed={isActive}
+            role="tab"
+            aria-selected={isActive}
             onClick={() => onChange(key)}
-            className={`flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-[13px] font-semibold transition-[transform,box-shadow,background-color] duration-[120ms] ${
+            className={`flex-shrink-0 whitespace-nowrap border-b-4 px-4 py-3 text-[15px] transition-colors ${
               isActive
-                ? 'bg-[var(--color-accent)] text-[var(--color-ink)] '
-                : 'bg-[var(--color-paper-3)] text-[var(--color-ink)] shadow-[var(--shadow-card)] hover:-translate-y-0.5'
-            } rounded-full`}
+                ? 'border-[var(--color-accent)] font-bold text-[var(--color-ink)]'
+                : 'border-[var(--color-rule)] font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)]'
+            }`}
           >
-            <span className="text-[13px]">{emoji}</span>
             {label}
           </button>
         );

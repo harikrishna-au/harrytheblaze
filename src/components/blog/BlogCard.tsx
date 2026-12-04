@@ -1,52 +1,55 @@
 import { Link } from 'react-router-dom';
-import { Eye, Clock } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { Blog } from '@/lib/blog-utils';
-import { formatDate, displayAuthor } from '@/lib/blog-utils';
-import { BlogTypeTag } from './BlogTypeTag';
+import { BLOG_TYPES, formatDate, displayAuthor } from '@/lib/blog-utils';
 
-export function BlogCard({ blog }: { blog: Blog }) {
+/**
+ * One reading order: category, then title, then the summary, then a single quiet line of who/when/how long.
+ * The title is Inter in sentence case on purpose: these are long sentences people want to read, not slogans.
+ * `featured` is the lead story, shown wide with a bigger title.
+ */
+export function BlogCard({ blog, featured = false }: { blog: Blog; featured?: boolean }) {
+  const meta = BLOG_TYPES[blog.type] ?? BLOG_TYPES.general;
+  const author = displayAuthor(blog.author_name);
   return (
     <Link
       to={`/blog/${blog.slug}`}
-      className="group flex h-full flex-col gap-3 bg-[var(--color-paper-3)] p-5 shadow-[var(--shadow-sheet)] transition-transform duration-200 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
+      className={`group flex h-full flex-col border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)] ${
+        featured ? 'gap-5 p-7 sm:p-10 lg:col-span-3' : 'gap-3 p-6'
+      }`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className="select-none text-3xl leading-none" aria-hidden>{blog.cover_emoji}</span>
-        <BlogTypeTag type={blog.type} size="sm" />
-      </div>
+      <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--color-agni-text)]">
+        {featured && <span className="mr-3 bg-[var(--color-accent)] px-2 py-0.5 text-[var(--color-ink)]">Latest</span>}
+        {meta.label}
+      </p>
 
-      <h3 className="line-clamp-2 font-display text-[1.65rem] font-normal uppercase leading-[1.02] text-[var(--color-ink)]">
+      <div
+        role="heading"
+        aria-level={3}
+        className={`font-sans font-bold normal-case text-[var(--color-ink)] group-hover:underline decoration-2 underline-offset-4 ${
+          featured
+            ? 'max-w-[30ch] text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.1] tracking-[-0.025em]'
+            : 'line-clamp-3 text-[1.25rem] leading-[1.25] tracking-[-0.015em]'
+        }`}
+      >
         {blog.title}
-      </h3>
+      </div>
 
       {blog.excerpt && (
-        <p className="line-clamp-3 text-sm leading-relaxed text-[var(--color-ink)]/80">{blog.excerpt}</p>
+        <p className={`text-[var(--color-muted)] ${featured ? 'line-clamp-3 max-w-[62ch] text-lg leading-relaxed' : 'line-clamp-3 text-[15px] leading-relaxed'}`}>
+          {blog.excerpt}
+        </p>
       )}
 
-      {blog.tags?.length > 0 && (
-        <div className="flex flex-wrap gap-x-3 gap-y-1">
-          {blog.tags.slice(0, 3).map(tag => (
-            <span key={tag} className="text-xs font-medium text-[var(--color-muted)]">#{tag}</span>
-          ))}
+      <div className="mt-auto flex items-end justify-between gap-3 pt-3 text-[13px] text-[var(--color-muted)]">
+        <div className={`flex ${featured ? 'flex-wrap items-center gap-x-2' : 'flex-col gap-0.5'}`}>
+          <span className="font-semibold text-[var(--color-ink)]">{author}</span>
+          <span className="whitespace-nowrap">
+            {blog.published_at && <>{formatDate(blog.published_at)} · </>}{blog.read_time} min read
+          </span>
         </div>
-      )}
-
-      <div className="mt-auto flex items-center justify-between border-t border-[var(--color-rule)] pt-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center bg-[var(--color-accent)] text-xs font-bold text-[var(--color-ink)]">
-            {displayAuthor(blog.author_name).charAt(0).toUpperCase()}
-          </div>
-          <span className="max-w-[100px] truncate text-xs text-[var(--color-ink)]">{displayAuthor(blog.author_name)}</span>
-        </div>
-        <div className="flex items-center gap-3 text-xs text-[var(--color-muted)]">
-          <span className="flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden />{blog.read_time}m</span>
-          <span className="flex items-center gap-1"><Eye className="h-3 w-3" aria-hidden />{blog.views}</span>
-        </div>
+        <ArrowUpRight className="h-5 w-5 flex-none text-[var(--color-ink)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
       </div>
-
-      {blog.published_at && (
-        <p className="-mt-1 text-xs text-[var(--color-muted)]">{formatDate(blog.published_at)}</p>
-      )}
     </Link>
   );
 }

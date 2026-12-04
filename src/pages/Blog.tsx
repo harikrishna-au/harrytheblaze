@@ -62,17 +62,17 @@ export default function Blog() {
       <Header />
 
       <main className="relative z-10 mx-auto max-w-[1360px] px-4 pb-24 pt-28 sm:px-8 lg:px-12">
-        <div className="mb-12 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p data-intro className="mb-3 text-base font-medium text-[var(--color-muted)]">Community blogs</p>
+            <p data-intro className="mb-3 text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]">Community blogs</p>
             <h1
               data-intro
               className="font-display font-normal uppercase leading-[0.92] tracking-[0.005em]"
-              style={{ fontSize: 'clamp(2.75rem, 6.4vw, 5.5rem)' }}
+              style={{ fontSize: 'clamp(2.25rem, 4.6vw, 3.75rem)' }}
             >
               Placement insights, <em>from students like you.</em>
             </h1>
-            <p data-intro className="mt-5 max-w-[46ch] text-lg leading-snug">
+            <p data-intro className="mt-4 max-w-[52ch] text-[17px] leading-snug text-[var(--color-muted)]">
               Interview experiences, aptitude strategies, and success stories, shared by the community.
             </p>
           </div>
@@ -93,8 +93,8 @@ export default function Blog() {
           </div>
         </div>
 
-        <div data-intro className="mb-10 space-y-4">
-          <div className="relative max-w-sm">
+        <div data-intro className="mb-8 space-y-5">
+          <div className="relative max-w-md">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" aria-hidden />
             <input
               type="text"
@@ -153,8 +153,8 @@ export default function Blog() {
           </div>
         ) : (
           <div data-reveal-group className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredBlogs.map(blog => (
-              <BlogCard key={blog.id} blog={blog} />
+            {filteredBlogs.map((blog, i) => (
+              <BlogCard key={blog.id} blog={blog} featured={i === 0 && !searchQuery && filteredBlogs.length >= 3} />
             ))}
           </div>
         )}
