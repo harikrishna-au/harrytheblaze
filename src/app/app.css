@@ -572,3 +572,18 @@ a.ws-card:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--li
   .ws-group + .ws-group { margin-top: 2px; padding-top: 2px; }
   .ws-collapse { min-height: 28px; margin-top: 2px; }
 }
+
+/* ── First-run questions ── */
+.htb-q-next { animation: htb-q-in-r 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.htb-q-prev { animation: htb-q-in-l 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes htb-q-in-r { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes htb-q-in-l { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.htb-fill { width: 0; animation: htb-fill 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes htb-fill { to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .htb-q-next, .htb-q-prev, .htb-fill { animation: none !important; } .htb-fill { width: 100%; } }
+
+/* The standing reminder for anyone who has not done the first-run questions. Gone for good once they have. */
+.ws-ob { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 10px 16px; background: var(--agni); color: var(--on-agni); border-bottom: 2px solid var(--line-strong); font-size: 14px; }
+.ws-ob p { margin: 0; }
+.ws-ob .ws-btn { min-height: 36px; background: var(--line-strong); color: var(--surface); box-shadow: none; }
+body.htb-welcome [data-consent-banner] { bottom: 104px !important; }

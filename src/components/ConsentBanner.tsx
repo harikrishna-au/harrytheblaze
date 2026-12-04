@@ -26,7 +26,7 @@ export const ConsentBanner = () => {
     <div
       role="dialog"
       aria-label="Cookie and tracking choices"
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[560px] rounded-[20px] bg-[var(--color-paper)] p-5 text-[var(--color-ink)] shadow-[var(--shadow-sheet)] sm:left-6 sm:right-auto"
+      data-consent-banner className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[560px] rounded-[20px] bg-[var(--color-paper)] p-5 text-[var(--color-ink)] shadow-[var(--shadow-sheet)] sm:left-6 sm:right-auto"
     >
       <p className="text-sm leading-relaxed">
         With your OK, we load a Meta (Facebook) advertising pixel so we can measure our ads. If you decline, it never loads. Our own basic

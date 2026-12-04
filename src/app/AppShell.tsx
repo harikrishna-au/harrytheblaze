@@ -6,6 +6,7 @@ import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
 import GuidedTour, { START_TOUR_EVENT } from "./GuidedTour";
+import { onboardingSkipped, useOnboarding } from "./onboarding";
 import "./app.css";
 
 const THEME_KEY = "htb_theme";
@@ -63,6 +64,14 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const nav = useNavigate();
   const { pathname } = useLocation();
   const search = useRef<HTMLInputElement>(null);
+  const ob = useOnboarding();
+  // Anyone signed in who has not done the first-run questions sees them before anything else: new students, and
+  // existing ones who never filled them. "Skip for now" holds it off for the session, and the bar below keeps asking.
+  const needsSetup = ob.loaded && ob.signedIn && !ob.done;
+  const exempt = ["/welcome", "/terms", "/privacy", "/refund", "/about", "/share"].some((x) => pathname.startsWith(x));
+  useEffect(() => {
+    if (needsSetup && !exempt && !onboardingSkipped()) nav("/welcome", { replace: true });
+  }, [needsSetup, exempt, nav, pathname]);
   const [ctx] = useState(() => ({ setNative }));
 
   useEffect(() => { setSheet(false); }, [pathname]);
@@ -225,6 +234,12 @@ function ShellFrame({ children }: { children: ReactNode }) {
         </aside>
 
         <main id="main" className={`ws-main${native ? "" : " ws-legacy"}`}>
+          {needsSetup && !exempt && (
+            <div className="ws-ob" role="note">
+              <p><b>Get a plan made for you.</b> Six quick questions, about a minute.</p>
+              <Link to="/welcome" className="ws-btn primary">Start</Link>
+            </div>
+          )}
           {children}
           <LegalNote className="ws-legal" />
         </main>

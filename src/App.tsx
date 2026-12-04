@@ -38,6 +38,7 @@ import PlanPage from "./pages/plan/PlanPage";
 import TodayPage from "./app/TodayPage";
 import ProblemsPage from "./app/ProblemsPage";
 import { ShellLayout } from "./app/AppShell";
+import WelcomePage from "./app/WelcomePage";
 import PathPage from "./app/PathPage";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ConsentBanner from "@/components/ConsentBanner";
@@ -139,6 +140,7 @@ const App = () => {
               <Route path="/admin" element={<BlogAdmin />} />
               <Route path="/admin/blog" element={<BlogAdmin />} />
               <Route path="/admin/connect" element={<Navigate to="/admin?tab=connect" replace />} />
+              <Route path="/welcome" element={<PrivateRoute><WelcomePage /></PrivateRoute>} />
               {/* Every other screen shares one frame: the app shell (sidebar, top bar, tab bar). */}
               <Route element={<ShellLayout />}>
               <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
