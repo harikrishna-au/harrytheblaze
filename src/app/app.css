@@ -532,3 +532,24 @@ a.ws-card:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--li
 @media (prefers-reduced-motion: reduce) { .ws-ind, .ws-side, .ws-main { transition: none !important; } }
 .ws-nav a[aria-current="page"] svg { color: var(--on-agni); }
 .ws-group p { font-size: 12px; letter-spacing: 0.07em; white-space: nowrap; }
+
+/* ── Guided tour ── */
+.htb-card { animation: htb-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; overflow: hidden; }
+@keyframes htb-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+.htb-card[style*="translate(-50%"] { animation-name: htb-in-c; }
+@keyframes htb-in-c { from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.htb-pulse { outline: 3px solid var(--agni, #F25820); outline-offset: 2px; animation: htb-pulse 1.6s ease-out infinite; }
+@keyframes htb-pulse { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
+.htb-burst { position: absolute; right: -90px; top: -90px; width: 220px; height: 220px; opacity: 0.55; z-index: 0; pointer-events: none;
+  background: conic-gradient(from 0deg, var(--color-accent, #F25820) 0 15deg, transparent 15deg 30deg, var(--color-accent, #F25820) 30deg 45deg, transparent 45deg 60deg, var(--color-accent, #F25820) 60deg 75deg, transparent 75deg 90deg,
+    var(--color-accent, #F25820) 90deg 105deg, transparent 105deg 120deg, var(--color-accent, #F25820) 120deg 135deg, transparent 135deg 150deg, var(--color-accent, #F25820) 150deg 165deg, transparent 165deg 180deg,
+    var(--color-accent, #F25820) 180deg 195deg, transparent 195deg 210deg, var(--color-accent, #F25820) 210deg 225deg, transparent 225deg 240deg, var(--color-accent, #F25820) 240deg 255deg, transparent 255deg 270deg,
+    var(--color-accent, #F25820) 270deg 285deg, transparent 285deg 300deg, var(--color-accent, #F25820) 300deg 315deg, transparent 315deg 330deg, var(--color-accent, #F25820) 330deg 345deg, transparent 345deg 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 22px, #000 23px 100px, transparent 101px); mask: radial-gradient(circle, transparent 0 22px, #000 23px 100px, transparent 101px);
+  animation: htb-spin 14s linear infinite; }
+@keyframes htb-spin { to { transform: rotate(360deg); } }
+.htb-confetti { position: absolute; top: -20px; animation: htb-fall linear forwards; transform: rotate(var(--r)); }
+@keyframes htb-fall { to { transform: translateY(110vh) rotate(calc(var(--r) + 540deg)); opacity: 0.9; } }
+.ws-tourbtn { gap: 6px; font-size: 14px; font-weight: 600; }
+@media (max-width: 639px) { .ws-tourbtn span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .htb-card, .htb-pulse, .htb-burst, .htb-confetti { animation: none !important; } }

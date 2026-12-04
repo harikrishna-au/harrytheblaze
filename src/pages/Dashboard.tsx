@@ -9,7 +9,7 @@ import SupportPopup from "@/components/SupportPopup";
 import SEO from "@/components/SEO";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { toast } from "sonner";
-import { OnboardingTour } from "@/components/OnboardingTour";
+import { START_TOUR_EVENT, TOUR_CLOSED_EVENT } from "@/app/GuidedTour";
 import { DashboardHero } from "@/components/dashboard/DashboardHero";
 import { DashboardFooter } from "@/components/dashboard/DashboardFooter";
 import { ExploreHub } from "@/components/dashboard/ExploreHub";
@@ -85,6 +85,18 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
     // Trigger feedback check when tour is closed
     triggerFeedbackCheck();
   };
+  // The tour itself lives in the app shell. Opening it from here (first visit, or the Tour button) is an event,
+  // and when it ends we carry on with the feedback survey as before.
+  useEffect(() => {
+    if (showTour) window.dispatchEvent(new CustomEvent(START_TOUR_EVENT));
+  }, [showTour]);
+  useEffect(() => {
+    const onClosed = () => handleTourClose();
+    window.addEventListener(TOUR_CLOSED_EVENT, onClosed);
+    return () => window.removeEventListener(TOUR_CLOSED_EVENT, onClosed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
 
   // Handle Auto-Open Payment (Referral Flow)
   useEffect(() => {
@@ -140,12 +152,6 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
         feedbackType={feedbackType}
       />
       <PaymentPopup isOpen={showPaymentPopup} onClose={() => setShowPaymentPopup(false)} />
-      <OnboardingTour
-        isOpen={showTour}
-        onClose={handleTourClose}
-        mode={companyId ? 'journey' : 'landing'}
-      />
-
       <div className={`relative z-10 flex-1 flex flex-col items-center w-full transition-[padding] duration-500 ${companyId ? 'justify-start pt-16 p-3 sm:p-4' : `p-3 sm:p-4 md:p-8 ${showBanner ? 'pt-6 md:pt-8' : 'pt-20 md:pt-24'}`}`}>
         <SignedIn>
           <div className={`flex flex-col items-center w-full max-w-[1280px] flex-1 ${companyId ? 'justify-start' : 'min-h-[60vh] justify-start'}`}>

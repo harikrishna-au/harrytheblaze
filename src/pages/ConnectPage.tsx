@@ -8,7 +8,7 @@ import BookingScreen from './connect/BookingScreen';
 import MyBookingsModal from './connect/MyBookingsModal';
 import { trackMetaViewContent } from '@/lib/meta-pixel';
 import { useGsapReveal } from '@/hooks/useGsapReveal';
-import { OnboardingTour, type TourStep } from '@/components/OnboardingTour';
+import { START_TOUR_EVENT } from '@/app/GuidedTour';
 
 type SortKey = 'recent' | 'price';
 
@@ -27,33 +27,6 @@ const STEPS = [
     {
         title: 'We confirm and send one link',
         body: 'The Connect team confirms with the senior and emails the same meeting link to both of you.',
-    },
-];
-
-const TOUR_STEPS: TourStep[] = [
-    {
-        title: 'Talk to someone who just got placed',
-        description: 'Book a 20-minute live call with a senior who went through a similar interview. A quick tour, four stops.',
-    },
-    {
-        targetId: 'connect-how',
-        title: 'How your call works',
-        description: 'Pick a senior and a slot, pay to hold it, and the team emails one meeting link to both of you. Your request shows as pending until then.',
-    },
-    {
-        targetId: 'connect-filters',
-        title: 'Find the right senior',
-        description: 'Search by name, company or topic, filter by the company you are facing, or sort by lowest price.',
-    },
-    {
-        targetId: 'connect-seniors',
-        title: 'Read the card, then book',
-        description: 'Each card shows where they got placed, what to ask them and the price. Book call opens their open slots.',
-    },
-    {
-        targetId: 'connect-bookings',
-        title: 'My bookings',
-        description: 'Your pending and confirmed calls live here, with the meeting link once it arrives.',
     },
 ];
 
@@ -79,7 +52,6 @@ const ConnectPage = () => {
     const [selectedCompany, setSelectedCompany] = useState('All');
     const [sort, setSort] = useState<SortKey>('recent');
     const [showMyBookings, setShowMyBookings] = useState(false);
-    const [showTour, setShowTour] = useState(false);
     const page = useRef<HTMLDivElement>(null);
     useGsapReveal(page, [loading]);
 
@@ -176,7 +148,7 @@ const ConnectPage = () => {
 
     return (
         <div ref={page} className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)] font-sans overflow-x-hidden">
-            <Header onStartTour={() => setShowTour(true)} />
+            <Header onStartTour={() => window.dispatchEvent(new CustomEvent(START_TOUR_EVENT))} />
 
             <main className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
                 {/* ── Hero ── */}
@@ -426,7 +398,6 @@ const ConnectPage = () => {
 
             {selectedExpert && <BookingScreen expert={selectedExpert} onClose={handleClose} />}
             {showMyBookings && <MyBookingsModal onClose={() => setShowMyBookings(false)} />}
-            <OnboardingTour isOpen={showTour} onClose={() => setShowTour(false)} steps={TOUR_STEPS} />
         </div>
     );
 };

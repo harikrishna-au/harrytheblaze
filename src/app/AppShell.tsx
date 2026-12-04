@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
-import { Flame, Maximize, Menu, Minimize, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
+import { Flame, HelpCircle, Maximize, Menu, Minimize, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
+import GuidedTour, { START_TOUR_EVENT } from "./GuidedTour";
 import "./app.css";
 
 const THEME_KEY = "htb_theme";
@@ -186,6 +187,9 @@ function ShellFrame({ children }: { children: ReactNode }) {
           </form>
           <div className="ws-end">
             <Link to="/today" className="ws-streak" data-lit={lit} aria-label={`${streak} day streak${lit ? "" : ", not practised today"}`}><Flame aria-hidden />{streak}</Link>
+            <button type="button" className="ws-ibtn ws-tourbtn" onClick={() => window.dispatchEvent(new CustomEvent(START_TOUR_EVENT))} aria-label="Take the tour">
+              <HelpCircle size={18} aria-hidden /><span>Tour</span>
+            </button>
             <button type="button" className="ws-ibtn ws-wide" onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen"}>
               {full ? <Minimize size={18} aria-hidden /> : <Maximize size={18} aria-hidden />}
             </button>
@@ -222,6 +226,8 @@ function ShellFrame({ children }: { children: ReactNode }) {
           {children}
           <LegalNote className="ws-legal" />
         </main>
+
+        <GuidedTour />
 
         {sheet && (
           <div className="ws-sheet" role="menu" aria-label="All sections">
