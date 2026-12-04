@@ -14,7 +14,7 @@ interface SeSales { count: number; revenue: number; today: number; last7: number
 interface Result { totalRedemptions: number; rows: number; truncated: boolean; coupons: Coupon[]; se?: SeSales | null }
 
 const card = "rounded-xl border border-stone-200 bg-white p-4 shadow-sm";
-const h3 = "font-['Inter'] text-[11px] font-semibold uppercase tracking-widest text-stone-400";
+const h3 = "font-['Inter'] text-xs font-semibold uppercase tracking-widest text-stone-400";
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 export default function PaymentsSection() {
@@ -136,7 +136,7 @@ export default function PaymentsSection() {
                     <p className="mt-1 font-head text-2xl font-bold text-stone-900">{c.count}</p>
                     <p className="font-['Inter'] text-xs text-stone-500">redemptions · last used {day(c.lastUsed)}</p>
                     {c.variants.length > 1 && (
-                      <p className="mt-2 font-['Inter'] text-[11px] text-stone-400">Merged from: {c.variants.join(", ")}</p>
+                      <p className="mt-2 font-['Inter'] text-xs text-stone-400">Merged from: {c.variants.join(", ")}</p>
                     )}
                   </div>
                 ))}

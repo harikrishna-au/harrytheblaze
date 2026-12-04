@@ -184,7 +184,7 @@ export const LandingMobile = ({
 
         <div className="mt-6 flex items-center justify-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-muted)]" />
-          <span className="font-['Inter'] text-[11px] text-[var(--color-muted)]">
+          <span className="font-['Inter'] text-xs text-[var(--color-muted)]">
             Secure · We never share your data
           </span>
         </div>

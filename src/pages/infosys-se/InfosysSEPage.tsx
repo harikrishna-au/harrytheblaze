@@ -166,7 +166,7 @@ export default function InfosysSEPage() {
             <p data-intro className="inline-block bg-[var(--color-accent)] px-2.5 py-1 text-xs font-semibold">
               Infosys · System Engineer
             </p>
-            <h1 data-intro className={`${DISPLAY} mt-4 text-[clamp(2.9rem,7vw,6rem)] leading-[0.92]`}>
+            <h1 data-intro className={`${DISPLAY} mt-4 text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.92]`}>
               Infosys SE. <em>Know every round.</em>
             </h1>
             <p data-intro className="mt-6 max-w-[40ch] text-[clamp(1.125rem,0.35vw+1rem,1.375rem)] leading-snug">
@@ -552,7 +552,7 @@ export default function InfosysSEPage() {
         <section id="mock" className={`${WRAP} scroll-mt-16 pt-14 sm:pt-20`}>
           <div data-drop="-1" className="grid items-center gap-6 bg-[var(--color-accent)] p-6 shadow-[var(--shadow-sheet)] sm:p-9 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <h2 className={`${DISPLAY} text-[clamp(2.25rem,5vw,4rem)] leading-[0.98]`}>Sit the full SE mock.</h2>
+              <h2 className={`${DISPLAY} text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.98]`}>Sit the full SE mock.</h2>
               <p className="mt-4 max-w-[54ch] text-lg leading-snug">
                 54 fresh questions in the real pattern, each section on its own timer, with a score against the reported cut-offs and an
                 explanation for every answer. Included with the SE Playbook.
@@ -573,7 +573,7 @@ export default function InfosysSEPage() {
             <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-7">
                 <p className="inline-block bg-[var(--color-accent)] px-2.5 py-1 text-xs font-semibold text-[var(--color-ink)]">The prep guide</p>
-                <h2 data-reveal className={`${DISPLAY} mt-3 text-[clamp(2.25rem,5vw,4rem)] leading-[0.98]`}>
+                <h2 data-reveal className={`${DISPLAY} mt-3 text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.98]`}>
                   Everything above, drilled until it's automatic.
                 </h2>
                 <p data-reveal className="mt-4 max-w-[52ch] text-base leading-snug">

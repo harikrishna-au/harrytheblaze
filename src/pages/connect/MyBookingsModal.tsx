@@ -215,7 +215,7 @@ const MyBookingsModal = ({ onClose }: MyBookingsModalProps) => {
                             <span className="text-xs font-medium text-stone-600 font-['Inter']">
                               Message {booking.experts.name.split(' ')[0]}
                             </span>
-                            <span className="ml-auto text-[11px] text-stone-400 font-['Inter']">Send a message →</span>
+                            <span className="ml-auto text-xs text-stone-400 font-['Inter']">Send a message →</span>
                           </button>
                         )}
 
@@ -277,7 +277,7 @@ const MyBookingsModal = ({ onClose }: MyBookingsModalProps) => {
                           ) : (
                             <div className="flex items-center gap-2.5 w-full py-2.5 px-3 bg-stone-50 border border-stone-200 rounded-lg">
                               <ShieldCheck className="w-3.5 h-3.5 text-stone-500 flex-shrink-0" />
-                              <p className="text-[11px] text-stone-500 font-['Inter'] leading-snug">
+                              <p className="text-xs text-stone-500 font-['Inter'] leading-snug">
                                 Our Connect team is arranging the call. The link will appear here and arrive by email.
                               </p>
                             </div>

@@ -68,7 +68,7 @@ export default function Blog() {
             <h1
               data-intro
               className="font-display font-normal uppercase leading-[0.92] tracking-[0.005em]"
-              style={{ fontSize: 'clamp(2.25rem, 4.6vw, 3.75rem)' }}
+              style={{ fontSize: 'clamp(2.25rem, 5vw, 3.5rem)' }}
             >
               Placement insights, <em>from students like you.</em>
             </h1>

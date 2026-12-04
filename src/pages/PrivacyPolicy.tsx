@@ -141,7 +141,7 @@ const PrivacyPolicy = () => (
     <Header />
     <main className={`${WRAP} max-w-[820px] pb-20 pt-28 lg:pt-32`}>
       <p className="text-base font-medium text-[var(--color-muted)]">Legal</p>
-      <h1 className={`${DISPLAY} mt-3 text-[clamp(2.6rem,6vw,4.5rem)] leading-[0.95]`}>Privacy Policy</h1>
+      <h1 className={`${DISPLAY} mt-3 text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.95]`}>Privacy Policy</h1>
       <p className="mt-4 text-sm text-[var(--color-muted)]">Last updated {UPDATED}</p>
       <div className="mt-10 grid gap-9">
         {sections.map((s) => (

@@ -13,6 +13,14 @@ export default {
       },
     },
     extend: {
+      // One calm scale. The stock 5xl to 9xl run up to 128px, which is what made some headlines shout; these stop at 64px.
+      fontSize: {
+        "5xl": ["2.5rem", { lineHeight: "1.1" }],
+        "6xl": ["3rem", { lineHeight: "1.05" }],
+        "7xl": ["3.5rem", { lineHeight: "1.05" }],
+        "8xl": ["3.75rem", { lineHeight: "1" }],
+        "9xl": ["4rem", { lineHeight: "1" }],
+      },
       fontFamily: {
         display: ["Anek Latin", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
         serif: ["Tiro Devanagari Sanskrit", "Iowan Old Style", "Georgia", "serif"],

@@ -79,7 +79,7 @@ const PhotoUploader = ({
           {isPdf ? (
             <div className="w-24 h-24 rounded-2xl bg-[var(--color-paper-2)] border border-[var(--color-rule)] flex flex-col items-center justify-center gap-1">
               <FileText className="w-6 h-6 text-[var(--color-muted)]" />
-              <span className="text-[11px] text-[var(--color-muted)] font-['Inter']">PDF</span>
+              <span className="text-xs text-[var(--color-muted)] font-['Inter']">PDF</span>
             </div>
           ) : (
             <img

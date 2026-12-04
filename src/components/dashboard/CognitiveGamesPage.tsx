@@ -198,13 +198,13 @@ function GameCard({
             (badge.onClick ? (
               <button
                 onClick={badge.onClick}
-                className="relative z-10 inline-flex items-center gap-1 border border-[var(--color-ink)] bg-[var(--color-accent)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-ink)]"
+                className="relative z-10 inline-flex items-center gap-1 border border-[var(--color-ink)] bg-[var(--color-accent)] px-2 py-0.5 text-xs font-bold text-[var(--color-ink)]"
               >
                 <Crown className="h-3 w-3" aria-hidden />
                 {badge.label}
               </button>
             ) : (
-              <span className="border border-[var(--color-ink)] px-2 py-0.5 text-[11px] font-bold">{badge.label}</span>
+              <span className="border border-[var(--color-ink)] px-2 py-0.5 text-xs font-bold">{badge.label}</span>
             ))}
         </div>
 
@@ -279,7 +279,7 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
         <h1
           data-intro
           className="mt-2 font-display font-normal uppercase leading-[0.95] tracking-[0.005em]"
-          style={{ fontSize: "clamp(2.25rem, 4.8vw, 3.75rem)" }}
+          style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
         >
           Cognitive <em>games</em>
         </h1>

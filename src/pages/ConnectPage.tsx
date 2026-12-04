@@ -185,7 +185,7 @@ const ConnectPage = () => {
                         <p data-intro className="font-['Inter'] text-sm font-semibold text-[var(--color-muted)]">
                             Connect 1:1 · 20-minute live call
                         </p>
-                        <h1 data-intro className="font-display uppercase tracking-tight text-foreground text-[clamp(2.4rem,4.8vw,3.75rem)] leading-[1] mt-4">
+                        <h1 data-intro className="font-display uppercase tracking-tight text-foreground text-[clamp(2.25rem,5vw,3.5rem)] leading-[1] mt-4">
                             Talk to someone who{' '}
                             <em>just got placed.</em>
                         </h1>
@@ -336,7 +336,7 @@ const ConnectPage = () => {
                                         >
                                             {label}
                                             <span
-                                                className={`min-w-[22px] text-center px-1.5 py-0.5 text-[11px] tabular-nums ${
+                                                className={`min-w-[22px] text-center px-1.5 py-0.5 text-xs tabular-nums ${
                                                     active ? 'bg-[var(--color-ink)] text-[var(--color-paper)]' : 'bg-[var(--color-paper-2)] text-[var(--color-ink)]'
                                                 }`}
                                             >

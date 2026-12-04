@@ -354,7 +354,7 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
           <div className="w-12 h-12 rounded-2xl bg-stone-900 text-white flex items-center justify-center mb-6">
             <LockKeyhole className="w-5 h-5" />
           </div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-stone-400 font-semibold">Connect Operations</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-stone-400 font-semibold">Connect Operations</p>
           <h1 className="font-head text-2xl text-stone-900 mt-2">Super-admin access</h1>
           <p className="text-sm text-stone-500 mt-2 mb-6">Control bookings, meeting links, and communication from one place.</p>
           <label className="text-xs font-semibold text-stone-600">Admin password</label>
@@ -392,9 +392,9 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-head text-lg">Connect Command Center</h1>
-                <span className="text-[11px] uppercase tracking-widest px-2 py-0.5 bg-stone-900 text-white rounded-full">V1</span>
+                <span className="text-xs uppercase tracking-widest px-2 py-0.5 bg-stone-900 text-white rounded-full">V1</span>
               </div>
-              <p className="text-[11px] text-stone-400">Manual operations · one source of truth</p>
+              <p className="text-xs text-stone-400">Manual operations · one source of truth</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -413,7 +413,7 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
           <div className="mb-6">
             <div className="flex items-center gap-2">
               <h1 className="font-head text-2xl text-stone-900">Connect Operations</h1>
-              <span className="text-[11px] uppercase tracking-widest px-2 py-0.5 bg-stone-900 text-white rounded-full">V1</span>
+              <span className="text-xs uppercase tracking-widest px-2 py-0.5 bg-stone-900 text-white rounded-full">V1</span>
             </div>
             <p className="text-sm text-stone-400 mt-1">Review bookings, arrange calls, and send meeting details from one queue.</p>
           </div>
@@ -427,7 +427,7 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
           ].map(({ label, value, icon: Icon }) => (
             <div key={label} className="bg-white border border-stone-200 rounded-2xl p-4 flex items-center justify-between">
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-stone-400">{label}</p>
+                <p className="text-xs uppercase tracking-wider text-stone-400">{label}</p>
                 <p className="text-2xl font-semibold mt-1">{value}</p>
               </div>
               <div className="w-10 h-10 rounded-xl bg-stone-100 flex items-center justify-center">
@@ -492,17 +492,17 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
                           <div className="flex items-center gap-2 min-w-0">
                             <p className="font-semibold text-sm truncate">{booking.user_name || "Unnamed student"}</p>
                             {booking.priority !== "normal" && (
-                              <span className="text-[11px] uppercase font-bold text-red-600">{booking.priority}</span>
+                              <span className="text-xs uppercase font-bold text-red-600">{booking.priority}</span>
                             )}
                           </div>
-                          <span className={`px-2 py-0.5 rounded-full border text-[11px] font-semibold capitalize ${statusStyle[booking.status] ?? statusStyle.cancelled}`}>
+                          <span className={`px-2 py-0.5 rounded-full border text-xs font-semibold capitalize ${statusStyle[booking.status] ?? statusStyle.cancelled}`}>
                             {booking.status === "paid" ? "Needs review" : booking.status.replace("_", " ")}
                           </span>
                         </div>
                         <p className="text-xs text-stone-500 mt-1 truncate">
                           with {booking.experts?.name ?? "Unknown expert"} · {booking.experts?.company ?? "No company"}
                         </p>
-                        <div className="flex items-center gap-3 mt-2 text-[11px] text-stone-400">
+                        <div className="flex items-center gap-3 mt-2 text-xs text-stone-400">
                           <span>{format(parseISO(booking.date), "EEE, MMM d")}</span>
                           <span>{booking.start_time.slice(0, 5)}–{booking.end_time.slice(0, 5)}</span>
                           {booking.meet_link_sent_at && <span className="text-emerald-600 flex items-center gap-1"><Check className="w-3 h-3" /> Link sent</span>}
@@ -581,7 +581,7 @@ function BookingWorkspace({
     <div className="bg-white border border-stone-200 rounded-2xl overflow-hidden">
       <div className="p-4 border-b border-stone-100 flex items-start justify-between">
         <div>
-          <p className="text-[11px] uppercase tracking-wider text-stone-400">Booking workspace</p>
+          <p className="text-xs uppercase tracking-wider text-stone-400">Booking workspace</p>
           <h2 className="font-head text-lg mt-1">{booking.user_name}</h2>
           <p className="text-xs text-stone-400 mt-0.5">Created {format(parseISO(booking.created_at), "MMM d, h:mm a")}</p>
         </div>
@@ -596,7 +596,7 @@ function BookingWorkspace({
             <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-xs font-semibold text-amber-900">Operator action required</p>
-              <p className="text-[11px] text-amber-700 mt-0.5">
+              <p className="text-xs text-amber-700 mt-0.5">
                 {booking.status === "paid" ? "Payment is captured. Review and arrange the call." : "Meeting details have not been sent yet."}
               </p>
             </div>
@@ -637,7 +637,7 @@ function BookingWorkspace({
                 Save
               </button>
             </div>
-            <p className="text-[11px] text-red-600 mt-1.5">Required before details can be sent to both sides.</p>
+            <p className="text-xs text-red-600 mt-1.5">Required before details can be sent to both sides.</p>
           </div>
         )}
 
@@ -650,18 +650,18 @@ function BookingWorkspace({
 
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-xl border border-stone-200 p-3">
-            <p className="text-[11px] uppercase tracking-wider text-stone-400">Payment</p>
+            <p className="text-xs uppercase tracking-wider text-stone-400">Payment</p>
             <p className="text-sm font-semibold mt-1">
               {booking.payment_amount != null ? `₹${booking.payment_amount.toLocaleString("en-IN")}` : "Legacy booking"}
             </p>
-            <p className="text-[11px] text-stone-400 mt-1">
+            <p className="text-xs text-stone-400 mt-1">
               {booking.payment_verified_at ? `Verified ${format(parseISO(booking.payment_verified_at), "MMM d, h:mm a")}` : booking.status.replace("_", " ")}
             </p>
           </div>
           <div className="rounded-xl border border-stone-200 p-3">
-            <p className="text-[11px] uppercase tracking-wider text-stone-400">Session fee</p>
+            <p className="text-xs uppercase tracking-wider text-stone-400">Session fee</p>
             <p className="text-sm font-semibold mt-1">₹{booking.experts?.price_inr?.toLocaleString("en-IN") ?? "—"}</p>
-            <p className="text-[11px] text-stone-400 mt-1">Expert listed price</p>
+            <p className="text-xs text-stone-400 mt-1">Expert listed price</p>
           </div>
         </div>
 
@@ -710,7 +710,7 @@ function BookingWorkspace({
           <div className="flex items-center justify-between">
             <Label>Meeting link</Label>
             {booking.meet_link && (
-              <a href={booking.meet_link} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold flex items-center gap-1 text-stone-500">
+              <a href={booking.meet_link} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold flex items-center gap-1 text-stone-500">
                 Open <ExternalLink className="w-3 h-3" />
               </a>
             )}
@@ -734,7 +734,7 @@ function BookingWorkspace({
             </button>
           </div>
           {booking.meet_link_sent_at && (
-            <p className="text-[11px] text-emerald-700 mt-2 flex items-center gap-1">
+            <p className="text-xs text-emerald-700 mt-2 flex items-center gap-1">
               <Check className="w-3 h-3" /> Last sent {format(parseISO(booking.meet_link_sent_at), "MMM d, h:mm a")}
             </p>
           )}
@@ -794,7 +794,7 @@ function BookingWorkspace({
           >
             Save reconciliation
           </button>
-          <p className="text-[11px] text-stone-400 mt-1.5">Save notes here, or issue the refund through Razorpay below.</p>
+          <p className="text-xs text-stone-400 mt-1.5">Save notes here, or issue the refund through Razorpay below.</p>
           <button
             disabled={saving || !booking.razorpay_payment_id || ["refunded", "payment_pending", "payment_failed", "payment_expired"].includes(booking.status)}
             onClick={() => {
@@ -830,11 +830,11 @@ function BookingWorkspace({
 
         <div className="border-t border-stone-100 pt-4 grid grid-cols-2 gap-2">
           {booking.razorpay_order_id && (
-            <button onClick={() => onCopy(booking.razorpay_order_id!, "Order ID")} className="h-9 rounded-xl bg-stone-50 border border-stone-100 text-[11px] text-stone-500 flex items-center justify-center gap-1.5">
+            <button onClick={() => onCopy(booking.razorpay_order_id!, "Order ID")} className="h-9 rounded-xl bg-stone-50 border border-stone-100 text-xs text-stone-500 flex items-center justify-center gap-1.5">
               <Clipboard className="w-3 h-3" /> Copy order ID
             </button>
           )}
-          <div className="h-9 rounded-xl bg-stone-50 border border-stone-100 text-[11px] text-stone-500 flex items-center justify-center gap-1.5">
+          <div className="h-9 rounded-xl bg-stone-50 border border-stone-100 text-xs text-stone-500 flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3 h-3" /> Payment verified
           </div>
         </div>
@@ -843,12 +843,12 @@ function BookingWorkspace({
           <Label>Activity</Label>
           <div className="mt-2 space-y-2">
             {events.length === 0 ? (
-              <p className="text-[11px] text-stone-400">No operator activity recorded yet.</p>
+              <p className="text-xs text-stone-400">No operator activity recorded yet.</p>
             ) : events.slice(0, 6).map((event) => (
               <div key={event.id} className="flex gap-2.5">
                 <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-stone-400 flex-shrink-0" />
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-stone-600">
+                  <p className="text-xs font-medium text-stone-600">
                     {event.event_type === "meeting_details_sent"
                       ? "Meeting details sent to both sides"
                       : event.event_type === "status_update_sent"
@@ -861,7 +861,7 @@ function BookingWorkspace({
                               ? "Razorpay refund issued"
                               : "Booking updated"}
                   </p>
-                  <p className="text-[11px] text-stone-400">
+                  <p className="text-xs text-stone-400">
                     {format(parseISO(event.created_at), "MMM d, h:mm a")}
                     {event.from_status !== event.to_status && event.to_status
                       ? ` · ${event.from_status ?? "new"} → ${event.to_status}`
@@ -878,7 +878,7 @@ function BookingWorkspace({
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <p className="text-[11px] uppercase tracking-wider text-stone-400 font-semibold">{children}</p>;
+  return <p className="text-xs uppercase tracking-wider text-stone-400 font-semibold">{children}</p>;
 }
 
 function ContactCard({
@@ -894,14 +894,14 @@ function ContactCard({
 }) {
   return (
     <div className="rounded-xl border border-stone-200 p-3 min-w-0">
-      <p className="text-[11px] uppercase tracking-wider text-stone-400">{label}</p>
+      <p className="text-xs uppercase tracking-wider text-stone-400">{label}</p>
       <p className="text-xs font-semibold mt-1 truncate">{name}</p>
       {email ? (
-        <button onClick={() => onCopy(email, `${label} email`)} className="mt-1 text-[11px] text-stone-500 flex items-center gap-1 max-w-full">
+        <button onClick={() => onCopy(email, `${label} email`)} className="mt-1 text-xs text-stone-500 flex items-center gap-1 max-w-full">
           <Mail className="w-3 h-3 flex-shrink-0" /><span className="truncate">{email}</span>
         </button>
       ) : (
-        <p className="mt-1 text-[11px] text-red-500">Email missing</p>
+        <p className="mt-1 text-xs text-red-500">Email missing</p>
       )}
     </div>
   );

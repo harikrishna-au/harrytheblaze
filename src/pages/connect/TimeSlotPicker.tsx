@@ -68,7 +68,7 @@ const TimeSlotPicker = ({ slots, selectedSlot, onSelect, loading }: TimeSlotPick
         if (inGroup.length === 0) return null;
         return (
           <div key={group.label}>
-            <h4 className="text-[11px] uppercase tracking-[0.14em] text-stone-400 font-semibold font-['Inter'] mb-2.5">
+            <h4 className="text-xs uppercase tracking-[0.14em] text-stone-400 font-semibold font-['Inter'] mb-2.5">
               {group.label}
             </h4>
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">

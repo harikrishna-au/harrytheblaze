@@ -94,14 +94,14 @@ const ExpertCard = ({ expert, onBook }: ExpertCardProps) => {
         {expert.company && (
           <div className="flex items-center justify-between gap-3 border-l-4 border-[var(--color-accent)] bg-[var(--color-paper-2)] px-3.5 py-2.5">
             <div className="min-w-0">
-              <p className="font-['Inter'] text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">Placed at</p>
+              <p className="font-['Inter'] text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">Placed at</p>
               <p className="truncate font-['Inter'] text-[17px] font-extrabold leading-tight text-[var(--color-ink)]">{expert.company}</p>
             </div>
             <div className="flex-shrink-0 text-right font-['Inter']">
               {expert.package_lpa ? (
                 <p className="text-sm font-bold tabular-nums text-[var(--color-ink)]">₹{expert.package_lpa} LPA</p>
               ) : null}
-              {placedAgo && <p className="mt-0.5 text-[11px] text-[var(--color-muted)]">{placedAgo}</p>}
+              {placedAgo && <p className="mt-0.5 text-xs text-[var(--color-muted)]">{placedAgo}</p>}
             </div>
           </div>
         )}

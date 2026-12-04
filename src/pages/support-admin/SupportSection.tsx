@@ -94,9 +94,9 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
           <p className="font-['Inter'] text-xs text-stone-500 break-all">{t.email} · {when(t.created_at)}</p>
         </div>
         <div className="flex items-center gap-1.5">
-          {t.legacy && <span className="rounded-full border border-stone-200 px-2 py-0.5 font-['Inter'] text-[11px] text-stone-400">message</span>}
-          <span className="rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 font-['Inter'] text-[11px] font-semibold text-stone-600">{t.category}</span>
-          <span className={`rounded-full border px-2 py-0.5 font-['Inter'] text-[11px] font-semibold capitalize ${STATUS_STYLE[t.status]}`}>{t.status}</span>
+          {t.legacy && <span className="rounded-full border border-stone-200 px-2 py-0.5 font-['Inter'] text-xs text-stone-400">message</span>}
+          <span className="rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 font-['Inter'] text-xs font-semibold text-stone-600">{t.category}</span>
+          <span className={`rounded-full border px-2 py-0.5 font-['Inter'] text-xs font-semibold capitalize ${STATUS_STYLE[t.status]}`}>{t.status}</span>
         </div>
       </div>
 
@@ -156,7 +156,7 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
                 <button onClick={() => setSaving(true)} className="font-['Inter'] text-[12px] font-medium text-stone-500 underline underline-offset-2">Save this as a template</button>
               )}
               {saved.length > 0 && (
-                <p className="font-['Inter'] text-[11px] text-stone-400">
+                <p className="font-['Inter'] text-xs text-stone-400">
                   Your templates (★):{" "}
                   {saved.map((x) => (
                     <span key={x.label} className="mr-2 whitespace-nowrap">{x.label}{" "}
@@ -262,8 +262,8 @@ function EmailLog() {
           <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 font-['Inter'] text-[13px]">
             <span className="min-w-0 break-all"><span className="font-semibold text-stone-800">{m.to_email}</span> · {m.subject}</span>
             <span className="flex items-center gap-1.5">
-              <span className="text-[11px] text-stone-400">{KIND_LABEL[m.kind] ?? m.kind} · {when(m.created_at)}</span>
-              <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${m.status === "sent" ? STATUS_STYLE.resolved : "border-red-200 bg-red-50 text-red-700"}`}>{m.status}</span>
+              <span className="text-xs text-stone-400">{KIND_LABEL[m.kind] ?? m.kind} · {when(m.created_at)}</span>
+              <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${m.status === "sent" ? STATUS_STYLE.resolved : "border-red-200 bg-red-50 text-red-700"}`}>{m.status}</span>
             </span>
           </summary>
           <p className="mt-2 whitespace-pre-wrap font-['Inter'] text-[13px] text-stone-600">{m.body}</p>
@@ -293,7 +293,7 @@ function GrantByEmail() {
   };
   return (
     <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm space-y-2">
-      <p className="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest text-stone-400">Grant Premium by email</p>
+      <p className="font-['Inter'] text-xs font-semibold uppercase tracking-widest text-stone-400">Grant Premium by email</p>
       <div className="flex gap-2">
         <input value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && find()} placeholder="their sign-in email"
           className="min-w-0 flex-1 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 font-['Inter'] text-[13px] focus:outline-none focus:ring-2 focus:ring-stone-300" />

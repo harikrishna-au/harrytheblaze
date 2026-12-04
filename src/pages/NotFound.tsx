@@ -34,14 +34,14 @@ const NotFound = () => {
       </div>
 
       <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 text-center -mt-16">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-stone-100 text-[11px] font-['Inter'] font-semibold text-stone-400 mb-7 shadow-sm">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-stone-100 text-xs font-['Inter'] font-semibold text-stone-400 mb-7 shadow-sm">
           <span className="w-1.5 h-1.5 rounded-full bg-stone-300 inline-block" />
           404 — Page not found
         </div>
 
         <h1
           className="font-head font-black text-stone-900 leading-none tracking-tight mb-4"
-          style={{ fontSize: "clamp(4rem, 12vw, 8rem)" }}
+          style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
         >
           Lost?
         </h1>

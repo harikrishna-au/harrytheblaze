@@ -153,7 +153,7 @@ const Campaign = () => {
                 {/* Hero */}
                 <section className="max-w-4xl pb-16 pt-12 sm:pb-24 sm:pt-16">
                     <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">{c.eyebrow}</p>
-                    <h1 className={`${DISPLAY} mt-4 text-[clamp(2.75rem,6.4vw,5.5rem)] leading-[0.95]`}>{c.title}</h1>
+                    <h1 className={`${DISPLAY} mt-4 text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.95]`}>{c.title}</h1>
                     <p className="mt-6 max-w-[52ch] text-lg leading-relaxed">{c.body}</p>
 
                     <ul className="mt-7 flex flex-wrap gap-2" aria-label="What students ask about">
@@ -177,7 +177,7 @@ const Campaign = () => {
 
                 {/* Steps */}
                 <section className="pb-16 sm:pb-24">
-                    <h2 className={`${DISPLAY} text-[clamp(2.25rem,5vw,4rem)]`}>{c.stepsTitle}</h2>
+                    <h2 className={`${DISPLAY} text-[clamp(2.25rem,5vw,3.5rem)]`}>{c.stepsTitle}</h2>
                     <ol className={`mt-8 grid gap-6 ${c.steps.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
                         {c.steps.map(({ icon: Icon, title, body }, i) => (
                             <li key={title} className={`${SHEET} flex gap-4 p-6`}>
@@ -199,7 +199,7 @@ const Campaign = () => {
             <section className="bg-[var(--color-ink)] text-[var(--color-paper)]">
                 <div className={`${WRAP} grid items-start gap-8 py-14 sm:py-20 lg:grid-cols-[0.9fr_1.1fr]`}>
                     <div>
-                        <h2 className={`${DISPLAY} text-[clamp(2.25rem,5vw,4rem)]`}>
+                        <h2 className={`${DISPLAY} text-[clamp(2.25rem,5vw,3.5rem)]`}>
                             {audience === 'placed' ? 'Know someone who got placed?' : 'Know someone prepping?'}
                         </h2>
                         <p className="mt-4 max-w-[40ch] text-base leading-relaxed opacity-80">
@@ -245,7 +245,7 @@ const Campaign = () => {
             {/* FAQ */}
             <section className={`${WRAP} py-16 sm:py-24`}>
                 <div className="max-w-3xl">
-                    <h2 className={`${DISPLAY} text-[clamp(2.25rem,5vw,4rem)]`}>Questions</h2>
+                    <h2 className={`${DISPLAY} text-[clamp(2.25rem,5vw,3.5rem)]`}>Questions</h2>
                     <div className={`${SHEET} mt-8 divide-y divide-[var(--color-rule)] px-6 sm:px-9`}>
                         {c.faqs.map(([q, a]) => (
                             <details key={q} className="group py-5">

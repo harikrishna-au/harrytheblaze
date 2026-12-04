@@ -298,7 +298,7 @@ const IntroScrollText = () => {
           <h1
             style={{
               fontFamily: "'Inter', sans-serif",
-              fontSize: "clamp(2.1rem, 4.8vw, 4.6rem)",
+              fontSize: "clamp(2.25rem, 5vw, 3.5rem)",
               fontWeight: 700,
               letterSpacing: "-0.01em",
               textAlign: "center",

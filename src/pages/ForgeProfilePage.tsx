@@ -22,7 +22,7 @@ function Avatar({ name }: { name: string }) {
 
 /* ── Skill pill ── */
 const Pill = ({ label, dark }: { label: string; dark?: boolean }) => (
-  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-['Inter'] font-medium ${dark ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-600"}`}>
+  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-['Inter'] font-medium ${dark ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-600"}`}>
     {label}
   </span>
 );
@@ -55,8 +55,8 @@ const TRow = ({ title, sub, right, rightSub, bullets, last }: {
         </div>
         {(right || rightSub) && (
           <div className="text-right shrink-0 ml-2">
-            {right    && <p className="text-[11px] text-stone-400 font-['Inter'] flex items-center gap-1 justify-end"><CalendarDays className="w-3 h-3" />{right}</p>}
-            {rightSub && <p className="text-[11px] text-stone-400 font-['Inter'] mt-0.5">{rightSub}</p>}
+            {right    && <p className="text-xs text-stone-400 font-['Inter'] flex items-center gap-1 justify-end"><CalendarDays className="w-3 h-3" />{right}</p>}
+            {rightSub && <p className="text-xs text-stone-400 font-['Inter'] mt-0.5">{rightSub}</p>}
           </div>
         )}
       </div>
@@ -175,7 +175,7 @@ export default function ForgeProfilePage() {
                           { label: "Soft Skills", items: savedData.skills.soft },
                         ].filter(g => g.items.length > 0).map(group => (
                           <div key={group.label}>
-                            <p className="text-[11px] font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest mb-1.5">{group.label}</p>
+                            <p className="text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest mb-1.5">{group.label}</p>
                             <div className="flex flex-wrap gap-1">{group.items.map((s, i) => <Pill key={i} label={s} />)}</div>
                           </div>
                         ))}
@@ -212,8 +212,8 @@ export default function ForgeProfilePage() {
                             <div>
                               <p className="font-semibold font-['Inter'] text-stone-800 text-xs">{cert.name}</p>
                               <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                {cert.issuer && <span className="text-[11px] font-['Inter'] text-stone-400 flex items-center gap-1"><Building2 className="w-3 h-3" />{cert.issuer}</span>}
-                                {cert.date   && <span className="text-[11px] font-['Inter'] text-stone-400 flex items-center gap-1"><CalendarDays className="w-3 h-3" />{cert.date}</span>}
+                                {cert.issuer && <span className="text-xs font-['Inter'] text-stone-400 flex items-center gap-1"><Building2 className="w-3 h-3" />{cert.issuer}</span>}
+                                {cert.date   && <span className="text-xs font-['Inter'] text-stone-400 flex items-center gap-1"><CalendarDays className="w-3 h-3" />{cert.date}</span>}
                               </div>
                             </div>
                           </div>
@@ -254,7 +254,7 @@ export default function ForgeProfilePage() {
                               <p className="font-semibold font-['Inter'] text-stone-800 text-sm">{proj.name}</p>
                               {proj.link && (
                                 <a href={proj.link} target="_blank" rel="noreferrer"
-                                  className="flex items-center gap-1 text-[11px] text-stone-400 hover:text-stone-700 font-['Inter'] transition-colors shrink-0">
+                                  className="flex items-center gap-1 text-xs text-stone-400 hover:text-stone-700 font-['Inter'] transition-colors shrink-0">
                                   <ExternalLink className="w-3 h-3" /> Link
                                 </a>
                               )}

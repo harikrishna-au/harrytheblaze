@@ -25,7 +25,7 @@ export function PromoBanner({ onClaim }: PromoBannerProps) {
       {/* scrolling ticker: two identical groups, each wider than the screen, shifted by exactly one group */}
       <div className="overflow-hidden border-b border-white/10 py-1.5" aria-hidden="true">
         <div
-          className="promo-marquee flex w-max whitespace-nowrap text-[11px] font-black tracking-[0.28em] text-flame"
+          className="promo-marquee flex w-max whitespace-nowrap text-xs font-black tracking-[0.28em] text-flame"
           style={{ animation: "promo-marquee 30s linear infinite" }}
         >
           {[0, 1].map((g) => (
@@ -51,7 +51,7 @@ export function PromoBanner({ onClaim }: PromoBannerProps) {
         </p>
 
         <div className="flex shrink-0 items-center gap-3">
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-stone-400">Live for</span>
+          <span className="text-xs font-semibold uppercase tracking-widest text-stone-400">Live for</span>
           <div className="flex items-center gap-1 font-mono text-[15px] font-bold tabular-nums" aria-label={`Offer live for ${h} hours ${m} minutes`}>
             {[pad(h), pad(m), pad(s)].map((v, i) => (
               <span key={i} className="flex items-center gap-1">

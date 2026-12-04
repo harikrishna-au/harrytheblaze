@@ -186,8 +186,8 @@ export default function ResumeUploader({ onParsed }: Props) {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-500 text-[11px] font-['Inter'] font-medium">PDF</span>
-              <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-500 text-[11px] font-['Inter'] font-medium">DOCX</span>
+              <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-500 text-xs font-['Inter'] font-medium">PDF</span>
+              <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-500 text-xs font-['Inter'] font-medium">DOCX</span>
             </div>
           </>
         )}

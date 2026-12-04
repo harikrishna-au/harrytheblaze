@@ -188,12 +188,12 @@ function BlogPreviewDrawer({ blog, onClose }: { blog: Blog; onClose: () => void 
         >
           <div className="flex items-center gap-2">
             <span
-              className="px-2 py-0.5 rounded-full text-[11px] font-bold font-['Inter'] uppercase tracking-widest border"
+              className="px-2 py-0.5 rounded-full text-xs font-bold font-['Inter'] uppercase tracking-widest border"
               style={{ background: '#fdf8f0', color: '#8a6a3a', borderColor: '#e8d5b0' }}
             >
               Admin Preview
             </span>
-            <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-bold font-['Inter'] uppercase tracking-widest ${STATUS_PILL[blog.status]}`}>
+            <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-bold font-['Inter'] uppercase tracking-widest ${STATUS_PILL[blog.status]}`}>
               {blog.status}
             </span>
           </div>
@@ -215,7 +215,7 @@ function BlogPreviewDrawer({ blog, onClose }: { blog: Blog; onClose: () => void 
             {blog.tags?.map(t => (
               <span
                 key={t}
-                className="px-2.5 py-0.5 bg-white border border-stone-200 rounded-full text-[11px] font-medium font-['Inter'] text-stone-500"
+                className="px-2.5 py-0.5 bg-white border border-stone-200 rounded-full text-xs font-medium font-['Inter'] text-stone-500"
               >
                 #{t}
               </span>
@@ -240,7 +240,7 @@ function BlogPreviewDrawer({ blog, onClose }: { blog: Blog; onClose: () => void 
           >
             <div className="flex items-center gap-2">
               <div
-                className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold text-white font-['Inter'] flex-shrink-0"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white font-['Inter'] flex-shrink-0"
                 style={{ background: 'linear-gradient(135deg, #8a6a3a, #c9a46e)' }}
               >
                 {displayAuthor(blog.author_name).charAt(0).toUpperCase()}
@@ -373,23 +373,23 @@ export function AdminBlogRow({ blog, onApprove, onReject, onDelete }: AdminBlogR
               <h3 className="font-head font-bold text-stone-800 text-[0.93rem] leading-snug">
                 {blog.title}
               </h3>
-              <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-bold font-['Inter'] uppercase tracking-widest ${STATUS_PILL[blog.status]}`}>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-bold font-['Inter'] uppercase tracking-widest ${STATUS_PILL[blog.status]}`}>
                 {blog.status}
               </span>
             </div>
 
             <div className="flex items-center gap-3 flex-wrap">
               <BlogTypeTag type={blog.type} size="sm" />
-              <span className="text-[11px] font-['Inter'] text-stone-400">by {displayAuthor(blog.author_name)}</span>
-              <span className="flex items-center gap-1 text-[11px] font-['Inter'] text-stone-400">
+              <span className="text-xs font-['Inter'] text-stone-400">by {displayAuthor(blog.author_name)}</span>
+              <span className="flex items-center gap-1 text-xs font-['Inter'] text-stone-400">
                 <Clock className="w-3 h-3 flex-shrink-0" />
                 {formatDate(blog.created_at)}
               </span>
-              <span className="text-[11px] font-['Inter'] text-stone-400">{blog.read_time}m read</span>
+              <span className="text-xs font-['Inter'] text-stone-400">{blog.read_time}m read</span>
             </div>
 
             {blog.reject_reason && (
-              <p className="mt-2 text-[11px] font-['Inter'] text-stone-600 bg-stone-100 px-2.5 py-1.5 rounded-lg border border-stone-200">
+              <p className="mt-2 text-xs font-['Inter'] text-stone-600 bg-stone-100 px-2.5 py-1.5 rounded-lg border border-stone-200">
                 Reason: {blog.reject_reason}
               </p>
             )}
@@ -449,7 +449,7 @@ export function AdminBlogRow({ blog, onApprove, onReject, onDelete }: AdminBlogR
         {/* Reject reason input */}
         {rejectMode && (
           <div className="px-4 pb-3 pt-3 border-t border-stone-100 bg-stone-50/60">
-            <p className="text-[11px] font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">Reason for rejection</p>
+            <p className="text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">Reason for rejection</p>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -481,7 +481,7 @@ export function AdminBlogRow({ blog, onApprove, onReject, onDelete }: AdminBlogR
             {blog.tags?.length > 0 && (
               <div className="flex gap-1.5 flex-wrap mb-3">
                 {blog.tags.map(t => (
-                  <span key={t} className="px-2 py-0.5 bg-stone-100 border border-stone-200 rounded-full text-[11px] font-['Inter'] text-stone-500">#{t}</span>
+                  <span key={t} className="px-2 py-0.5 bg-stone-100 border border-stone-200 rounded-full text-xs font-['Inter'] text-stone-500">#{t}</span>
                 ))}
               </div>
             )}

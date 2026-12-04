@@ -74,7 +74,7 @@ export default function BlogMyPosts() {
         {/* Page header */}
         <div className="flex items-start sm:items-center justify-between gap-4 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white border border-stone-100 text-[11px] uppercase tracking-widest font-bold text-stone-400 font-['Inter'] mb-4">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white border border-stone-100 text-xs uppercase tracking-widest font-bold text-stone-400 font-['Inter'] mb-4">
               <FileText className="w-2.5 h-2.5" />
               My Posts
             </div>
@@ -146,7 +146,7 @@ export default function BlogMyPosts() {
                           {blog.title}
                         </h3>
                       )}
-                      <span className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-bold font-['Inter'] uppercase tracking-widest ${sm.classes}`}>
+                      <span className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-bold font-['Inter'] uppercase tracking-widest ${sm.classes}`}>
                         {sm.icon}
                         {sm.label}
                       </span>
@@ -154,23 +154,23 @@ export default function BlogMyPosts() {
 
                     <div className="flex items-center gap-3 flex-wrap">
                       <BlogTypeTag type={blog.type} size="sm" />
-                      <span className="flex items-center gap-1 text-[11px] font-['Inter'] text-stone-400">
+                      <span className="flex items-center gap-1 text-xs font-['Inter'] text-stone-400">
                         <Clock className="w-3 h-3 flex-shrink-0" />
                         {formatDate(blog.created_at)}
                       </span>
-                      <span className="flex items-center gap-1 text-[11px] font-['Inter'] text-stone-400">
+                      <span className="flex items-center gap-1 text-xs font-['Inter'] text-stone-400">
                         <Eye className="w-3 h-3 flex-shrink-0" />
                         {blog.views} views
                       </span>
                     </div>
 
                     {blog.status === 'rejected' && blog.reject_reason && (
-                      <p className="mt-2 text-[11px] font-['Inter'] text-stone-600 bg-stone-100 px-2.5 py-1.5 rounded-lg border border-stone-200">
+                      <p className="mt-2 text-xs font-['Inter'] text-stone-600 bg-stone-100 px-2.5 py-1.5 rounded-lg border border-stone-200">
                         Reason: {blog.reject_reason}
                       </p>
                     )}
                     {blog.status === 'pending' && (
-                      <p className="mt-1.5 text-[11px] font-['Inter'] text-[#8a6a3a]">
+                      <p className="mt-1.5 text-xs font-['Inter'] text-[#8a6a3a]">
                         Under review — usually approved within 24 hours.
                       </p>
                     )}

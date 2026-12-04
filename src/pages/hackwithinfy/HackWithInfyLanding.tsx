@@ -120,7 +120,7 @@ const HackWithInfyLanding = () => {
         <section className={`${WRAP} grid items-start gap-10 pb-16 pt-28 lg:grid-cols-12 lg:gap-8 lg:pb-24 lg:pt-32`}>
           <div className="lg:col-span-8">
             <p data-intro className="text-base font-medium text-[var(--color-muted)]">All about Infosys</p>
-            <h1 data-intro className={`${DISPLAY} mt-3 text-[clamp(2.9rem,7vw,6rem)] leading-[0.92]`}>
+            <h1 data-intro className={`${DISPLAY} mt-3 text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.92]`}>
               Crack HackWithInfy.
               <em className="block">Made by someone who did.</em>
             </h1>
@@ -161,7 +161,7 @@ const HackWithInfyLanding = () => {
         <section id="watch" className="scroll-mt-24 bg-[var(--color-paper-2)]">
           <div className={`${WRAP} py-16 sm:py-24`}>
             <p data-reveal className="text-base font-medium text-[var(--color-muted)]">Watch first</p>
-            <h2 data-reveal className={`${DISPLAY} mt-2 max-w-[18ch] text-[clamp(2.5rem,6vw,4.75rem)]`}>
+            <h2 data-reveal className={`${DISPLAY} mt-2 max-w-[18ch] text-[clamp(2.25rem,5vw,3.5rem)]`}>
               How to prepare for the Infosys coding round
             </h2>
             <div data-reveal className="mt-10 max-w-[900px]">
@@ -197,7 +197,7 @@ const HackWithInfyLanding = () => {
         {/* ── Competition structure ── */}
         <section className="bg-[var(--color-ink)] text-[var(--color-paper)]">
           <div className={`${WRAP} py-16 sm:py-24`}>
-            <h2 data-reveal className={`${DISPLAY} text-[clamp(2.5rem,6vw,4.75rem)]`}>Three rounds. Here is each one.</h2>
+            <h2 data-reveal className={`${DISPLAY} text-[clamp(2.25rem,5vw,3.5rem)]`}>Three rounds. Here is each one.</h2>
             <ol data-reveal-group className="mt-12 grid gap-6 md:grid-cols-3">
               {ROUNDS.map((r) => (
                 <li key={r.num} className="bg-[var(--color-paper)] p-6 text-[var(--color-ink)]">
@@ -213,7 +213,7 @@ const HackWithInfyLanding = () => {
 
         {/* ── Roles ── */}
         <section className={`${WRAP} py-16 sm:py-24`}>
-          <h2 data-reveal className={`${DISPLAY} text-[clamp(2.25rem,5vw,4rem)]`}>Roles and packages</h2>
+          <h2 data-reveal className={`${DISPLAY} text-[clamp(2.25rem,5vw,3.5rem)]`}>Roles and packages</h2>
           <ul data-reveal-group className={`${SHEET} mt-8 divide-y divide-[var(--color-rule)]`}>
             {ROLES.map((r) => (
               <li key={r.label} className={`flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-5 sm:px-8 ${r.hero ? "bg-[var(--color-accent)]" : ""}`}>
@@ -228,7 +228,7 @@ const HackWithInfyLanding = () => {
         {/* ── Prep sections ── */}
         <section className="bg-[var(--color-paper-2)]">
           <div className={`${WRAP} py-16 sm:py-24`}>
-            <h2 data-reveal className={`${DISPLAY} text-[clamp(2.25rem,5vw,4rem)]`}>Everything for the round</h2>
+            <h2 data-reveal className={`${DISPLAY} text-[clamp(2.25rem,5vw,3.5rem)]`}>Everything for the round</h2>
             <ul data-reveal-group className="mt-8 grid gap-6 sm:grid-cols-2">
               {SECTIONS.map((s) => (
                 <li key={s.path}>
@@ -257,7 +257,7 @@ const HackWithInfyLanding = () => {
         <section className="bg-[var(--color-ink)] text-[var(--color-paper)]">
           <div className={`${WRAP} grid items-center gap-8 py-16 sm:py-24 lg:grid-cols-12`}>
             <div className="lg:col-span-8">
-              <h2 data-reveal className={`${DISPLAY} text-[clamp(2.5rem,6vw,4.75rem)]`}>Practice the interview out loud.</h2>
+              <h2 data-reveal className={`${DISPLAY} text-[clamp(2.25rem,5vw,3.5rem)]`}>Practice the interview out loud.</h2>
               <p data-reveal className="mt-5 max-w-[52ch] text-lg leading-snug opacity-85">
                 AI mock interview, Infosys mode: live coding, DSA, OOPs, OS, DBMS and HR, with real-time feedback.
               </p>

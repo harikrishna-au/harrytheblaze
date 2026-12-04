@@ -19,7 +19,7 @@ const Field = ({ label, value, onChange, placeholder, type = "text", rows }: {
   placeholder?: string; type?: string; rows?: number;
 }) => (
   <div className="flex flex-col gap-1.5">
-    <label className="text-[11px] font-semibold font-['Inter'] text-stone-400 uppercase tracking-wider">{label}</label>
+    <label className="text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-wider">{label}</label>
     {rows ? (
       <textarea rows={rows} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
         className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 text-sm placeholder:text-stone-300 focus:outline-none focus:ring-2 focus:ring-stone-300 resize-none font-['Inter'] transition-all" />
@@ -35,7 +35,7 @@ const TagInput = ({ label, values, onChange }: { label: string; values: string[]
   const add = () => { const v = input.trim(); if (v && !values.includes(v)) onChange([...values, v]); setInput(""); };
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-[11px] font-semibold font-['Inter'] text-stone-400 uppercase tracking-wider">{label}</label>
+      <label className="text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-wider">{label}</label>
       <div className="flex flex-wrap gap-2 min-h-[44px] p-2.5 bg-stone-50 border border-stone-200 rounded-xl">
         {values.map((v, i) => (
           <span key={i} className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-stone-800 text-white rounded-lg text-xs font-['Inter']">
@@ -123,14 +123,14 @@ function StepContent({ step, data, onChange }: { step: number; data: ResumeData;
     return (
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <label className="text-[11px] font-semibold font-['Inter'] text-stone-400 uppercase tracking-wider">Description</label>
+          <label className="text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-wider">Description</label>
           <div className="flex items-center gap-1.5">
             {refactorContext && (
               <button
                 onClick={handleRefactor}
                 disabled={refactoring || !value.trim()}
                 title="Rewrite with STAR method (2 bullet points)"
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold font-['Inter'] hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold font-['Inter'] hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
                 {refactoring
                   ? <Loader2 className="w-3 h-3 animate-spin" />
@@ -141,7 +141,7 @@ function StepContent({ step, data, onChange }: { step: number; data: ResumeData;
             <div className="flex items-center gap-0.5 bg-stone-100 rounded-lg p-0.5">
               {(["para", "points"] as const).map(m => (
                 <button key={m} onClick={() => setMode(entryKey, m)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold font-['Inter'] transition-all ${mode === m ? "bg-white text-stone-800 shadow-sm" : "text-stone-400 hover:text-stone-600"}`}>
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold font-['Inter'] transition-all ${mode === m ? "bg-white text-stone-800 shadow-sm" : "text-stone-400 hover:text-stone-600"}`}>
                   {m === "para" ? "¶ Para" : "· Points"}
                 </button>
               ))}
@@ -149,7 +149,7 @@ function StepContent({ step, data, onChange }: { step: number; data: ResumeData;
           </div>
         </div>
         {refactorError && (
-          <p className="text-[11px] text-red-500 font-['Inter']">{refactorError}</p>
+          <p className="text-xs text-red-500 font-['Inter']">{refactorError}</p>
         )}
         {mode === "para" ? (
           <textarea rows={3} value={value} onChange={e => onCh(e.target.value)}
@@ -511,7 +511,7 @@ export default function ForgePage() {
                           : <Icon className={`w-3.5 h-3.5 ${active ? "text-white" : "text-stone-400 group-hover:text-stone-600"}`} />
                         }
                       </div>
-                      <span className={`text-[11px] font-semibold font-['Inter'] tracking-wide transition-colors ${active ? "text-stone-900" : done ? "text-stone-500" : "text-stone-300 group-hover:text-stone-500"}`}>
+                      <span className={`text-xs font-semibold font-['Inter'] tracking-wide transition-colors ${active ? "text-stone-900" : done ? "text-stone-500" : "text-stone-300 group-hover:text-stone-500"}`}>
                         {s.label}
                       </span>
                     </button>
@@ -533,7 +533,7 @@ export default function ForgePage() {
                     {(() => { const Icon = STEPS[step].icon; return <Icon className="w-4 h-4 text-stone-500" />; })()}
                     <span className="font-head font-bold text-stone-800 text-sm">{STEPS[step].label}</span>
                   </div>
-                  <button onClick={handleReset} className="flex items-center gap-1 text-[11px] font-['Inter'] text-stone-300 hover:text-stone-500 transition-colors">
+                  <button onClick={handleReset} className="flex items-center gap-1 text-xs font-['Inter'] text-stone-300 hover:text-stone-500 transition-colors">
                     <RefreshCw className="w-3 h-3" /> Upload again
                   </button>
                 </div>
@@ -562,7 +562,7 @@ export default function ForgePage() {
                     <ChevronLeft className="w-4 h-4" /> Back
                   </button>
 
-                  <span className="text-[11px] font-['Inter'] text-stone-400">
+                  <span className="text-xs font-['Inter'] text-stone-400">
                     {step + 1} / {STEPS.length}
                   </span>
 
@@ -627,7 +627,7 @@ export default function ForgePage() {
                 <div className="flex items-center gap-2.5">
                   <FileCode className="w-4 h-4 text-stone-500" />
                   <span className="font-head font-bold text-stone-800 text-sm">Your LaTeX Resume</span>
-                  <span className="text-[11px] font-['Inter'] text-stone-400 bg-stone-100 px-2 py-0.5 rounded-md">Overleaf ready</span>
+                  <span className="text-xs font-['Inter'] text-stone-400 bg-stone-100 px-2 py-0.5 rounded-md">Overleaf ready</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -655,7 +655,7 @@ export default function ForgePage() {
 
               {/* Footer — step-by-step Overleaf guide */}
               <div className="px-6 py-4 border-t border-stone-100 bg-stone-50/60 shrink-0">
-                <p className="text-[11px] font-bold font-['Inter'] text-stone-500 uppercase tracking-wider mb-3">
+                <p className="text-xs font-bold font-['Inter'] text-stone-500 uppercase tracking-wider mb-3">
                   How to turn this into a PDF resume
                 </p>
                 <ol className="space-y-1.5">
@@ -688,9 +688,9 @@ export default function ForgePage() {
                       Hit <span className="font-semibold text-stone-700">Download PDF</span> (the download icon) — done! 🎉
                     </>,
                   ].map((step, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-[11px] font-['Inter'] text-stone-500">
+                    <li key={i} className="flex items-start gap-2.5 text-xs font-['Inter'] text-stone-500">
                       <span
-                        className="shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[11px] font-bold text-white mt-0.5"
+                        className="shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-xs font-bold text-white mt-0.5"
                         style={{ background: '#292524' }}
                       >
                         {i + 1}

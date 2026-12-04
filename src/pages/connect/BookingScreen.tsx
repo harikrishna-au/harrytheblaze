@@ -246,7 +246,7 @@ const BookingScreen = ({ expert, onClose }: BookingScreenProps) => {
                     {isDone ? <Check className="w-3.5 h-3.5" /> : i + 1}
                   </div>
                   <span
-                    className={`${isActive ? 'inline' : 'hidden sm:inline'} text-[11px] font-['Inter'] transition-colors duration-200 ${
+                    className={`${isActive ? 'inline' : 'hidden sm:inline'} text-xs font-['Inter'] transition-colors duration-200 ${
                       isActive
                         ? 'text-stone-700 font-semibold'
                         : isDone
@@ -353,7 +353,7 @@ const BookingScreen = ({ expert, onClose }: BookingScreenProps) => {
 
               {expert.bio && (
                 <div className="mt-10">
-                  <h3 className="text-[11px] uppercase tracking-[0.14em] text-stone-400 font-semibold font-['Inter'] mb-3">
+                  <h3 className="text-xs uppercase tracking-[0.14em] text-stone-400 font-semibold font-['Inter'] mb-3">
                     About {expert.name.split(' ')[0]}
                   </h3>
                   <p className="text-stone-700 text-base leading-[1.75] font-['Inter'] whitespace-pre-line">
@@ -364,7 +364,7 @@ const BookingScreen = ({ expert, onClose }: BookingScreenProps) => {
 
               {expert.skills && expert.skills.length > 0 && (
                 <div className="mt-10">
-                  <h3 className="text-[11px] uppercase tracking-[0.14em] text-stone-400 font-semibold font-['Inter'] mb-3">
+                  <h3 className="text-xs uppercase tracking-[0.14em] text-stone-400 font-semibold font-['Inter'] mb-3">
                     You can ask about
                   </h3>
                   <ul className="flex flex-wrap gap-2">
@@ -418,7 +418,7 @@ const BookingScreen = ({ expert, onClose }: BookingScreenProps) => {
             <div className="lg:hidden fixed bottom-0 inset-x-0 z-10 bg-white/95 backdrop-blur border-t border-stone-200 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-4">
               <div className="flex-shrink-0">
                 <p className="font-head text-2xl text-stone-900 leading-none tabular-nums">₹{expert.price_inr}</p>
-                <p className="text-[11px] text-stone-500 font-['Inter'] mt-1">20 min · +10% fee</p>
+                <p className="text-xs text-stone-500 font-['Inter'] mt-1">20 min · +10% fee</p>
               </div>
               <div className="flex-1">{bookCta('py-3.5')}</div>
             </div>

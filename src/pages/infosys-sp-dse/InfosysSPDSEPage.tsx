@@ -156,7 +156,7 @@ export default function InfosysSPDSEPage() {
             <p data-intro className="inline-block bg-[var(--color-accent)] px-2.5 py-1 text-xs font-semibold">
               Infosys · Specialist Programmer and Digital Specialist Engineer
             </p>
-            <h1 data-intro className={`${DISPLAY} mt-4 text-[clamp(2.9rem,7vw,6rem)] leading-[0.92]`}>
+            <h1 data-intro className={`${DISPLAY} mt-4 text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.92]`}>
               Infosys SP and DSE. <em>See how you get hired.</em>
             </h1>
             <p data-intro className="mt-6 max-w-[44ch] text-[clamp(1.125rem,0.35vw+1rem,1.375rem)] leading-snug">
@@ -363,7 +363,7 @@ export default function InfosysSPDSEPage() {
         {/* ══ Unlock ══ */}
         <section id="unlock" className="scroll-mt-4 bg-[var(--color-ink)] text-[var(--color-paper)]">
           <div className={`${WRAP} py-16 sm:py-24`}>
-            <h2 data-reveal className={`${DISPLAY} max-w-[20ch] text-[clamp(2.5rem,6.5vw,5.5rem)] leading-[0.95]`}>
+            <h2 data-reveal className={`${DISPLAY} max-w-[20ch] text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.95]`}>
               {owned ? "You have the full set. Go and practise." : `Open the other ${facts.total - facts.free}.`}
             </h2>
             <p className="mt-5 max-w-[52ch] text-lg leading-snug opacity-90">

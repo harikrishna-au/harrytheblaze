@@ -15,7 +15,7 @@ const Field = ({
   placeholder?: string; type?: string; rows?: number;
 }) => (
   <div className="flex flex-col gap-1.5">
-    <label className="text-[11px] font-semibold font-['Inter'] text-stone-400 uppercase tracking-wider">{label}</label>
+    <label className="text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-wider">{label}</label>
     {rows ? (
       <textarea
         rows={rows}
@@ -45,7 +45,7 @@ const TagInput = ({ label, values, onChange }: { label: string; values: string[]
   };
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-[11px] font-semibold font-['Inter'] text-stone-400 uppercase tracking-wider">{label}</label>
+      <label className="text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-wider">{label}</label>
       <div className="flex flex-wrap gap-2 min-h-[40px] p-2.5 bg-stone-50 border border-stone-200 rounded-xl">
         {values.map((v, i) => (
           <span key={i} className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-stone-800 text-white rounded-lg text-xs font-['Inter']">
@@ -163,7 +163,7 @@ export default function ResumeForm({ data, onChange }: Props) {
         {data.education.map((edu, i) => (
           <div key={i} className="space-y-4 pb-4 border-b border-stone-100 last:border-0 last:pb-0">
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-['Inter'] text-stone-400">Entry {i + 1}</span>
+              <span className="text-xs font-['Inter'] text-stone-400">Entry {i + 1}</span>
               {data.education.length > 1 && <RemoveButton onClick={() => removeEdu(i)} />}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -191,7 +191,7 @@ export default function ResumeForm({ data, onChange }: Props) {
         {data.projects.map((proj, i) => (
           <div key={i} className="space-y-4 pb-4 border-b border-stone-100 last:border-0 last:pb-0">
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-['Inter'] text-stone-400">Project {i + 1}</span>
+              <span className="text-xs font-['Inter'] text-stone-400">Project {i + 1}</span>
               {data.projects.length > 1 && <RemoveButton onClick={() => removeProj(i)} />}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -213,7 +213,7 @@ export default function ResumeForm({ data, onChange }: Props) {
         {data.experience.map((exp, i) => (
           <div key={i} className="space-y-4 pb-4 border-b border-stone-100 last:border-0 last:pb-0">
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-['Inter'] text-stone-400">Entry {i + 1}</span>
+              <span className="text-xs font-['Inter'] text-stone-400">Entry {i + 1}</span>
               <RemoveButton onClick={() => removeExp(i)} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -235,7 +235,7 @@ export default function ResumeForm({ data, onChange }: Props) {
         {data.certifications.map((cert, i) => (
           <div key={i} className="space-y-4 pb-4 border-b border-stone-100 last:border-0 last:pb-0">
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-['Inter'] text-stone-400">Cert {i + 1}</span>
+              <span className="text-xs font-['Inter'] text-stone-400">Cert {i + 1}</span>
               <RemoveButton onClick={() => removeCert(i)} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

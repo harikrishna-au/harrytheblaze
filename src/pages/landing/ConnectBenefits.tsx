@@ -9,7 +9,7 @@ const BENEFITS = [
 
 export const ConnectBenefits = ({ compact = false }: { compact?: boolean }) => (
   <div className="rounded-2xl border border-stone-200 bg-white/80 p-4">
-    <p className="font-['Inter'] text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-3">
+    <p className="font-['Inter'] text-xs font-bold uppercase tracking-wider text-stone-500 mb-3">
       Why Connect 1:1 helps
     </p>
     <ul className={`grid gap-3 ${compact ? "grid-cols-1" : "grid-cols-2"}`}>

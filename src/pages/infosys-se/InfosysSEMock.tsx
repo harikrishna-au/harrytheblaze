@@ -215,7 +215,7 @@ export default function InfosysSEMock() {
       {phase === "intro" && (
         <main className={`${WRAP} py-10 sm:py-14`}>
           <p className="inline-block bg-[var(--color-accent)] px-2.5 py-1 text-xs font-semibold">Infosys · System Engineer</p>
-          <h1 className={`${DISPLAY} mt-4 text-[clamp(2.75rem,8vw,6rem)] leading-[0.92]`}>The full <em>SE mock.</em></h1>
+          <h1 className={`${DISPLAY} mt-4 text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.92]`}>The full <em>SE mock.</em></h1>
           <p className="mt-5 max-w-[52ch] text-lg leading-snug">
             {totalQs} questions in the real pattern, each section on its own timer. When a section's time runs out it closes, and you
             cannot go back, just like the test.
@@ -445,7 +445,7 @@ export default function InfosysSEMock() {
       {phase === "between" && plan[sIdx + 1] && (
         <main className={`${WRAP} py-14`}>
           <p className="inline-block bg-[var(--color-ink)] px-2.5 py-1 text-xs font-semibold text-[var(--color-paper)]">Section {sIdx + 1} submitted</p>
-          <h1 className={`${DISPLAY} mt-4 text-[clamp(2.5rem,7vw,5rem)] leading-[0.95]`}>Take a breath.</h1>
+          <h1 className={`${DISPLAY} mt-4 text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.95]`}>Take a breath.</h1>
           <p className="mt-4 max-w-[48ch] text-lg leading-snug">
             You answered {answeredIn(plan[sIdx])} of {plan[sIdx].questions.length} in {section.name}. That section is closed.
           </p>
@@ -491,7 +491,7 @@ export default function InfosysSEMock() {
       <main className={`${WRAP} py-10 sm:py-14`}>
         <p className="inline-block bg-[var(--color-accent)] px-2.5 py-1 text-xs font-semibold">Your result</p>
         <div className="mt-4 grid items-end gap-6 lg:grid-cols-12">
-          <h1 className={`${DISPLAY} text-[clamp(4rem,14vw,10rem)] leading-[0.85] lg:col-span-6`}>
+          <h1 className={`${DISPLAY} text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.85] lg:col-span-6`}>
             {score}<span className="text-[var(--color-muted)]">/{total}</span>
           </h1>
           <p className="max-w-[44ch] text-lg leading-snug lg:col-span-6">

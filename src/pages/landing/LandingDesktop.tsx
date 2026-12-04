@@ -82,7 +82,7 @@ export const LandingDesktop = ({
           as="h1"
           delay={160}
           className="font-display font-normal uppercase text-[var(--color-ink)] leading-[0.95] tracking-[0.005em] mb-6"
-          style={{ fontSize: "clamp(3rem, 5.2vw, 5.5rem)" }}
+          style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
         >
           Practice the real
           <br />
@@ -175,7 +175,7 @@ export const LandingDesktop = ({
                           <Icon className="w-3.5 h-3.5" />
                           {v === "sign-up" ? "Sign Up" : "Sign In"}
                         </span>
-                        <span className="text-[11px] font-medium opacity-75">
+                        <span className="text-xs font-medium opacity-75">
                           {v === "sign-up" ? "New here — it's free" : "I have an account"}
                         </span>
                       </button>
@@ -194,12 +194,12 @@ export const LandingDesktop = ({
                       className="mb-5"
                     >
                       {view === "sign-in" ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-['Inter'] font-semibold bg-[var(--color-paper-2)] text-[var(--color-ink)] mb-3">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-['Inter'] font-semibold bg-[var(--color-paper-2)] text-[var(--color-ink)] mb-3">
                           <span className="w-1.5 h-1.5 rounded-full bg-stone-400 inline-block" />
                           Welcome back
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-['Inter'] font-semibold bg-[var(--color-paper-2)] text-[var(--color-ink)] mb-3">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-['Inter'] font-semibold bg-[var(--color-paper-2)] text-[var(--color-ink)] mb-3">
                           <Sparkles className="w-3 h-3" />
                           Free forever · No credit card
                         </span>
@@ -216,7 +216,7 @@ export const LandingDesktop = ({
                       {view === "sign-up" && (
                         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 mt-3">
                           {["Free forever", "No credit card", "Ready in 60s"].map((b) => (
-                            <span key={b} className="inline-flex items-center gap-1 text-[11px] font-['Inter'] font-medium text-[var(--color-muted)]">
+                            <span key={b} className="inline-flex items-center gap-1 text-xs font-['Inter'] font-medium text-[var(--color-muted)]">
                               <Check className="w-3 h-3 text-[var(--color-muted)]" strokeWidth={3} />
                               {b}
                             </span>

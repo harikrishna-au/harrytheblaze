@@ -112,7 +112,7 @@ export default function CodingQuestionsPage() {
             <h1
               data-intro
               className="font-display font-normal uppercase leading-[0.95] tracking-[0.005em]"
-              style={{ fontSize: "clamp(2.5rem, 5.5vw, 4.5rem)" }}
+              style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
             >
               Infosys coding practice problems
             </h1>
@@ -263,7 +263,7 @@ export default function CodingQuestionsPage() {
                             <ExternalLink className="h-4 w-4" aria-hidden />
                           </a>
                         )}
-                        <span className={`flex-shrink-0 px-1.5 py-0.5 text-[11px] font-semibold sm:px-2 sm:text-xs ${DIFF_STYLE[p.difficulty]}`}>{p.difficulty}</span>
+                        <span className={`flex-shrink-0 px-1.5 py-0.5 text-xs font-semibold sm:px-2 sm:text-xs ${DIFF_STYLE[p.difficulty]}`}>{p.difficulty}</span>
                       </li>
                     );
                   })}

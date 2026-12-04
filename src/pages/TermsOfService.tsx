@@ -68,13 +68,13 @@ const TermsOfService = () => (
       <main className="relative z-10 max-w-3xl mx-auto px-6 pt-28 pb-20">
         {/* Page heading */}
         <div className="mb-12">
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white border border-stone-100 text-[11px] uppercase tracking-widest font-bold text-stone-400 font-['Inter'] mb-5">
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white border border-stone-100 text-xs uppercase tracking-widest font-bold text-stone-400 font-['Inter'] mb-5">
             <span className="w-1.5 h-1.5 rounded-full bg-stone-300 inline-block" />
             Legal
           </div>
           <h1
             className="font-head font-black text-stone-900 leading-[1.1] tracking-tight mb-4"
-            style={{ fontSize: "clamp(2.6rem, 6vw, 4.5rem)" }}
+            style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
           >
             Terms of <em>Service</em>
           </h1>
@@ -91,7 +91,7 @@ const TermsOfService = () => (
               className="group bg-white rounded-2xl px-7 py-6 border border-stone-100 shadow-sm transition-all duration-300 hover:shadow-md hover:border-stone-200 hover:-translate-y-0.5"
             >
               <div className="flex items-center gap-3.5 mb-3">
-                <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-stone-50 border border-stone-200 font-['Inter'] text-[11px] font-bold text-stone-500 tabular-nums flex-shrink-0 transition-colors duration-300 group-hover:bg-amber-50 group-hover:border-amber-200 group-hover:text-amber-600">
+                <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-stone-50 border border-stone-200 font-['Inter'] text-xs font-bold text-stone-500 tabular-nums flex-shrink-0 transition-colors duration-300 group-hover:bg-amber-50 group-hover:border-amber-200 group-hover:text-amber-600">
                   {i + 1 < 10 ? `0${i + 1}` : i + 1}
                 </span>
                 <h2 className="font-head font-bold text-stone-800 text-[1.05rem]">{title}</h2>

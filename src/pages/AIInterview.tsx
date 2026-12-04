@@ -134,7 +134,7 @@ const AIInterview = () => {
                                 {/* Type badge */}
                                 <div className="flex justify-center pt-2">
                                     <span className={cn(
-                                        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest border",
+                                        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest border",
                                         interviewType === "technical"
                                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                             : "bg-rose-50 text-rose-700 border-rose-200"
@@ -151,7 +151,7 @@ const AIInterview = () => {
 
                                 {/* Tips */}
                                 <div className="bg-stone-50 rounded-2xl p-5 text-left space-y-3 border border-stone-100">
-                                    <p className="text-[11px] font-bold text-stone-400 uppercase tracking-widest">Quick tips</p>
+                                    <p className="text-xs font-bold text-stone-400 uppercase tracking-widest">Quick tips</p>
                                     {[
                                         interviewType === "hr" ? "Use the STAR method for behavioral answers" : "Think aloud — explain your reasoning",
                                         "Speak clearly; the mic transcribes your voice",

@@ -227,29 +227,29 @@ const BookingsPanel = () => {
       {/* ── Income stats banner ── */}
       <div className="bg-[var(--color-paper-3)] rounded-2xl border border-[var(--color-rule)] shadow-sm overflow-hidden">
         <div className="px-5 py-3 border-b border-[var(--color-rule)]">
-          <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[var(--color-muted)] font-['Inter']">
+          <p className="text-xs font-bold tracking-[0.2em] uppercase text-[var(--color-muted)] font-['Inter']">
             Earnings Overview
           </p>
         </div>
         <div className="grid grid-cols-3 divide-x divide-[var(--color-rule)]">
           <div className="px-5 py-4 flex flex-col gap-0.5">
-            <span className="text-[11px] text-[var(--color-muted)] font-['Inter']">Total Earned</span>
+            <span className="text-xs text-[var(--color-muted)] font-['Inter']">Total Earned</span>
             <span className="text-xl font-bold font-['Inter'] text-[var(--color-ink)]">
               ₹{totalEarned.toLocaleString('en-IN')}
             </span>
-            <span className="text-[11px] text-[var(--color-muted)] font-['Inter']">{completedSessions.length} session{completedSessions.length !== 1 ? 's' : ''} completed</span>
+            <span className="text-xs text-[var(--color-muted)] font-['Inter']">{completedSessions.length} session{completedSessions.length !== 1 ? 's' : ''} completed</span>
           </div>
           <div className="px-5 py-4 flex flex-col gap-0.5">
-            <span className="text-[11px] text-[var(--color-muted)] font-['Inter']">Upcoming</span>
+            <span className="text-xs text-[var(--color-muted)] font-['Inter']">Upcoming</span>
             <span className="text-xl font-bold font-['Inter'] text-[var(--color-ink)]">{upcoming}</span>
-            <span className="text-[11px] text-[var(--color-muted)] font-['Inter']">session{upcoming !== 1 ? 's' : ''} scheduled</span>
+            <span className="text-xs text-[var(--color-muted)] font-['Inter']">session{upcoming !== 1 ? 's' : ''} scheduled</span>
           </div>
           <div className="px-5 py-4 flex flex-col gap-0.5">
-            <span className="text-[11px] text-[var(--color-muted)] font-['Inter']">Pending</span>
+            <span className="text-xs text-[var(--color-muted)] font-['Inter']">Pending</span>
             <span className="text-xl font-bold font-['Inter'] text-[var(--color-ink)]">
               {activeBookings.filter((b) => b.status === 'paid').length}
             </span>
-            <span className="text-[11px] text-[var(--color-muted)] font-['Inter']">awaiting Connect team</span>
+            <span className="text-xs text-[var(--color-muted)] font-['Inter']">awaiting Connect team</span>
           </div>
         </div>
       </div>
@@ -305,7 +305,7 @@ const BookingsPanel = () => {
             {isPending && (
               <div className="flex items-start gap-2.5 p-3 bg-[var(--color-paper-2)] border border-[var(--color-rule)] rounded-2xl">
                 <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-muted)] flex-shrink-0 mt-0.5" />
-                <p className="text-[11px] text-[var(--color-muted)] font-['Inter'] leading-relaxed">
+                <p className="text-xs text-[var(--color-muted)] font-['Inter'] leading-relaxed">
                   The Connect team is reviewing this paid booking and will coordinate the schedule and meeting link with both sides.
                 </p>
               </div>

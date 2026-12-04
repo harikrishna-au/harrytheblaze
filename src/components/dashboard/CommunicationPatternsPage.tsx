@@ -201,7 +201,7 @@ function PatternDetailModal({
                             </div>
                             <div>
                                 <div
-                                    className="text-[11px] font-bold tracking-[0.35em] uppercase font-['Inter'] mb-0.5"
+                                    className="text-xs font-bold tracking-[0.35em] uppercase font-['Inter'] mb-0.5"
                                     style={{ color: ACTIVE_PATTERN.color }}
                                 >
                                     Communication Round · {ACTIVE_PATTERN.num}
@@ -232,13 +232,13 @@ function PatternDetailModal({
                         ].map((s) => (
                             <div key={s.label} className="flex items-center gap-1.5">
                                 <span
-                                    className="text-[11px] font-bold font-['Inter']"
+                                    className="text-xs font-bold font-['Inter']"
                                     style={{ color: ACTIVE_PATTERN.color }}
                                 >
                                     {s.val}
                                 </span>
-                                <span className="text-stone-400 text-[11px] font-['Inter']">{s.label}</span>
-                                <span className="text-stone-200 text-[11px]">·</span>
+                                <span className="text-stone-400 text-xs font-['Inter']">{s.label}</span>
+                                <span className="text-stone-200 text-xs">·</span>
                             </div>
                         ))}
                     </div>
@@ -246,7 +246,7 @@ function PatternDetailModal({
 
                 {/* Sections list */}
                 <div className="overflow-y-auto flex-1 px-6 py-4 space-y-2">
-                    <p className="text-[11px] font-bold tracking-[0.25em] uppercase text-stone-400 font-['Inter'] mb-3">
+                    <p className="text-xs font-bold tracking-[0.25em] uppercase text-stone-400 font-['Inter'] mb-3">
                         Exam Structure
                     </p>
                     {PATTERN_SECTIONS.map((sec, idx) => {
@@ -258,7 +258,7 @@ function PatternDetailModal({
                             >
                                 {/* Step number */}
                                 <div className="w-5 h-5 rounded-full bg-stone-100 flex items-center justify-center flex-shrink-0">
-                                    <span className="text-[11px] font-bold text-stone-400 font-['Inter']">
+                                    <span className="text-xs font-bold text-stone-400 font-['Inter']">
                                         {idx + 1}
                                     </span>
                                 </div>
@@ -276,14 +276,14 @@ function PatternDetailModal({
                                     <div className="text-[12.5px] font-semibold text-stone-800 font-['Inter'] leading-tight truncate">
                                         {sec.label}
                                     </div>
-                                    <div className="text-[11px] text-stone-400 font-['Inter'] leading-tight mt-0.5 truncate">
+                                    <div className="text-xs text-stone-400 font-['Inter'] leading-tight mt-0.5 truncate">
                                         {sec.detail}
                                     </div>
                                 </div>
 
                                 {/* Tag */}
                                 <div
-                                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide font-['Inter'] flex-shrink-0 ${sec.tagBg} ${sec.tagColor}`}
+                                    className={`px-2 py-0.5 rounded-full text-xs font-bold tracking-wide font-['Inter'] flex-shrink-0 ${sec.tagBg} ${sec.tagColor}`}
                                 >
                                     {sec.tag}
                                 </div>
@@ -323,7 +323,7 @@ function PatternDetailModal({
                                 <Lock className="w-4 h-4" />
                                 Unlock with Premium
                             </button>
-                            <p className="text-center text-[11px] text-stone-400 font-['Inter']">
+                            <p className="text-center text-xs text-stone-400 font-['Inter']">
                                 <Crown className="w-3 h-3 inline-block mr-1 text-amber-400" />
                                 Premium users get full access to all Communication Rounds
                             </p>
@@ -371,7 +371,7 @@ function Pattern2Modal({
                                 <Mic className="w-5 h-5" style={{ color: PATTERN_2.color }} />
                             </div>
                             <div>
-                                <div className="text-[11px] font-bold tracking-[0.35em] uppercase font-['Inter'] mb-0.5" style={{ color: PATTERN_2.color }}>
+                                <div className="text-xs font-bold tracking-[0.35em] uppercase font-['Inter'] mb-0.5" style={{ color: PATTERN_2.color }}>
                                     Communication Round · {PATTERN_2.num}
                                 </div>
                                 <h2 className="text-[1.1rem] font-bold tracking-tight font-['Inter'] text-stone-900">{PATTERN_2.name}</h2>
@@ -385,9 +385,9 @@ function Pattern2Modal({
                     <div className="flex items-center gap-3 mt-4 flex-wrap">
                         {[{ val: "5", label: "Sections" }, { val: "19+", label: "Questions" }, { val: "AI", label: "Graded" }].map((s) => (
                             <div key={s.label} className="flex items-center gap-1.5">
-                                <span className="text-[11px] font-bold font-['Inter']" style={{ color: PATTERN_2.color }}>{s.val}</span>
-                                <span className="text-stone-400 text-[11px] font-['Inter']">{s.label}</span>
-                                <span className="text-stone-200 text-[11px]">·</span>
+                                <span className="text-xs font-bold font-['Inter']" style={{ color: PATTERN_2.color }}>{s.val}</span>
+                                <span className="text-stone-400 text-xs font-['Inter']">{s.label}</span>
+                                <span className="text-stone-200 text-xs">·</span>
                             </div>
                         ))}
                     </div>
@@ -395,22 +395,22 @@ function Pattern2Modal({
 
                 {/* Sections list */}
                 <div className="overflow-y-auto flex-1 px-6 py-4 space-y-2">
-                    <p className="text-[11px] font-bold tracking-[0.25em] uppercase text-stone-400 font-['Inter'] mb-3">Exam Structure</p>
+                    <p className="text-xs font-bold tracking-[0.25em] uppercase text-stone-400 font-['Inter'] mb-3">Exam Structure</p>
                     {PATTERN_2_SECTIONS.map((sec, idx) => {
                         const Icon = sec.icon;
                         return (
                             <div key={idx} className="flex items-center gap-3 px-3 py-3 rounded-xl bg-stone-50 border border-stone-100 hover:border-stone-200 transition-colors">
                                 <div className="w-5 h-5 rounded-full bg-stone-100 flex items-center justify-center flex-shrink-0">
-                                    <span className="text-[11px] font-bold text-stone-400 font-['Inter']">{idx + 1}</span>
+                                    <span className="text-xs font-bold text-stone-400 font-['Inter']">{idx + 1}</span>
                                 </div>
                                 <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: PATTERN_2.bg }}>
                                     <Icon className="w-3.5 h-3.5" style={{ color: PATTERN_2.color }} />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="text-[12.5px] font-semibold text-stone-800 font-['Inter'] leading-tight truncate">{sec.label}</div>
-                                    <div className="text-[11px] text-stone-400 font-['Inter'] leading-tight mt-0.5 truncate">{sec.detail}</div>
+                                    <div className="text-xs text-stone-400 font-['Inter'] leading-tight mt-0.5 truncate">{sec.detail}</div>
                                 </div>
-                                <div className={`px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide font-['Inter'] flex-shrink-0 ${sec.tagBg} ${sec.tagColor}`}>{sec.tag}</div>
+                                <div className={`px-2 py-0.5 rounded-full text-xs font-bold tracking-wide font-['Inter'] flex-shrink-0 ${sec.tagBg} ${sec.tagColor}`}>{sec.tag}</div>
                             </div>
                         );
                     })}
@@ -437,7 +437,7 @@ function Pattern2Modal({
                                 <Lock className="w-4 h-4" />
                                 Unlock with Premium
                             </button>
-                            <p className="text-center text-[11px] text-stone-400 font-['Inter']">
+                            <p className="text-center text-xs text-stone-400 font-['Inter']">
                                 <Crown className="w-3 h-3 inline-block mr-1 text-amber-400" />
                                 Premium users get full access to all Communication Rounds
                             </p>
@@ -567,7 +567,7 @@ function PatternsContent() {
 
                 {/* Hero */}
                 <div className="mb-10">
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 text-stone-500 text-[11px] font-semibold tracking-[0.2em] uppercase font-['Inter'] mb-4">
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 text-stone-500 text-xs font-semibold tracking-[0.2em] uppercase font-['Inter'] mb-4">
                         <span className="relative flex h-1.5 w-1.5">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-stone-400 opacity-75" />
                             <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-stone-500" />
@@ -633,7 +633,7 @@ function PatternsContent() {
                             <div className="flex items-start justify-between">
                                 <div>
                                     <div
-                                        className="text-[11px] font-bold tracking-[0.38em] uppercase font-['Inter'] mb-2"
+                                        className="text-xs font-bold tracking-[0.38em] uppercase font-['Inter'] mb-2"
                                         style={{ color: ACTIVE_PATTERN.color }}
                                     >
                                         {ACTIVE_PATTERN.num}
@@ -648,7 +648,7 @@ function PatternsContent() {
 
                                 {!isPremium ? (
                                     <div
-                                        className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide border font-['Inter']"
+                                        className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold tracking-wide border font-['Inter']"
                                         style={{
                                             color: "#1c1917",
                                             background: "rgba(217,119,6,0.07)",
@@ -660,7 +660,7 @@ function PatternsContent() {
                                     </div>
                                 ) : (
                                     <div
-                                        className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide border font-['Inter']"
+                                        className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold tracking-wide border font-['Inter']"
                                         style={{
                                             color: "#1c1917",
                                             background: "rgba(22,163,74,0.07)",
@@ -746,7 +746,7 @@ function PatternsContent() {
                         <div className="relative z-10 flex flex-col gap-5 h-full">
                             <div className="flex items-start justify-between">
                                 <div>
-                                    <div className="text-[11px] font-bold tracking-[0.38em] uppercase font-['Inter'] mb-2" style={{ color: PATTERN_2.color }}>
+                                    <div className="text-xs font-bold tracking-[0.38em] uppercase font-['Inter'] mb-2" style={{ color: PATTERN_2.color }}>
                                         {PATTERN_2.num}
                                     </div>
                                     <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: PATTERN_2.bg, border: `1px solid ${PATTERN_2.border}` }}>
@@ -754,12 +754,12 @@ function PatternsContent() {
                                     </div>
                                 </div>
                                 {!isPremium ? (
-                                    <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide border font-['Inter']" style={{ color: "#d97706", background: "rgba(217,119,6,0.07)", borderColor: "rgba(217,119,6,0.2)" }}>
+                                    <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold tracking-wide border font-['Inter']" style={{ color: "#d97706", background: "rgba(217,119,6,0.07)", borderColor: "rgba(217,119,6,0.2)" }}>
                                         <Lock className="w-2.5 h-2.5" />
                                         Premium Only
                                     </div>
                                 ) : (
-                                    <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide border font-['Inter']" style={{ color: "#16a34a", background: "rgba(22,163,74,0.07)", borderColor: "rgba(22,163,74,0.2)" }}>
+                                    <div className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold tracking-wide border font-['Inter']" style={{ color: "#16a34a", background: "rgba(22,163,74,0.07)", borderColor: "rgba(22,163,74,0.2)" }}>
                                         <Crown className="w-2.5 h-2.5" />
                                         Unlocked
                                     </div>
@@ -798,12 +798,12 @@ function PatternsContent() {
                         >
                             <div className="flex items-start justify-between">
                                 <div>
-                                    <div className="text-[11px] font-bold tracking-[0.38em] uppercase font-['Inter'] mb-2 text-stone-300">{pattern.num}</div>
+                                    <div className="text-xs font-bold tracking-[0.38em] uppercase font-['Inter'] mb-2 text-stone-300">{pattern.num}</div>
                                     <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-stone-100 border border-stone-200">
                                         <Mic className="w-5 h-5 text-stone-300" />
                                     </div>
                                 </div>
-                                <div className="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider border border-stone-200 text-stone-300 font-['Inter']">
+                                <div className="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wider border border-stone-200 text-stone-300 font-['Inter']">
                                     Coming Soon
                                 </div>
                             </div>

@@ -229,7 +229,7 @@ export default function ResumePreview({ data, onClose }: ResumePreviewProps) {
 
       {/* ── Footer ── */}
       <div
-        className="px-6 py-2 text-center text-[11px] font-['Inter'] text-stone-500 shrink-0"
+        className="px-6 py-2 text-center text-xs font-['Inter'] text-stone-500 shrink-0"
         style={{ background: "#1c1917" }}
       >
         {tab === "preview"

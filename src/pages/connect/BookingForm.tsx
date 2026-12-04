@@ -73,7 +73,7 @@ const BookingForm = ({ data, onChange, emailLocked = false }: BookingFormProps) 
               + {topic}
             </button>
           ))}
-          <span className="ml-auto text-[11px] text-stone-400 font-['Inter'] tabular-nums">{data.message.length}/500</span>
+          <span className="ml-auto text-xs text-stone-400 font-['Inter'] tabular-nums">{data.message.length}/500</span>
         </div>
       </div>
     </div>

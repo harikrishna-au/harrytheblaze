@@ -133,11 +133,11 @@ export default function CustomerSupport() {
             <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between" style={{ background: "var(--color-paper)" }}>
               <div>
                 <p className="font-head font-bold text-[14px] text-stone-900">Support</p>
-                <p className="font-['Inter'] text-[11px] text-stone-400 mt-0.5">We reply within 24 hours</p>
+                <p className="font-['Inter'] text-xs text-stone-400 mt-0.5">We reply within 24 hours</p>
               </div>
               <span className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-100">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-['Inter'] text-[11px] font-semibold text-emerald-700">Online</span>
+                <span className="font-['Inter'] text-xs font-semibold text-emerald-700">Online</span>
               </span>
             </div>
 
@@ -216,7 +216,7 @@ export default function CustomerSupport() {
                       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Send className="w-3.5 h-3.5" /> Send message</>}
                     </button>
 
-                    <p className="text-center font-['Inter'] text-[11px] text-stone-400">
+                    <p className="text-center font-['Inter'] text-xs text-stone-400">
                       Or email us at{" "}
                       <a href="mailto:support@harrytheblaze.site" className="text-stone-600 underline underline-offset-2">
                         support@harrytheblaze.site

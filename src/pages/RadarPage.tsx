@@ -69,7 +69,7 @@ function ScoreArc({ score }: { score: number }) {
       <div className="absolute flex flex-col items-center leading-none">
         {score > 0
           ? <span className="text-[15px] font-black font-['Inter']" style={{ color: c.text }}>{score}</span>
-          : <span className="text-[11px] font-bold font-['Inter'] text-stone-300">N/A</span>
+          : <span className="text-xs font-bold font-['Inter'] text-stone-300">N/A</span>
         }
       </div>
     </div>
@@ -104,7 +104,7 @@ function JobCard({ job, index }: { job: MatchedJob; index: number }) {
               <p className="text-xs font-['Inter'] text-stone-500 mt-0.5">{job.company}</p>
             )}
             {job.match_score > 0 && (
-              <span className={`inline-block mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold font-['Inter'] ${c.bg}`} style={{ color: c.text }}>
+              <span className={`inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-semibold font-['Inter'] ${c.bg}`} style={{ color: c.text }}>
                 {c.label}
               </span>
             )}
@@ -113,17 +113,17 @@ function JobCard({ job, index }: { job: MatchedJob; index: number }) {
 
         {/* Meta row */}
         <div className="flex flex-wrap items-center gap-2 mt-3">
-          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold font-['Inter'] border ${typeColor}`}>
+          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold font-['Inter'] border ${typeColor}`}>
             {job.type === "Internship" ? <Clock className="w-3 h-3" /> : <Briefcase className="w-3 h-3" />}
             {job.type}
           </span>
           {job.location && (
-            <span className="flex items-center gap-1 text-[11px] text-stone-400 font-['Inter']">
+            <span className="flex items-center gap-1 text-xs text-stone-400 font-['Inter']">
               <MapPin className="w-3 h-3" />{job.location}
             </span>
           )}
           {job.package_lpa && (
-            <span className="flex items-center gap-1 text-[11px] text-stone-400 font-['Inter']">
+            <span className="flex items-center gap-1 text-xs text-stone-400 font-['Inter']">
               <Package className="w-3 h-3" />{job.package_lpa} LPA
             </span>
           )}
@@ -137,12 +137,12 @@ function JobCard({ job, index }: { job: MatchedJob; index: number }) {
         {/* Skills sections */}
         {job.skills_match.length > 0 && (
           <div className="mt-3">
-            <p className="text-[11px] font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+            <p className="text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest mb-1.5 flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3 text-green-500" /> You have
             </p>
             <div className="flex flex-wrap gap-1">
               {job.skills_match.map((s, i) => (
-                <span key={i} className="px-2 py-0.5 rounded-full bg-green-50 text-green-700 text-[11px] font-['Inter'] border border-green-100">{s}</span>
+                <span key={i} className="px-2 py-0.5 rounded-full bg-green-50 text-green-700 text-xs font-['Inter'] border border-green-100">{s}</span>
               ))}
             </div>
           </div>
@@ -150,12 +150,12 @@ function JobCard({ job, index }: { job: MatchedJob; index: number }) {
 
         {job.skills_gap.length > 0 && (
           <div className="mt-2.5">
-            <p className="text-[11px] font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+            <p className="text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest mb-1.5 flex items-center gap-1">
               <TrendingUp className="w-3 h-3 text-amber-500" /> Learn
             </p>
             <div className="flex flex-wrap gap-1">
               {job.skills_gap.slice(0, 4).map((s, i) => (
-                <span key={i} className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-['Inter'] border border-amber-100">{s}</span>
+                <span key={i} className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-['Inter'] border border-amber-100">{s}</span>
               ))}
             </div>
           </div>
@@ -301,7 +301,7 @@ export default function RadarPage() {
                   </div>
 
                   <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-4 text-left">
-                    <p className="text-[11px] font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest mb-2">Scanning from your profile</p>
+                    <p className="text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest mb-2">Scanning from your profile</p>
                     <div className="flex flex-wrap gap-1.5">
                       {userSkills.slice(0, 12).map((s, i) => (
                         <span key={i} className="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-['Inter']">{s}</span>

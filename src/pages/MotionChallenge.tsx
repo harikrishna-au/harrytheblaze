@@ -141,7 +141,7 @@ export default function MotionChallenge() {
             {[['45s', 'Duration'], ['−3pts', 'Per miss'], ['+10pts', 'Per hit']].map(([val, label]) => (
               <div key={label} className="rounded-xl py-3 px-2" style={{ background: '#fff', border: '1.5px solid rgba(0,0,0,0.07)' }}>
                 <div className="text-lg font-bold text-stone-800 font-['Inter']">{val}</div>
-                <div className="text-[11px] text-stone-400 font-['Inter']">{label}</div>
+                <div className="text-xs text-stone-400 font-['Inter']">{label}</div>
               </div>
             ))}
           </div>
@@ -172,7 +172,7 @@ export default function MotionChallenge() {
             ].map(([val, label]) => (
               <div key={String(label)} className="rounded-2xl py-4 px-2" style={{ background: '#fff', border: '1.5px solid rgba(0,0,0,0.07)', boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
                 <div className="text-2xl font-bold text-stone-800 font-['Inter']">{val}</div>
-                <div className="text-[11px] text-stone-400 font-['Inter'] mt-0.5">{label}</div>
+                <div className="text-xs text-stone-400 font-['Inter'] mt-0.5">{label}</div>
               </div>
             ))}
           </div>

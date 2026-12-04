@@ -86,7 +86,7 @@ export const ResumeCollection = ({
                 {/* Header */}
                 <div className="text-center space-y-3">
                     <span
-                        className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold tracking-[0.18em] uppercase font-['Inter'] border"
+                        className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold tracking-[0.18em] uppercase font-['Inter'] border"
                         style={{ color: style.color, background: style.bg, borderColor: style.border }}
                     >
                         {style.label}
@@ -180,7 +180,7 @@ export const ResumeCollection = ({
                         placeholder="Your resume text will appear here after upload, or paste it directly…"
                         className="w-full h-52 p-4 rounded-xl border border-gray-200 focus:border-stone-400 focus:ring-2 focus:ring-stone-100 resize-none text-sm font-mono leading-relaxed bg-gray-50/50 transition-all"
                     />
-                    <div className="absolute bottom-3 right-3 text-[11px] font-medium text-gray-400 bg-white px-1.5 py-0.5 rounded border border-gray-100 shadow-sm">
+                    <div className="absolute bottom-3 right-3 text-xs font-medium text-gray-400 bg-white px-1.5 py-0.5 rounded border border-gray-100 shadow-sm">
                         {resumeText.length}/5000
                     </div>
                 </div>

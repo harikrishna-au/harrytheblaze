@@ -127,7 +127,7 @@ function PreviewModal({ res, onClose }: { res: Resource; onClose: () => void }) 
             {res.title}
           </span>
           <span
-            className="text-[11px] font-bold tracking-wide border px-2 py-0.5 rounded-full font-['Inter']"
+            className="text-xs font-bold tracking-wide border px-2 py-0.5 rounded-full font-['Inter']"
             style={{ color: res.color, background: res.bg, borderColor: res.border }}
           >
             {res.tag}
@@ -191,7 +191,7 @@ const HackWithInfyResources = () => {
         {/* Hero */}
         <div className="mb-10">
           <div
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-[0.2em] uppercase font-['Inter'] mb-4"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold tracking-[0.2em] uppercase font-['Inter'] mb-4"
             style={{ background: INFY_BG, color: INFY_BLUE, border: `1px solid ${INFY_BDR}` }}
           >
             <FileText className="w-3 h-3" />
@@ -266,12 +266,12 @@ const HackWithInfyResources = () => {
                       {res.tag}
                     </span>
                     {res.type === "docx" && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold border border-stone-200 text-stone-400 font-['Inter']">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold border border-stone-200 text-stone-400 font-['Inter']">
                         DOCX
                       </span>
                     )}
                     {res.type === "zip" && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold border border-stone-200 text-stone-400 font-['Inter']">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold border border-stone-200 text-stone-400 font-['Inter']">
                         ZIP
                       </span>
                     )}
@@ -320,7 +320,7 @@ const HackWithInfyResources = () => {
           <p className="text-[12.5px] font-['Inter'] text-stone-500">
             All materials open in a full online preview — no download needed.
           </p>
-          <p className="text-[11px] font-['Inter'] mt-1" style={{ color: INFY_BLUE }}>
+          <p className="text-xs font-['Inter'] mt-1" style={{ color: INFY_BLUE }}>
             Use the LaTeX resume builder to pair your prep with a strong resume.
           </p>
         </div>

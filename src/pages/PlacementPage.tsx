@@ -265,7 +265,7 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
             {(job.company || job.title).charAt(0)}
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[.16em]" style={{ color: ACCENT }}>
+            <p className="text-xs font-bold uppercase tracking-[.16em]" style={{ color: ACCENT }}>
               Now hiring{ago ? ` · ${ago.replace("Posted ", "")}` : ""}
             </p>
             <h1 className="font-display mt-1 font-display text-4xl sm:text-5xl leading-[1.05]">{job.title}</h1>
@@ -276,7 +276,7 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
         <dl className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
           {facts.map(({ icon: Icon, label, value }) => (
             <div key={label} className="p-3 bg-white" style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}>
-              <dt className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[.14em]" style={{ color: MUTED }}>
+              <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[.14em]" style={{ color: MUTED }}>
                 <Icon size={12} aria-hidden /> {label}
               </dt>
               <dd className="mt-1 text-sm font-bold leading-snug">{value}</dd>
@@ -294,7 +294,7 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
               <dl className="mt-3 divide-y" style={{ borderColor: "#e5dfd2" }}>
                 {overview.map(([k, v]) => (
                   <div key={k} className="py-2 grid grid-cols-[130px_1fr] gap-3 text-sm">
-                    <dt className="font-bold uppercase text-[11px] tracking-[.12em] pt-0.5" style={{ color: MUTED }}>{k}</dt>
+                    <dt className="font-bold uppercase text-xs tracking-[.12em] pt-0.5" style={{ color: MUTED }}>{k}</dt>
                     <dd className="font-semibold">{v}</dd>
                   </div>
                 ))}
@@ -375,7 +375,7 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
             <p className="font-bold text-sm">Interested?</p>
             <p className="text-xs mt-1" style={{ color: MUTED }}>Applications open on the company's official page.</p>
             <ApplyButton className="mt-4 w-full" />
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[.14em]" style={{ color: MUTED }}>Share with friends</p>
+            <p className="mt-5 text-xs font-bold uppercase tracking-[.14em]" style={{ color: MUTED }}>Share with friends</p>
             <div className="mt-2 grid grid-cols-4 gap-2">
               <a href={`https://wa.me/?text=${text}${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp"
                 className="py-2.5 flex justify-center bg-white" style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}><MessageCircle size={18} /></a>

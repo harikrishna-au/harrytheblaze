@@ -7,7 +7,7 @@ type Filter = "all" | FeedbackKind;
 const PAGE = 20;
 
 const card = "rounded-xl border border-stone-200 bg-white p-4 shadow-sm";
-const h3 = "font-['Inter'] text-[11px] font-semibold uppercase tracking-widest text-stone-400";
+const h3 = "font-['Inter'] text-xs font-semibold uppercase tracking-widest text-stone-400";
 
 const KIND_LABEL: Record<FeedbackKind, string> = { feature: "Feature request", feedback: "Feedback", survey: "Prep survey" };
 const KIND_STYLE: Record<FeedbackKind, string> = {
@@ -122,7 +122,7 @@ export default function FeedbackSection() {
             {visible.slice(0, shown).map(({ r, p }) => (
               <article key={r.id} className={card}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`rounded-full border px-2 py-0.5 font-['Inter'] text-[11px] font-bold uppercase tracking-wider ${KIND_STYLE[p.kind]}`}>{KIND_LABEL[p.kind]}</span>
+                  <span className={`rounded-full border px-2 py-0.5 font-['Inter'] text-xs font-bold uppercase tracking-wider ${KIND_STYLE[p.kind]}`}>{KIND_LABEL[p.kind]}</span>
                   <span className="font-['Inter'] text-sm font-semibold text-stone-900">{r.name || "Anonymous"}</span>
                   {r.college && r.college !== "N/A" && <span className="font-['Inter'] text-xs text-stone-500">· {r.college}</span>}
                   {r.graduating_year && <span className="font-['Inter'] text-xs text-stone-500">· {r.graduating_year}</span>}

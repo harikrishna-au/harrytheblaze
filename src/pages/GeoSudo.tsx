@@ -246,7 +246,7 @@ export default function GeoSudo() {
         <div className="mb-5">
           <div className="flex items-center gap-2 mb-0.5">
             <h1 className="text-3xl font-serif text-stone-800">Geo-Sudo</h1>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full font-['Inter']"
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full font-['Inter']"
               style={{
                 background: puzzle.difficulty === 'Hard' ? 'rgba(239,68,68,0.1)' : puzzle.difficulty === 'Medium' ? 'rgba(245,158,11,0.1)' : 'rgba(5,150,105,0.1)',
                 color: puzzle.difficulty === 'Hard' ? '#ef4444' : puzzle.difficulty === 'Medium' ? '#d97706' : '#059669',
@@ -349,7 +349,7 @@ export default function GeoSudo() {
         {/* Legend */}
         <div className="flex flex-wrap gap-2 justify-center">
           {SHAPES.map((s, idx) => (
-            <div key={idx} className="flex items-center gap-1 text-[11px] font-['Inter'] text-stone-400">
+            <div key={idx} className="flex items-center gap-1 text-xs font-['Inter'] text-stone-400">
               <span style={{ color: SHAPE_COLORS[idx] }}>{s}</span>
               <span>{SHAPE_LABELS[idx]}</span>
             </div>

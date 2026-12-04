@@ -35,7 +35,7 @@ const FEATURE_LABEL: Record<string, string> = {
 };
 
 const card = "rounded-xl border border-stone-200 bg-white p-4 shadow-sm";
-const h3 = "font-['Inter'] text-[11px] font-semibold uppercase tracking-widest text-stone-400";
+const h3 = "font-['Inter'] text-xs font-semibold uppercase tracking-widest text-stone-400";
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
 function Kpi({ label, value, sub }: { label: string; value: string | number; sub?: string }) {

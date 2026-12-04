@@ -197,7 +197,7 @@ export const TestimonialScroller = () => {
         <h2
           id="reviews-title"
           data-reveal
-          className="max-w-[16ch] font-display text-[clamp(2.5rem,6vw,5rem)] font-normal uppercase leading-[0.95] [text-wrap:balance]"
+          className="max-w-[16ch] font-display text-[clamp(2.25rem,5vw,3.5rem)] font-normal uppercase leading-[0.95] [text-wrap:balance]"
         >
           Trusted by aspirants across campuses.
         </h2>

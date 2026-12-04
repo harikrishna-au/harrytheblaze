@@ -108,7 +108,7 @@ export default function BlogWrite() {
       <main className="relative z-10 container mx-auto px-6 pt-24 pb-24 max-w-3xl">
         {/* Page header */}
         <div className="mb-10">
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white border border-stone-100 text-[11px] uppercase tracking-widest font-bold text-stone-400 font-['Inter'] mb-4">
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white border border-stone-100 text-xs uppercase tracking-widest font-bold text-stone-400 font-['Inter'] mb-4">
             <PenLine className="w-2.5 h-2.5" />
             New Post
           </div>
@@ -124,7 +124,7 @@ export default function BlogWrite() {
 
           {/* ── Cover emoji ── */}
           <div>
-            <label className="block text-[11px] font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-3">
+            <label className="block text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-3">
               Cover Emoji
             </label>
             <div className="flex gap-2 flex-wrap">
@@ -147,7 +147,7 @@ export default function BlogWrite() {
 
           {/* ── Title ── */}
           <div>
-            <label className="block text-[11px] font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
+            <label className="block text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
               Title <span className="text-stone-400 font-normal normal-case">*</span>
             </label>
             <input
@@ -159,13 +159,13 @@ export default function BlogWrite() {
               className="w-full px-4 py-3 font-['Inter'] text-[15px] text-stone-800 border border-stone-200 rounded-xl focus:outline-none focus:border-stone-400 bg-white placeholder:text-stone-300 transition-colors shadow-sm"
             />
             <div className="flex justify-end mt-1.5">
-              <span className="text-[11px] font-['Inter'] text-stone-400">{title.length}/120</span>
+              <span className="text-xs font-['Inter'] text-stone-400">{title.length}/120</span>
             </div>
           </div>
 
           {/* ── Blog type ── */}
           <div>
-            <label className="block text-[11px] font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-3">
+            <label className="block text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-3">
               Blog Type <span className="text-stone-400 font-normal normal-case">*</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -184,19 +184,19 @@ export default function BlogWrite() {
                     }`}
                   >
                     <span className="text-lg flex-shrink-0">{meta.emoji}</span>
-                    <span className="text-[11px] font-semibold font-['Inter'] text-stone-700 leading-tight">{meta.label}</span>
+                    <span className="text-xs font-semibold font-['Inter'] text-stone-700 leading-tight">{meta.label}</span>
                   </button>
                 );
               })}
             </div>
-            <p className="mt-2 text-[11px] font-['Inter'] text-stone-400 font-light">
+            <p className="mt-2 text-xs font-['Inter'] text-stone-400 font-light">
               {BLOG_TYPES[type].description}
             </p>
           </div>
 
           {/* ── Tags ── */}
           <div>
-            <label className="block text-[11px] font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
+            <label className="block text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
               Tags <span className="text-stone-400 font-normal normal-case">(up to 5)</span>
             </label>
             <div className="flex items-center gap-2">
@@ -233,17 +233,17 @@ export default function BlogWrite() {
 
           {/* ── Content ── */}
           <div>
-            <label className="block text-[11px] font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
+            <label className="block text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
               Content <span className="text-stone-400 font-normal normal-case">* — Markdown supported</span>
             </label>
             <BlogEditor value={content} onChange={setContent} />
             <div className="flex justify-between mt-1.5">
-              <span className="text-[11px] font-['Inter'] text-stone-400">
+              <span className="text-xs font-['Inter'] text-stone-400">
                 {content.trim().length < 500
                   ? `${500 - content.trim().length} more characters needed`
                   : `${content.trim().length} characters`}
               </span>
-              <span className="text-[11px] font-['Inter'] text-stone-400">
+              <span className="text-xs font-['Inter'] text-stone-400">
                 ~{Math.max(1, Math.ceil(content.split(/\s+/).length / 200))} min read
               </span>
             </div>
@@ -262,7 +262,7 @@ export default function BlogWrite() {
               <p className="font-head font-bold text-stone-800 text-[0.88rem] leading-snug line-clamp-2">
                 {title || 'Your blog title will appear here'}
               </p>
-              <p className="font-['Inter'] text-[11px] text-stone-400 mt-1 font-light">
+              <p className="font-['Inter'] text-xs text-stone-400 mt-1 font-light">
                 by {user?.fullName ?? 'You'}
               </p>
             </div>

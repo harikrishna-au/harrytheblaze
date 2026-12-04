@@ -99,7 +99,7 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
       <div className="relative z-10 w-full max-w-sm">
         <div className="text-center mb-6">
           <span className="font-head font-black text-stone-800 text-lg tracking-tight">Harry The Blaze</span>
-          <p className="font-['Inter'] text-[11px] text-stone-400 uppercase tracking-widest mt-0.5">Admin Panel</p>
+          <p className="font-['Inter'] text-xs text-stone-400 uppercase tracking-widest mt-0.5">Admin Panel</p>
         </div>
 
         <div className={`border border-stone-200/60 rounded-2xl overflow-hidden shadow-sm transition-transform ${shake ? 'animate-[shake_0.4s_ease]' : ''}`} style={{ background: 'white' }}>
@@ -115,7 +115,7 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
             <p className="font-['Inter'] text-[13px] text-stone-400 text-center mb-7 font-light">Enter the admin password to continue</p>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-[11px] font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-1.5">Password</label>
+                <label className="block text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-1.5">Password</label>
                 <div className="relative">
                   <input
                     type={showPw ? 'text' : 'password'}
@@ -144,7 +144,7 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
             </form>
           </div>
         </div>
-        <p className="text-center text-[11px] font-['Inter'] text-stone-400 mt-4 font-light">Access is logged and monitored.</p>
+        <p className="text-center text-xs font-['Inter'] text-stone-400 mt-4 font-light">Access is logged and monitored.</p>
       </div>
 
       <style>{`@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }`}</style>
@@ -232,16 +232,16 @@ function ExpertCard({ expert, onApprove, onReject }: {
               <p className="text-xs font-['Inter'] text-stone-400 mt-0.5">Package: <span className="font-semibold text-stone-600">{expert.package_lpa} LPA</span></p>
             )}
           </div>
-          <p className="text-[11px] text-stone-400 font-['Inter'] shrink-0">{new Date(expert.created_at).toLocaleDateString()}</p>
+          <p className="text-xs text-stone-400 font-['Inter'] shrink-0">{new Date(expert.created_at).toLocaleDateString()}</p>
         </div>
 
         {/* Skills */}
         {expert.skills && expert.skills.length > 0 && (
           <div className="flex flex-wrap gap-1 mt-2">
             {expert.skills.slice(0, 6).map((s, i) => (
-              <span key={i} className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px] font-['Inter']">{s}</span>
+              <span key={i} className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-['Inter']">{s}</span>
             ))}
-            {expert.skills.length > 6 && <span className="text-[11px] text-stone-400 font-['Inter']">+{expert.skills.length - 6} more</span>}
+            {expert.skills.length > 6 && <span className="text-xs text-stone-400 font-['Inter']">+{expert.skills.length - 6} more</span>}
           </div>
         )}
 
@@ -373,7 +373,7 @@ function BlogSection() {
               className={`p-4 rounded-xl border text-left transition-all duration-200 hover:shadow-md active:scale-95 ${s.card} ${tab === key ? 'ring-2 ring-stone-300/70 shadow-sm' : ''}`}>
               <div className={`flex items-center gap-1.5 mb-2 ${s.text}`}>
                 {s.icon}
-                <p className="text-[11px] font-semibold font-['Inter'] uppercase tracking-widest">{s.label}</p>
+                <p className="text-xs font-semibold font-['Inter'] uppercase tracking-widest">{s.label}</p>
               </div>
               <p className={`text-3xl font-black font-['Inter'] ${s.text}`}>{counts[key]}</p>
             </button>
@@ -390,7 +390,7 @@ function BlogSection() {
             }`}>
             {t.label}
             {t.key === 'pending' && counts.pending > 0 && (
-              <span className="ml-1.5 px-1.5 py-0.5 text-white text-[11px] font-bold rounded-full" style={{ background: '#8a6a3a' }}>
+              <span className="ml-1.5 px-1.5 py-0.5 text-white text-xs font-bold rounded-full" style={{ background: '#8a6a3a' }}>
                 {counts.pending}
               </span>
             )}
@@ -559,7 +559,7 @@ function JobsSection() {
 
   const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
     <div className="flex flex-col gap-1.5">
-      <label className="text-[11px] font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest">{label}</label>
+      <label className="text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest">{label}</label>
       {children}
     </div>
   );
@@ -676,7 +676,7 @@ function JobsSection() {
                   placeholder="What the role involves…" className={`${inputCls} resize-none`} />
               </Field>
 
-              <p className="pt-2 text-[11px] font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest">
+              <p className="pt-2 text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest">
                 Full details for the public page · anything left empty shows “Not specified”
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -751,10 +751,10 @@ function JobsSection() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="font-semibold font-['Inter'] text-stone-900 text-sm">{job.title}</p>
-                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold font-['Inter'] border ${
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold font-['Inter'] border ${
                       job.type === 'Internship' ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'
                     }`}>{job.type}</span>
-                    {!job.active && <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold font-['Inter'] bg-stone-100 text-stone-500">Inactive</span>}
+                    {!job.active && <span className="px-2 py-0.5 rounded-full text-xs font-semibold font-['Inter'] bg-stone-100 text-stone-500">Inactive</span>}
                   </div>
                   <div className="flex items-center gap-3 mt-1 flex-wrap">
                     {job.company   && <span className="text-xs font-['Inter'] text-stone-500">{job.company}</span>}
@@ -764,7 +764,7 @@ function JobsSection() {
                   {job.skills_required.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {job.skills_required.map((s, i) => (
-                        <span key={i} className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px] font-['Inter']">{s}</span>
+                        <span key={i} className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-['Inter']">{s}</span>
                       ))}
                     </div>
                   )}
@@ -774,7 +774,7 @@ function JobsSection() {
                 <div className="flex items-center gap-1.5 shrink-0">
                   {job.code && (
                     <button onClick={() => { navigator.clipboard.writeText(`https://www.harrytheblaze.site/placement/${job.code}`); toast.success('Link copied'); }}
-                      className="px-2 py-1 text-[11px] font-semibold font-['Inter'] text-stone-500 hover:bg-stone-100 rounded-lg" title="Copy public link">
+                      className="px-2 py-1 text-xs font-semibold font-['Inter'] text-stone-500 hover:bg-stone-100 rounded-lg" title="Copy public link">
                       /{job.code}
                     </button>
                   )}
@@ -834,7 +834,7 @@ function AdminDashboard() {
             </div>
             <div className="flex items-center gap-2">
               <span className="font-head font-bold text-stone-800 text-[0.95rem]">Admin</span>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold font-['Inter'] uppercase tracking-widest border"
+              <span className="px-2 py-0.5 rounded-full text-xs font-bold font-['Inter'] uppercase tracking-widest border"
                 style={{ background: '#fdf8f0', color: '#8a6a3a', borderColor: '#e8d5b0' }}>
                 Harry The Blaze
               </span>
@@ -871,7 +871,7 @@ function AdminDashboard() {
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold font-['Inter'] transition-all whitespace-nowrap ${mainTab === 'support' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700'}`}>
               <LifeBuoy className="w-3.5 h-3.5" /> Support
               {openTickets > 0 && (
-                <span className="min-w-[18px] rounded-full bg-red-500 px-1.5 text-center text-[10px] font-bold leading-[18px] text-white">{openTickets}</span>
+                <span className="min-w-[18px] rounded-full bg-red-500 px-1.5 text-center text-xs font-bold leading-[18px] text-white">{openTickets}</span>
               )}
             </button>
           </div>
