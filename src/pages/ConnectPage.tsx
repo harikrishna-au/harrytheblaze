@@ -8,6 +8,7 @@ import BookingScreen from './connect/BookingScreen';
 import MyBookingsModal from './connect/MyBookingsModal';
 import { trackMetaViewContent } from '@/lib/meta-pixel';
 import { useGsapReveal } from '@/hooks/useGsapReveal';
+import { OnboardingTour, type TourStep } from '@/components/OnboardingTour';
 
 type SortKey = 'recent' | 'price';
 
@@ -26,6 +27,33 @@ const STEPS = [
     {
         title: 'We confirm and send one link',
         body: 'The Connect team confirms with the senior and emails the same meeting link to both of you.',
+    },
+];
+
+const TOUR_STEPS: TourStep[] = [
+    {
+        title: 'Talk to someone who just got placed',
+        description: 'Book a 20-minute live call with a senior who went through a similar interview. A quick tour, four stops.',
+    },
+    {
+        targetId: 'connect-how',
+        title: 'How your call works',
+        description: 'Pick a senior and a slot, pay to hold it, and the team emails one meeting link to both of you. Your request shows as pending until then.',
+    },
+    {
+        targetId: 'connect-filters',
+        title: 'Find the right senior',
+        description: 'Search by name, company or topic, filter by the company you are facing, or sort by lowest price.',
+    },
+    {
+        targetId: 'connect-seniors',
+        title: 'Read the card, then book',
+        description: 'Each card shows where they got placed, what to ask them and the price. Book call opens their open slots.',
+    },
+    {
+        targetId: 'connect-bookings',
+        title: 'My bookings',
+        description: 'Your pending and confirmed calls live here, with the meeting link once it arrives.',
     },
 ];
 
@@ -51,6 +79,7 @@ const ConnectPage = () => {
     const [selectedCompany, setSelectedCompany] = useState('All');
     const [sort, setSort] = useState<SortKey>('recent');
     const [showMyBookings, setShowMyBookings] = useState(false);
+    const [showTour, setShowTour] = useState(false);
     const page = useRef<HTMLDivElement>(null);
     useGsapReveal(page, [loading]);
 
@@ -147,16 +176,16 @@ const ConnectPage = () => {
 
     return (
         <div ref={page} className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)] font-sans overflow-x-hidden">
-            <Header onStartTour={() => { }} />
+            <Header onStartTour={() => setShowTour(true)} />
 
-            <main className="max-w-6xl mx-auto px-4 sm:px-6">
+            <main className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
                 {/* ── Hero ── */}
-                <section className="pt-28 sm:pt-36 pb-12 sm:pb-16 grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-start">
+                <section className="pt-16 sm:pt-20 pb-12 sm:pb-14 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-14 items-start">
                     <div>
                         <p data-intro className="font-['Inter'] text-sm font-semibold text-[var(--color-muted)]">
                             Connect 1:1 · 20-minute live call
                         </p>
-                        <h1 data-intro className="font-display uppercase tracking-tight text-foreground text-[clamp(2.7rem,7.2vw,4.8rem)] leading-[0.95] mt-4">
+                        <h1 data-intro className="font-display uppercase tracking-tight text-foreground text-[clamp(2.4rem,4.8vw,3.75rem)] leading-[1] mt-4">
                             Talk to someone who{' '}
                             <em>just got placed.</em>
                         </h1>
@@ -185,6 +214,7 @@ const ConnectPage = () => {
                                 <ArrowDown className="w-4 h-4" />
                             </a>
                             <button
+                                id="connect-bookings"
                                 onClick={() => setShowMyBookings(true)}
                                 className="inline-flex items-center gap-2 px-5 py-3.5 bg-[var(--color-paper-3)] text-[var(--color-ink)] rounded-full text-[15px] font-semibold font-['Inter'] rounded-full active:scale-[0.97] transition-[transform,box-shadow] duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-foreground"
                             >
@@ -195,7 +225,7 @@ const ConnectPage = () => {
                     </div>
 
                     {/* How the call works */}
-                    <aside data-drop="1" className="bg-[var(--color-paper-3)] p-6 sm:p-7 shadow-[var(--shadow-sheet)]">
+                    <aside id="connect-how" data-drop="1" className="bg-[var(--color-paper-3)] p-6 sm:p-7 border-2 border-[var(--color-ink)] shadow-[var(--shadow-sheet)]">
                         <h2 className="font-display text-2xl uppercase tracking-tight text-foreground">
                             How your call works
                         </h2>
@@ -225,7 +255,7 @@ const ConnectPage = () => {
                 <section id="seniors" className="scroll-mt-24 pb-16">
                     <div className="flex items-end justify-between gap-4 flex-wrap">
                         <div>
-                            <h2 data-reveal className="font-display text-5xl uppercase leading-none text-[var(--color-ink)]">Seniors you can book</h2>
+                            <h2 data-reveal className="font-display text-[clamp(2rem,3.4vw,2.75rem)] uppercase leading-none text-[var(--color-ink)]">Seniors you can book</h2>
                             <p
                                 className="font-['Inter'] text-sm text-[var(--color-muted)] mt-2 min-h-[20px]"
                                 aria-live="polite"
@@ -263,7 +293,7 @@ const ConnectPage = () => {
                     </div>
 
                     {/* Filters */}
-                    <div className="mt-6 flex flex-col gap-3">
+                    <div id="connect-filters" className="mt-6 flex flex-col gap-4">
                         <div className="relative">
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-muted)] pointer-events-none" />
                             <input
@@ -298,11 +328,11 @@ const ConnectPage = () => {
                                             key={label}
                                             onClick={() => setSelectedCompany(label)}
                                             aria-pressed={active}
-                                            className={`flex-shrink-0 inline-flex items-center gap-2 pl-4 pr-3 py-2 text-sm font-semibold font-['Inter'] transition-[transform,box-shadow] duration-[120ms] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--color-ink)] ${
+                                            className={`flex-shrink-0 inline-flex items-center gap-2 pl-3.5 pr-2.5 py-1.5 text-sm font-semibold font-['Inter'] border-2 border-[var(--color-ink)] transition-colors duration-[120ms] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--color-ink)] ${
                                                 active
                                                     ? 'bg-[var(--color-accent)] text-[var(--color-ink)] '
-                                                    : 'bg-[var(--color-paper-3)] text-[var(--color-ink)] shadow-[var(--shadow-card)] hover:-translate-y-0.5'
-                                            } rounded-[20px]`}
+                                                    : 'bg-[var(--color-paper-3)] text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]'
+                                            }`}
                                         >
                                             {label}
                                             <span
@@ -320,7 +350,7 @@ const ConnectPage = () => {
                     </div>
 
                     {/* Grid */}
-                    <div className="mt-8">
+                    <div id="connect-seniors" className="mt-8">
                         {loading ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {[0, 1, 2].map((i) => (
@@ -396,6 +426,7 @@ const ConnectPage = () => {
 
             {selectedExpert && <BookingScreen expert={selectedExpert} onClose={handleClose} />}
             {showMyBookings && <MyBookingsModal onClose={() => setShowMyBookings(false)} />}
+            <OnboardingTour isOpen={showTour} onClose={() => setShowTour(false)} steps={TOUR_STEPS} />
         </div>
     );
 };

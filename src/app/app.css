@@ -399,7 +399,8 @@ a.ws-card { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }
 .ws-legacy .min-h-screen { min-height: calc(100dvh - 56px); }
 .ws-legacy > :first-child { background-color: transparent; }
 .ws-legacy > :is(.bg-background, [class*="bg-[var(--color-paper)]"], .bg-white, .bg-neutral-50, .bg-stone-50, .bg-gray-50) { background: transparent; }
-.ws-pagebar { display: flex; justify-content: flex-end; max-width: 1180px; margin: 0 auto; padding: 12px 16px 0; }
+.ws-pagebar { display: flex; justify-content: flex-end; max-width: 1240px; margin: 0 auto; padding: 12px 16px 0; }
+@media (min-width: 1024px) { .ws-pagebar { padding: 12px 40px 0; } }
 .ws-pagebar .ws-btn svg { width: 16px; height: 16px; }
 @media (max-width: 1023px) { .ws-wide { display: none !important; } }
 

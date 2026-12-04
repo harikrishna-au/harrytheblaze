@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 
-interface TourStep {
+export interface TourStep {
     /** Element id to spotlight. Missing or hidden targets fall back to a centered card. */
     targetId?: string;
     title: string;
@@ -70,6 +70,8 @@ interface OnboardingTourProps {
     isOpen: boolean;
     onClose: () => void;
     mode?: 'landing' | 'journey';
+    /** Custom steps for a page with its own tour. Overrides mode. */
+    steps?: TourStep[];
 }
 
 const PAD = 10; // breathing room around the spotlight
@@ -78,8 +80,8 @@ const GAP = 16;
 
 interface Box { top: number; left: number; width: number; height: number }
 
-export const OnboardingTour = ({ isOpen, onClose, mode = 'journey' }: OnboardingTourProps) => {
-    const steps = mode === 'landing' ? LANDING_STEPS : JOURNEY_STEPS;
+export const OnboardingTour = ({ isOpen, onClose, mode = 'journey', steps: custom }: OnboardingTourProps) => {
+    const steps = custom ?? (mode === 'landing' ? LANDING_STEPS : JOURNEY_STEPS);
     const [currentStep, setCurrentStep] = useState(0);
     const [box, setBox] = useState<Box | null>(null);
     const [vp, setVp] = useState({ w: 0, h: 0 });

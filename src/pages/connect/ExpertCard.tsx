@@ -62,133 +62,113 @@ export const ExpertAvatar = ({ expert, size = 'md' }: ExpertAvatarProps) => (
   </div>
 );
 
+/**
+ * One senior, in the order a student decides: who they are, where they got placed, what to ask them, what it costs.
+ * The whole card is clickable through the Book button's stretched link; the price and the button sit together at the bottom.
+ */
 const ExpertCard = ({ expert, onBook }: ExpertCardProps) => {
   const placedAgo = expert.interview_date
     ? formatDistanceToNow(parseISO(expert.interview_date), { addSuffix: true })
     : null;
   const unavailable = expert.availability !== undefined && expert.availability.length === 0;
-  const skills = expert.skills?.slice(0, 4) ?? [];
+  const skills = expert.skills?.slice(0, 3) ?? [];
   const extraSkills = (expert.skills?.length ?? 0) - skills.length;
 
   return (
     <article
-      className="group relative flex flex-col bg-[var(--color-paper-3)] shadow-[var(--shadow-sheet)] transition-transform duration-200 hover:-translate-y-1 focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[var(--color-focus)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group relative flex h-full flex-col border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[var(--color-focus)]"
     >
-      {/* Placement panel — the thing a student actually cares about */}
-      {expert.company && (
-        <div className="mx-3 mt-3 bg-[var(--color-accent)] px-4 py-3 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-['Inter'] text-xs font-semibold text-[var(--color-ink)]">
-              Placed at
-            </p>
-            <p className="font-display text-2xl uppercase leading-none text-[var(--color-ink)] truncate mt-1">
-              {expert.company}
-            </p>
-          </div>
-          <div className="text-right flex-shrink-0">
-            {expert.package_lpa ? (
-              <p className="font-['Inter'] text-sm font-semibold text-[var(--color-ink)] tabular-nums">
-                ₹{expert.package_lpa} <span className="text-[11px] font-medium text-[var(--color-ink)]">LPA</span>
-              </p>
-            ) : null}
-            {placedAgo && (
-              <p className="font-['Inter'] text-[11px] text-[var(--color-ink)] mt-0.5">{placedAgo}</p>
-            )}
-          </div>
-        </div>
-      )}
-
-      <div className="p-5 pt-4 flex flex-col gap-4 flex-1">
-        <div className="flex items-center gap-3.5">
+      <div className="flex flex-1 flex-col gap-4 p-5">
+        <div className="flex items-center gap-4">
           <ExpertAvatar expert={expert} size="md" />
           <div className="min-w-0">
-            <h3 className="font-display text-2xl uppercase text-[var(--color-ink)] leading-none">
+            <div role="heading" aria-level={3} className="font-sans text-[19px] font-bold normal-case leading-tight tracking-[-0.015em] text-[var(--color-ink)]">
               {expert.name}
-            </h3>
+            </div>
             {expert.title && (
-              <p className="font-['Inter'] text-[13px] text-[var(--color-muted)] leading-snug line-clamp-2 mt-0.5">
-                {expert.title}
-              </p>
+              <p className="mt-0.5 line-clamp-2 font-['Inter'] text-[13px] leading-snug text-[var(--color-muted)]">{expert.title}</p>
             )}
           </div>
         </div>
 
+        {expert.company && (
+          <div className="flex items-center justify-between gap-3 border-l-4 border-[var(--color-accent)] bg-[var(--color-paper-2)] px-3.5 py-2.5">
+            <div className="min-w-0">
+              <p className="font-['Inter'] text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">Placed at</p>
+              <p className="truncate font-['Inter'] text-[17px] font-extrabold leading-tight text-[var(--color-ink)]">{expert.company}</p>
+            </div>
+            <div className="flex-shrink-0 text-right font-['Inter']">
+              {expert.package_lpa ? (
+                <p className="text-sm font-bold tabular-nums text-[var(--color-ink)]">₹{expert.package_lpa} LPA</p>
+              ) : null}
+              {placedAgo && <p className="mt-0.5 text-[11px] text-[var(--color-muted)]">{placedAgo}</p>}
+            </div>
+          </div>
+        )}
+
         {expert.bio && (
-          <p className="font-['Inter'] text-[14px] text-[var(--color-ink)] leading-relaxed line-clamp-3">
-            {expert.bio}
-          </p>
+          <p className="line-clamp-3 font-['Inter'] text-[14px] leading-relaxed text-[var(--color-muted)]">{expert.bio}</p>
         )}
 
         {skills.length > 0 && (
-          <div>
-            <p className="font-['Inter'] text-xs font-semibold text-[var(--color-muted)] mb-1.5">
-              Ask about
-            </p>
-            <ul className="flex flex-wrap gap-1.5">
-              {skills.map((skill) => (
-                <li
-                  key={skill}
-                  className="px-2.5 py-1 bg-[var(--color-paper-2)] text-[var(--color-ink)] text-xs font-medium font-['Inter']"
-                >
-                  {skill}
-                </li>
-              ))}
-              {extraSkills > 0 && (
-                <li className="px-2 py-1 text-xs text-[var(--color-muted)] font-['Inter']">+{extraSkills} more</li>
-              )}
-            </ul>
-          </div>
+          <ul className="flex flex-wrap gap-1.5" aria-label="Ask about">
+            {skills.map((skill) => (
+              <li key={skill} className="border border-[var(--color-ink)] px-2 py-0.5 font-['Inter'] text-xs font-medium text-[var(--color-ink)]">
+                {skill}
+              </li>
+            ))}
+            {extraSkills > 0 && (
+              <li className="px-1 py-0.5 font-['Inter'] text-xs text-[var(--color-muted)]">+{extraSkills}</li>
+            )}
+          </ul>
         )}
 
         {unavailable && (
-          <div className="flex items-center gap-1.5 px-3 py-2 bg-[var(--color-paper-2)] text-xs text-[var(--color-ink)] font-['Inter']">
-            <CalendarOff className="w-3.5 h-3.5 flex-shrink-0" />
+          <div className="flex items-center gap-1.5 bg-[var(--color-paper-2)] px-3 py-2 font-['Inter'] text-xs text-[var(--color-ink)]">
+            <CalendarOff className="h-3.5 w-3.5 flex-shrink-0" />
             No open slots right now
           </div>
         )}
+      </div>
 
-        <div className="flex items-end justify-between gap-3 pt-4 mt-auto border-t border-[var(--color-rule)]">
-          <div>
-            <p className="font-display text-4xl text-[var(--color-ink)] leading-none tabular-nums">
-              ₹{expert.price_inr}
-            </p>
-            <p className="font-['Inter'] text-xs text-[var(--color-muted)] mt-1.5">20-min live call</p>
-          </div>
-          <button
-            onClick={() => onBook(expert)}
-            disabled={unavailable}
-            aria-label={`Book a call with ${expert.name}`}
-            className="inline-flex items-center gap-2 pl-4 pr-3.5 py-2.5 bg-[var(--color-accent)] text-[var(--color-ink)] text-sm font-semibold font-['Inter'] transition-[transform,box-shadow] duration-[120ms] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--color-ink)] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none after:absolute after:inset-0 after:content-[''] rounded-full"
-          >
-            Book call
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </button>
+      <div className="flex items-center justify-between gap-3 border-t-2 border-[var(--color-ink)] px-5 py-3.5">
+        <div className="font-['Inter']">
+          <p className="text-[22px] font-extrabold leading-none tabular-nums text-[var(--color-ink)]">₹{expert.price_inr}</p>
+          <p className="mt-1 text-xs text-[var(--color-muted)]">20-min live call</p>
         </div>
+        <button
+          onClick={() => onBook(expert)}
+          disabled={unavailable}
+          aria-label={`Book a call with ${expert.name}`}
+          className="inline-flex items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] py-2.5 pl-4 pr-3.5 font-['Inter'] text-sm font-semibold text-[var(--color-ink)] transition-transform duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 after:absolute after:inset-0 after:content-['']"
+        >
+          Book call
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+        </button>
       </div>
     </article>
   );
 };
 
 export const ExpertCardSkeleton = () => (
-  <div className="bg-[var(--color-paper-3)] shadow-[var(--shadow-card)] p-3" aria-hidden>
-    <div className="h-[68px] bg-[var(--color-paper-2)] animate-pulse" />
-    <div className="p-2 pt-5 space-y-4">
-      <div className="flex items-center gap-3.5">
-        <div className="w-16 h-16 bg-[var(--color-paper-2)] animate-pulse" />
+  <div className="border-2 border-[var(--color-rule)] bg-[var(--color-paper-3)]" aria-hidden>
+    <div className="space-y-4 p-5">
+      <div className="flex items-center gap-4">
+        <div className="h-16 w-16 animate-pulse bg-[var(--color-paper-2)]" />
         <div className="flex-1 space-y-2">
-          <div className="h-4 w-2/3 rounded bg-[var(--color-paper-2)] animate-pulse" />
-          <div className="h-3 w-1/2 rounded bg-[var(--color-paper-2)] animate-pulse" />
+          <div className="h-4 w-2/3 animate-pulse bg-[var(--color-paper-2)]" />
+          <div className="h-3 w-1/2 animate-pulse bg-[var(--color-paper-2)]" />
         </div>
       </div>
+      <div className="h-12 animate-pulse bg-[var(--color-paper-2)]" />
       <div className="space-y-2">
-        <div className="h-3 rounded bg-[var(--color-paper-2)] animate-pulse" />
-        <div className="h-3 rounded bg-[var(--color-paper-2)] animate-pulse" />
-        <div className="h-3 w-4/5 rounded bg-[var(--color-paper-2)] animate-pulse" />
+        <div className="h-3 animate-pulse bg-[var(--color-paper-2)]" />
+        <div className="h-3 w-4/5 animate-pulse bg-[var(--color-paper-2)]" />
       </div>
-      <div className="flex justify-between items-end pt-4 border-t border-[var(--color-rule)]">
-        <div className="h-7 w-16 rounded bg-[var(--color-paper-2)] animate-pulse" />
-        <div className="h-10 w-28 bg-[var(--color-paper-2)] animate-pulse" />
-      </div>
+    </div>
+    <div className="flex items-center justify-between border-t-2 border-[var(--color-rule)] px-5 py-3.5">
+      <div className="h-7 w-16 animate-pulse bg-[var(--color-paper-2)]" />
+      <div className="h-10 w-28 animate-pulse bg-[var(--color-paper-2)]" />
     </div>
   </div>
 );
