@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import { DashboardHero } from "@/components/dashboard/DashboardHero";
 import { DashboardFooter } from "@/components/dashboard/DashboardFooter";
-import { CompanySelection } from "@/components/dashboard/CompanySelection";
+import { ExploreHub } from "@/components/dashboard/ExploreHub";
 import { TestimonialScroller } from "@/components/dashboard/TestimonialScroller";
 import { CognitiveGamesPage } from "@/components/dashboard/CognitiveGamesPage";
 import PaymentPopup from "@/components/PaymentPopup";
@@ -148,21 +148,12 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
 
       <div className={`relative z-10 flex-1 flex flex-col items-center w-full transition-[padding] duration-500 ${companyId ? 'justify-start pt-16 p-3 sm:p-4' : `p-3 sm:p-4 md:p-8 ${showBanner ? 'pt-6 md:pt-8' : 'pt-20 md:pt-24'}`}`}>
         <SignedIn>
-          <div className={`flex flex-col items-center w-full max-w-6xl flex-1 ${companyId ? 'justify-start' : 'min-h-[60vh] justify-start'}`}>
+          <div className={`flex flex-col items-center w-full max-w-[1280px] flex-1 ${companyId ? 'justify-start' : 'min-h-[60vh] justify-start'}`}>
 
             {/* Conditional Views */}
             {!companyId ? (
               // VIEW 1: Company Selection
-              <CompanySelection
-                onSelectCompany={(id) => navigate(`/dashboard/${id}`)}
-                onFeedbackClick={() => {
-                  setFeedbackType('recruitment');
-                  setShowFeedbackPopup(true);
-                }}
-                onSupportClick={() => setShowSupportPopup(true)}
-                isPremium={isPremium}
-                onSubscribe={handleSubscribe}
-              />
+              <ExploreHub isPremium={isPremium} onSubscribe={handleSubscribe} />
             ) : (
               // VIEW 2: Cognitive Games
                 <CognitiveGamesPage isPremium={isPremium} onSubscribe={handleSubscribe} />

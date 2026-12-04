@@ -145,7 +145,7 @@ const App = () => {
               <Route path="/games" element={<PrivateRoute><Dashboard forceGames /></PrivateRoute>} />
               <Route path="/dashboard/accenture" element={<Navigate to="/games" replace />} />
               <Route path="/dashboard/cognizant" element={<Navigate to="/games" replace />} />
-              <Route path="/dashboard/:companyId" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+              <Route path="/dashboard/:companyId" element={<Navigate to="/games" replace />} />
               <Route path="/terms" element={<TermsOfService />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/refund" element={<RefundPolicy />} />

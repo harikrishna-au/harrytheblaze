@@ -1,5 +1,5 @@
 import {
-  BookOpen, Brain, Building2, CalendarCheck, Code2, FileText, Footprints, Home, MessageCircle, MessagesSquare, Mic, ScrollText, Target, Timer, Users,
+  BookOpen, Brain, LayoutGrid, Building2, CalendarCheck, Code2, FileText, Footprints, Home, MessageCircle, MessagesSquare, Mic, ScrollText, Target, Timer, Users,
   type LucideIcon,
 } from "lucide-react";
 import { COMPANIES } from "@/lib/companies";
@@ -26,6 +26,7 @@ export const SECTIONS: Section[] = [
   {
     id: "start", label: "Start here",
     items: [
+      { to: "/dashboard", label: "All tools", hint: "Every tool in one place, by section", icon: LayoutGrid, words: "home overview dashboard everything menu" },
       { to: "/today", label: "Today", hint: "Your problem for the day and your streak", icon: Home, words: "home daily streak" },
       { to: "/path", label: "My path", hint: "Step-by-step route for where you are right now", icon: Footprints, words: "roadmap guide steps start" },
     ],
@@ -34,7 +35,7 @@ export const SECTIONS: Section[] = [
     id: "practice", label: "Practice",
     items: [
       { to: "/coding-questions", label: "Coding problems", hint: "Every topic, easy to hard, with progress", icon: Code2, words: "dsa arrays strings dp trees leetcode" },
-      { to: "/games", label: "Cognitive games", hint: "Timed games used in company assessments", icon: Brain, match: ["/game", "/dashboard", "/accenture"], words: "puzzle matrix balloon maze sudoku memory aptitude" },
+      { to: "/games", label: "Cognitive games", hint: "Timed games used in company assessments", icon: Brain, match: ["/game", "/accenture"], words: "puzzle matrix balloon maze sudoku memory aptitude" },
       { to: "/game/communication-patterns", label: "Communication tests", hint: "Read aloud, listen and answer on the clock", icon: Mic, words: "speaking english voice fluency" },
       { to: "/infosys-se/mock", label: "Mock tests", hint: "Full timed practice test", icon: Timer, match: ["/infosys-se", "/infosys-sp-dse", "/hackwithinfy"], words: "infosys exam hackwithinfy" },
     ],
