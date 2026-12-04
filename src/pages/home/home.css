@@ -378,8 +378,8 @@
 
 
 /* ── Ink & Flame ─ the portfolio theme: Anton caps, square corners, 2px ink borders, hard offset shadows. */
-.hx :is(.h1, .h2, .h3, .statement) { font-family: var(--disp); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; font-stretch: normal; }
-.hx :is(.h1, .h2, .h3, .statement) em, .hx .scene-t span + span b { font-family: inherit; font-style: normal; letter-spacing: inherit; }
+.hx :is(.h1, .h2, .h3) { font-family: var(--disp); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; font-stretch: normal; }
+.hx :is(.h1, .h2, .h3) em, .hx .scene-t span + span b { font-family: inherit; font-style: normal; letter-spacing: inherit; }
 .hx .btn { border-radius: 0; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 6px 7px 6px 22px; transition: transform 0.12s, box-shadow 0.12s; }
 .hx .btn i { border-radius: 0; }
 .hx .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
@@ -396,3 +396,6 @@
 .hx .scene-t { font-family: var(--disp); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; line-height: 1.02; }
 .hx .scene-t span + span b { font-family: inherit; font-style: normal; }
 .hx :is(.h1, .h2) .ln { line-height: 1.14; margin-bottom: -0.16em; }
+/* The long manifesto sentence is body copy, not a headline: Inter, sentence case, em in flame. */
+.hx .statement { font-family: var(--sans); font-weight: 600; text-transform: none; font-size: clamp(1.9rem, 4.2vw, 3.5rem); line-height: 1.12; letter-spacing: -0.028em; max-width: 26ch; }
+.hx .statement em { font-family: inherit; font-style: normal; font-weight: 700; letter-spacing: inherit; }

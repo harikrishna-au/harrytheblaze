@@ -1,11 +1,10 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
-import {
-  Building2, CalendarCheck, Code2, Flame, Footprints, Home, Maximize, Menu, MessagesSquare, Minimize, Moon, Search, Sun, Timer, X,
-} from "lucide-react";
+import { Flame, Maximize, Menu, Minimize, Moon, Search, Sun, X } from "lucide-react";
 import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
+import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
 import "./app.css";
 
 const THEME_KEY = "htb_theme";
@@ -19,34 +18,7 @@ const initialTheme = (): Theme => {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 };
 
-// Sidebar order follows the student journey (see PathPage). `match` lists the other paths that belong to a section.
-const NAV = [
-  { to: "/path", label: "Path", icon: Footprints, match: [] as string[] },
-  { to: "/today", label: "Today", icon: Home, match: [] },
-  { to: "/coding-questions", label: "Problems", icon: Code2, match: [] },
-  { to: "/dashboard", label: "Tests", icon: Timer, match: ["/game", "/infosys-se", "/infosys-sp-dse", "/hackwithinfy", "/accenture"] },
-  { to: "/ai-interview", label: "Interviews", icon: MessagesSquare, match: ["/connect", "/placed-guru"] },
-  { to: "/plan", label: "Plan", icon: CalendarCheck, match: ["/placement"] },
-  { to: "/companies", label: "Companies", icon: Building2, match: [] },
-];
-// Mobile tab bar: five slots, the daily loop first.
-const TABS = ["/today", "/coding-questions", "/dashboard", "/path"].map((to) => NAV.find((n) => n.to === to)!);
-const MORE = [
-  { to: "/dashboard/accenture", label: "Cognitive puzzles" },
-  { to: "/game/communication-patterns", label: "Communication tests" },
-  { to: "/infosys-se/mock", label: "Mock tests" },
-  { to: "/ai-interview", label: "AI interview" },
-  { to: "/connect", label: "Talk to a senior" },
-  { to: "/forge", label: "Resume builder" },
-  { to: "/radar", label: "Job match" },
-  { to: "/plan", label: "Plan" },
-  { to: "/companies", label: "Companies" },
-  { to: "/blog", label: "Blog" },
-];
-const SIDE_MORE = MORE.filter((m) => !NAV.some((n) => n.to === m.to));
-
-const under = (pathname: string, to: string) => pathname === to || pathname.startsWith(`${to}/`);
-const isCurrent = (pathname: string, n: (typeof NAV)[number]) => under(pathname, n.to) || n.match.some((m) => under(pathname, m));
+const TABS = TAB_PATHS.map((to) => ALL.find((d) => d.to === to)!);
 
 /** Lets a page or the old Header/Footer know it is already inside the shell. */
 const ShellContext = createContext<{ setNative: (v: boolean) => void } | null>(null);
@@ -79,6 +51,8 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const [sheet, setSheet] = useState(false);
   const [full, setFull] = useState(false);
   const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
   const { streak, dates, today } = usePractice();
   const lit = dates.includes(today);
   const nav = useNavigate();
@@ -124,11 +98,21 @@ function ShellFrame({ children }: { children: ReactNode }) {
     else document.exitFullscreen?.().catch(() => {});
   };
 
+  const hits: Hit[] = searchAll(q);
+  const trimmed = q.trim();
+  // Last row always searches the problem list, so typing a problem name still works.
+  const rows = trimmed ? [...hits, { key: "problems", to: `/coding-questions?q=${encodeURIComponent(trimmed)}`, label: `Search problems for "${trimmed}"`, hint: "Coding problem list", group: "Problems", icon: Search }] : [];
+  const choose = (to: string) => { setOpen(false); setQ(""); search.current?.blur(); nav(to); };
   const go = (e: FormEvent) => {
     e.preventDefault();
-    const v = q.trim();
-    nav(v ? `/coding-questions?q=${encodeURIComponent(v)}` : "/coding-questions");
+    if (rows.length) choose(rows[Math.min(active, rows.length - 1)].to);
   };
+  const onKeys = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") { setOpen(false); search.current?.blur(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((i) => Math.min(i + 1, Math.max(rows.length - 1, 0))); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
+  };
+  const here = currentDest(pathname);
 
   return (
     <ShellContext.Provider value={ctx}>
@@ -138,10 +122,35 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
         <header className="ws-top">
           <Link to="/today" className="ws-brand"><img src="/favicon.svg" alt="" />Harry The Blaze</Link>
-          <form className="ws-search" role="search" onSubmit={go}>
+          <form className="ws-search" role="search" onSubmit={go} onKeyDown={onKeys}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
             <Search aria-hidden />
-            <input ref={search} data-search type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search problems" aria-label="Search problems" />
+            <input ref={search} data-search type="search" value={q} autoComplete="off"
+              onChange={(e) => { setQ(e.target.value); setActive(0); setOpen(true); }} onFocus={() => setOpen(true)}
+              placeholder="Search problems, games, companies, tools" aria-label="Search the whole site"
+              role="combobox" aria-expanded={open && !!rows.length} aria-controls="ws-results" />
             <kbd aria-hidden>/</kbd>
+            {open && (
+              <div className="ws-results" id="ws-results" role="listbox">
+                {rows.length ? rows.map((r, i) => (
+                  <Link key={r.key} to={r.to} role="option" aria-selected={i === active} data-active={i === active}
+                    onMouseEnter={() => setActive(i)} onClick={(e) => { e.preventDefault(); choose(r.to); }}>
+                    <r.icon aria-hidden />
+                    <span><b>{r.label}</b><small>{r.group} · {r.hint}</small></span>
+                  </Link>
+                )) : (
+                  <div className="ws-results-empty">
+                    <p>{trimmed ? "Nothing found." : "Where do you want to go?"}</p>
+                    {SECTIONS.map((sec) => (
+                      <div key={sec.id}>
+                        <h3>{sec.label}</h3>
+                        {sec.items.map((d) => <Link key={d.to} to={d.to} onClick={(e) => { e.preventDefault(); choose(d.to); }}><d.icon aria-hidden />{d.label}</Link>)}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </form>
           <div className="ws-end">
             <Link to="/today" className="ws-streak" data-lit={lit} aria-label={`${streak} day streak${lit ? "" : ", not practised today"}`}><Flame aria-hidden />{streak}</Link>
@@ -158,15 +167,16 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
         <aside className="ws-side" aria-label="Sections">
           <nav className="ws-nav" aria-label="Main">
-            {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} aria-current={isCurrent(pathname, n) ? "page" : undefined}>
-                <n.icon aria-hidden />{n.label}
-              </NavLink>
+            {SECTIONS.map((sec) => (
+              <div key={sec.id} className="ws-group">
+                <p>{sec.label}</p>
+                {sec.items.map((d) => (
+                  <Link key={d.to} to={d.to} aria-current={here === d ? "page" : undefined} title={d.hint}>
+                    <d.icon aria-hidden />{d.label}
+                  </Link>
+                ))}
+              </div>
             ))}
-          </nav>
-          <nav className="ws-more" aria-label="More">
-            <p>More</p>
-            {SIDE_MORE.map((m) => <Link key={m.to} to={m.to} aria-current={under(pathname, m.to) ? "page" : undefined}>{m.label}</Link>)}
           </nav>
         </aside>
 
@@ -176,16 +186,25 @@ function ShellFrame({ children }: { children: ReactNode }) {
         </main>
 
         {sheet && (
-          <div className="ws-sheet" role="menu" aria-label="More">
-            {MORE.map((m) => <Link key={m.to} to={m.to} role="menuitem">{m.label}</Link>)}
+          <div className="ws-sheet" role="menu" aria-label="All sections">
+            {SECTIONS.map((sec) => (
+              <div key={sec.id}>
+                <p>{sec.label}</p>
+                {sec.items.map((d) => (
+                  <Link key={d.to} to={d.to} role="menuitem" aria-current={here === d ? "page" : undefined}>
+                    <d.icon aria-hidden /><span><b>{d.label}</b><small>{d.hint}</small></span>
+                  </Link>
+                ))}
+              </div>
+            ))}
           </div>
         )}
         <nav className="ws-tabs" aria-label="Main">
-          {TABS.map((n) => (
-            <NavLink key={n.to} to={n.to} aria-current={isCurrent(pathname, n) ? "page" : undefined}><n.icon aria-hidden />{n.label}</NavLink>
+          {TABS.map((d) => (
+            <NavLink key={d.to} to={d.to} aria-current={here === d ? "page" : undefined}><d.icon aria-hidden />{d.label.replace("Coding problems", "Problems").replace("Cognitive games", "Games")}</NavLink>
           ))}
-          <button type="button" onClick={() => setSheet((s) => !s)} aria-expanded={sheet} aria-label="More">
-            {sheet ? <X aria-hidden /> : <Menu aria-hidden />}More
+          <button type="button" onClick={() => setSheet((v) => !v)} aria-expanded={sheet} aria-label="All sections">
+            {sheet ? <X aria-hidden /> : <Menu aria-hidden />}All
           </button>
         </nav>
       </div>
