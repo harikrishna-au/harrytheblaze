@@ -338,8 +338,17 @@ export default function Home() {
             <Lines id="closer-title" className="h1" lines={["Your test date", <>is <em>already set.</em></>]} />
             <Btn to="/plan">Make my free plan</Btn>
           </div>
-          <div className="word" aria-hidden>
-            <svg viewBox="0 0 1440 290"><text data-draw x="720" y="216" textAnchor="middle" fontSize="256" textLength="1380" lengthAdjust="spacingAndGlyphs">you’re selected</text></svg>
+          <div className="word" style={{ textAlign: "center" }}>
+            <Link to="/plan" aria-label="you’re selected: make my free plan" style={{ display: "inline-block" }}>
+              <img
+                src="/media/wordmark.webp"
+                alt="you’re selected, with “you’re” circled in red pen"
+                width={1400}
+                height={718}
+                loading="lazy"
+                style={{ display: "block", width: "min(760px, 88vw)", height: "auto", margin: "0 auto" }}
+              />
+            </Link>
           </div>
         </section>
       </main>
