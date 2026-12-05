@@ -1,0 +1,36 @@
+# Render Blueprint for the code arena server (live 1v1 and pair coding).
+# The website itself deploys on Vercel; only the arena server runs here.
+services:
+  - type: web
+    name: arena-server
+    runtime: node
+    plan: free
+    rootDir: arena-server
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Runs players' code directly on this server. Render cannot run Docker containers inside a service,
+      # so keep the arena private until a safe runner (Judge0 or Piston) is wired in.
+      - key: EXECUTION_MODE
+        value: local
+      - key: CORS_ORIGIN
+        value: https://www.youreselected.in,https://youreselected.in
+      # Secrets: Render asks for these when the Blueprint is created. Never put real values in this file.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
