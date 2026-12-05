@@ -260,7 +260,7 @@ const IntroScrollText = () => {
         {/* Logo mark */}
         <img
           src="/favicon.svg"
-          alt="Harry The Blaze"
+          alt="youreselected"
           style={{
             width: 52,
             height: 52,
@@ -313,7 +313,7 @@ const IntroScrollText = () => {
               backgroundClip: "text",
             }}
           >
-            Harry The Blaze
+            youreselected
           </h1>
 
           {/* Right line */}

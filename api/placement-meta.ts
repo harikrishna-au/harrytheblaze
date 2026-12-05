@@ -19,13 +19,13 @@ export default async function handler(req: Request): Promise<Response> {
     const pageUrl = `${origin}/placement/${encodeURIComponent(job.code || code || "")}`;
     const title = job.company ? `${job.company} is hiring: ${job.title}` : `Now hiring: ${job.title}`;
     const facts = [money(job), job.location, job.type].filter(Boolean).join(" · ");
-    const desc = `${facts ? facts + ". " : ""}Apply ASAP on Harry The Blaze. Tap to see the full details and apply link.`;
+    const desc = `${facts ? facts + ". " : ""}Apply ASAP on youreselected. Tap to see the full details and apply link.`;
     const image = `${origin}/api/og?code=${encodeURIComponent(code || "")}`;
 
     const set = (re: RegExp, tag: string) => {
       html = re.test(html) ? html.replace(re, tag) : html.replace("</head>", `  ${tag}\n</head>`);
     };
-    html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)} | Harry The Blaze</title>`);
+    html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)} | youreselected</title>`);
     set(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${esc(pageUrl)}" />`);
     set(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(desc)}" />`);
     set(/<meta property="og:type"[^>]*>/, `<meta property="og:type" content="article" />`);

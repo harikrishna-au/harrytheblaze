@@ -49,7 +49,7 @@ export function useSePurchase(onUnlocked: () => void | Promise<void>) {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: String(order.amount),
         currency: order.currency,
-        name: "Harry The Blaze",
+        name: "youreselected",
         description: "Infosys SE Playbook",
         order_id: order.id,
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {

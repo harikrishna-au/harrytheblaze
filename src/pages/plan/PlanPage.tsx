@@ -108,7 +108,7 @@ const PlanPage = () => {
   return (
     <AppShell>
       <SEO
-        title="My Placement Plan: a daily 20-minute plan for any IT drive | Harry The Blaze"
+        title="My Placement Plan: a daily 20-minute plan for any IT drive | youreselected"
         description="Pick your company and drive date, rate your skills, and get a readiness estimate and a day-by-day 20-minute practice plan."
       />
       <div className="ws-page">

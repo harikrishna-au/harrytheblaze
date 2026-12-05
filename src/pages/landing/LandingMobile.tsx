@@ -85,12 +85,12 @@ export const LandingMobile = ({
         <div className="flex items-center gap-2 min-w-0">
           <img
             src="/favicon.svg"
-            alt="Harry The Blaze"
+            alt="youreselected"
             className="w-7 h-7 flex-shrink-0"
             style={{ filter: "drop-shadow(0 2px 8px rgba(0,0,0,0.22))" }}
           />
           <span className="font-display text-lg font-normal uppercase text-[var(--color-ink)] truncate">
-            Harry The Blaze
+            youreselected
           </span>
         </div>
         <a

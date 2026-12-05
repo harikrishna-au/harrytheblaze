@@ -98,7 +98,7 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
 
       <div className="relative z-10 w-full max-w-sm">
         <div className="text-center mb-6">
-          <span className="font-head font-black text-stone-800 text-lg tracking-tight">Harry The Blaze</span>
+          <span className="font-head font-black text-stone-800 text-lg tracking-tight">youreselected</span>
           <p className="font-['Inter'] text-xs text-stone-400 uppercase tracking-widest mt-0.5">Admin Panel</p>
         </div>
 
@@ -773,7 +773,7 @@ function JobsSection() {
                 {/* Actions */}
                 <div className="flex items-center gap-1.5 shrink-0">
                   {job.code && (
-                    <button onClick={() => { navigator.clipboard.writeText(`https://www.harrytheblaze.site/placement/${job.code}`); toast.success('Link copied'); }}
+                    <button onClick={() => { navigator.clipboard.writeText(`https://youreselected.in/placement/${job.code}`); toast.success('Link copied'); }}
                       className="px-2 py-1 text-xs font-semibold font-['Inter'] text-stone-500 hover:bg-stone-100 rounded-lg" title="Copy public link">
                       /{job.code}
                     </button>
@@ -836,7 +836,7 @@ function AdminDashboard() {
               <span className="font-head font-bold text-stone-800 text-[0.95rem]">Admin</span>
               <span className="px-2 py-0.5 rounded-full text-xs font-bold font-['Inter'] uppercase tracking-widest border"
                 style={{ background: '#fdf8f0', color: '#8a6a3a', borderColor: '#e8d5b0' }}>
-                Harry The Blaze
+                youreselected
               </span>
             </div>
           </div>

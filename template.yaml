@@ -54,10 +54,11 @@ Resources:
           OPENAI_API_KEY: !Ref OpenAiApiKey
           INTERVIEW_TABLE: interview_sessions
           RESUME_BUCKET_NAME: !Ref ResumeBucket
-          ALLOWED_ORIGINS: "https://www.harrytheblaze.site,https://harrytheblaze.site,http://localhost:5173,http://localhost:3000,http://localhost:8080"
+          ALLOWED_ORIGINS: "https://youreselected.in,https://www.youreselected.in,https://www.harrytheblaze.site,https://harrytheblaze.site,http://localhost:5173,http://localhost:3000,http://localhost:8080"
           # Session tokens are verified against Clerk's public key set for this issuer.
+          # TODO: move to https://clerk.youreselected.in once the production Clerk instance is on the new domain.
           CLERK_ISSUER: "https://clerk.harrytheblaze.site"
-          CLERK_AUTHORIZED_PARTIES: "https://www.harrytheblaze.site,https://harrytheblaze.site,http://localhost:5173,http://localhost:8080"
+          CLERK_AUTHORIZED_PARTIES: "https://youreselected.in,https://www.youreselected.in,https://www.harrytheblaze.site,https://harrytheblaze.site,http://localhost:5173,http://localhost:8080"
           # Premium lookup. The anon key is public (the website ships it), not a secret.
           SUPABASE_URL: "https://ixgusnrurhurhpezhzem.supabase.co"
           SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml4Z3VzbnJ1cmh1cmhwZXpoemVtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjYzMzU0NzcsImV4cCI6MjA4MTkxMTQ3N30.lptnjFiBzXKj8LTBoKjRDCXDllUJyIRxPjq5FxxdxLY"

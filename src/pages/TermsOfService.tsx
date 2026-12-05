@@ -79,7 +79,7 @@ const TermsOfService = () => (
             Terms of <em>Service</em>
           </h1>
           <p className="font-['Inter'] text-[15px] text-stone-500 leading-relaxed max-w-xl">
-            Please read these terms carefully before using Harry The Blaze.
+            Please read these terms carefully before using youreselected.
           </p>
         </div>
 

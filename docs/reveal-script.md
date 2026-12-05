@@ -1,4 +1,4 @@
-# Harry The Blaze — Product Reveal Script
+# youreselected — Product Reveal Script
 
 **Format:** founder-story reveal ("starter story" shape). Problem → what the round actually is → what I built → the turn → reveal → close.
 **Length:** 1:35 main cut · 0:30 cutdown · 0:06 end card
@@ -56,7 +56,7 @@
 ---
 
 ### 6. Reveal — 1:14–1:29
-**VO:** This is Harry The Blaze. Practice the Accenture 2026 cognitive and communication rounds whenever you want. Then book Connect, and ask the things no video answers. Premium practice is ₹299. The call is paid per booking — we confirm the slot and send one meeting link to both of you.
+**VO:** This is youreselected. Practice the Accenture 2026 cognitive and communication rounds whenever you want. Then book Connect, and ask the things no video answers. Premium practice is ₹299. The call is paid per booking — we confirm the slot and send one meeting link to both of you.
 
 **On-screen:** wordmark lockup → `PRACTICE` / `CONNECT 1:1` → `₹299` → `ONE LINK. BOTH OF YOU.`
 **Visual:** Clean stone-canvas card. The two offers sit side by side, equally visible. No badge wall, no logo strip, no testimonial.
@@ -66,7 +66,7 @@
 ### 7. Close — 1:29–1:35
 **VO:** You don't need another playlist. You need the round, and someone who just did it.
 
-**On-screen:** `harrytheblaze.site` — `Free account. Premium ₹299.`
+**On-screen:** `youreselected.in` — `Free account. Premium ₹299.`
 
 ---
 
@@ -76,7 +76,7 @@
 Final year. One company. Nobody tells you what the first round looks like.
 It isn't a PDF. It's games on a timer, and a voice round that scores how you speak.
 So I built the round. Then I added the person who just cleared it.
-Harry The Blaze. Practice the real rounds. Then talk to someone who just got placed.
+youreselected. Practice the real rounds. Then talk to someone who just got placed.
 
 **Visuals:** hall → tab mess → three games → waveform going flat → Connect slot → wordmark.
 
@@ -85,7 +85,7 @@ Harry The Blaze. Practice the real rounds. Then talk to someone who just got pla
 ## 0:06 end card (no VO)
 
 `PRACTICE THE ROUND.` / `THEN TALK TO SOMEONE WHO JUST DID IT.`
-`harrytheblaze.site` · `Free account · Premium ₹299`
+`youreselected.in` · `Free account · Premium ₹299`
 
 ---
 

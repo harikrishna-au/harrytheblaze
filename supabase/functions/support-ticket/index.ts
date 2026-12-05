@@ -68,6 +68,6 @@ serve(async (req: Request) => {
     return json({ ok: true, id: data.id });
   } catch (e) {
     console.error(e);
-    return json({ error: "Could not send your request. Email support@harrytheblaze.site" }, 500);
+    return json({ error: "Could not send your request. Email support@youreselected.in" }, 500);
   }
 });

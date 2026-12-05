@@ -97,7 +97,7 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: order.amount.toString(),
         currency: order.currency,
-        name: 'Harry The Blaze',
+        name: 'youreselected',
         description: `20-min session with ${expert.name}`,
         order_id: order.id,
         prefill: { name: formData.name, email: formData.email },

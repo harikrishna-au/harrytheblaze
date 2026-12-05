@@ -14,7 +14,7 @@ Secondary users (not this UI pass): recently placed seniors who list as Connect 
 
 ## Product Purpose
 
-Harry The Blaze is a placement-prep product. Students practice company-style cognitive games and communication rounds, then book a paid live 1:1 with a recently placed senior. Success is a student who practices the real round types and, when ready, books a coordinated call.
+youreselected is a placement-prep product. Students practice company-style cognitive games and communication rounds, then book a paid live 1:1 with a recently placed senior. Success is a student who practices the real round types and, when ready, books a coordinated call.
 
 ## Positioning
 
@@ -34,7 +34,7 @@ Students arrive from landing or dashboard, often on a phone. They pick a company
 
 ## Brand Commitments
 
-- Product name: Harry The Blaze
+- Product name: youreselected
 - User-pinned: do not use generic “AI colors” (purple gradients, amber glow, neon accents)
 - Selling surfaces must present both offers: games get students in; Connect 1:1 is the featured live offer
 - Voice: direct, campus-plain, no hype words that sound like a SaaS template

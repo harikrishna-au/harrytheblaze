@@ -7,7 +7,7 @@ import { COMPANIES, SKILLS, SKILL_IDS } from "@/lib/companies";
 const CompaniesIndex = () => (
   <AppShell>
     <SEO
-      title="IT Placement Preparation by Company | Harry The Blaze"
+      title="IT Placement Preparation by Company | youreselected"
       description="Prepare for TCS, Infosys, Wipro, Accenture, Cognizant, Capgemini and HCLTech placements. See the commonly reported rounds, what to practise and a daily plan."
     />
     <div className="ws-page">

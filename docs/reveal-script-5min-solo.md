@@ -1,4 +1,4 @@
-# Harry The Blaze — 5-Minute Solo Script (Starter Story grammar)
+# youreselected — 5-Minute Solo Script (Starter Story grammar)
 
 **Format:** one person on camera, no host, no guest — but built on Starter Story's actual skeleton: cold open with a number → the big idea → who I am → the problem → v1 and what broke → validation → the turn → how it works → stack → costs → what I'd do differently → final word.
 **Difference from the last draft:** that one was a film. This one is a *breakdown* — every chapter has a number, a decision, or a mistake in it.
@@ -185,7 +185,7 @@ That's the whole episode. Every chapter either sets up that gap or proves it.
 > Ee rendu kalipi — adi ne naa product.
 > Meeru kuda edaina build chesthunna, ee line gurthu pettukondi: meeru automate cheyyalenidi, meeru charge cheyyalsinadi.
 
-**Supers:** `harrytheblaze.site` · `Free account. Premium ₹299.`
+**Supers:** `youreselected.in` · `Free account. Premium ₹299.`
 **Visual:** Back to camera, same desk as the intro. Full circle, no music swell.
 
 ---

@@ -35,7 +35,7 @@ async function handler(req: Request): Promise<Response> {
     { width: "100%", height: "100%", flexDirection: "column", background: INK, color: SHEET, padding: 56, fontFamily: display },
     h(
       { alignItems: "center", justifyContent: "space-between" },
-      h({ fontSize: 34, letterSpacing: 2, textTransform: "uppercase" }, "Harry The Blaze"),
+      h({ fontSize: 34, letterSpacing: 2, textTransform: "uppercase" }, "youreselected"),
       h({ background: ACCENT, color: INK, fontSize: 30, padding: "8px 22px", letterSpacing: 3, textTransform: "uppercase" }, "Now hiring"),
     ),
     h(
@@ -50,7 +50,7 @@ async function handler(req: Request): Promise<Response> {
     h(
       { alignItems: "center", justifyContent: "space-between", borderTop: `4px solid ${ACCENT}`, paddingTop: 24 },
       h({ fontSize: 40, textTransform: "uppercase" }, "Apply ASAP"),
-      h({ fontSize: 30, color: "#b9b0a4" }, "harrytheblaze.site"),
+      h({ fontSize: 30, color: "#b9b0a4" }, "youreselected.in"),
     ),
   );
 

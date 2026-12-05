@@ -23,7 +23,7 @@ const WRAP = 'mx-auto w-full max-w-[1360px] px-4 sm:px-8 lg:px-12';
 
 type Audience = 'placed' | 'prep';
 
-const SITE = 'https://www.harrytheblaze.site';
+const SITE = 'https://youreselected.in';
 
 const TABS: { key: Audience; label: string }[] = [
     { key: 'placed', label: "I'm placed" },
@@ -52,7 +52,7 @@ const CONTENT = {
             ['Who sees my details?', 'Students see your name, photo, company, bio and skills. Your proof of selection is for our team to review.'],
         ],
         share: (url: string) =>
-            `Recently placed? Harry The Blaze lets you help juniors with a 20-minute call about the exact rounds you cleared. You set your own slots and price. Takes a few minutes to set up:\n${url}`,
+            `Recently placed? youreselected lets you help juniors with a 20-minute call about the exact rounds you cleared. You set your own slots and price. Takes a few minutes to set up:\n${url}`,
     },
     prep: {
         eyebrow: 'For students facing Accenture-style rounds',
@@ -73,7 +73,7 @@ const CONTENT = {
             ['Do I need to sign in?', 'Yes, to practice and to book. It takes a minute.'],
         ],
         share: (url: string) =>
-            `Prepping for Accenture / campus placements? Harry The Blaze has the cognitive games and communication rounds, plus 20-minute calls with seniors who just got placed:\n${url}`,
+            `Prepping for Accenture / campus placements? youreselected has the cognitive games and communication rounds, plus 20-minute calls with seniors who just got placed:\n${url}`,
     },
 } as const;
 
@@ -94,8 +94,8 @@ const Campaign = () => {
     useEffect(() => {
         const previous = document.title;
         document.title = audience === 'placed'
-            ? 'Share your placement experience | Harry The Blaze'
-            : 'Practice, then talk to a senior | Harry The Blaze';
+            ? 'Share your placement experience | youreselected'
+            : 'Practice, then talk to a senior | youreselected';
         return () => {
             document.title = previous;
         };
@@ -115,7 +115,7 @@ const Campaign = () => {
     const nativeShare = async () => {
         if (navigator.share) {
             try {
-                await navigator.share({ title: 'Harry The Blaze', text: message });
+                await navigator.share({ title: 'youreselected', text: message });
             } catch {
                 // user dismissed the sheet
             }

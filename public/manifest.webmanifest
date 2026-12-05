@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Harry The Blaze",
-  "short_name": "The Blaze",
+  "name": "youreselected",
+  "short_name": "youreselected",
   "description": "Campus placement prep: cognitive games, communication rounds, Infosys practice problems and 1:1 sessions with recently placed seniors.",
   "lang": "en-IN",
   "start_url": "/dashboard?source=pwa",

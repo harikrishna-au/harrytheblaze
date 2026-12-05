@@ -75,7 +75,7 @@ export const QUESTIONS: Question[] = [
       { id: "120", label: "Two hours or more", reaction: "Two hours. We'll keep it varied.", short: "2 hours+" },
       { id: "vary", label: "It changes from day to day", reaction: "Flexible days work too.", short: "It varies" },
     ],
-    stat: { big: "20 min", text: "is how long each day of a Harry The Blaze plan is sized to, so a busy day never breaks the streak.", source: "Harry The Blaze daily plans" },
+    stat: { big: "20 min", text: "is how long each day of a youreselected plan is sized to, so a busy day never breaks the streak.", source: "youreselected daily plans" },
   },
   {
     id: "note", layout: "text", kind: "text", title: "Anything else we should know?", hl: "else", help: "Optional. A line is plenty.",

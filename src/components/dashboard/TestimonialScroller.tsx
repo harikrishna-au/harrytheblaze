@@ -20,7 +20,7 @@ interface Testimonial {
 
 const ROW_1: Testimonial[] = [
   {
-    text: "Harry The Blaze is really helpful, especially for candidates who are not familiar with the MNC assessment process. I genuinely appreciate the effort put into creating it.",
+    text: "youreselected is really helpful, especially for candidates who are not familiar with the MNC assessment process. I genuinely appreciate the effort put into creating it.",
     author: "Aspiring Candidate",
     role: "MNC Applicant",
     stars: 5,

@@ -79,14 +79,14 @@ export default function BlogPost() {
     );
   }
 
-  const canonicalUrl = `https://www.harrytheblaze.site/blog/${blog.slug}`;
+  const canonicalUrl = `https://youreselected.in/blog/${blog.slug}`;
   const authorDisplay = displayAuthor(blog.author_name);
   const blogTypeLabel = BLOG_TYPES[blog.type]?.label ?? 'Blog';
   const headings = extractHeadings(blog.content);
   const seoKeywords = [
     blogTypeLabel,
     ...(blog.tags ?? []),
-    'campus placement', 'Harry The Blaze', 'placement preparation',
+    'campus placement', 'youreselected', 'placement preparation',
   ].join(', ');
 
   const jsonLd = {
@@ -102,10 +102,10 @@ export default function BlogPost() {
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Harry The Blaze',
+      name: 'youreselected',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://www.harrytheblaze.site/favicon.svg',
+        url: 'https://youreselected.in/favicon.svg',
       },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
@@ -117,7 +117,7 @@ export default function BlogPost() {
   return (
     <div className="min-h-screen relative" style={{ background: 'var(--color-paper)' }}>
       <SEO
-        title={`${blog.title} | Harry The Blaze`}
+        title={`${blog.title} | youreselected`}
         description={blog.excerpt ?? `${blogTypeLabel}, ${blog.title}`}
         type="article"
         canonical={canonicalUrl}

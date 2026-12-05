@@ -250,7 +250,7 @@ export default function WelcomePage() {
           <div className="h-full bg-[var(--color-accent)] transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: `${pct}%` }} />
         </div>
         <div className="mx-auto flex max-w-[860px] items-center justify-between px-5 py-4">
-          <span className="font-display text-xl uppercase">Harry The Blaze</span>
+          <span className="font-display text-xl uppercase">youreselected</span>
           {step >= 0 && step < total && (
             <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">
               Question {step + 1} of {total}

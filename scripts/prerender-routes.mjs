@@ -8,9 +8,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const SITE = "https://www.harrytheblaze.site";
+const SITE = "https://youreselected.in";
 const DIST = path.resolve("dist");
-const BRAND = "Harry The Blaze";
+const BRAND = "youreselected";
 
 // Keep in step with COMPANIES in src/lib/companies.ts (this script cannot import TypeScript).
 const COMPANY_PAGES = [
@@ -23,7 +23,7 @@ const COMPANY_PAGES = [
 export const ROUTES = [
   {
     path: "/",
-    title: "Harry The Blaze | IT Placement Preparation for TCS, Infosys, Wipro, Accenture and more",
+    title: "youreselected | IT Placement Preparation for TCS, Infosys, Wipro, Accenture and more",
     description: "Prepare for any IT placement: cognitive games, communication rounds, coding questions, AI mock interviews and a daily plan for your drive. Then book a 1:1 with someone just placed.",
     h1: "IT placement preparation: pick your company, practise the rounds, get a daily plan",
     blurb: "Cognitive games, communication rounds, coding questions, AI mock interviews, a daily plan for your drive and 20-minute calls with recently placed seniors, for engineering students in India.",
@@ -31,7 +31,7 @@ export const ROUTES = [
   },
   {
     path: "/companies",
-    title: "IT Placement Preparation by Company | Harry The Blaze",
+    title: "IT Placement Preparation by Company | youreselected",
     description: "Prepare for TCS, Infosys, Wipro, Accenture, Cognizant, Capgemini and HCLTech placements. See the commonly reported rounds, what to practise and a daily plan.",
     h1: "IT placement preparation by company",
     blurb: "Pick your company, see the commonly reported rounds and what to practise, then get a daily 20-minute plan. Independent practice, not affiliated with any company.",
@@ -39,7 +39,7 @@ export const ROUTES = [
   },
   ...COMPANY_PAGES.map(([id, name]) => ({
     path: `/companies/${id}`,
-    title: `${name} Placement Preparation | Harry The Blaze`,
+    title: `${name} Placement Preparation | youreselected`,
     description: `How to prepare for ${name} fresher hiring: the commonly reported rounds, what to practise, tips and a daily plan. Independent practice, not affiliated with ${name}.`,
     h1: `Preparing for ${name}`,
     blurb: `The commonly reported ${name} hiring rounds, what to practise for each and a daily plan. Independent practice material, not affiliated with ${name}.`,
@@ -47,7 +47,7 @@ export const ROUTES = [
   })),
   {
     path: "/plan",
-    title: "My Placement Plan: a daily 20-minute plan for any IT drive | Harry The Blaze",
+    title: "My Placement Plan: a daily 20-minute plan for any IT drive | youreselected",
     description: "Pick your company and drive date, rate your skills, and get a readiness estimate and a day-by-day 20-minute practice plan. Free, no account needed.",
     h1: "My placement plan",
     blurb: "Choose your company and drive date, rate your skills and get a day-by-day 20-minute practice plan with a streak. Saved on your device.",
@@ -71,7 +71,7 @@ export const ROUTES = [
   },
   {
     path: "/coding-questions",
-    title: "Infosys SP and DSE Coding Questions | Harry The Blaze",
+    title: "Infosys SP and DSE Coding Questions | youreselected",
     description: "Hundreds of coding practice problems for the Infosys SP and DSE rounds, grouped by topic and linked to public problem pages. Open 50 free and track your progress.",
     h1: "Infosys SP and DSE coding questions",
     blurb: "Coding practice problems for the Infosys Specialist Programmer and Digital Specialist Engineer rounds, grouped by topic and linked to public problem pages, with a progress checklist.",
@@ -87,7 +87,7 @@ export const ROUTES = [
   },
   {
     path: "/hackwithinfy",
-    title: "Infosys HackWithInfy Prep: SP and DSE | Harry The Blaze",
+    title: "Infosys HackWithInfy Prep: SP and DSE | youreselected",
     description: "Syllabus by role, previous-year problem links and strategy for HackWithInfy and the Infosys SP and DSE coding tests.",
     h1: "HackWithInfy and Infosys SP and DSE preparation hub",
     blurb: "What each round tests, the syllabus by role, previous-year problem links and tips for HackWithInfy and the Infosys coding tests.",
@@ -103,16 +103,16 @@ export const ROUTES = [
   },
   {
     path: "/about",
-    title: "About Harry The Blaze | Campus Placement Prep",
-    description: "Why we built Harry The Blaze: real placement-round practice and 1:1 calls with recently placed seniors, for engineering students in India.",
-    h1: "About Harry The Blaze",
+    title: "About youreselected | Campus Placement Prep",
+    description: "Why we built youreselected: real placement-round practice and 1:1 calls with recently placed seniors, for engineering students in India.",
+    h1: "About youreselected",
     blurb: "Real placement-round practice and live calls with recently placed seniors, built for engineering students in India.",
     priority: "0.5", freq: "monthly",
   },
-  { path: "/login", title: "Sign up free | Harry The Blaze", description: "Create a free account in under a minute. Practise placement rounds and book a 1:1 with someone who just got placed.", h1: "Create your free account", blurb: "Free account in under a minute. No credit card.", priority: null },
-  { path: "/privacy", title: "Privacy Policy | Harry The Blaze", description: "What personal data Harry The Blaze collects, why, who we share it with, and the choices you have.", h1: "Privacy policy", blurb: "What personal data we collect, why, who we share it with, and your choices.", priority: "0.4", freq: "monthly" },
-  { path: "/terms", title: "Terms of Service | Harry The Blaze", description: "The terms for using Harry The Blaze.", h1: "Terms of service", blurb: "The terms for using Harry The Blaze.", priority: "0.2", freq: "yearly" },
-  { path: "/refund", title: "Refund Policy | Harry The Blaze", description: "How refunds work for Harry The Blaze purchases.", h1: "Refund policy", blurb: "How refunds work for Harry The Blaze purchases.", priority: "0.2", freq: "yearly" },
+  { path: "/login", title: "Sign up free | youreselected", description: "Create a free account in under a minute. Practise placement rounds and book a 1:1 with someone who just got placed.", h1: "Create your free account", blurb: "Free account in under a minute. No credit card.", priority: null },
+  { path: "/privacy", title: "Privacy Policy | youreselected", description: "What personal data youreselected collects, why, who we share it with, and the choices you have.", h1: "Privacy policy", blurb: "What personal data we collect, why, who we share it with, and your choices.", priority: "0.4", freq: "monthly" },
+  { path: "/terms", title: "Terms of Service | youreselected", description: "The terms for using youreselected.", h1: "Terms of service", blurb: "The terms for using youreselected.", priority: "0.2", freq: "yearly" },
+  { path: "/refund", title: "Refund Policy | youreselected", description: "How refunds work for youreselected purchases.", h1: "Refund policy", blurb: "How refunds work for youreselected purchases.", priority: "0.2", freq: "yearly" },
 ];
 
 const NAV = [

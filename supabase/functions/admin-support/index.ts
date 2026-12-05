@@ -35,10 +35,10 @@ async function mailUser(
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           from: Deno.env.get("FROM_EMAIL") ?? "onboarding@resend.dev",
-          reply_to: "support@harrytheblaze.site",
+          reply_to: "support@youreselected.in",
           to: [to],
           subject,
-          html: `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#44403c"><h2 style="color:#1c1917">Harry The Blaze · Support</h2><p style="line-height:1.7;white-space:pre-wrap">${esc(text)}</p><p style="color:#78716c;font-size:12px">Just reply to this email if anything still looks wrong.</p></div>`,
+          html: `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#44403c"><h2 style="color:#1c1917">youreselected · Support</h2><p style="line-height:1.7;white-space:pre-wrap">${esc(text)}</p><p style="color:#78716c;font-size:12px">Just reply to this email if anything still looks wrong.</p></div>`,
         }),
       });
       ok = res.ok;
@@ -155,7 +155,7 @@ serve(async (req: Request) => {
     // the whole message, so the address is a deliberate choice, unlike the automatic mails below.
     if (body.action === "reply") {
       const id = String(body.id ?? "");
-      const subject = String(body.subject ?? "").trim().slice(0, 150) || "An update on your Harry The Blaze support request";
+      const subject = String(body.subject ?? "").trim().slice(0, 150) || "An update on your youreselected support request";
       const message = String(body.message ?? "").trim().slice(0, 4000);
       if (!message) return json({ error: "Write a message first." }, 400);
       const legacy = id.startsWith("msg:");
@@ -228,7 +228,7 @@ serve(async (req: Request) => {
         if (uErr) return json({ error: uErr.message }, 500);
         const to = await verifiedEmail(ticket.user_id);
         const emailed = to
-          ? await mailUser(db, { ticketId: id, kind: "premium_granted" }, to, "Your Harry The Blaze Premium is now active", `Hi,\n\n${patch.admin_note}\n\nThanks for your patience, and sorry for the delay.`)
+          ? await mailUser(db, { ticketId: id, kind: "premium_granted" }, to, "Your youreselected Premium is now active", `Hi,\n\n${patch.admin_note}\n\nThanks for your patience, and sorry for the delay.`)
           : false;
         return json({ ok: true, clerk_synced: clerkSynced, emailed });
       }
@@ -242,7 +242,7 @@ serve(async (req: Request) => {
       let emailed = false;
       if (body.status !== "open" && note && note !== ticket.admin_note) {
         const to = await verifiedEmail(ticket.user_id);
-        if (to) emailed = await mailUser(db, { ticketId: id, kind: "ticket_closed" }, to, "An update on your Harry The Blaze support request", note);
+        if (to) emailed = await mailUser(db, { ticketId: id, kind: "ticket_closed" }, to, "An update on your youreselected support request", note);
       }
       return json({ ok: true, emailed });
     }

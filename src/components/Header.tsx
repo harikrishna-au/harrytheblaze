@@ -121,7 +121,7 @@ const HeaderBar = ({ onStartTour }: HeaderProps) => {
   const onConnect = pathname.startsWith("/connect");
 
   const goBack = () => {
-    if (pathname === "/placed-guru") window.location.href = "https://www.harrytheblaze.site/connect";
+    if (pathname === "/placed-guru") window.location.href = "https://youreselected.in/connect";
     else if (pathname === "/connect" || pathname === "/ai-interview") navigate("/");
     else navigate("/dashboard");
   };
@@ -165,11 +165,11 @@ const HeaderBar = ({ onStartTour }: HeaderProps) => {
           {/* Logo */}
           <Link
             to={pathname === "/" ? "/" : "/dashboard"}
-            aria-label="Harry The Blaze home"
+            aria-label="youreselected home"
             className="mr-1 flex shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <img src="/favicon.svg" alt="" className="h-8 w-8 sm:hidden" />
-            <img src="/logo.svg" alt="Harry The Blaze" className="hidden h-9 w-auto sm:block" />
+            <img src="/logo.svg" alt="youreselected" className="hidden h-9 w-auto sm:block" />
           </Link>
 
           {/* Desktop navigation (signed-in app links) */}

@@ -25,6 +25,7 @@ Access = a paid `se_purchases` row, **or** an existing Premium account that has 
 2. **Upload the PDF** to the private bucket, with exactly this file name:
    `se-premium/Harry-The-Blaze_Infosys-SE-Playbook.pdf`
    (Dashboard, Storage, `se-premium`, Upload. Or `supabase storage cp <file> ss:///se-premium/Harry-The-Blaze_Infosys-SE-Playbook.pdf --experimental`.)
+   (The object key stays `Harry-The-Blaze_...` until you re-upload under a new name and change `SE_GUIDE_FILE`. Customers already see `youreselected_Infosys-SE-Playbook.pdf` as the download and attachment name.)
    If the PDF is missing, buyers are still marked paid and unlocked; the email is retried by the webhook and by "Email it to me again" once you upload it.
 3. **Secrets** (the first five already exist for the other payment functions):
    `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `CLERK_SECRET_KEY`, `RESEND_API_KEY`, `FROM_EMAIL`.

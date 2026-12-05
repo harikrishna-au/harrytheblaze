@@ -49,7 +49,7 @@ export function installSteps(platform: Platform): string[] {
   if (platform === "android") {
     return ["Open the browser menu (⋮).", "Tap “Install app” or “Add to Home screen”.", "Confirm, and the app appears on your home screen."];
   }
-  return ["Click the install icon at the right of the address bar,", "or open the browser menu and choose “Install Harry The Blaze”."];
+  return ["Click the install icon at the right of the address bar,", "or open the browser menu and choose “Install youreselected”."];
 }
 
 export function useInstall() {

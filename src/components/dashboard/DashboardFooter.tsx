@@ -63,7 +63,7 @@ export const DashboardFooter = ({ onFeedbackClick, onSupportClick }: DashboardFo
         </div>
       </div>
 
-      <p className="mt-10 text-xs text-muted-foreground">© 2026 Harry The Blaze</p>
+      <p className="mt-10 text-xs text-muted-foreground">© 2026 youreselected</p>
     </div>
   </footer>
 );

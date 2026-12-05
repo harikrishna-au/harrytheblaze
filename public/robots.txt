@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://www.harrytheblaze.site/sitemap.xml
+Sitemap: https://youreselected.in/sitemap.xml

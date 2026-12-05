@@ -14,13 +14,13 @@ interface SEOProps {
 }
 
 const SEO = ({
-    title = "Harry The Blaze",
+    title = "youreselected",
     description = "Cognitive skill training platform for MNC assessments, game-based aptitude and communication simulations",
-    name = "Harry The Blaze",
+    name = "youreselected",
     type = "website",
-    keywords = "Harry the Blaze, cognitive assessment, MNC practice, aptitude training, game-based assessment, communication round, placement preparation",
+    keywords = "youreselected, cognitive assessment, MNC practice, aptitude training, game-based assessment, communication round, placement preparation",
     canonical,
-    image = "https://www.harrytheblaze.site/og-image.png",
+    image = "https://youreselected.in/og-image.png",
     publishedTime,
     authorName,
     jsonLd,
@@ -41,7 +41,7 @@ const SEO = ({
             <meta property="og:image:width" content="1200" />
             <meta property="og:image:height" content="630" />
             {canonical && <meta property="og:url" content={canonical} />}
-            <meta property="og:site_name" content="Harry The Blaze" />
+            <meta property="og:site_name" content="youreselected" />
             {publishedTime && <meta property="article:published_time" content={publishedTime} />}
             {authorName && <meta property="article:author" content={authorName} />}
 

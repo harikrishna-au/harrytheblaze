@@ -57,7 +57,7 @@ const AboutUs = () => (
             <span className="text-stone-400 font-light italic">campus placements.</span>
           </h1>
           <p className="font-['Inter'] text-[15px] text-stone-500 leading-relaxed max-w-xl">
-            Harry The Blaze is a campus placement accelerator built for students who want to stop guessing and start preparing with a real plan.
+            youreselected is a campus placement accelerator built for students who want to stop guessing and start preparing with a real plan.
           </p>
         </div>
 

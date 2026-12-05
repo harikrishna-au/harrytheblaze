@@ -33,7 +33,7 @@ const CHIPS = [
   { t: "“What did they ask you?”", bg: "#fff", c: "#15140f", at: { left: "72%", top: "61%" }, r: "4deg", d: "-5s" },
 ];
 
-const STATEMENT = "You can read about the rounds for weeks. Then the clock starts, the screen looks new, and the first five minutes are gone. Harry The Blaze gives you those five minutes".split(" ");
+const STATEMENT = "You can read about the rounds for weeks. Then the clock starts, the screen looks new, and the first five minutes are gone. youreselected gives you those five minutes".split(" ");
 
 const WHY = [
   { k: "01 Games", t: "The rounds, not a lecture", b: `${GAMES.length} cognitive games and two sets of communication rounds, with the clock running. The timing stops being a surprise.` },
@@ -87,7 +87,7 @@ export default function Home() {
   return (
     <div ref={page} className="hx">
       <SEO
-        title="Harry The Blaze | IT Placement Preparation for TCS, Infosys, Wipro, Accenture and more"
+        title="youreselected | IT Placement Preparation for TCS, Infosys, Wipro, Accenture and more"
         description="Prepare for any IT placement: cognitive games, communication rounds, coding questions, AI mock interviews and a daily plan for your drive. Then book a 1:1 with someone just placed."
       />
 
@@ -320,7 +320,7 @@ export default function Home() {
             <Btn to="/plan">Make my free plan</Btn>
           </div>
           <div className="word" aria-hidden>
-            <svg viewBox="0 0 1440 290"><text data-draw x="720" y="216" textAnchor="middle" fontSize="256" textLength="1380" lengthAdjust="spacingAndGlyphs">Harry The Blaze</text></svg>
+            <svg viewBox="0 0 1440 290"><text data-draw x="720" y="216" textAnchor="middle" fontSize="256" textLength="1380" lengthAdjust="spacingAndGlyphs">youreselected</text></svg>
           </div>
         </section>
       </main>

@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="public/favicon.svg" alt="Harry The Blaze" width="64" height="64" />
+<img src="public/favicon.svg" alt="youreselected" width="64" height="64" />
 
-# Harry The Blaze
+# youreselected
 
 **Practice the real placement rounds. Then talk to someone who just got placed.**
 
 Cognitive games and communication rounds modelled on company assessments (Accenture is the current campaign), plus paid 20-minute 1:1 calls with recently placed seniors.
 
-[Live site](https://www.harrytheblaze.site) · [Report an issue](https://github.com/harikrishna-au/gbar_made_easy/issues)
+[Live site](https://youreselected.in) · [Report an issue](https://github.com/harikrishna-au/gbar_made_easy/issues)
 
 **6,165 registered users** (total sign-ups per the Clerk dashboard, 8 Dec 2025 – 9 Nov 2026). Licensed under MIT.
 
@@ -18,7 +18,7 @@ Cognitive games and communication rounds modelled on company assessments (Accent
 
 ## What it is
 
-Harry The Blaze is a placement-prep web app for final-year engineering students in India. It has two offers:
+youreselected is a placement-prep web app for final-year engineering students in India. It has two offers:
 
 | Offer | What the student gets | How it's paid |
 | --- | --- | --- |

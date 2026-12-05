@@ -64,7 +64,7 @@ export default function PathPage() {
 
   return (
     <AppShell>
-      <SEO title="Your path | Harry The Blaze" description="A step-by-step route for where you are now: student, fresher, career switcher or experienced professional." />
+      <SEO title="Your path | youreselected" description="A step-by-step route for where you are now: student, fresher, career switcher or experienced professional." />
       <div className="ws-page">
         <h1 className="ws-h1">Your path to <em>{j.group.goal}</em></h1>
         {j.chosen && !picking ? (

@@ -27,7 +27,7 @@ const BTN_PAPER = `${BTN} bg-[var(--color-paper-3)] text-[var(--color-ink)]`;
 const BTN_INK = `${BTN} bg-[var(--color-ink)] !text-[var(--color-paper)]`;
 const ACC_BOX = "bg-[var(--color-paper-3)] px-4 shadow-[var(--shadow-card)] sm:px-5";
 
-const PAGE_URL = "https://www.harrytheblaze.site/infosys-sp-dse";
+const PAGE_URL = "https://youreselected.in/infosys-sp-dse";
 const NAV = [
   { id: "rounds", label: "Rounds" },
   { id: "scoring", label: "Scoring" },
@@ -119,7 +119,7 @@ export default function InfosysSPDSEPage() {
         <div className={`${WRAP} flex items-center justify-between gap-3 py-3`}>
           <Link to={isSignedIn ? "/dashboard" : "/"} className={`inline-flex items-center gap-2.5 ${FOCUS}`}>
             <img src="/favicon.svg" alt="" className="h-8 w-8" />
-            <span className={`${DISPLAY} hidden text-xl sm:inline`}>Harry The Blaze</span>
+            <span className={`${DISPLAY} hidden text-xl sm:inline`}>youreselected</span>
           </Link>
           {isSignedIn ? (
             <Link to="/dashboard" className="text-[15px] underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]">

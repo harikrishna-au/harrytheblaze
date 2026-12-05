@@ -12,8 +12,9 @@ import { button, detailRows, emailShell, esc } from "./email.ts";
 
 export const SE_PRODUCT = "se_premium";
 export const SE_GUIDE_BUCKET = "se-premium";
-export const SE_GUIDE_FILE = "Harry-The-Blaze_Infosys-SE-Playbook.pdf";
-const SITE = "https://www.harrytheblaze.site";
+export const SE_GUIDE_FILE = "Harry-The-Blaze_Infosys-SE-Playbook.pdf"; // storage object key: keep until the PDF is re-uploaded under a new name
+export const SE_GUIDE_DOWNLOAD_NAME = "youreselected_Infosys-SE-Playbook.pdf"; // what customers see
+const SITE = "https://youreselected.in";
 
 /** Server-side price in INR. The browser never decides what it pays. */
 export function sePrice(): number {
@@ -105,10 +106,10 @@ export async function sendPurchaseEmail(db: Db, to: string, name: string | null)
     body: JSON.stringify({
       from: Deno.env.get("FROM_EMAIL") ?? "onboarding@resend.dev",
       to: [to],
-      reply_to: "support@harrytheblaze.site",
+      reply_to: "support@youreselected.in",
       subject: "Your Infosys SE Playbook is here. Thank you!",
       html: purchaseEmailHtml(name),
-      attachments: [{ filename: SE_GUIDE_FILE, content: toBase64(pdf) }],
+      attachments: [{ filename: SE_GUIDE_DOWNLOAD_NAME, content: toBase64(pdf) }],
     }),
   });
   if (!res.ok) throw new Error(`Resend failed (${res.status}): ${await res.text()}`);

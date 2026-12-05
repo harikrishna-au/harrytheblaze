@@ -93,7 +93,7 @@ export default function CodingQuestionsPage() {
   return (
     <div ref={page} className="min-h-screen bg-[var(--color-paper)] font-sans text-[var(--color-ink)]">
       <SEO
-        title="Infosys SP & DSE Coding Questions | Harry The Blaze"
+        title="Infosys SP & DSE Coding Questions | youreselected"
         description="Coding practice problems for the Infosys SP and DSE rounds, grouped by topic and linked to public problem pages. 50 free, the full set for Premium."
       />
 

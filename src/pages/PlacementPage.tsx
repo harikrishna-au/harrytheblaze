@@ -104,11 +104,11 @@ export default function PlacementPage() {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: PAPER, color: INK, fontFamily: "Inter, sans-serif" }}>
-      <SEO title={`${title} | Harry The Blaze`} description={job?.description?.slice(0, 150) || "Placement opportunity shared by Harry The Blaze"} />
+      <SEO title={`${title} | youreselected`} description={job?.description?.slice(0, 150) || "Placement opportunity shared by youreselected"} />
 
       <header style={{ background: INK }} className="px-5 py-4">
         <Link to="/" className="font-display text-white font-display tracking-wider text-xl">
-          <span style={{ color: ACCENT }}>●</span>&nbsp; Harry The Blaze
+          <span style={{ color: ACCENT }}>●</span>&nbsp; youreselected
         </Link>
       </header>
       <div style={{ background: ACCENT, height: 6 }} />
@@ -171,7 +171,7 @@ export default function PlacementPage() {
             className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 font-bold text-sm"
             style={{ background: ACCENT, color: INK, borderRadius: 999 }}
           >
-            Try Harry The Blaze <ArrowRight size={16} aria-hidden />
+            Try youreselected <ArrowRight size={16} aria-hidden />
           </Link>
         </div>
       </footer>
@@ -351,7 +351,7 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
           {/* Prep tools */}
           <section>
             <h2 className="font-display  font-display text-2xl mb-3 flex items-center gap-2">
-              <Sparkles size={20} style={{ color: ACCENT }} aria-hidden /> Get ready with Harry The Blaze
+              <Sparkles size={20} style={{ color: ACCENT }} aria-hidden /> Get ready with youreselected
             </h2>
             <div className="grid sm:grid-cols-3 gap-3">
               {[

@@ -30,7 +30,7 @@ export function InstallAppButton({ className, variant = "outline", label = "Inst
       <Dialog open={showSteps} onOpenChange={setShowSteps}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Install Harry The Blaze</DialogTitle>
+            <DialogTitle>Install youreselected</DialogTitle>
             <DialogDescription>
               Get it on your home screen: opens full screen, no app store needed.
             </DialogDescription>

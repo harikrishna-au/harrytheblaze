@@ -39,7 +39,7 @@ supabase functions deploy generate-meet-link
 Deploy the web application, then open:
 
 ```text
-https://www.harrytheblaze.site/admin/connect
+https://youreselected.in/admin/connect
 ```
 
 Use the value of `CONNECT_ADMIN_SECRET` to sign in. It is retained only in the

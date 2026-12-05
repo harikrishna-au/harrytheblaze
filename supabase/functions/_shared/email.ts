@@ -77,7 +77,7 @@ export function emailShell(params: {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${SHEET};border:2px solid ${INK};border-bottom-width:6px;border-right-width:6px">
     <tr><td style="background:${INK};padding:16px 28px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td style="font-family:${DISPLAY};font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:#fff"><span style="color:${ACCENT}">&#9679;</span>&nbsp; Harry The Blaze</td>
+        <td style="font-family:${DISPLAY};font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:#fff"><span style="color:${ACCENT}">&#9679;</span>&nbsp; youreselected</td>
         <td align="right" style="font-family:${BODY};font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#bdb4a8">${esc(params.kicker)}</td>
       </tr></table>
     </td></tr>
@@ -92,8 +92,8 @@ export function emailShell(params: {
     ${params.footnote ? `<tr><td style="padding:14px 28px 4px;font-family:${BODY};font-size:13px;line-height:1.6;color:${MUTED}">${params.footnote}</td></tr>` : ""}
     <tr><td style="padding:22px 28px 26px">
       <div style="border-top:1px solid ${RULE};padding-top:16px;font-family:${BODY};font-size:12px;line-height:1.6;color:${MUTED}">
-        Need help? Just reply to this email or write to <a href="mailto:support@harrytheblaze.site" style="color:${INK};font-weight:700">support@harrytheblaze.site</a>.<br>
-        <a href="https://www.harrytheblaze.site" style="color:${INK};font-weight:700;text-decoration:none">harrytheblaze.site</a> &middot; Campus placement prep, done right.
+        Need help? Just reply to this email or write to <a href="mailto:support@youreselected.in" style="color:${INK};font-weight:700">support@youreselected.in</a>.<br>
+        <a href="https://youreselected.in" style="color:${INK};font-weight:700;text-decoration:none">youreselected.in</a> &middot; Campus placement prep, done right.
       </div>
     </td></tr>
   </table>

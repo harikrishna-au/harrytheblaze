@@ -142,7 +142,7 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
             <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={150}
               className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 font-['Inter'] text-[13px] text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300" />
             <textarea value={mailBody} onChange={(e) => setMailBody(e.target.value)} rows={5} maxLength={4000}
-              placeholder="Write your reply. They can answer straight to support@harrytheblaze.site."
+              placeholder="Write your reply. They can answer straight to support@youreselected.in."
               className="w-full resize-none rounded-lg border border-stone-200 bg-white px-3 py-2 font-['Inter'] text-[13px] text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300" />
             <div className="space-y-1.5">
               {saving ? (
@@ -217,7 +217,7 @@ function TicketCard({ t, onChanged }: { t: Ticket; onChanged: () => void }) {
 }
 
 const TEMPLATES: { label: string; subject: string; body: string }[] = [
-  { label: "Premium is now active", subject: "Your Harry The Blaze Premium is now active", body: "Hi,\n\nThanks for your patience, and sorry for the delay. We checked your payment and your Premium access is now active. Please refresh the page, or sign out and sign in again, and everything will be unlocked.\n\nIf anything still looks locked, just reply to this email." },
+  { label: "Premium is now active", subject: "Your youreselected Premium is now active", body: "Hi,\n\nThanks for your patience, and sorry for the delay. We checked your payment and your Premium access is now active. Please refresh the page, or sign out and sign in again, and everything will be unlocked.\n\nIf anything still looks locked, just reply to this email." },
   { label: "Send payment ID", subject: "Re: your payment", body: "Hi,\n\nWe could not find a payment under this email address. Please reply with the payment ID (it starts with pay_) or a screenshot of your payment receipt, and the email you sign in with on the site. We will check it and unlock your Premium right away." },
   { label: "Payment refunded, pay again", subject: "Re: your payment", body: "Hi,\n\nSorry about this. The payment made through the QR code was refunded automatically because the checkout session had already expired, so your money was returned (your bank can take a few days to show it). Please pay again from the Premium button while signed in, and Premium activates immediately. If it does not, reply with your payment ID and we will fix it right away." },
   { label: "Verification / sign-up trouble", subject: "Re: trouble signing up", body: "Hi,\n\nSorry for the trouble. Please check your spam or promotions folder for the verification email, and try again with the same email address. If it still does not arrive, reply with the email you used and we will help you get in." },

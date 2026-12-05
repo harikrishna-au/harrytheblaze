@@ -165,7 +165,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         <a href="#main" className="skip">Skip to content</a>
 
         <header className="ws-top">
-          <Link to="/today" className="ws-brand"><img src="/favicon.svg" alt="" />Harry The Blaze</Link>
+          <Link to="/today" className="ws-brand"><img src="/favicon.svg" alt="" />youreselected</Link>
           <form className="ws-search" role="search" onSubmit={go} onKeyDown={onKeys}
             onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
             <Search aria-hidden />

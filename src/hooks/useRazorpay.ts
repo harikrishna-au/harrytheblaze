@@ -69,7 +69,7 @@ export function useRazorpay() {
                 key: import.meta.env.VITE_RAZORPAY_KEY_ID,
                 amount: order.amount.toString(),
                 currency: order.currency,
-                name: "Harry The Blaze",
+                name: "youreselected",
                 description: "Lifetime Premium",
                 order_id: order.id,
                 handler: async function (response: any) {

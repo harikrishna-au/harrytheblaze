@@ -137,7 +137,7 @@ export default function InfosysSEPage() {
       <SEO
         title="Infosys System Engineer: Eligibility, Test Pattern and SE Playbook"
         description="Who can apply for Infosys SE, every hiring stage, what the test and interview ask, and a 53-page playbook with a full 54-question timed mock. ₹99."
-        canonical="https://www.harrytheblaze.site/infosys-se"
+        canonical="https://youreselected.in/infosys-se"
       />
 
       {/* ── Top bar ── */}
@@ -145,7 +145,7 @@ export default function InfosysSEPage() {
         <div className={`${WRAP} flex items-center justify-between gap-4 py-3`}>
           <Link to={isSignedIn ? "/dashboard" : "/"} className={`inline-flex items-center gap-2.5 ${FOCUS}`}>
             <img src="/favicon.svg" alt="" className="h-8 w-8" />
-            <span className={`${DISPLAY} whitespace-nowrap text-lg sm:text-xl`}>Harry The Blaze</span>
+            <span className={`${DISPLAY} whitespace-nowrap text-lg sm:text-xl`}>youreselected</span>
           </Link>
           {owned ? (
             <Link to="/dashboard" className="text-[15px] underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]">

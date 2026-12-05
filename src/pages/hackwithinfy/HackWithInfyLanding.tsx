@@ -110,7 +110,7 @@ const HackWithInfyLanding = () => {
   return (
     <div ref={page} className="min-h-screen bg-[var(--color-paper)] font-sans text-[var(--color-ink)]">
       <SEO
-        title="Infosys HackWithInfy Prep: SP and DSE | Harry The Blaze"
+        title="Infosys HackWithInfy Prep: SP and DSE | youreselected"
         description="How to prepare for the Infosys coding round, from someone who got the SP role. Free questions, syllabus, previous-year questions and strategy."
       />
       <Header />

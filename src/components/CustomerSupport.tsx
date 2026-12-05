@@ -83,7 +83,7 @@ export default function CustomerSupport() {
       setCategory("");
       setPaymentRef("");
     } catch (e) {
-      toast.error(e instanceof Error && e.message ? e.message : "Failed to send. Email us at support@harrytheblaze.site");
+      toast.error(e instanceof Error && e.message ? e.message : "Failed to send. Email us at support@youreselected.in");
     } finally {
       setLoading(false);
     }
@@ -218,8 +218,8 @@ export default function CustomerSupport() {
 
                     <p className="text-center font-['Inter'] text-xs text-stone-400">
                       Or email us at{" "}
-                      <a href="mailto:support@harrytheblaze.site" className="text-stone-600 underline underline-offset-2">
-                        support@harrytheblaze.site
+                      <a href="mailto:support@youreselected.in" className="text-stone-600 underline underline-offset-2">
+                        support@youreselected.in
                       </a>
                     </p>
                   </motion.div>

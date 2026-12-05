@@ -66,7 +66,7 @@ export default function TodayPage() {
 
   return (
     <AppShell>
-      <SEO title="Today | Harry The Blaze" description="Your daily practice problem, streak and placement plan." />
+      <SEO title="Today | youreselected" description="Your daily practice problem, streak and placement plan." />
       <div className="ws-page">
         <h1 className="ws-h1">Today</h1>
         <p className="ws-sub">
