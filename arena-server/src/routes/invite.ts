@@ -10,9 +10,12 @@ import { logger } from '@/utils/logger.js';
 const router = Router();
 
 // Looking up or joining by code is limited so codes cannot be guessed by brute force.
+// Counted per signed-in user (not per IP: behind Render's proxy everyone can look like one IP). The
+// server-wide per-IP limiter still applies as a backstop.
 const codeAttemptLimiter = rateLimit({
   windowMs: 60_000,
   max: 20,
+  keyGenerator: (req: any) => String(req.user?.userId ?? req.ip),
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: 'Too many attempts. Try again in a minute.' },
@@ -141,8 +144,8 @@ router.delete(
 /** GET /api/invite/:code — look up pending private room info */
 router.get(
   '/:code',
-  codeAttemptLimiter,
   authenticateToken,
+  codeAttemptLimiter,
   [param('code').isLength({ min: 8, max: 8 }).trim().toUpperCase()],
   asyncHandler(async (req: any, res: any) => {
     const code: string = req.params.code.toUpperCase();
@@ -178,8 +181,8 @@ router.get(
 /** POST /api/invite/:code/join — join a pending private room */
 router.post(
   '/:code/join',
-  codeAttemptLimiter,
   authenticateToken,
+  codeAttemptLimiter,
   [param('code').isLength({ min: 8, max: 8 }).trim().toUpperCase()],
   asyncHandler(async (req: any, res: any) => {
     const joinerId: string = req.user.userId;

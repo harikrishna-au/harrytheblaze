@@ -47,6 +47,8 @@ app.use(compression());
 app.use(cors(corsConfig));
 
 // Rate limiting
+// Render puts one proxy in front of the server. Trust exactly that hop so req.ip is the real visitor, not the proxy.
+app.set('trust proxy', 1);
 app.use(rateLimit(rateLimitConfig));
 
 // Body parsing middleware
