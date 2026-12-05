@@ -360,10 +360,14 @@ const CodingSession = () => {
     socket.on('room-exit', (data) => handleRoomSessionEnd('room-exit', data));
 
     // Partner language change (only relevant in synced mode)
-    const handlePartnerLanguageChange = (data: { language: SupportedLanguage; template: string }) => {
-      setSelectedLanguage(data.language);
-      if (isSynced) resetContent(data.template);
-      else setCode(data.template);
+    // The partner only tells us WHICH language; the starter text is built here, never taken from the peer, and
+    // nothing from the peer is applied in a ranked match or while the editors are not shared.
+    const handlePartnerLanguageChange = (data: { language?: unknown }) => {
+      if (mode === 'challenge' || !isSynced) return;
+      const lang = data?.language;
+      if (typeof lang !== 'string' || !Object.prototype.hasOwnProperty.call(languageTemplates, lang)) return;
+      setSelectedLanguage(lang as SupportedLanguage);
+      resetContent(languageTemplates[lang as SupportedLanguage]);
     };
     socket.on('languageChange', handlePartnerLanguageChange);
 
