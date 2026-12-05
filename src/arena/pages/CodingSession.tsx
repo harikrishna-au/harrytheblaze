@@ -18,7 +18,7 @@ import ActiveUserHeartbeat from '@/arena/components/ActiveUserHeartbeat';
 import { useYjsCollaboration } from '@/arena/hooks/useYjsCollaboration';
 import { Switch } from '@/components/ui/switch';
 import { useWebRTC } from '@/arena/hooks/useWebRTC';
-import { Users, Trophy, X, Swords } from 'lucide-react';
+import { Users, Trophy, X, Swords, UserRound } from 'lucide-react';
 import { UserButton, SignedIn } from '@clerk/clerk-react';
 import { Link } from 'react-router-dom';
 
@@ -595,7 +595,7 @@ const CodingSession = () => {
             <SignedIn>
               <div className="flex items-center gap-2 pl-2 border-l border-white/[0.08]">
                 <div className="ring-1 ring-white/10 rounded-full hover:ring-[#F4B63F]/40 transition-all">
-                  <UserButton afterSignOutUrl="/" />
+                  <UserButton afterSignOutUrl="/"><UserButton.MenuItems><UserButton.Link label="My profile" labelIcon={<UserRound size={16} />} href="/profile" /></UserButton.MenuItems></UserButton>
                 </div>
               </div>
             </SignedIn>

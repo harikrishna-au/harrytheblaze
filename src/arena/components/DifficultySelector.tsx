@@ -20,9 +20,9 @@ export const DifficultySelector = ({ selectedDifficulty, onDifficultySelect }: D
             onClick={() => onDifficultySelect(lvl.value)}
             className="relative flex items-center gap-2.5 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300"
             style={{
-              background: active ? `${lvl.accent}1f` : 'transparent',
-              border: `1px solid ${active ? lvl.accent : 'transparent'}`,
-              color: active ? 'var(--fg)' : 'var(--fg-dim)',
+              background: active ? 'var(--coral)' : 'transparent',
+              border: `2px solid ${active ? 'var(--fg)' : 'transparent'}`,
+              color: active ? '#130E0B' : 'var(--fg-dim)',
             }}
           >
             <span className="flex items-center gap-0.5">
@@ -31,7 +31,7 @@ export const DifficultySelector = ({ selectedDifficulty, onDifficultySelect }: D
                   key={i}
                   className="w-1.5 h-1.5 rounded-full transition-colors duration-300"
                   style={{
-                    background: i < lvl.dots ? (active ? lvl.accent : 'var(--fg-faint)') : 'var(--wash-2)',
+                    background: i < lvl.dots ? (active ? '#130E0B' : 'var(--fg-faint)') : 'var(--wash-2)',
                   }}
                 />
               ))}

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
-import { Compass, Flame, HelpCircle, Maximize, Menu, Minimize, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
+import { Compass, Flame, HelpCircle, Maximize, Menu, Minimize, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, UserRound, X } from "lucide-react";
 import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
@@ -212,7 +212,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
             <button type="button" className="ws-ibtn" onClick={flip} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
               {theme === "dark" ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
             </button>
-            <SignedIn><span style={{ padding: "0 6px", display: "inline-flex" }}><UserButton afterSignOutUrl="/" /></span></SignedIn>
+            <SignedIn><span style={{ padding: "0 6px", display: "inline-flex" }}><UserButton afterSignOutUrl="/"><UserButton.MenuItems><UserButton.Link label="My profile" labelIcon={<UserRound size={16} />} href="/profile" /></UserButton.MenuItems></UserButton></span></SignedIn>
             <SignedOut><Link to="/login" className="ws-signin">Sign in</Link></SignedOut>
           </div>
         </header>

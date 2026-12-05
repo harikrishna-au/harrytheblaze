@@ -160,23 +160,52 @@
 .arena-stage { position: relative; isolation: isolate; min-height: calc(100dvh - 56px); overflow-x: clip; }
 .arena-stage .min-h-screen { min-height: calc(100dvh - 56px); }
 
-/* Follow the site theme: when the shell is light, the arena's lobby screens are light too. */
+/* The lobby screens wear the site's own look: same colours, same orange, square corners, ruled cards. */
 .ws:not([data-theme="dark"]) :is(.arena-stage, .arena-panel) {
   --ink: #F7F5EF; --ink-2: #FDFCF9; --panel: #FDFCF9;
   --line: #CECAC2; --line-strong: #130E0B;
-  --teal: #F4B63F; --teal-bright: #A93A0C; --amber: #875a00;
-  --coral: #E5432D; --coral-bright: #B12A22;
+  --teal: #F25820; --teal-bright: #A93A0C; --amber: #875a00;
+  --coral: #F25820; --coral-bright: #A93A0C;
   --fg: #130E0B; --fg-dim: #564B42; --fg-faint: #7a7064;
   --wash: rgba(19, 14, 11, 0.04); --wash-2: rgba(19, 14, 11, 0.09); --dot: rgba(19, 14, 11, 0.12);
   --ok: #21763C; --bad: #b12a22; --warn: #875a00; --hot: #A93A0C; --cool: #0e6f86; --silver: #5b6670; --violet: #6d28d9;
   --background: 45 29% 95%; --foreground: 22 29% 6%;
   --card: 45 40% 98%; --card-foreground: 22 29% 6%;
   --popover: 45 40% 98%; --popover-foreground: 22 29% 6%;
-  --primary: 8 78% 53%; --primary-foreground: 0 0% 100%;
+  --primary: 16 89% 54%; --primary-foreground: 22 29% 6%;
   --secondary: 40 21% 88%; --secondary-foreground: 22 29% 6%;
   --muted: 40 21% 88%; --muted-foreground: 27 12% 30%;
   --accent: 40 21% 88%; --accent-foreground: 22 29% 6%;
   --border: 43 9% 79%; --input: 43 9% 79%; --ring: 22 29% 6%;
+  --radius: 0px;
   color-scheme: light;
 }
-.arena-panel { background: transparent; color: var(--fg); }
+.ws[data-theme="dark"] :is(.arena-stage, .arena-panel) {
+  --ink: #130E0B; --ink-2: #1D1814; --panel: #1D1814;
+  --line: #3B342C; --line-strong: #F7F5EF;
+  --teal: #FF6A33; --teal-bright: #FF8A5C; --amber: #e8b04a;
+  --coral: #FF6A33; --coral-bright: #FF8A5C;
+  --fg: #F7F5EF; --fg-dim: #CECAC2; --fg-faint: #A39D93;
+  --background: 22 29% 6%; --foreground: 45 29% 95%;
+  --card: 26 19% 9%; --card-foreground: 45 29% 95%;
+  --popover: 26 19% 9%; --popover-foreground: 45 29% 95%;
+  --primary: 16 100% 60%; --primary-foreground: 22 29% 6%;
+  --secondary: 30 18% 13%; --secondary-foreground: 45 29% 95%;
+  --muted: 30 18% 13%; --muted-foreground: 37 7% 61%;
+  --accent: 30 18% 13%; --accent-foreground: 45 29% 95%;
+  --border: 33 15% 21%; --input: 33 15% 21%; --ring: 45 29% 95%;
+  --radius: 0px;
+}
+.arena-stage, .arena-panel { background: transparent; color: var(--fg); }
+/* No glow blobs or dark floor: the site's own dotted ground shows through. */
+.arena-stage .arena-backdrop { display: none; }
+/* Square corners like the rest of the site. Round dots, spinners and avatars stay round. */
+:is(.arena-stage, .arena-panel) :is([class*="rounded-lg"], [class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-md"], [class*="rounded-[3"], [class*="rounded-[2"]) { border-radius: 0 !important; }
+:is(.arena-stage, .arena-panel) :is(a, button, span, div).rounded-full:is([class*="px-"], [class*="py-"]) { border-radius: 0 !important; }
+/* Panels and cards: ruled edge and a hard shadow, as on the company cards. */
+:is(.arena-stage, .arena-panel) :is([class*="rounded-xl"], [class*="rounded-lg"]):is(.border, [class*="border "]):not(button):not(a):not(input):not(select):not(textarea):not(tr):not(td):not(th) {
+  border: 2px solid var(--line-strong);
+  box-shadow: var(--shadow-widget);
+  background-color: var(--surface);
+}
+:is(.arena-stage, .arena-panel) :is(.backdrop-blur-xl, .backdrop-blur-sm) { backdrop-filter: none; }

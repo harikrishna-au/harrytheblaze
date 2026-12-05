@@ -40,24 +40,17 @@ export const ModeSelector = ({ selectedMode, onModeSelect }: ModeSelectorProps) 
             onClick={() => onModeSelect(mode.id)}
             className="group relative text-left rounded-2xl p-6 transition-all duration-300 active:scale-[0.98] overflow-hidden"
             style={{
-              background: active
-                ? `linear-gradient(160deg, ${mode.accent}1f, var(--wash))`
-                : 'linear-gradient(180deg, var(--wash), var(--wash))',
-              border: `1px solid ${active ? mode.accent : 'var(--line)'}`,
-              boxShadow: active ? `0 18px 50px -16px ${mode.glow}` : 'none',
+              background: 'var(--panel)',
+              border: '2px solid var(--fg)',
+              boxShadow: active ? '6px 6px 0 var(--coral)' : '4px 4px 0 var(--line)',
             }}
           >
-            {/* corner glow */}
-            <div
-              className="absolute -top-10 -right-10 w-32 h-32 rounded-full blur-2xl transition-opacity duration-300"
-              style={{ background: mode.accent, opacity: active ? 0.18 : 0.06 }}
-            />
 
             {/* selected check */}
             {active && (
               <span
                 className="absolute top-4 right-4 w-6 h-6 rounded-full flex items-center justify-center"
-                style={{ background: mode.accent, color: '#06201b' }}
+                style={{ background: 'var(--coral)', color: '#130E0B' }}
               >
                 <Check className="w-3.5 h-3.5" strokeWidth={3} />
               </span>
@@ -66,8 +59,8 @@ export const ModeSelector = ({ selectedMode, onModeSelect }: ModeSelectorProps) 
             <div
               className="relative w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-all duration-300"
               style={{
-                background: `${active ? mode.accent : 'var(--wash-2)'}`,
-                color: active ? '#06201b' : 'var(--fg-dim)',
+                background: active ? 'var(--coral)' : 'var(--wash-2)',
+                color: active ? '#130E0B' : 'var(--fg-dim)',
               }}
             >
               <Icon className="w-6 h-6" />
@@ -77,7 +70,7 @@ export const ModeSelector = ({ selectedMode, onModeSelect }: ModeSelectorProps) 
               <h3 className="font-display text-xl font-bold text-[var(--fg)]">{mode.label}</h3>
               <span
                 className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full"
-                style={{ color: mode.accentBright, background: `${mode.accent}1a`, border: `1px solid ${mode.accent}33` }}
+                style={{ color: 'var(--fg)', border: '1px solid var(--line-strong)' }}
               >
                 {mode.tag}
               </span>

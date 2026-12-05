@@ -1,6 +1,6 @@
 /** Ink backdrop for the arena screens: a faint dot grid with a warm red-orange glow and a yellow one. */
 const BackgroundEffects = () => (
-    <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" style={{ background: "var(--ink)" }}>
+    <div className="arena-backdrop pointer-events-none absolute inset-0 -z-10 overflow-hidden" style={{ background: "var(--ink)" }}>
         <div
             className="absolute inset-0 opacity-[0.5]"
             style={{
