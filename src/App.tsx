@@ -66,6 +66,7 @@ import InductiveChallenge from "./pages/InductiveChallenge";
 import DualTaskChallenge from "./pages/DualTaskChallenge";
 
 import { lazy, Suspense, useState } from "react";
+import MascotVideo from "@/components/MascotVideo";
 import SplashScreen from "@/components/SplashScreen";
 import CustomerSupport from "@/components/CustomerSupport";
 import { MetaPixelTracker } from "@/components/MetaPixelTracker";
@@ -158,7 +159,7 @@ const App = () => {
                 path="/ai-interview/:type"
                 element={
                   <PremiumRoute>
-                    <Suspense fallback={<div className="min-h-screen bg-[var(--color-paper)]" />}>
+                    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[var(--color-paper)]"><MascotVideo name="typing" mode="loop" label="Loading" className="w-64" /></div>}>
                       <AIInterview />
                     </Suspense>
                   </PremiumRoute>

@@ -1,5 +1,6 @@
 
 import { Crown, Youtube } from "lucide-react";
+import MascotVideo from "@/components/MascotVideo";
 
 interface DashboardHeroProps {
     isPremium: boolean;
@@ -26,6 +27,8 @@ export const DashboardHero = ({ isPremium }: DashboardHeroProps) => {
                         : "Track your progress, access resources, and prepare for your interviews with focus."}
                 </p>
             </div>
+
+            <MascotVideo name="wave" mode="once" label="The youreselected mascot waves hello and gives a thumbs-up" className="hidden w-52 shrink-0 md:block" />
 
             <a
                 href="https://www.youtube.com/@HARIKRISHNA-AU"

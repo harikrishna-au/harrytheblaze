@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useRef } from "react";
+import MascotVideo from "@/components/MascotVideo";
 import { ArrowLeft, ArrowUpRight, Users, Code2, Briefcase, Presentation } from "lucide-react";
 import gsap from "gsap";
 import Header from "@/components/Header";
@@ -102,6 +103,7 @@ const AIInterviewSelection = () => {
           <p className="text-stone-400 text-[0.88rem] font-['Inter'] font-light">
             Choose your interview type. The AI adapts its questions and feedback style to match.
           </p>
+          <MascotVideo name="interview" mode="loop" label="A friendly AI interviewer talks with a student across a desk" className="mt-6 w-full max-w-md" />
         </div>
 
         {/* ── Active interview types ── */}

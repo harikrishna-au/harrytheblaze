@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { X, Coffee } from "lucide-react";
 import qrCode from "@/lib/qr-code.png";
+import MascotVideo from "@/components/MascotVideo";
 
 const CompletionPopup = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -44,9 +45,7 @@ const CompletionPopup = () => {
                 </button>
 
                 <div className="text-center space-y-6">
-                    <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto">
-                        <Coffee className="w-8 h-8 text-yellow-600" />
-                    </div>
+                    <MascotVideo name="confetti" mode="once" label="The mascot jumps with confetti" className="mx-auto w-full max-w-xs" />
 
                     <h2 className="text-3xl font-black text-neutral-900">Amazing Job!</h2>
                     <p className="text-lg text-neutral-600">

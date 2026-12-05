@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 
 // Same cream as the video's own background, so the video blends into the page with no visible edge.
-const GROUND = '#F2EFE8';
+const GROUND = '#F1EDE2';
 
 const SplashScreen = ({ onFinish }: { onFinish: () => void }) => {
     const [phase, setPhase] = useState<'in' | 'out'>('in');
     const [videoFailed, setVideoFailed] = useState(false);
 
     useEffect(() => {
-        // The logo animation runs 6 s, played at 4x so it finishes in about 1.5 s: first-time visitors
-        // from an ad were sitting through six seconds of a blank screen. If the video cannot play,
+        // The mascot clip runs 4 s, played at 1.5x so it finishes in about 2.7 s (long enough to see him
+        // blink and give the thumbs-up, short enough for ad visitors). If the video cannot play,
         // show the static logo briefly.
-        const outAt = videoFailed ? 1000 : 1700;
+        const outAt = videoFailed ? 1000 : 2900;
         const holdTimer = setTimeout(() => setPhase('out'), outAt);
         const doneTimer = setTimeout(() => onFinish(), outAt + 600);
         return () => {
@@ -28,7 +28,7 @@ const SplashScreen = ({ onFinish }: { onFinish: () => void }) => {
     return (
         <div
             role="img"
-            aria-label="Harry The Blaze"
+            aria-label="youreselected, you're selected"
             // The landing page starts its entrance when the splash begins to fade.
             data-splash=""
             data-leaving={phase === 'out' ? '' : undefined}
@@ -49,11 +49,12 @@ const SplashScreen = ({ onFinish }: { onFinish: () => void }) => {
                     muted
                     playsInline
                     preload="auto"
+                    poster="/logo-intro-poster.jpg"
                     onError={() => setVideoFailed(true)}
-                    onLoadedMetadata={(e) => { e.currentTarget.playbackRate = 4; }}
-                    // Full frame: the pen sweeps across the whole screen before it writes the logo.
-                    // On phones (portrait) it is scaled up so the logo is a readable size.
-                    className="block h-full w-full object-cover portrait:h-auto portrait:w-[200vw] portrait:max-w-none portrait:object-contain"
+                    onLoadedMetadata={(e) => { e.currentTarget.playbackRate = 1.5; }}
+                    // The 16:9 clip has the mascot centred on cream, so it is contained and blends into GROUND.
+                    // On phones (portrait) it is scaled up so the mascot is a readable size.
+                    className="block h-full w-full object-contain portrait:h-auto portrait:w-[170vw] portrait:max-w-none"
                 />
             )}
             <button

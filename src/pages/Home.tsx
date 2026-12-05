@@ -18,6 +18,7 @@ import Gallery from "./home/Gallery";
 import Nav from "./home/Nav";
 import Timeline from "./home/Timeline";
 import TryRound from "./home/TryRound";
+import MascotVideo from "@/components/MascotVideo";
 import { Btn, Lines } from "./home/ui";
 import { useHomeMotion } from "./home/useHomeMotion";
 import "./home/home.css";
@@ -127,6 +128,11 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="wrap" style={{ paddingBlock: "clamp(24px, 4vw, 56px)" }} aria-label="The moment you are selected">
+          <MascotVideo name="celebrate" mode="once" label="Two students find a name circled on the selected list and celebrate" className="mx-auto max-w-3xl" />
+          <p className="small" style={{ textAlign: "center", marginTop: 14 }}>The moment your name is on the list.</p>
+        </section>
+
         <Film />
 
         <TryRound startTo={primaryTo} />
@@ -169,6 +175,7 @@ export default function Home() {
           <ol className="steps" data-up-group>
             {STEPS.map((s) => <li key={s.k}><p className="mono f">{s.k}</p><h3 className="h3">{s.t}</h3><p className="small">{s.b}</p></li>)}
           </ol>
+          <MascotVideo name="journey" mode="once" label="A student walks a winding path past a laptop, a timer, a speech bubble and an ID badge" className="mx-auto mt-10 max-w-4xl" />
         </section>
 
         <Timeline />
