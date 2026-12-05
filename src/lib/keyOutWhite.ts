@@ -7,8 +7,10 @@ export const keyOutWhite = (d: Uint8ClampedArray) => {
     for (let i = 0; i < d.length; i += 4) {
         // How far the pixel is from white, boosted so solid shapes become fully opaque while only the
         // near-white background and soft shadows stay see-through.
-        const alpha = Math.min(1, ((255 - Math.min(d[i], d[i + 1], d[i + 2])) / 255) * 2.2);
-        if (alpha < 0.02) {
+        // The first 16 levels below white are treated as background too, so a slightly off-white backdrop
+        // (video compression, an uneven grade) never leaves a faint box behind the creature.
+        const alpha = Math.min(1, (Math.max(0, 255 - Math.min(d[i], d[i + 1], d[i + 2]) - 16) / 255) * 2.4);
+        if (alpha < 0.03) {
             d[i + 3] = 0;
             continue;
         }
