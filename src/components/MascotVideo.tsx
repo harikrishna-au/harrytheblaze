@@ -8,14 +8,15 @@ type Props = {
     /** "loop" repeats while on screen. "once" plays when it scrolls into view, then holds the last frame. */
     mode?: "loop" | "once";
     className?: string;
+    /** Softly fades the bottom edge, for clips where the figures are cropped by the frame. */
+    fade?: boolean;
 };
 
 /**
  * A muted mascot clip that only plays while it is on screen, and shows its still poster for
- * visitors who prefer reduced motion. Rounded and bordered so the clip's cream background reads
- * as a card on any section colour.
+ * visitors who prefer reduced motion. No card or border: the clip blends into the page.
  */
-const MascotVideo = ({ name, label, mode = "once", className = "" }: Props) => {
+const MascotVideo = ({ name, label, mode = "once", className = "", fade = false }: Props) => {
     const ref = useRef<HTMLVideoElement>(null);
     const [still, setStill] = useState(false);
 
@@ -41,7 +42,9 @@ const MascotVideo = ({ name, label, mode = "once", className = "" }: Props) => {
         return () => io.disconnect();
     }, [mode]);
 
-    const frame = `overflow-hidden rounded-2xl border border-black/10 bg-[#F1EDE2] ${className}`;
+    // The clips are graded so their background is pure white; multiply makes white vanish into whatever
+    // colour the section behind is, so the mascot appears to stand directly on the page.
+    const frame = `mix-blend-multiply ${fade ? "[mask-image:linear-gradient(to_bottom,#000_86%,transparent)]" : ""} ${className}`;
 
     if (still) {
         return (

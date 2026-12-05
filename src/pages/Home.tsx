@@ -129,7 +129,7 @@ export default function Home() {
         </section>
 
         <section className="wrap" style={{ paddingBlock: "clamp(24px, 4vw, 56px)" }} aria-label="The moment you are selected">
-          <MascotVideo name="celebrate" mode="once" label="Two students find a name circled on the selected list and celebrate" className="mx-auto max-w-3xl" />
+          <MascotVideo name="celebrate" mode="once" fade label="Two students find a name circled on the selected list and celebrate" className="mx-auto max-w-3xl" />
           <p className="small" style={{ textAlign: "center", marginTop: 14 }}>The moment your name is on the list.</p>
         </section>
 
