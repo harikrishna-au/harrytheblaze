@@ -170,13 +170,6 @@ const adminKeyFrom = (req: Request): string | null => {
   return typeof v === 'string' && v.trim() ? v.trim() : null;
 };
 
-/** True when the request carries a valid admin key, or is signed in as a user on the admin lists. */
-export const isAdminRequest = async (req: AuthenticatedRequest): Promise<boolean> => {
-  const key = adminKeyFrom(req);
-  if (key && (await verifyAdminKey(key))) return true;
-  return isAdminUser(req.user);
-};
-
 // Admin middleware. Two ways in, both server-checked: the site's admin login (x-admin-key), or a signed-in user
 // listed in ADMIN_EMAILS / ADMIN_USER_IDS. Answers exactly once.
 export const requireAdmin = (
