@@ -41,14 +41,14 @@ interface UserStats {
 }
 
 const tierColors: Record<UserStats['tier'], string> = {
-    Bronze: 'text-amber-700',
-    Silver: 'text-slate-300',
-    Gold: 'text-yellow-400',
-    Platinum: 'text-cyan-300',
-    Diamond: 'text-violet-400',
+    Bronze: 'text-[var(--amber)]',
+    Silver: 'text-[var(--silver)]',
+    Gold: 'text-[var(--warn)]',
+    Platinum: 'text-[var(--cool)]',
+    Diamond: 'text-[var(--violet)]',
 };
 
-const ProfilePage = () => {
+const ProfilePage = ({ embedded = false }: { embedded?: boolean }) => {
     const { user } = useContext(AuthContext);
     const navigate = useNavigate();
     const [stats, setStats] = useState<UserStats | null>(null);
@@ -99,22 +99,22 @@ const ProfilePage = () => {
     };
 
     return (
-        <div className="relative min-h-screen overflow-x-hidden">
-            <BackgroundEffects />
+        <div className={embedded ? "relative" : "relative min-h-screen overflow-x-hidden"}>
+            {!embedded && <BackgroundEffects />}
 
-            <div className="relative z-10 max-w-6xl mx-auto px-6 py-8 pt-10 space-y-8">
+            <div className={embedded ? "relative z-10 space-y-6" : "relative z-10 max-w-6xl mx-auto px-6 py-8 pt-10 space-y-8"}>
 
                 {/* Back button */}
-                <button
+                {!embedded && <button
                     onClick={() => navigate(-1)}
                     className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors duration-200 group"
                 >
                     <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
                     Back
-                </button>
+                </button>}
 
-                {/* User Header */}
-                <div className="flex items-center gap-6 animate-fade-in">
+                {/* User Header (the global profile already shows who you are) */}
+                {!embedded && <div className="flex items-center gap-6 animate-fade-in">
                     <div className="relative">
                         <div className="absolute inset-0 rounded-full bg-primary/10 blur-xl scale-110" />
                         <Avatar className="relative h-20 w-20 ring-2 ring-primary/30 ring-offset-2">
@@ -136,10 +136,10 @@ const ProfilePage = () => {
                             Member since {new Date(user?.createdAt || Date.now()).toLocaleDateString()}
                         </p>
                     </div>
-                </div>
+                </div>}
 
                 {/* Rating banner (B1) */}
-                <div className="flex items-center gap-4 px-5 py-4 rounded-xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-xl animate-fade-in">
+                <div className="flex items-center gap-4 px-5 py-4 rounded-xl bg-[var(--wash)] border border-[var(--line)] backdrop-blur-xl animate-fade-in">
                     <Trophy className={`w-8 h-8 ${stats ? tierColors[stats.tier] : 'text-muted-foreground'}`} />
                     <div>
                         <div className="flex items-baseline gap-3">
@@ -171,14 +171,14 @@ const ProfilePage = () => {
                         value={getWinRate()}
                         subtitle={`${stats?.winLossRecord.wins || 0}W — ${stats?.winLossRecord.losses || 0}L`}
                         loading={loading}
-                        iconColor="text-amber-500"
+                        iconColor="text-[var(--amber)]"
                     />
                     <StatCard
                         icon={Flame}
                         label="Win Streak"
                         value={stats?.currentStreak || 0}
                         loading={loading}
-                        iconColor="text-orange-500"
+                        iconColor="text-[var(--hot)]"
                     />
                     <StatCard
                         icon={Clock}
@@ -193,28 +193,28 @@ const ProfilePage = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
 
                     {/* Problems Solved breakdown */}
-                    <Card className="bg-white/[0.03] border border-white/[0.08] backdrop-blur-xl lg:col-span-1">
+                    <Card className="bg-[var(--wash)] border border-[var(--line)] backdrop-blur-xl lg:col-span-1">
                         <CardHeader className="pb-3">
-                            <CardTitle className="text-[#cfd3d6] text-sm font-medium flex items-center gap-2">
-                                <Code className="w-4 h-4 text-[#6b7075]" />
+                            <CardTitle className="text-[var(--fg)] text-sm font-medium flex items-center gap-2">
+                                <Code className="w-4 h-4 text-[var(--fg-dim)]" />
                                 Problems Solved
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-5">
                             {/* Total count */}
-                            <div className="text-center py-4 bg-white/[0.03] rounded-lg border border-white/[0.06]">
-                                <div className="text-4xl font-bold text-[#e2e5e8] mb-0.5">
+                            <div className="text-center py-4 bg-[var(--wash)] rounded-lg border border-[var(--line)]">
+                                <div className="text-4xl font-bold text-[var(--fg)] mb-0.5">
                                     {stats?.totalProblemsSolved || 0}
                                 </div>
-                                <div className="text-xs text-[#4a5057]">Total Solved</div>
+                                <div className="text-xs text-[var(--fg-faint)]">Total Solved</div>
                             </div>
 
                             {/* Difficulty bars */}
                             <div className="space-y-3">
                                 {[
-                                    { label: 'Easy', key: 'easy' as const, color: 'bg-accent', text: 'text-green-400' },
-                                    { label: 'Medium', key: 'medium' as const, color: 'bg-yellow-500', text: 'text-yellow-400' },
-                                    { label: 'Hard', key: 'hard' as const, color: 'bg-red-500', text: 'text-red-400' },
+                                    { label: 'Easy', key: 'easy' as const, color: 'bg-accent', text: 'text-[var(--ok)]' },
+                                    { label: 'Medium', key: 'medium' as const, color: 'bg-yellow-500', text: 'text-[var(--warn)]' },
+                                    { label: 'Hard', key: 'hard' as const, color: 'bg-red-500', text: 'text-[var(--bad)]' },
                                 ].map(({ label, key, color, text }) => {
                                     const count = stats?.problemsSolved[key] || 0;
                                     const pct = stats?.totalProblemsSolved
@@ -223,21 +223,21 @@ const ProfilePage = () => {
                                     return (
                                         <div key={key} className="flex items-center gap-3">
                                             <span className={`${text} text-xs w-12 shrink-0`}>{label}</span>
-                                            <div className="h-1.5 bg-white/[0.06] rounded-full flex-1 overflow-hidden">
+                                            <div className="h-1.5 bg-[var(--wash)] rounded-full flex-1 overflow-hidden">
                                                 <div
                                                     className={`h-full ${color} rounded-full transition-all duration-700`}
                                                     style={{ width: `${pct}%` }}
                                                 />
                                             </div>
-                                            <span className="text-[#6b7075] font-mono text-xs w-4 text-right shrink-0">{count}</span>
+                                            <span className="text-[var(--fg-dim)] font-mono text-xs w-4 text-right shrink-0">{count}</span>
                                         </div>
                                     );
                                 })}
                             </div>
 
-                            <div className="pt-3 border-t border-white/[0.06] flex justify-between items-center">
-                                <span className="text-[#4a5057] text-xs">Fav. Language</span>
-                                <span className="text-[#cfd3d6] font-mono text-xs capitalize">
+                            <div className="pt-3 border-t border-[var(--line)] flex justify-between items-center">
+                                <span className="text-[var(--fg-faint)] text-xs">Fav. Language</span>
+                                <span className="text-[var(--fg)] font-mono text-xs capitalize">
                                     {stats?.favoriteLanguage || 'None'}
                                 </span>
                             </div>

@@ -1,5 +1,5 @@
 import {
-  BookOpen, Brain, Swords, Compass, LayoutGrid, Building2, CalendarCheck, Code2, FileText, Footprints, Home, MessageCircle, MessagesSquare, Mic, ScrollText, Target, Timer, Users,
+  BookOpen, Brain, Swords, Compass, LayoutGrid, Building2, CalendarCheck, Code2, FileText, Footprints, Home, MessageCircle, MessagesSquare, Mic, ScrollText, Target, Timer, UserRound, Users,
   type LucideIcon,
 } from "lucide-react";
 import { COMPANIES } from "@/lib/companies";
@@ -28,6 +28,7 @@ export const SECTIONS: Section[] = [
     items: [
       { to: "/dashboard", label: "All tools", hint: "Every tool in one place, by section", icon: LayoutGrid, words: "home overview dashboard everything menu" },
       { to: "/today", label: "Today", hint: "Your problem for the day and your streak", icon: Home, words: "home daily streak" },
+      { to: "/profile", label: "My profile", hint: "Your streak, questions, games and arena rating in one place", icon: UserRound, words: "account me stats progress rating" },
       { to: "/path", label: "My path", hint: "Step-by-step route for where you are right now", icon: Footprints, words: "roadmap guide steps start" },
     ],
   },

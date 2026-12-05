@@ -1,0 +1,128 @@
+import { lazy, Suspense, useMemo } from "react";
+import { Link } from "react-router-dom";
+import { useUser } from "@clerk/clerk-react";
+import { BadgeCheck, CalendarDays, Code2, Flame, Gamepad2, Swords, Target } from "lucide-react";
+import AppShell from "@/app/AppShell";
+import { usePractice, registerCells } from "@/app/practice";
+import { useCodingProgress } from "@/hooks/useCodingProgress";
+import { useActivityResults } from "@/hooks/useActivityResults";
+import { usePremiumStatus } from "@/hooks/usePremiumStatus";
+import { CODING_TOPICS } from "@/pages/coding-questions/data";
+
+const ArenaProfileSection = lazy(() => import("@/arena/components/ArenaProfileSection"));
+
+const card = "border border-[var(--line)] bg-[var(--surface)]";
+
+function Tile({ icon: Icon, label, value, note }: { icon: typeof Flame; label: string; value: string | number; note?: string }) {
+  return (
+    <div className={`${card} p-4`}>
+      <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[var(--ink-3)]"><Icon className="h-4 w-4" aria-hidden />{label}</div>
+      <div className="mt-2 text-3xl font-semibold tabular-nums" style={{ fontFamily: "var(--display)" }}>{value}</div>
+      {note && <div className="mt-0.5 text-[12px] text-[var(--ink-3)]">{note}</div>}
+    </div>
+  );
+}
+
+const prettyRoute = (r: string) => r.replace(/^\/(game\/)?/, "").replace(/[-/]/g, " ");
+
+/** One profile for everything: practice, coding questions, games, and the code arena. */
+export default function MyProfile() {
+  const { user } = useUser();
+  const { dates, today, streak, longest } = usePractice();
+  const { done } = useCodingProgress();
+  const results = useActivityResults();
+  const { isPremium } = usePremiumStatus();
+
+  const problems = useMemo(() => CODING_TOPICS.flatMap((t) => t.problems), []);
+  const byLevel = useMemo(() => {
+    const out = { Easy: [0, 0], Medium: [0, 0], Hard: [0, 0] } as Record<string, number[]>;
+    for (const p of problems) { out[p.difficulty][1]++; if (done.has(p.id)) out[p.difficulty][0]++; }
+    return out;
+  }, [problems, done]);
+  const cells = useMemo(() => registerCells(dates, today, 20), [dates, today]);
+  const played = Object.entries(results).filter(([, r]) => r.attempts > 0);
+  const name = user?.fullName || user?.firstName || "You";
+
+  return (
+    <AppShell>
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
+        <header className={`${card} flex flex-wrap items-center gap-4 p-5`}>
+          {user?.imageUrl
+            ? <img src={user.imageUrl} alt="" className="h-16 w-16 rounded-full border border-[var(--line-strong)] object-cover" />
+            : <div className="grid h-16 w-16 place-items-center rounded-full border border-[var(--line-strong)] text-xl font-semibold">{name.charAt(0)}</div>}
+          <div className="min-w-0 flex-1">
+            <h1 className="flex flex-wrap items-center gap-2 text-3xl" style={{ fontFamily: "var(--display)" }}>
+              {name}
+              {isPremium && <span className="inline-flex items-center gap-1 border border-[var(--line-strong)] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider" style={{ fontFamily: "Inter, sans-serif" }}><BadgeCheck className="h-3.5 w-3.5" aria-hidden /> Premium</span>}
+            </h1>
+            <p className="truncate text-[13px] text-[var(--ink-3)]">{user?.primaryEmailAddress?.emailAddress}</p>
+            <p className="text-[12px] text-[var(--ink-3)]">Member since {user?.createdAt ? new Date(user.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : "today"}</p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-[13px] font-semibold">
+            <Link to="/forge/profile" className="border border-[var(--line-strong)] px-3 py-2 hover:bg-[var(--raised)]">Resume</Link>
+            <Link to="/plan" className="border border-[var(--line-strong)] px-3 py-2 hover:bg-[var(--raised)]">My plan</Link>
+            <Link to="/welcome" className="border border-[var(--line-strong)] px-3 py-2 hover:bg-[var(--raised)]">Personalise</Link>
+          </div>
+        </header>
+
+        <section aria-label="Overview" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Tile icon={Flame} label="Streak" value={streak} note={`Longest ${longest} days`} />
+          <Tile icon={CalendarDays} label="Active days" value={dates.length} />
+          <Tile icon={Code2} label="Questions solved" value={done.size} note={`of ${problems.length}`} />
+          <Tile icon={Gamepad2} label="Games played" value={played.length} />
+        </section>
+
+        <section className={`${card} p-5`} aria-label="Practice calendar">
+          <h2 className="mb-3 flex items-center gap-2 text-lg" style={{ fontFamily: "var(--display)" }}><CalendarDays className="h-4 w-4" aria-hidden /> Last 20 weeks</h2>
+          <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1">
+            {cells.map((c) => (
+              <span key={c.date} title={c.date} className="h-3.5 w-3.5 border border-[var(--line)]"
+                style={{ background: c.future ? "transparent" : c.count ? "var(--agni)" : "var(--raised)", outline: c.today ? "2px solid var(--line-strong)" : undefined }} />
+            ))}
+          </div>
+        </section>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section className={`${card} p-5`} aria-label="Coding questions">
+            <h2 className="mb-3 flex items-center gap-2 text-lg" style={{ fontFamily: "var(--display)" }}><Target className="h-4 w-4" aria-hidden /> Coding questions</h2>
+            {(["Easy", "Medium", "Hard"] as const).map((l) => {
+              const [n, total] = byLevel[l];
+              return (
+                <div key={l} className="mb-3 last:mb-0">
+                  <div className="flex justify-between text-[13px]"><span>{l}</span><span className="tabular-nums text-[var(--ink-3)]">{n} / {total}</span></div>
+                  <div className="mt-1 h-2 bg-[var(--raised)]"><div className="h-full bg-[var(--agni)]" style={{ width: `${total ? (n / total) * 100 : 0}%` }} /></div>
+                </div>
+              );
+            })}
+            <Link to="/coding-questions" className="mt-3 inline-block text-[13px] font-semibold underline">Open the questions</Link>
+          </section>
+
+          <section className={`${card} p-5`} aria-label="Games">
+            <h2 className="mb-3 flex items-center gap-2 text-lg" style={{ fontFamily: "var(--display)" }}><Gamepad2 className="h-4 w-4" aria-hidden /> Games and rounds</h2>
+            {played.length === 0 ? (
+              <p className="text-[13px] text-[var(--ink-3)]">Nothing played yet. <Link to="/games" className="font-semibold underline">Try a game</Link>.</p>
+            ) : (
+              <ul className="divide-y divide-[var(--line)]">
+                {played.slice(0, 8).map(([route, r]) => (
+                  <li key={route} className="flex items-center justify-between py-2 text-[13px]">
+                    <Link to={route} className="capitalize hover:underline">{prettyRoute(route)}</Link>
+                    <span className="tabular-nums text-[var(--ink-3)]">
+                      {r.bestScore != null ? `Best ${r.bestScore}${r.bestTotal ? `/${r.bestTotal}` : ` ${r.label}`}` : "Played"} · {r.attempts}×
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <section aria-label="Code arena">
+          <h2 className="mb-3 flex items-center gap-2 text-lg" style={{ fontFamily: "var(--display)" }}><Swords className="h-4 w-4" aria-hidden /> Code arena</h2>
+          <Suspense fallback={<p className="text-[13px] text-[var(--ink-3)]">Loading arena stats…</p>}>
+            <ArenaProfileSection />
+          </Suspense>
+        </section>
+      </div>
+    </AppShell>
+  );
+}

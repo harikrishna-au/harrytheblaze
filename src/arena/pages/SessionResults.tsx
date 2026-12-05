@@ -45,9 +45,9 @@ interface SessionResultsData {
 }
 
 const difficultyStyles: Record<string, string> = {
-    easy: 'bg-accent/10 text-green-400 border border-accent/20',
-    medium: 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20',
-    hard: 'bg-red-500/10 text-red-400 border border-red-500/20',
+    easy: 'bg-accent/10 text-[var(--ok)] border border-accent/20',
+    medium: 'bg-yellow-500/10 text-[var(--warn)] border border-yellow-500/20',
+    hard: 'bg-red-500/10 text-[var(--bad)] border border-red-500/20',
 };
 
 interface RatingChangeInfo {
@@ -124,8 +124,8 @@ const SessionResults = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#15140F] flex items-center justify-center">
-                <div className="flex items-center gap-3 text-[#8a9099]">
+            <div className="min-h-screen bg-[var(--ink)] flex items-center justify-center">
+                <div className="flex items-center gap-3 text-[var(--fg-dim)]">
                     <Loader2 className="w-5 h-5 animate-spin" />
                     <span className="text-sm">Loading results…</span>
                 </div>
@@ -153,7 +153,7 @@ const SessionResults = () => {
     const diff = (results.difficulty || results.question.difficulty).toLowerCase();
 
     return (
-        <div className="relative min-h-screen bg-[#15140F] overflow-x-hidden">
+        <div className="relative min-h-screen bg-[var(--ink)] overflow-x-hidden">
             <BackgroundEffects />
 
             <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
@@ -164,9 +164,9 @@ const SessionResults = () => {
                         <>
                             {iWon && (
                                 <div className="flex items-center justify-center gap-3">
-                                    <Trophy className="w-10 h-10 text-yellow-400" />
-                                    <h1 className="text-4xl sm:text-5xl font-bold text-yellow-400 tracking-tight">Victory!</h1>
-                                    <Trophy className="w-10 h-10 text-yellow-400" />
+                                    <Trophy className="w-10 h-10 text-[var(--warn)]" />
+                                    <h1 className="text-4xl sm:text-5xl font-bold text-[var(--warn)] tracking-tight">Victory!</h1>
+                                    <Trophy className="w-10 h-10 text-[var(--warn)]" />
                                 </div>
                             )}
                             {isDraw && (
@@ -177,21 +177,21 @@ const SessionResults = () => {
                                 </div>
                             )}
                             {!iWon && !isDraw && (
-                                <h1 className="text-4xl sm:text-5xl font-bold text-[#cfd3d6] tracking-tight">Good Try!</h1>
+                                <h1 className="text-4xl sm:text-5xl font-bold text-[var(--fg)] tracking-tight">Good Try!</h1>
                             )}
                         </>
                     ) : (
-                        <h1 className="text-4xl sm:text-5xl font-bold text-[#e2e5e8] tracking-tight">Session Complete!</h1>
+                        <h1 className="text-4xl sm:text-5xl font-bold text-[var(--fg)] tracking-tight">Session Complete!</h1>
                     )}
-                    <p className="text-[#6b7075] text-sm">Great work on the coding challenge</p>
+                    <p className="text-[var(--fg-dim)] text-sm">Great work on the coding challenge</p>
 
                     {/* Elo rating change (B1) */}
                     {myRatingChange && (
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08]">
-                            <span className={`text-lg font-bold tabular-nums ${myRatingChange.delta >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--wash)] border border-[var(--line)]">
+                            <span className={`text-lg font-bold tabular-nums ${myRatingChange.delta >= 0 ? 'text-[var(--ok)]' : 'text-[var(--bad)]'}`}>
                                 {myRatingChange.delta >= 0 ? '+' : ''}{myRatingChange.delta}
                             </span>
-                            <span className="text-[#8a9099] text-xs">
+                            <span className="text-[var(--fg-dim)] text-xs">
                                 {myRatingChange.oldRating} → {myRatingChange.newRating}
                             </span>
                         </div>
@@ -199,10 +199,10 @@ const SessionResults = () => {
                 </div>
 
                 {/* ── Problem Info ── */}
-                <Card className="bg-white/[0.03] border border-white/[0.08] backdrop-blur-xl">
+                <Card className="bg-[var(--wash)] border border-[var(--line)] backdrop-blur-xl">
                     <CardHeader className="pb-3">
-                        <CardTitle className="text-[#e2e5e8] text-sm font-medium flex items-center gap-2">
-                            <Code className="w-4 h-4 text-[#6b7075]" />
+                        <CardTitle className="text-[var(--fg)] text-sm font-medium flex items-center gap-2">
+                            <Code className="w-4 h-4 text-[var(--fg-dim)]" />
                             {results.question.title}
                         </CardTitle>
                     </CardHeader>
@@ -211,16 +211,16 @@ const SessionResults = () => {
                             <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${difficultyStyles[diff] ?? difficultyStyles.easy}`}>
                                 {diff.charAt(0).toUpperCase() + diff.slice(1)}
                             </span>
-                            <span className="text-[#6b7075] flex items-center gap-1.5">
+                            <span className="text-[var(--fg-dim)] flex items-center gap-1.5">
                                 <Clock className="w-3.5 h-3.5" />
                                 {formatTime(results.duration)}
                             </span>
-                            <span className="text-[#6b7075] capitalize">{results.mode} Mode</span>
+                            <span className="text-[var(--fg-dim)] capitalize">{results.mode} Mode</span>
                         </div>
                         {results.question.tags?.length > 0 && (
                             <div className="flex gap-1.5 flex-wrap">
                                 {results.question.tags.map((tag, i) => (
-                                    <span key={i} className="px-2 py-0.5 bg-white/[0.04] border border-white/[0.08] text-[#8a9099] rounded text-xs">
+                                    <span key={i} className="px-2 py-0.5 bg-[var(--wash)] border border-[var(--line)] text-[var(--fg-dim)] rounded text-xs">
                                         {tag}
                                     </span>
                                 ))}
@@ -235,12 +235,12 @@ const SessionResults = () => {
                     <Card className={`border backdrop-blur-xl transition-all ${
                         iWon
                             ? 'border-yellow-400/40 bg-yellow-500/[0.06]'
-                            : 'border-white/[0.08] bg-white/[0.03]'
+                            : 'border-[var(--line)] bg-[var(--wash)]'
                     }`}>
                         <CardHeader className="pb-3">
-                            <CardTitle className="text-[#e2e5e8] text-sm font-medium flex items-center gap-2">
+                            <CardTitle className="text-[var(--fg)] text-sm font-medium flex items-center gap-2">
                                 Your Performance
-                                {iWon && <Trophy className="w-4 h-4 text-yellow-400" />}
+                                {iWon && <Trophy className="w-4 h-4 text-[var(--warn)]" />}
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3 pt-0">
@@ -260,12 +260,12 @@ const SessionResults = () => {
                         <Card className={`border backdrop-blur-xl transition-all ${
                             !iWon && !isDraw
                                 ? 'border-yellow-400/40 bg-yellow-500/[0.06]'
-                                : 'border-white/[0.08] bg-white/[0.03]'
+                                : 'border-[var(--line)] bg-[var(--wash)]'
                         }`}>
                             <CardHeader className="pb-3">
-                                <CardTitle className="text-[#e2e5e8] text-sm font-medium flex items-center gap-2">
+                                <CardTitle className="text-[var(--fg)] text-sm font-medium flex items-center gap-2">
                                     Partner's Performance
-                                    {!iWon && !isDraw && <Trophy className="w-4 h-4 text-yellow-400" />}
+                                    {!iWon && !isDraw && <Trophy className="w-4 h-4 text-[var(--warn)]" />}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-3 pt-0">
@@ -288,7 +288,7 @@ const SessionResults = () => {
                         onClick={() => navigate('/arena/matchmaking', {
                             state: { mode: results.mode, difficulty: results.difficulty }
                         })}
-                        className="rounded-full px-6 h-10 bg-[#cfd3d6] text-[#0a0a0a] hover:bg-[#e2e5e8] transition-all text-sm font-medium"
+                        className="rounded-full px-6 h-10 bg-[var(--fg)] text-[var(--ink)] hover:opacity-90 transition-all text-sm font-medium"
                     >
                         <RotateCcw className="w-4 h-4 mr-2" />
                         Play Again
@@ -296,7 +296,7 @@ const SessionResults = () => {
                     <Button
                         onClick={() => setShowCodeModal(true)}
                         variant="ghost"
-                        className="rounded-full px-6 h-10 text-[#8a9099] hover:text-[#cfd3d6] border border-white/[0.08] hover:border-white/[0.15] transition-all text-sm"
+                        className="rounded-full px-6 h-10 text-[var(--fg-dim)] hover:text-[var(--fg)] border border-[var(--line)] hover:border-[var(--line-strong)] transition-all text-sm"
                     >
                         <Eye className="w-4 h-4 mr-2" />
                         View Solutions
@@ -304,7 +304,7 @@ const SessionResults = () => {
                     <Button
                         onClick={() => navigate('/arena')}
                         variant="ghost"
-                        className="rounded-full px-6 h-10 text-[#8a9099] hover:text-[#cfd3d6] border border-white/[0.08] hover:border-white/[0.15] transition-all text-sm"
+                        className="rounded-full px-6 h-10 text-[var(--fg-dim)] hover:text-[var(--fg)] border border-[var(--line)] hover:border-[var(--line-strong)] transition-all text-sm"
                     >
                         <Home className="w-4 h-4 mr-2" />
                         Home
@@ -315,24 +315,24 @@ const SessionResults = () => {
             {/* ── Code Comparison Modal ── */}
             {showCodeModal && (
                 <div
-                    className="fixed inset-0 bg-[#15140F]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+                    className="fixed inset-0 bg-[var(--ink)]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50"
                     onClick={() => setShowCodeModal(false)}
                 >
                     <div
-                        className="bg-[#0d0d0d] border border-white/[0.08] rounded-xl max-w-6xl w-full max-h-[90vh] overflow-hidden shadow-2xl"
+                        className="bg-[var(--ink-2)] border border-[var(--line)] rounded-xl max-w-6xl w-full max-h-[90vh] overflow-hidden shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between">
-                            <h2 className="text-[#e2e5e8] text-sm font-semibold">Code Comparison</h2>
+                        <div className="px-5 py-3.5 border-b border-[var(--line)] flex items-center justify-between">
+                            <h2 className="text-[var(--fg)] text-sm font-semibold">Code Comparison</h2>
                             <button
                                 onClick={() => setShowCodeModal(false)}
-                                className="text-[#6b7075] hover:text-[#cfd3d6] transition-colors p-1 rounded hover:bg-white/[0.06]"
+                                className="text-[var(--fg-dim)] hover:text-[var(--fg)] transition-colors p-1 rounded hover:bg-[var(--wash-2)]"
                                 aria-label="Close modal"
                             >
                                 <X className="w-4 h-4" />
                             </button>
                         </div>
-                        <div className="grid md:grid-cols-2 gap-0 divide-x divide-white/[0.06] overflow-y-auto max-h-[calc(90vh-56px)]">
+                        <div className="grid md:grid-cols-2 gap-0 divide-x divide-[var(--line)] overflow-y-auto max-h-[calc(90vh-56px)]">
                             <CodePane title={`Your Code`} language={myResults.language} code={myResults.finalCode} />
                             <CodePane title="Partner's Code" language={partnerResults.language} code={partnerResults.finalCode} />
                         </div>
@@ -356,17 +356,17 @@ const PerformanceRow = ({
     showIcon?: boolean;
 }) => (
     <div className="flex items-center justify-between text-sm">
-        <span className="text-[#6b7075]">{label}</span>
+        <span className="text-[var(--fg-dim)]">{label}</span>
         <div className="flex items-center gap-2">
             {showIcon && (
                 passed
-                    ? <CheckCircle className="w-4 h-4 text-green-400" />
-                    : <XCircle className="w-4 h-4 text-red-400" />
+                    ? <CheckCircle className="w-4 h-4 text-[var(--ok)]" />
+                    : <XCircle className="w-4 h-4 text-[var(--bad)]" />
             )}
             <span className={`font-medium ${
                 showIcon
-                    ? (passed ? 'text-green-400' : 'text-yellow-400')
-                    : 'text-[#cfd3d6]'
+                    ? (passed ? 'text-[var(--ok)]' : 'text-[var(--warn)]')
+                    : 'text-[var(--fg)]'
             } ${mono ? 'font-mono' : ''} ${cap ? 'capitalize' : ''}`}>
                 {value}
             </span>
@@ -376,11 +376,11 @@ const PerformanceRow = ({
 
 const CodePane = ({ title, language, code }: { title: string; language: string; code: string }) => (
     <div className="flex flex-col min-h-0">
-        <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between bg-white/[0.02]">
-            <h3 className="text-[#cfd3d6] text-xs font-medium">{title}</h3>
-            <span className="text-[#6b7075] text-xs font-mono capitalize">{language}</span>
+        <div className="px-4 py-2.5 border-b border-[var(--line)] flex items-center justify-between bg-[var(--wash)]">
+            <h3 className="text-[var(--fg)] text-xs font-medium">{title}</h3>
+            <span className="text-[var(--fg-dim)] text-xs font-mono capitalize">{language}</span>
         </div>
-        <pre className="flex-1 p-4 text-xs text-[#cfd3d6] font-mono overflow-auto leading-5 whitespace-pre">
+        <pre className="flex-1 p-4 text-xs text-[var(--fg)] font-mono overflow-auto leading-5 whitespace-pre">
             <code>{code || '// No code submitted'}</code>
         </pre>
     </div>

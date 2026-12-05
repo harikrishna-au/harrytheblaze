@@ -23,11 +23,11 @@ interface LeaderboardEntry {
 }
 
 const tierColors: Record<LeaderboardEntry['tier'], string> = {
-    Bronze: 'text-amber-700',
-    Silver: 'text-slate-300',
-    Gold: 'text-yellow-400',
-    Platinum: 'text-cyan-300',
-    Diamond: 'text-violet-400',
+    Bronze: 'text-[var(--amber)]',
+    Silver: 'text-[var(--silver)]',
+    Gold: 'text-[var(--warn)]',
+    Platinum: 'text-[var(--cool)]',
+    Diamond: 'text-[var(--violet)]',
 };
 
 const periods: { key: Period; label: string }[] = [
@@ -88,7 +88,7 @@ const Leaderboard = () => {
 
                 {/* Title */}
                 <div className="flex items-center gap-3 animate-fade-in">
-                    <Trophy className="w-8 h-8 text-yellow-400" />
+                    <Trophy className="w-8 h-8 text-[var(--warn)]" />
                     <h1 className="text-3xl font-black text-foreground tracking-tight">Leaderboard</h1>
                 </div>
 
@@ -100,8 +100,8 @@ const Leaderboard = () => {
                             onClick={() => setPeriod(key)}
                             className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-all duration-200
                                 ${period === key
-                                    ? 'bg-white/[0.1] border-white/[0.2] text-white'
-                                    : 'bg-white/[0.03] border-white/[0.08] text-muted-foreground hover:text-white'}`}
+                                    ? 'bg-[var(--wash)] border-[var(--line)] text-[var(--fg)]'
+                                    : 'bg-[var(--wash)] border-[var(--line)] text-muted-foreground hover:text-[var(--fg)]'}`}
                         >
                             {label}
                         </button>
@@ -109,8 +109,8 @@ const Leaderboard = () => {
                 </div>
 
                 {/* Table */}
-                <div className="rounded-xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-xl overflow-hidden animate-fade-in">
-                    <div className="grid grid-cols-[3rem_1fr_5rem_4.5rem_3.5rem] gap-2 px-4 py-2.5 text-[11px] uppercase tracking-wider text-muted-foreground border-b border-white/[0.06]">
+                <div className="rounded-xl bg-[var(--wash)] border border-[var(--line)] backdrop-blur-xl overflow-hidden animate-fade-in">
+                    <div className="grid grid-cols-[3rem_1fr_5rem_4.5rem_3.5rem] gap-2 px-4 py-2.5 text-[11px] uppercase tracking-wider text-muted-foreground border-b border-[var(--line)]">
                         <span>Rank</span>
                         <span>Player</span>
                         <span className="text-right">Rating</span>
@@ -136,8 +136,8 @@ const Leaderboard = () => {
                         return (
                             <div
                                 key={entry.userId}
-                                className={`grid grid-cols-[3rem_1fr_5rem_4.5rem_3.5rem] gap-2 items-center px-4 py-2.5 text-sm border-b border-white/[0.04] last:border-b-0
-                                    ${isMe ? 'bg-white/[0.07] border-l-2 border-l-white' : 'hover:bg-white/[0.02]'}`}
+                                className={`grid grid-cols-[3rem_1fr_5rem_4.5rem_3.5rem] gap-2 items-center px-4 py-2.5 text-sm border-b border-[var(--line)] last:border-b-0
+                                    ${isMe ? 'bg-[var(--wash)] border-l-2 border-l-[var(--fg)]' : 'hover:bg-[var(--wash-2)]'}`}
                             >
                                 <span className="font-mono text-muted-foreground">{rankBadge(entry.rank)}</span>
                                 <div className="flex items-center gap-2.5 min-w-0">
@@ -146,7 +146,7 @@ const Leaderboard = () => {
                                             {entry.displayName.charAt(0).toUpperCase()}
                                         </AvatarFallback>
                                     </Avatar>
-                                    <span className={`truncate ${isMe ? 'text-white font-semibold' : 'text-foreground'}`}>
+                                    <span className={`truncate ${isMe ? 'text-[var(--fg)] font-semibold' : 'text-foreground'}`}>
                                         {entry.displayName}{isMe && <span className="text-muted-foreground text-xs ml-1.5">(you)</span>}
                                     </span>
                                 </div>
@@ -155,13 +155,13 @@ const Leaderboard = () => {
                                     <span className={`block text-[10px] ${tierColors[entry.tier]}`}>{entry.tier}</span>
                                 </span>
                                 <span className="text-right tabular-nums text-muted-foreground">
-                                    <span className="text-green-400">{entry.wins}</span>
+                                    <span className="text-[var(--ok)]">{entry.wins}</span>
                                     {' / '}
-                                    <span className="text-red-400">{entry.losses}</span>
+                                    <span className="text-[var(--bad)]">{entry.losses}</span>
                                 </span>
                                 <span className="text-right tabular-nums">
                                     {entry.streak > 0 ? (
-                                        <span className="inline-flex items-center gap-0.5 text-orange-400">
+                                        <span className="inline-flex items-center gap-0.5 text-[var(--hot)]">
                                             <Flame className="w-3.5 h-3.5" />{entry.streak}
                                         </span>
                                     ) : (

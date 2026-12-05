@@ -75,7 +75,7 @@ const ArenaHome = lazy(() => import("@/arena/pages/ArenaHome"));
 const ArenaMatchmaking = lazy(() => import("@/arena/pages/Matchmaking"));
 const ArenaSession = lazy(() => import("@/arena/pages/CodingSession"));
 const ArenaResults = lazy(() => import("@/arena/pages/SessionResults"));
-const ArenaProfile = lazy(() => import("@/arena/pages/ProfilePage"));
+const MyProfile = lazy(() => import("@/pages/MyProfile"));
 const ArenaLeaderboard = lazy(() => import("@/arena/pages/Leaderboard"));
 const ArenaPrivateRoom = lazy(() => import("@/arena/pages/PrivateRoom"));
 const ArenaJoin = lazy(() => import("@/arena/pages/JoinRoom"));
@@ -162,7 +162,7 @@ const App = () => {
                   <Route index element={<ArenaHome />} />
                   <Route path="matchmaking" element={<ArenaMatchmaking />} />
                   <Route path="session/:roomId/results" element={<ArenaResults />} />
-                  <Route path="profile" element={<ArenaProfile />} />
+                  <Route path="profile" element={<Navigate to="/profile" replace />} />
                   <Route path="leaderboard" element={<ArenaLeaderboard />} />
                   <Route path="private-room" element={<ArenaPrivateRoom />} />
                   <Route path="join/:code" element={<ArenaJoin />} />
@@ -174,6 +174,7 @@ const App = () => {
               </Route>
               {/* Every other screen shares one frame: the app shell (sidebar, top bar, tab bar). */}
               <Route element={<ShellLayout />}>
+              <Route path="/profile" element={<PrivateRoute><MyProfile /></PrivateRoute>} />
               <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
               <Route path="/games" element={<PrivateRoute><Dashboard forceGames /></PrivateRoute>} />
               <Route path="/dashboard/accenture" element={<Navigate to="/games" replace />} />

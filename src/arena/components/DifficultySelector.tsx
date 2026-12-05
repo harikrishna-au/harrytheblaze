@@ -11,7 +11,7 @@ const levels = [
 
 export const DifficultySelector = ({ selectedDifficulty, onDifficultySelect }: DifficultySelectorProps) => {
   return (
-    <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl border border-[var(--line)] bg-white/[0.02] backdrop-blur-sm">
+    <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl border border-[var(--line)] bg-[var(--wash)] backdrop-blur-sm">
       {levels.map((lvl) => {
         const active = selectedDifficulty === lvl.value;
         return (
@@ -31,7 +31,7 @@ export const DifficultySelector = ({ selectedDifficulty, onDifficultySelect }: D
                   key={i}
                   className="w-1.5 h-1.5 rounded-full transition-colors duration-300"
                   style={{
-                    background: i < lvl.dots ? (active ? lvl.accent : 'var(--fg-faint)') : 'rgba(255,255,255,0.08)',
+                    background: i < lvl.dots ? (active ? lvl.accent : 'var(--fg-faint)') : 'var(--wash-2)',
                   }}
                 />
               ))}

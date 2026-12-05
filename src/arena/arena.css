@@ -12,6 +12,10 @@
   --fg: #F0EDE6;
   --fg-dim: #b3ad9f;
   --fg-faint: #7d786b;
+  --wash: rgba(255, 255, 255, 0.035);
+  --wash-2: rgba(255, 255, 255, 0.08);
+  --dot: rgba(240, 237, 230, 0.09);
+  --ok: #4cc38a; --bad: #f0776e; --warn: #e8b04a; --hot: #ff8a5c; --cool: #67e8f9; --silver: #cbd5e1; --violet: #a78bfa;
   --font-display: 'Anton', Impact, sans-serif;
   --font-body: inherit;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -155,3 +159,24 @@
 /* Lobby screens inside the site frame: a dark stage that fills the content area. */
 .arena-stage { position: relative; isolation: isolate; min-height: calc(100dvh - 56px); overflow-x: clip; }
 .arena-stage .min-h-screen { min-height: calc(100dvh - 56px); }
+
+/* Follow the site theme: when the shell is light, the arena's lobby screens are light too. */
+.ws:not([data-theme="dark"]) :is(.arena-stage, .arena-panel) {
+  --ink: #F7F5EF; --ink-2: #FDFCF9; --panel: #FDFCF9;
+  --line: #CECAC2; --line-strong: #130E0B;
+  --teal: #F4B63F; --teal-bright: #A93A0C; --amber: #875a00;
+  --coral: #E5432D; --coral-bright: #B12A22;
+  --fg: #130E0B; --fg-dim: #564B42; --fg-faint: #7a7064;
+  --wash: rgba(19, 14, 11, 0.04); --wash-2: rgba(19, 14, 11, 0.09); --dot: rgba(19, 14, 11, 0.12);
+  --ok: #21763C; --bad: #b12a22; --warn: #875a00; --hot: #A93A0C; --cool: #0e6f86; --silver: #5b6670; --violet: #6d28d9;
+  --background: 45 29% 95%; --foreground: 22 29% 6%;
+  --card: 45 40% 98%; --card-foreground: 22 29% 6%;
+  --popover: 45 40% 98%; --popover-foreground: 22 29% 6%;
+  --primary: 8 78% 53%; --primary-foreground: 0 0% 100%;
+  --secondary: 40 21% 88%; --secondary-foreground: 22 29% 6%;
+  --muted: 40 21% 88%; --muted-foreground: 27 12% 30%;
+  --accent: 40 21% 88%; --accent-foreground: 22 29% 6%;
+  --border: 43 9% 79%; --input: 43 9% 79%; --ring: 22 29% 6%;
+  color-scheme: light;
+}
+.arena-panel { background: transparent; color: var(--fg); }

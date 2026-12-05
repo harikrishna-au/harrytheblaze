@@ -41,8 +41,8 @@ export const ModeSelector = ({ selectedMode, onModeSelect }: ModeSelectorProps) 
             className="group relative text-left rounded-2xl p-6 transition-all duration-300 active:scale-[0.98] overflow-hidden"
             style={{
               background: active
-                ? `linear-gradient(160deg, ${mode.accent}1f, rgba(255,255,255,0.02))`
-                : 'linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012))',
+                ? `linear-gradient(160deg, ${mode.accent}1f, var(--wash))`
+                : 'linear-gradient(180deg, var(--wash), var(--wash))',
               border: `1px solid ${active ? mode.accent : 'var(--line)'}`,
               boxShadow: active ? `0 18px 50px -16px ${mode.glow}` : 'none',
             }}
@@ -66,7 +66,7 @@ export const ModeSelector = ({ selectedMode, onModeSelect }: ModeSelectorProps) 
             <div
               className="relative w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-all duration-300"
               style={{
-                background: `${active ? mode.accent : 'rgba(255,255,255,0.06)'}`,
+                background: `${active ? mode.accent : 'var(--wash-2)'}`,
                 color: active ? '#06201b' : 'var(--fg-dim)',
               }}
             >

@@ -89,17 +89,17 @@ const Matchmaking = () => {
   };
 
   const isChallenge = mode === 'challenge';
-  const accent = isChallenge ? '#FF7A63' : '#FFCB5C';
+  const accent = isChallenge ? 'var(--coral-bright)' : 'var(--teal-bright)';
 
   const subtitle = (
     <>
       <span className="capitalize px-2 py-0.5 rounded-full font-semibold"
             style={isChallenge
-              ? { color: '#FF7A63', background: 'rgba(229,67,45,0.12)', border: '1px solid rgba(229,67,45,0.25)' }
-              : { color: '#FFCB5C', background: 'rgba(244,182,63,0.12)', border: '1px solid rgba(244,182,63,0.25)' }}>
+              ? { color: 'var(--coral-bright)', background: 'rgba(229,67,45,0.14)', border: '1px solid rgba(229,67,45,0.25)' }
+              : { color: 'var(--teal-bright)', background: 'rgba(244,182,63,0.12)', border: '1px solid rgba(244,182,63,0.25)' }}>
         {isChallenge ? 'Ranked' : 'Friendly'}
       </span>
-      <span className="capitalize px-2 py-0.5 rounded-full text-[var(--fg-dim)] border border-white/[0.08]">{difficulty}</span>
+      <span className="capitalize px-2 py-0.5 rounded-full text-[var(--fg-dim)] border border-[var(--line)]">{difficulty}</span>
     </>
   );
 
@@ -137,7 +137,7 @@ const Matchmaking = () => {
       >
         {/* Live queue status — appears after first server tick (~5s) */}
         {queueStatus && !matchFound && (
-          <div className="mt-7 w-72 rounded-xl border border-white/[0.08] bg-white/[0.025] px-4 py-3 text-xs space-y-2 backdrop-blur-sm">
+          <div className="mt-7 w-72 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-xs space-y-2 backdrop-blur-sm">
             <div className="flex justify-between">
               <span className="text-[var(--fg-faint)]">Position</span>
               <span className="font-semibold text-[var(--fg)] tabular-nums">#{queueStatus.position} of {queueStatus.queueSize}</span>
@@ -160,7 +160,7 @@ const Matchmaking = () => {
         )}
 
         {matchFound && (
-          <div className="mt-6 flex items-center gap-2 text-[#FFCB5C] font-semibold" style={{ animation: 'ct-rise 0.4s ease both' }}>
+          <div className="mt-6 flex items-center gap-2 text-[var(--teal-bright)] font-semibold" style={{ animation: 'ct-rise 0.4s ease both' }}>
             <Zap className="w-5 h-5 animate-bounce" />
             Opponent locked in
             <Zap className="w-5 h-5 animate-bounce" />
@@ -170,7 +170,7 @@ const Matchmaking = () => {
         {!matchedRoomId && !matchFound && (
           <button
             onClick={handleCancelQueue}
-            className="mt-8 px-6 py-2.5 rounded-full text-sm font-semibold text-[#FF7A63] border border-[#E5432D]/30 bg-[#E5432D]/[0.08] hover:bg-[#E5432D]/[0.16] transition-colors"
+            className="mt-8 px-6 py-2.5 rounded-full text-sm font-semibold text-[var(--coral-bright)] border border-[#E5432D]/30 bg-[#E5432D]/[0.08] hover:bg-[#E5432D]/[0.16] transition-colors"
           >
             Cancel
           </button>

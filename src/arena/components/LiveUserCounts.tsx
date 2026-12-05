@@ -33,7 +33,7 @@ export const LiveUserCounts = ({ mode, difficulty }: LiveUserCountsProps) => {
   }, [mode, difficulty]);
 
   return (
-    <div className="flex items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-white/[0.03] px-4 py-2.5 max-w-md mx-auto backdrop-blur-sm">
+    <div className="flex items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--wash)] px-4 py-2.5 max-w-md mx-auto backdrop-blur-sm">
       <Users className="w-4 h-4 text-[var(--teal-bright)]" />
       <span className="text-sm text-[var(--fg-dim)]">
         <span className="font-semibold text-[var(--fg)] tabular-nums">{userCount}</span> waiting in{' '}

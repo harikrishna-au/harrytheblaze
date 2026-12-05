@@ -181,7 +181,7 @@ const PrivateRoom = () => {
           /* ── Friend joined ── */
           <div className="animate-fade-in space-y-4 py-4">
             <div className="w-16 h-16 rounded-full bg-green-500/20 border border-green-500/30 flex items-center justify-center mx-auto">
-              <Users className="w-8 h-8 text-green-400" />
+              <Users className="w-8 h-8 text-[var(--ok)]" />
             </div>
             <h2 className="text-2xl font-bold text-foreground">Friend joined!</h2>
             <p className="text-muted-foreground text-sm">Starting session…</p>
@@ -202,9 +202,9 @@ const PrivateRoom = () => {
                 </span>
                 <button
                   onClick={copyCode}
-                  className="p-2 rounded-lg hover:bg-white/[0.06] transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-2 rounded-lg hover:bg-[var(--wash-2)] transition-colors text-muted-foreground hover:text-foreground"
                 >
-                  {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
+                  {copied ? <Check className="w-4 h-4 text-[var(--ok)]" /> : <Copy className="w-4 h-4" />}
                 </button>
               </div>
               <Button variant="outline" size="sm" className="w-full gap-2" onClick={copyLink}>

@@ -4,7 +4,7 @@ const BackgroundEffects = () => (
         <div
             className="absolute inset-0 opacity-[0.5]"
             style={{
-                backgroundImage: "radial-gradient(rgba(240,237,230,0.09) 1px, transparent 1px)",
+                backgroundImage: "radial-gradient(var(--dot) 1px, transparent 1px)",
                 backgroundSize: "26px 26px",
                 maskImage: "radial-gradient(ellipse 80% 70% at 50% 20%, #000 30%, transparent 80%)",
                 WebkitMaskImage: "radial-gradient(ellipse 80% 70% at 50% 20%, #000 30%, transparent 80%)",
