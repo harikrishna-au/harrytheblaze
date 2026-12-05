@@ -45,7 +45,7 @@ const STEPS: Step[] = [
   { id: "ai", chapter: "Interview", title: "Mock interview, instant feedback", body: "Answer a live AI interviewer on HR and technical questions and see how you score on clarity and confidence.", route: "/dashboard", private: true, target: "#onboarding-ai-card", placement: "above" },
   { id: "connect", chapter: "Interview", title: "Talk to someone who got in", body: "Book 20 minutes with a senior who recently cleared a similar process. Real answers, not guesses.", route: "/dashboard", private: true, target: "#onboarding-connect-card", placement: "above" },
   { id: "theme", chapter: "Make it yours", title: "Light or dark", body: "Switch the whole app to whatever is easier on your eyes. We remember your choice.", target: '.ws-top button[aria-label*="theme"]', placement: "below" },
-  { id: "support", chapter: "Help is here", title: "Stuck? Tap the bubble", body: "A payment that didn't go through, a problem that looks wrong, or just a question: message us from this button in the corner, on any page.", target: "[data-support-fab]", placement: "left" },
+  { id: "support", chapter: "Help is here", title: "Stuck? Tap Bunty", body: "A payment that didn't go through, a problem that looks wrong, or just a question: tap Bunty in the corner and message us, on any page.", target: "[data-support-bunty]", placement: "left" },
   { id: "finale", kind: "finale", chapter: "You're set", title: "That's the whole app", body: "Start with today's problem. One a day is all it takes." },
 ];
 

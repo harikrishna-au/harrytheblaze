@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { X } from "lucide-react";
 import BuntyClip from "@/components/BuntyClip";
 import type { BuntyMood } from "@/lib/bunty";
+import { openSupport } from "@/lib/support";
 
 type Beat = { mood: BuntyMood; say?: string };
 
@@ -16,14 +16,6 @@ const ARRIVALS: Array<[test: (p: string) => boolean, beat: Beat]> = [
 ];
 
 const IDLE: BuntyMood[] = ["smirk", "think", "bounce", "wave", "relief"];
-const CLICK: Beat[] = [
-    { mood: "laugh", say: "You are closer than you think." },
-    { mood: "thumbs", say: "20 minutes a day beats 5 hours once." },
-    { mood: "jump", say: "One round at a time. You have got this." },
-    { mood: "amaze", say: "Circle what you know. Practise what you do not." },
-    { mood: "relief", say: "Deep breath. Then the next question." },
-];
-
 const pick = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
 
 /** Bunty is not shown while you are mid-game or mid-interview, where a creature would only distract. */
@@ -38,10 +30,9 @@ const BuntyCompanion = () => {
     const { pathname } = useLocation();
     const [mood, setMood] = useState<BuntyMood | null>(null);
     const [say, setSay] = useState<string | null>(null);
-    const [hidden, setHidden] = useState(() => sessionStorage.getItem("bunty_hidden") === "1");
     const sayTimer = useRef<number>();
     const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const quiet = quietPath(pathname) || hidden;
+    const quiet = quietPath(pathname);
 
     const show = useCallback((beat: Beat) => {
         if (!reduced) setMood(beat.mood);
@@ -57,7 +48,7 @@ const BuntyCompanion = () => {
         if (quiet || localStorage.getItem("bunty_met")) return;
         const t = window.setTimeout(() => {
             localStorage.setItem("bunty_met", "1");
-            show({ mood: "wave", say: "Hi, I am Bunty. I will keep you company while you prep." });
+            show({ mood: "wave", say: "Hi, I am Bunty. Tap me any time you need help." });
         }, 2800);
         return () => window.clearTimeout(t);
     }, [quiet, show]);
@@ -100,7 +91,7 @@ const BuntyCompanion = () => {
     if (quiet) return null;
 
     return (
-        <div className="bunty-companion pointer-events-none fixed bottom-[88px] right-3 z-[150] w-[84px] sm:right-5 sm:w-[104px]">
+        <div className="bunty-companion pointer-events-none fixed bottom-5 right-3 z-[150] w-[84px] sm:right-5 sm:w-[104px]">
             {say && (
                 <div
                     role="status"
@@ -113,16 +104,10 @@ const BuntyCompanion = () => {
             <div className="group pointer-events-auto relative">
                 <button
                     type="button"
-                    aria-label="Hide Bunty for now"
-                    onClick={() => { sessionStorage.setItem("bunty_hidden", "1"); setHidden(true); }}
-                    className="absolute -left-1 -top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#15140F] text-[#F7F5EF] opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
-                >
-                    <X className="h-3 w-3" aria-hidden />
-                </button>
-                <button
-                    type="button"
-                    aria-label="Say hi to Bunty"
-                    onClick={() => show(pick(CLICK))}
+                    aria-label="Get help from Bunty"
+                    title="Need help? Ask Bunty"
+                    data-support-bunty
+                    onClick={() => { show({ mood: "wave", say: "Hi! What do you need?" }); openSupport(); }}
                     className="block w-full cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 active:scale-95"
                 >
                     <BuntyClip

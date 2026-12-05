@@ -314,3 +314,8 @@ html { scroll-behavior: smooth; }
 
 /* Bunty steps aside while the support chat panel is open. */
 body:has([data-support-panel]) .bunty-companion { display: none; }
+
+/* On phones the cookie banner covers the bottom, so Bunty sits above it until it is answered. */
+@media (max-width: 1023px) { body:has([data-consent-banner]) .bunty-companion { bottom: 250px; } }
+/* The signed-in app has a bottom bar on phones. */
+@media (max-width: 1023px) { body.ws-active .bunty-companion { bottom: calc(76px + env(safe-area-inset-bottom)); } }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageCircle, X, Send, ChevronDown, Loader2 } from "lucide-react";
+import { X, Send, ChevronDown, Loader2 } from "lucide-react";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -96,28 +96,7 @@ export default function CustomerSupport() {
 
   return (
     <>
-      {/* Floating button */}
-      <motion.button
-        onClick={() => setOpen((v) => !v)}
-        data-support-fab className="fixed bottom-6 right-6 z-[200] w-13 h-13 flex items-center justify-center rounded-full bg-stone-900 text-white shadow-lg hover:bg-stone-700 active:scale-95 transition-colors"
-        style={{ width: 52, height: 52 }}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
-        aria-label="Support"
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          {open ? (
-            <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.18 }}>
-              <X className="w-5 h-5" />
-            </motion.span>
-          ) : (
-            <motion.span key="msg" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.18 }}>
-              <MessageCircle className="w-5 h-5" />
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </motion.button>
-
+      {/* Opened from Bunty (components/BuntyCompanion) or openSupport() from anywhere. */}
       {/* Panel */}
       <AnimatePresence>
         {open && (
@@ -126,7 +105,7 @@ export default function CustomerSupport() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            data-support-panel className="fixed bottom-24 right-6 z-[199] w-[320px] rounded-3xl bg-white border border-stone-100 shadow-2xl overflow-hidden"
+            data-support-panel className="fixed bottom-5 right-3 z-[199] w-[min(320px,calc(100vw-24px))] sm:right-6 rounded-3xl bg-white border border-stone-100 shadow-2xl overflow-hidden"
             style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.12)" }}
           >
             {/* Header */}
@@ -135,9 +114,14 @@ export default function CustomerSupport() {
                 <p className="font-head font-bold text-[14px] text-stone-900">Support</p>
                 <p className="font-['Inter'] text-xs text-stone-400 mt-0.5">We reply within 24 hours</p>
               </div>
-              <span className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-100">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-['Inter'] text-xs font-semibold text-emerald-700">Online</span>
+              <span className="flex items-center gap-2">
+                <span className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-100">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="font-['Inter'] text-xs font-semibold text-emerald-700">Online</span>
+                </span>
+                <button onClick={handleClose} aria-label="Close support" className="flex h-8 w-8 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100 active:scale-95 transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
               </span>
             </div>
 
