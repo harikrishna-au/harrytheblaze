@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { X, Coffee } from "lucide-react";
 import qrCode from "@/lib/qr-code.png";
-import MascotVideo from "@/components/MascotVideo";
+import BuntyClip from "@/components/BuntyClip";
 
 const CompletionPopup = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -45,7 +45,7 @@ const CompletionPopup = () => {
                 </button>
 
                 <div className="text-center space-y-6">
-                    <MascotVideo name="confetti" mode="once" label="The mascot jumps with confetti" className="mx-auto -mt-2 w-full" />
+                    <BuntyClip mood="jump" loop label="Bunty jumps for joy" className="mx-auto -mt-2 w-40" />
 
                     <h2 className="text-3xl font-black text-neutral-900">Amazing Job!</h2>
                     <p className="text-lg text-neutral-600">

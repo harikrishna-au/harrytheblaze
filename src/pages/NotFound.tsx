@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
+import BuntyClip from "@/components/BuntyClip";
 
 const NotFound = () => {
   const location = useLocation();
@@ -34,6 +35,7 @@ const NotFound = () => {
       </div>
 
       <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 text-center -mt-16">
+        <BuntyClip mood="shock" loop label="Bunty gasps: page not found" className="mb-2 w-44" />
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-stone-100 text-xs font-['Inter'] font-semibold text-stone-400 mb-7 shadow-sm">
           <span className="w-1.5 h-1.5 rounded-full bg-stone-300 inline-block" />
           404. Page not found

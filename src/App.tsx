@@ -66,7 +66,8 @@ import InductiveChallenge from "./pages/InductiveChallenge";
 import DualTaskChallenge from "./pages/DualTaskChallenge";
 
 import { lazy, Suspense, useState } from "react";
-import MascotVideo from "@/components/MascotVideo";
+import BuntyClip from "@/components/BuntyClip";
+import BuntyCompanion from "@/components/BuntyCompanion";
 import SplashScreen from "@/components/SplashScreen";
 import CustomerSupport from "@/components/CustomerSupport";
 import { MetaPixelTracker } from "@/components/MetaPixelTracker";
@@ -133,6 +134,7 @@ const App = () => {
             <AnalyticsTracker />
             <InstallPrompt />
             <ConsentBanner />
+            <BuntyCompanion />
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Landing />} />
@@ -159,7 +161,7 @@ const App = () => {
                 path="/ai-interview/:type"
                 element={
                   <PremiumRoute>
-                    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[var(--color-paper)]"><MascotVideo name="typing" mode="loop" label="Loading" className="w-[min(24rem,80vw)]" /></div>}>
+                    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[var(--color-paper)]"><BuntyClip mood="think" loop label="Loading" className="w-[min(16rem,60vw)]" /></div>}>
                       <AIInterview />
                     </Suspense>
                   </PremiumRoute>

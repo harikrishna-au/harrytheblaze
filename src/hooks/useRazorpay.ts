@@ -1,3 +1,4 @@
+import { buntyReact } from "@/lib/bunty";
 import { openSupport } from "@/lib/support";
 import { useState } from "react";
 import { useUser, useAuth } from "@clerk/clerk-react";
@@ -123,6 +124,7 @@ export function useRazorpay() {
                             eventID: response.razorpay_payment_id,
                         });
                         toast.success("Payment verified! Full access unlocked.");
+                        buntyReact("jump", "Payment done. Welcome aboard!");
                         localStorage.removeItem("referral_coupon");
                     } else {
                         toast.error(`Payment received but activation is delayed. Your payment ID is ${response.razorpay_payment_id}.`, {
@@ -147,6 +149,7 @@ export function useRazorpay() {
             rzp.on('payment.failed', (resp: any) => {
                 track("payment_failed", { amount, reason: String(resp.error?.code ?? "unknown").slice(0, 40) });
                 toast.error(`Payment failed: ${resp.error?.description}`);
+                buntyReact("sad", "That did not go through. Nothing was lost, try again.");
             });
             rzp.open();
             return true;

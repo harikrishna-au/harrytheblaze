@@ -1,4 +1,5 @@
 import { Component, ReactNode } from "react";
+import BuntyClip from "@/components/BuntyClip";
 
 interface Props {
     children: ReactNode;
@@ -30,6 +31,7 @@ export class ErrorBoundary extends Component<Props, State> {
             return (
                 <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--color-paper)" }}>
                     <div className="bg-white rounded-3xl p-8 shadow-sm border border-stone-100 max-w-md w-full text-center">
+                        <BuntyClip mood="sad" loop label="Bunty sighs: something went wrong" className="mx-auto -mt-2 mb-2 w-32" />
                         <p className="font-head text-xl font-bold text-stone-900 mb-2">Something went wrong</p>
                         <p className="font-['Inter'] text-sm text-stone-500 mb-6">
                             {this.state.error?.message || "An unexpected error occurred."}
