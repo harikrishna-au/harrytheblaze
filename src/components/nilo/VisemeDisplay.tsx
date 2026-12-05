@@ -234,9 +234,9 @@ export const VisemeDisplay = ({ text, audioSrc, onAudioEnd }: VisemeDisplayProps
 
             <div className="relative w-full max-w-[600px] aspect-square overflow-hidden bg-transparent">
                 <style>{`
-                    @keyframes bunty-breathe { 0%,100% { transform: scale(1.7) translateY(0); } 50% { transform: scale(1.7, 1.72) translateY(-0.6%); } }
-                    @keyframes bunty-talk { 0%,100% { transform: scale(1.7) translateY(0); } 50% { transform: scale(1.7, 1.69) translateY(0.5%); } }
-                    @media (prefers-reduced-motion: reduce) { .bunty-stack { animation: none !important; transform: scale(1.7) !important; } }
+                    @keyframes bunty-breathe { 0%,100% { transform: scale(1.55) translateY(0); } 50% { transform: scale(1.55, 1.57) translateY(-0.6%); } }
+                    @keyframes bunty-talk { 0%,100% { transform: scale(1.55) translateY(0); } 50% { transform: scale(1.55, 1.54) translateY(0.5%); } }
+                    @media (prefers-reduced-motion: reduce) { .bunty-stack { animation: none !important; transform: scale(1.55) !important; } }
                 `}</style>
                 {/* Bunty fills the frame; everything inside is on the same 1024 grid, so the layers stay lined up. */}
                 <div
