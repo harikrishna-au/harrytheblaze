@@ -5,7 +5,7 @@ import type { BuntyMood } from "@/lib/bunty";
 import { openSupport } from "@/lib/support";
 
 type Beat = { mood: BuntyMood; say?: string };
-type Act = { mood: BuntyMood; loop: boolean };
+type Act = { mood: BuntyMood; loop: boolean; n?: number };
 type Pos = { right: number; bottom: number };
 
 const IDLE: Act = { mood: "idle-breathe", loop: true };
@@ -69,8 +69,8 @@ const BuntyCompanion = () => {
     const drag = useRef<{ sx: number; sy: number; r: number; b: number; w: number; h: number; moved: boolean } | null>(null);
     const suppressClick = useRef(false);
 
-    const settle = useCallback(() => setAct(IDLE), []);
-    const playOnce = useCallback((mood: BuntyMood) => setAct({ mood, loop: false }), []);
+    const settle = useCallback(() => setAct((a) => ({ ...IDLE, n: (a.n ?? 0) + 1 })), []);
+    const playOnce = useCallback((mood: BuntyMood) => setAct((a) => ({ mood, loop: false, n: (a.n ?? 0) + 1 })), []);
 
     const show = useCallback((beat: Beat) => {
         if (!reduced) playOnce(beat.mood);
@@ -290,7 +290,7 @@ const BuntyCompanion = () => {
                 onPointerEnter={onEnter}
                 className="pointer-events-auto block w-full cursor-grab touch-none select-none active:cursor-grabbing"
             >
-                <BuntyClip mood={act.mood} loop={act.loop} play={!tabHidden} onEnd={onEnd} label="Bunty" />
+                <BuntyClip mood={act.mood} loop={act.loop} play={!tabHidden} onEnd={onEnd} nonce={act.n} label="Bunty" />
             </button>
         </div>
     );

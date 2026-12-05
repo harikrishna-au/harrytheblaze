@@ -9,6 +9,8 @@ type Props = {
     /** False shows the still frame and does not load the video. */
     play?: boolean;
     onEnd?: () => void;
+    /** Change this to replay the same clip again from the start. */
+    nonce?: number;
     label?: string;
     className?: string;
 };
@@ -29,7 +31,7 @@ const loadStill = (mood: string, done: (img: HTMLImageElement) => void, fail: ()
  * straight on the page. Shows the still until it is told to play, and never plays for visitors who
  * prefer reduced motion. Wide clips overflow the stage on purpose, at the same scale as the rest.
  */
-const BuntyClip = ({ mood, loop = false, play = true, onEnd, label = "Bunty, the you’re selected creature", className = "" }: Props) => {
+const BuntyClip = ({ mood, loop = false, play = true, onEnd, nonce = 0, label = "Bunty, the you’re selected creature", className = "" }: Props) => {
     const video = useRef<HTMLVideoElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const onEndRef = useRef(onEnd);
@@ -56,6 +58,7 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, label = "Bunty, the
 
     // The still first, so there is never an empty gap while a clip loads.
     useEffect(() => {
+        setFailed(false); // a problem with one clip must never leave Bunty stuck as a broken picture for every other clip
         loadStill(mood, paint, () => setFailed(true));
     }, [mood, paint]);
 
@@ -71,24 +74,35 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, label = "Bunty, the
             handle = 0;
         };
         const tick = () => {
-            paint(v);
+            if (v.readyState >= 2) paint(v);
             handle = rvfc ? (v as any).requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
         };
         const start = () => { stop(); rvfc = "requestVideoFrameCallback" in v; tick(); };
-        const done = () => { stop(); paint(v); onEndRef.current?.(); };
+        let finished = false;
+        const done = () => {
+            if (finished) return;
+            finished = true;
+            window.clearTimeout(watchdog);
+            stop();
+            paint(v);
+            onEndRef.current?.();
+        };
+        // If the clip never ends (slow network, blocked autoplay, a stalled decoder), move on instead of freezing.
+        const watchdog = loop ? 0 : window.setTimeout(done, 4500);
         v.addEventListener("playing", start);
         v.addEventListener("pause", stop);
         v.addEventListener("ended", done);
         v.currentTime = 0;
-        void v.play().catch(() => setFailed(true));
+        void v.play().catch(() => done());
         return () => {
+            window.clearTimeout(watchdog);
             stop();
             v.pause();
             v.removeEventListener("playing", start);
             v.removeEventListener("pause", stop);
             v.removeEventListener("ended", done);
         };
-    }, [mood, running, paint]);
+      }, [mood, nonce, loop, running, paint]);
 
     if (failed) {
         return <img src={`/bunty/${mood}.jpg`} alt={label} className={`block h-auto ${className}`} loading="lazy" />;
@@ -108,7 +122,7 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, label = "Bunty, the
             {running && (
                 <video
                     ref={video}
-                    key={mood}
+                    key={`${mood}-${nonce}`}
                     src={`/bunty/${mood}.mp4`}
                     muted
                     playsInline
