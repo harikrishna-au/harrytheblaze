@@ -26,6 +26,10 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      // The arena's video chat (simple-peer) expects these Node pieces in the browser.
+      process: "process/browser",
+      "monaco-editor/esm/vs/editor/editor.api.js": path.resolve(__dirname, "./src/arena/lib/monacoShim.ts"),
     },
   },
+  define: { global: "globalThis" },
 }));

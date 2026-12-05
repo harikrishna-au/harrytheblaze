@@ -17,6 +17,7 @@ import {
   Minimize,
   Radar,
   Sparkles,
+  Swords,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -55,6 +56,7 @@ interface NavItem {
 
 // One source of truth for navigation: desktop menu and mobile sheet both read from here.
 const PRACTICE: NavItem[] = [
+  { to: "/arena", label: "Code Arena", description: "Live 1v1 and pair coding", icon: Swords },
   { to: "/games", label: "Cognitive Puzzles", description: "Matrix Flow, Balloon Math, Maze", icon: Layers },
   { to: "/game/communication-patterns", label: "Communication Tests", description: "Reading, listening, speaking", icon: Mic2 },
   { to: "/ai-interview", label: "AI Mock Interview", description: "Live interviewer, instant feedback", icon: Bot },

@@ -1,5 +1,5 @@
 import {
-  BookOpen, Brain, Compass, LayoutGrid, Building2, CalendarCheck, Code2, FileText, Footprints, Home, MessageCircle, MessagesSquare, Mic, ScrollText, Target, Timer, Users,
+  BookOpen, Brain, Swords, Compass, LayoutGrid, Building2, CalendarCheck, Code2, FileText, Footprints, Home, MessageCircle, MessagesSquare, Mic, ScrollText, Target, Timer, Users,
   type LucideIcon,
 } from "lucide-react";
 import { COMPANIES } from "@/lib/companies";
@@ -35,6 +35,7 @@ export const SECTIONS: Section[] = [
     id: "practice", label: "Practice",
     items: [
       { to: "/coding-questions", label: "Coding problems", hint: "Every topic, easy to hard, with progress", icon: Code2, words: "dsa arrays strings dp trees leetcode" },
+      { to: "/arena", label: "Code arena", hint: "Solve live with a friend or race a stranger", icon: Swords, match: ["/arena"], words: "duel 1v1 pair battle compete collaborate friend live" },
       { to: "/games", label: "Cognitive games", hint: "Timed games used in company assessments", icon: Brain, match: ["/game", "/accenture"], words: "puzzle matrix balloon maze sudoku memory aptitude" },
       { to: "/game/communication-patterns", label: "Communication tests", hint: "Read aloud, listen and answer on the clock", icon: Mic, words: "speaking english voice fluency" },
       { to: "/infosys-se/mock", label: "Mock tests", hint: "Full timed practice test", icon: Timer, match: ["/infosys-se", "/infosys-sp-dse", "/hackwithinfy"], words: "infosys exam hackwithinfy" },

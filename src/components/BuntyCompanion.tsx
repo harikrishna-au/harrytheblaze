@@ -28,7 +28,7 @@ const FIDGET: BuntyMood[] = ["smirk", "think", "bounce", "wave", "relief"];
 const pick = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
 
 /** Bunty is not shown while you are mid-game or mid-interview, where a creature would only distract. */
-const quietPath = (p: string) => p.startsWith("/game/") || /^\/ai-interview\/[^/]+/.test(p);
+const quietPath = (p: string) => p.startsWith("/game/") || p.startsWith("/arena/session/") || /^\/ai-interview\/[^/]+/.test(p);
 
 const STORE = "bunty_pos";
 const readPos = (): Pos | null => {
