@@ -68,23 +68,103 @@ const HotspotLayer = ({ hotspots }: { hotspots: Hotspot[] }) => {
 };
 
 /**
+ * Turns a frame that was drawn on pure white into one with a real alpha channel: the more white a pixel
+ * is, the more transparent it becomes, and colours are un-mixed from the white so edges stay clean.
+ * Unlike CSS multiply blending this works inside any animated or transformed parent.
+ */
+const keyOutWhite = (d: Uint8ClampedArray) => {
+    for (let i = 0; i < d.length; i += 4) {
+        // How far the pixel is from white, boosted so solid shapes (skin, clothes) become fully opaque
+        // while only the near-white background and soft shadows stay see-through.
+        const alpha = Math.min(1, ((255 - Math.min(d[i], d[i + 1], d[i + 2])) / 255) * 2.2);
+        if (alpha < 0.02) {
+            d[i + 3] = 0;
+            continue;
+        }
+        // Colour that, drawn at this alpha over white, gives back the original pixel.
+        d[i] = 255 - (255 - d[i]) / alpha;
+        d[i + 1] = 255 - (255 - d[i + 1]) / alpha;
+        d[i + 2] = 255 - (255 - d[i + 2]) / alpha;
+        d[i + 3] = alpha * 255;
+    }
+};
+
+/**
  * A muted mascot clip that only plays while it is on screen, and shows its still poster for
- * visitors who prefer reduced motion. No card or border: the clip blends into the page.
- * Clicking a "once" clip plays it again.
+ * visitors who prefer reduced motion. The clip is drawn to a canvas with its white background keyed
+ * out, so the mascot stands directly on the page with no card or box. Clicking a "once" clip plays it again.
  */
 const MascotVideo = ({ name, label, mode = "once", className = "", fade = false, hotspots }: Props) => {
-    const ref = useRef<HTMLVideoElement>(null);
+    const video = useRef<HTMLVideoElement>(null);
+    const canvas = useRef<HTMLCanvasElement>(null);
     const [still, setStill] = useState(false);
     const [ended, setEnded] = useState(false);
+    const [failed, setFailed] = useState(false);
     const inRouter = useInRouterContext();
 
+    // Draw a frame (or the poster) onto the canvas with the white keyed out.
+    const paint = useCallback((src: CanvasImageSource) => {
+        const c = canvas.current;
+        if (!c) return;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return;
+        try {
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.drawImage(src, 0, 0, c.width, c.height);
+            const frame = ctx.getImageData(0, 0, c.width, c.height);
+            keyOutWhite(frame.data);
+            ctx.putImageData(frame, 0, 0);
+        } catch {
+            setFailed(true);
+        }
+    }, []);
+
+    // Size the canvas for the screen it is on (sharp on retina, light on phones), then paint the poster.
     useEffect(() => {
-        const v = ref.current;
+        const c = canvas.current;
+        if (!c) return;
+        const w = Math.round(Math.min(960, Math.max(480, c.clientWidth * (window.devicePixelRatio || 1))));
+        c.width = w;
+        c.height = Math.round((w * 9) / 16);
+        const img = new Image();
+        img.onload = () => paint(img);
+        img.onerror = () => setFailed(true);
+        img.src = `/media/${name}.jpg`;
+    }, [name, paint]);
+
+    // Play only while on screen; paint every frame while playing.
+    useEffect(() => {
+        const v = video.current;
         if (!v) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             setStill(true);
             return;
         }
+        let handle = 0;
+        let useRvfc = false;
+        const stop = () => {
+            if (!handle) return;
+            if (useRvfc) (v as any).cancelVideoFrameCallback(handle);
+            else cancelAnimationFrame(handle);
+            handle = 0;
+        };
+        const tick = () => {
+            paint(v);
+            handle = useRvfc ? (v as any).requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
+        };
+        const start = () => {
+            stop();
+            useRvfc = "requestVideoFrameCallback" in v;
+            tick();
+        };
+        const onEnd = () => {
+            stop();
+            paint(v);
+            setEnded(true);
+        };
+        v.addEventListener("playing", start);
+        v.addEventListener("pause", stop);
+        v.addEventListener("ended", onEnd);
         const io = new IntersectionObserver(
             ([e]) => {
                 if (e.isIntersecting) {
@@ -97,45 +177,54 @@ const MascotVideo = ({ name, label, mode = "once", className = "", fade = false,
             { threshold: 0.35 },
         );
         io.observe(v);
-        return () => io.disconnect();
-    }, [mode]);
+        return () => {
+            io.disconnect();
+            stop();
+            v.removeEventListener("playing", start);
+            v.removeEventListener("pause", stop);
+            v.removeEventListener("ended", onEnd);
+        };
+    }, [mode, paint]);
 
     const replay = useCallback(() => {
-        const v = ref.current;
-        if (!v || mode !== "once") return;
+        const v = video.current;
+        if (!v || mode !== "once" || still) return;
         setEnded(false);
         v.currentTime = 0;
         void v.play().catch(() => setStill(true));
-    }, [mode]);
+    }, [mode, still]);
 
-    // The clip's own cream is graded to pure white; multiply makes white vanish into whatever colour the
-    // section behind is, so the mascot appears to stand directly on the page.
-    const blend = `mix-blend-multiply ${fade ? "[mask-image:linear-gradient(to_bottom,#000_86%,transparent)]" : ""}`;
+    const fadeClass = fade ? "[mask-image:linear-gradient(to_bottom,#000_86%,transparent)]" : "";
     const showLinks = !!hotspots?.length && inRouter && (still || mode === "loop" || ended);
 
     return (
         <div className={`relative ${className}`}>
-            <div className={blend}>
-                {still ? (
-                    <img src={`/media/${name}.jpg`} alt={label} className="block h-auto w-full" loading="lazy" />
-                ) : (
-                    <video
-                        ref={ref}
-                        src={`/media/${name}.mp4`}
-                        poster={`/media/${name}.jpg`}
-                        muted
-                        playsInline
-                        loop={mode === "loop"}
-                        preload="none"
-                        aria-label={label}
-                        role="img"
-                        className="block h-auto w-full"
-                        onEnded={() => setEnded(true)}
-                        onClick={replay}
-                        onError={() => setStill(true)}
-                    />
-                )}
-            </div>
+            {failed ? (
+                <img src={`/media/${name}.jpg`} alt={label} className="block h-auto w-full mix-blend-multiply" loading="lazy" />
+            ) : (
+                <canvas
+                    ref={canvas}
+                    role="img"
+                    aria-label={label}
+                    onClick={replay}
+                    className={`block h-auto w-full ${fadeClass}`}
+                    style={{ aspectRatio: "16 / 9" }}
+                />
+            )}
+            {!still && !failed && (
+                <video
+                    ref={video}
+                    src={`/media/${name}.mp4`}
+                    muted
+                    playsInline
+                    loop={mode === "loop"}
+                    preload="none"
+                    aria-hidden
+                    tabIndex={-1}
+                    className="pointer-events-none absolute left-0 top-0 h-px w-px opacity-0"
+                    onError={() => setFailed(true)}
+                />
+            )}
             {showLinks && <HotspotLayer hotspots={hotspots!} />}
         </div>
     );
