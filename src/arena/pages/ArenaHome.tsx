@@ -44,9 +44,7 @@ const ArenaHome = () => {
                 <BackgroundEffects />
 
                 <nav className="mx-auto flex max-w-5xl items-center justify-between">
-                    <Link to="/dashboard" className="text-sm font-semibold text-[var(--fg-dim)] hover:text-[var(--fg)]">
-                        ← you’re selected
-                    </Link>
+                    <span />
                     <div className="flex items-center gap-2">
                         <Link to="/arena/leaderboard" className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm font-semibold text-[var(--fg)] hover:bg-white/[0.06]">
                             <Trophy className="h-4 w-4 text-[var(--amber)]" /> Leaderboard

@@ -69,6 +69,8 @@ import { lazy, Suspense, useState } from "react";
 import BuntyClip from "@/components/BuntyClip";
 import BuntyCompanion from "@/components/BuntyCompanion";
 const ArenaLayout = lazy(() => import("@/arena/ArenaLayout"));
+const ArenaStage = lazy(() => import("@/arena/ArenaStage"));
+const ArenaSessionFrame = lazy(() => import("@/arena/SessionFrame"));
 const ArenaHome = lazy(() => import("@/arena/pages/ArenaHome"));
 const ArenaMatchmaking = lazy(() => import("@/arena/pages/Matchmaking"));
 const ArenaSession = lazy(() => import("@/arena/pages/CodingSession"));
@@ -153,16 +155,22 @@ const App = () => {
               <Route path="/admin/blog" element={<BlogAdmin />} />
               <Route path="/admin/connect" element={<Navigate to="/admin?tab=connect" replace />} />
               <Route path="/welcome" element={<PrivateRoute><WelcomePage /></PrivateRoute>} />
-              {/* The code arena: live 1v1 and pair coding. Full-screen, signed-in only, loaded on demand. */}
+              {/* The code arena: live 1v1 and pair coding. Signed-in only, loaded on demand. */}
               <Route path="/arena" element={<PrivateRoute><ArenaLayout /></PrivateRoute>}>
-                <Route index element={<ArenaHome />} />
-                <Route path="matchmaking" element={<ArenaMatchmaking />} />
-                <Route path="session/:roomId" element={<ArenaSession />} />
-                <Route path="session/:roomId/results" element={<ArenaResults />} />
-                <Route path="profile" element={<ArenaProfile />} />
-                <Route path="leaderboard" element={<ArenaLeaderboard />} />
-                <Route path="private-room" element={<ArenaPrivateRoom />} />
-                <Route path="join/:code" element={<ArenaJoin />} />
+                {/* Lobby screens keep the site's sidebar and top bar. */}
+                <Route element={<ArenaStage />}>
+                  <Route index element={<ArenaHome />} />
+                  <Route path="matchmaking" element={<ArenaMatchmaking />} />
+                  <Route path="session/:roomId/results" element={<ArenaResults />} />
+                  <Route path="profile" element={<ArenaProfile />} />
+                  <Route path="leaderboard" element={<ArenaLeaderboard />} />
+                  <Route path="private-room" element={<ArenaPrivateRoom />} />
+                  <Route path="join/:code" element={<ArenaJoin />} />
+                </Route>
+                {/* The live match (the code editor) is the only full-screen part. */}
+                <Route element={<ArenaSessionFrame />}>
+                  <Route path="session/:roomId" element={<ArenaSession />} />
+                </Route>
               </Route>
               {/* Every other screen shares one frame: the app shell (sidebar, top bar, tab bar). */}
               <Route element={<ShellLayout />}>

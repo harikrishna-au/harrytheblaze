@@ -40,9 +40,7 @@ const ArenaLayout = () => {
             <SessionAuthProvider>
                 <SocketProvider>
                     <MatchmakingProvider>
-                        <div className="arena min-h-screen">
-                            <Outlet />
-                        </div>
+                        <Outlet />
                     </MatchmakingProvider>
                 </SocketProvider>
             </SessionAuthProvider>

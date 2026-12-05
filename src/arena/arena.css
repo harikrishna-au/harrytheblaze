@@ -152,3 +152,6 @@
 
 /* Orbiting dots */
 @keyframes ct-orbit { from { transform: rotate(0) translateX(var(--r)) rotate(0); } to { transform: rotate(360deg) translateX(var(--r)) rotate(-360deg); } }
+/* Lobby screens inside the site frame: a dark stage that fills the content area. */
+.arena-stage { position: relative; isolation: isolate; min-height: calc(100dvh - 56px); overflow-x: clip; }
+.arena-stage .min-h-screen { min-height: calc(100dvh - 56px); }
