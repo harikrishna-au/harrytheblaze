@@ -1,3 +1,4 @@
+import { arenaFetch } from '@/arena/lib/arenaFetch';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSessionAuth } from '@/arena/context/SessionAuthContext';
@@ -32,7 +33,7 @@ const JoinRoom = () => {
 
     const fetchRoom = async () => {
       try {
-        const res = await fetch(`${API_ENDPOINTS.INVITE_BASE}/${code.toUpperCase()}`, {
+        const res = await arenaFetch(`${API_ENDPOINTS.INVITE_BASE}/${code.toUpperCase()}`, {
           headers: { Authorization: `Bearer ${sessionToken}` },
         });
         const data = await res.json();
@@ -55,7 +56,7 @@ const JoinRoom = () => {
     if (!roomInfo || !sessionToken) return;
     setJoining(true);
     try {
-      const res = await fetch(`${API_ENDPOINTS.INVITE_BASE}/${code!.toUpperCase()}/join`, {
+      const res = await arenaFetch(`${API_ENDPOINTS.INVITE_BASE}/${code!.toUpperCase()}/join`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -3,6 +3,7 @@ import express from 'express';
 import { asyncHandler } from '../utils/errors.js';
 import { supabase } from '../config/supabase.js';
 import { getSocketService } from '../server.js';
+import { authenticateToken, requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -35,7 +36,7 @@ router.get('/stats', asyncHandler(async (_req: any, res: any) => {
 }));
 
 // Clear all in-memory queues and reset waiting states in DB
-router.post('/clear', asyncHandler(async (_req: any, res: any) => {
+router.post('/clear', requireAdmin, asyncHandler(async (_req: any, res: any) => {
   const removed = getSocketService()?.clearAllQueues() ?? 0;
 
   // Reset 'waiting' → 'idle' in DB so users don't get stuck
@@ -50,7 +51,7 @@ router.post('/clear', asyncHandler(async (_req: any, res: any) => {
 }));
 
 // Clear specific difficulty queue
-router.post('/clear/:difficulty', asyncHandler(async (req: any, res: any) => {
+router.post('/clear/:difficulty', requireAdmin, asyncHandler(async (req: any, res: any) => {
   const { difficulty } = req.params;
 
   // Reset 'waiting' users with this difficulty in DB
@@ -66,11 +67,11 @@ router.post('/clear/:difficulty', asyncHandler(async (req: any, res: any) => {
 }));
 
 // Get queue contents for a difficulty
-router.get('/contents/:difficulty', asyncHandler(async (req: any, res: any) => {
+router.get('/contents/:difficulty', requireAdmin, asyncHandler(async (req: any, res: any) => {
   const { difficulty } = req.params;
   const { data, error } = await supabase
     .from('user_states')
-    .select('user_id, mode, difficulty, queue_joined_at, socket_id')
+    .select('user_id, mode, difficulty, queue_joined_at')
     .eq('state', 'waiting')
     .eq('difficulty', difficulty)
     .eq('is_active', true);
@@ -92,10 +93,11 @@ router.get('/count', asyncHandler(async (_req: any, res: any) => {
 }));
 
 // Cancel queue for a user
-router.post('/cancel', asyncHandler(async (req: any, res: any) => {
-  const { userId } = req.body;
+router.post('/cancel', authenticateToken, asyncHandler(async (req: any, res: any) => {
+  // Only ever your own queue spot: the id comes from the verified token, never from the request body.
+  const userId = req.user?.userId;
   if (!userId) {
-    return res.status(400).json({ success: false, error: 'UserId required' });
+    return res.status(401).json({ success: false, error: 'Sign in required' });
   }
 
   getSocketService()?.removeUserFromQueues(userId);

@@ -1,6 +1,7 @@
 import express from 'express';
 import { supabase } from '../config/supabase.js';
 import { AppError, asyncHandler } from '../utils/errors.js';
+import { requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -49,7 +50,7 @@ router.get('/next-id', asyncHandler(async (req: any, res: any) => {
 }));
 
 // Add question
-router.post('/', asyncHandler(async (req: any, res: any) => {
+router.post('/', requireAdmin, asyncHandler(async (req: any, res: any) => {
     const question = req.body;
     // Map API question to DB schema
     const dbQuestion = {
@@ -72,12 +73,12 @@ router.post('/', asyncHandler(async (req: any, res: any) => {
 }));
 
 // Initialize sample
-router.post('/initialize', asyncHandler(async (req: any, res: any) => {
+router.post('/initialize', requireAdmin, asyncHandler(async (req: any, res: any) => {
     res.json({ totalQuestions: 0 });
 }));
 
 // Delete question
-router.delete('/:id', asyncHandler(async (req: any, res: any) => {
+router.delete('/:id', requireAdmin, asyncHandler(async (req: any, res: any) => {
     const { id } = req.params;
     const { error } = await supabase
         .from('questions')

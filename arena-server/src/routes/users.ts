@@ -2,18 +2,28 @@ import express, { Request, Response } from 'express';
 import { supabase } from '../config/supabase.js';
 import { asyncHandler } from '../utils/errors.js';
 import { DEFAULT_RATING, tierForRating } from '../services/EloService.js';
+import { authenticateToken, requireAdmin, isAdminUser } from '../middleware/auth.js';
 
 const router = express.Router();
+
+/** Signed in, and the :userId in the URL must be you (admins may look at anyone). */
+const selfOrAdmin = [
+    authenticateToken,
+    (req: any, res: any, next: any) => {
+        if (req.params.userId === req.user?.userId || isAdminUser(req.user)) return next();
+        res.status(403).json({ success: false, error: 'Not allowed to view this user' });
+    },
+];
 
 router.get('/', (req: Request, res: Response) => {
     res.json({ message: 'Users route' });
 });
 
 // Heartbeat
-router.post('/heartbeat', asyncHandler(async (req: any, res: any) => {
-    const { userId } = req.body;
+router.post('/heartbeat', authenticateToken, asyncHandler(async (req: any, res: any) => {
+    const userId = req.user?.userId; // from the verified token, never from the request body
     if (!userId) {
-        return res.status(400).json({ success: false, error: 'UserId required' });
+        return res.status(401).json({ success: false, error: 'Sign in required' });
     }
 
     const { error } = await supabase
@@ -26,7 +36,7 @@ router.post('/heartbeat', asyncHandler(async (req: any, res: any) => {
 }));
 
 // Get user state
-router.get('/:userId/state', asyncHandler(async (req: Request, res: Response) => {
+router.get('/:userId/state', ...selfOrAdmin, asyncHandler(async (req: Request, res: Response) => {
     const { userId } = req.params;
     if (!userId) {
         return res.status(400).json({ success: false, error: 'UserId required' });
@@ -44,10 +54,10 @@ router.get('/:userId/state', asyncHandler(async (req: Request, res: Response) =>
 }));
 
 // Inactive
-router.post('/inactive', asyncHandler(async (req: any, res: any) => {
-    const { userId } = req.body;
+router.post('/inactive', authenticateToken, asyncHandler(async (req: any, res: any) => {
+    const userId = req.user?.userId;
     if (!userId) {
-        return res.status(400).json({ success: false, error: 'UserId required' });
+        return res.status(401).json({ success: false, error: 'Sign in required' });
     }
 
     const { error } = await supabase
@@ -61,7 +71,7 @@ router.post('/inactive', asyncHandler(async (req: any, res: any) => {
 
 
 // Get user statistics
-router.get('/stats/:userId', asyncHandler(async (req: Request, res: Response) => {
+router.get('/stats/:userId', ...selfOrAdmin, asyncHandler(async (req: Request, res: Response) => {
     const { userId } = req.params;
 
     // Elo rating + tier (B1)
@@ -222,7 +232,7 @@ router.get('/stats/:userId', asyncHandler(async (req: Request, res: Response) =>
 }));
 
 // Get user session history
-router.get('/history/:userId', asyncHandler(async (req: Request, res: Response) => {
+router.get('/history/:userId', ...selfOrAdmin, asyncHandler(async (req: Request, res: Response) => {
     const { userId } = req.params;
     const limit = parseInt(req.query.limit as string) || 10;
 
@@ -254,7 +264,7 @@ router.get('/history/:userId', asyncHandler(async (req: Request, res: Response) 
     const questionIds = sessions?.map(s => s.question_id).filter(Boolean) || [];
 
     const [partnersResponse, questionsResponse] = await Promise.all([
-        partnerIds.length > 0 ? supabase.from('users').select('user_id, display_name, email').in('user_id', partnerIds) : { data: [] },
+        partnerIds.length > 0 ? supabase.from('users').select('user_id, display_name').in('user_id', partnerIds) : { data: [] },
         questionIds.length > 0 ? supabase.from('questions').select('id, title, difficulty').in('id', questionIds) : { data: [] }
     ]);
 
@@ -285,7 +295,7 @@ router.get('/history/:userId', asyncHandler(async (req: Request, res: Response) 
             },
             partner: partner ? {
                 id: partner.user_id,
-                name: partner.display_name || partner.email
+                name: partner.display_name || 'Partner'
             } : null,
             mode: session.mode,
             language: session.language,
@@ -299,7 +309,7 @@ router.get('/history/:userId', asyncHandler(async (req: Request, res: Response) 
     });
 }));
 
-router.post('/reset', asyncHandler(async (_req: Request, res: Response) => {
+router.post('/reset', requireAdmin, asyncHandler(async (_req: Request, res: Response) => {
     // Reset all non-idle states to idle and clear socket/queue data
     const { error } = await supabase
         .from('user_states')

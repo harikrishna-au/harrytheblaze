@@ -1,17 +1,23 @@
 import express from 'express';
 import { supabase } from '../config/supabase.js';
 import { AppError, asyncHandler } from '../utils/errors.js';
+import { optionalAuth, requireAdmin, isAdminUser } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // Get test cases for question
-router.get('/:questionId', asyncHandler(async (req: any, res: any) => {
+router.get('/:questionId', optionalAuth, asyncHandler(async (req: any, res: any) => {
     const { questionId } = req.params;
-    const { data, error } = await supabase
+    let query = supabase
         .from('test_cases')
         .select('*')
         .eq('question_id', questionId)
         .order('is_hidden', { ascending: true });
+
+    // Hidden test cases are the answer key: only admins ever see them.
+    if (!isAdminUser(req.user)) query = query.eq('is_hidden', false);
+
+    const { data, error } = await query;
 
     if (error) throw new AppError(error.message, 500);
 
@@ -27,7 +33,7 @@ router.get('/:questionId', asyncHandler(async (req: any, res: any) => {
 }));
 
 // Add test cases
-router.post('/:questionId', asyncHandler(async (req: any, res: any) => {
+router.post('/:questionId', requireAdmin, asyncHandler(async (req: any, res: any) => {
     const { questionId } = req.params;
     const { testCases } = req.body;
 

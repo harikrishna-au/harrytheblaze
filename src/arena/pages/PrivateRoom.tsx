@@ -1,3 +1,4 @@
+import { arenaFetch } from '@/arena/lib/arenaFetch';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSessionAuth } from '@/arena/context/SessionAuthContext';
@@ -58,7 +59,7 @@ const PrivateRoom = () => {
     if (!sessionToken) { toast.error('Sign in to create a private room.'); return; }
     setCreating(true);
     try {
-      const res = await fetch(API_ENDPOINTS.INVITE_CREATE, {
+      const res = await arenaFetch(API_ENDPOINTS.INVITE_CREATE, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionToken}` },
         body: JSON.stringify({ mode, difficulty }),
@@ -76,8 +77,8 @@ const PrivateRoom = () => {
   const handleCancel = async () => {
     if (roomState && sessionToken) {
       try {
-        await fetch(`/api/rooms/${roomState.roomId}/terminate`, {
-          method: 'POST',
+        await arenaFetch(`${API_ENDPOINTS.INVITE_BASE}/room/${roomState.roomId}`, {
+          method: 'DELETE',
           headers: { Authorization: `Bearer ${sessionToken}` },
         });
       } catch { /* best-effort */ }

@@ -1,3 +1,4 @@
+import { arenaFetch } from '@/arena/lib/arenaFetch';
 import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '@/arena/context/AuthContext';
@@ -54,7 +55,7 @@ const Leaderboard = () => {
         const fetchLeaderboard = async () => {
             setLoading(true);
             try {
-                const res = await fetch(
+                const res = await arenaFetch(
                     `${API_ENDPOINTS.LEADERBOARD}?scope=global&period=${period}&limit=50`,
                     { credentials: 'include' },
                 );

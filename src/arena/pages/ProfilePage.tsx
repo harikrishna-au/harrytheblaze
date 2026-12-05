@@ -1,3 +1,4 @@
+import { arenaFetch } from '@/arena/lib/arenaFetch';
 import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '@/arena/context/AuthContext';
 import { API_ENDPOINTS } from '@/arena/lib/api';
@@ -60,8 +61,8 @@ const ProfilePage = () => {
         const fetchData = async () => {
             try {
                 const [statsRes, historyRes] = await Promise.all([
-                    fetch(`${API_ENDPOINTS.USER_STATS}/${user.id}`),
-                    fetch(`${API_ENDPOINTS.USER_HISTORY}/${user.id}?limit=10`)
+                    arenaFetch(`${API_ENDPOINTS.USER_STATS}/${user.id}`),
+                    arenaFetch(`${API_ENDPOINTS.USER_HISTORY}/${user.id}?limit=10`)
                 ]);
 
                 if (!statsRes.ok || !historyRes.ok) {

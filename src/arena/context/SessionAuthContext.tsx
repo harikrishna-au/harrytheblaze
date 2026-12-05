@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth, useUser } from '@clerk/clerk-react';
+import { setArenaToken } from '@/arena/lib/arenaFetch';
 
 interface SessionAuthContextValue {
   user: any;
@@ -66,6 +67,9 @@ export const SessionAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return () => clearInterval(interval);
 
   }, [isSignedIn, authLoaded, getToken]);
+
+  // Keep the shared fetch helper holding the current token.
+  useEffect(() => { setArenaToken(sessionToken); }, [sessionToken]);
 
   const loading = !userLoaded || !authLoaded || tokenLoading;
 

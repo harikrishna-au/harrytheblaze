@@ -26,6 +26,10 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('24h'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
 
+  // Admins: comma-separated lists. With neither set, nobody is an admin (admin routes stay closed).
+  ADMIN_EMAILS: z.string().default(''),
+  ADMIN_USER_IDS: z.string().default(''),
+
   // CORS
   CORS_ORIGIN: z.string().default('http://localhost:5173,http://localhost:8080'),
 

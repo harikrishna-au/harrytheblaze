@@ -1,3 +1,4 @@
+import { arenaFetch } from '@/arena/lib/arenaFetch';
 import { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
@@ -80,7 +81,7 @@ const SessionResults = () => {
 
         const fetchResults = async () => {
             try {
-                const res = await fetch(`${API_ENDPOINTS.SESSION_RESULTS}/${roomId}`, {
+                const res = await arenaFetch(`${API_ENDPOINTS.SESSION_RESULTS}/${roomId}`, {
                     credentials: 'include',
                 });
 

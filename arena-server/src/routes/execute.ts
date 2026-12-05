@@ -13,7 +13,8 @@ const codeRunner = new CodeRunner();
 const SUPPORTED_LANGUAGES = ['javascript', 'python', 'java', 'cpp'] as const;
 
 router.post('/', authenticateToken, executeRateLimiter, asyncHandler(async (req: any, res: any) => {
-    const { code, language, questionId, visibleOnly, roomId } = req.body;
+    const { code, language, questionId: clientQuestionId, visibleOnly, roomId } = req.body;
+    let questionId = clientQuestionId;
     const userId = req.user?.userId;
 
     // Validate input
@@ -28,6 +29,25 @@ router.post('/', authenticateToken, executeRateLimiter, asyncHandler(async (req:
     }
     if (code.length > 50_000) {
         throw new ValidationError('Code exceeds maximum length of 50,000 characters');
+    }
+
+    // Inside a match, who you are and what you are solving come from the server's room record, not the browser:
+    // you must be one of the two players, the match must still be running for a real submit, and the question is
+    // the room's question whatever the request says.
+    if (roomId !== undefined) {
+        if (typeof roomId !== 'string' || !roomId) throw new ValidationError('roomId must be a string');
+        const { data: room } = await supabase
+            .from('rooms')
+            .select('participant1_id, participant2_id, question_id, status')
+            .eq('room_id', roomId)
+            .single();
+        if (!room || (room.participant1_id !== userId && room.participant2_id !== userId)) {
+            throw new AppError('You are not in this room', 403);
+        }
+        if (!visibleOnly && room.status !== 'active') {
+            throw new AppError('This match is already over', 409);
+        }
+        if (room.question_id) questionId = room.question_id;
     }
 
     // Fetch question for starter_code
@@ -79,6 +99,16 @@ router.post('/', authenticateToken, executeRateLimiter, asyncHandler(async (req:
 
     const isFullSubmit = !visibleOnly && !!userId;
     const passedAll = results.passed === results.totalTests && results.totalTests > 0;
+
+    // Tell the opponent how this player is doing. The numbers come from the real run, not from the browser.
+    if (roomId && userId && !visibleOnly) {
+        getSocketService()?.notifyRoom(roomId, 'submissionResult', {
+            userId,
+            passed: results.passed,
+            total: results.totalTests,
+            timestamp: Date.now(),
+        });
+    }
 
     // Track completion when user passes ALL tests on a full submit (not visibleOnly run)
     if (isFullSubmit && passedAll) {

@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { randomInt } from 'crypto';
+import rateLimit from 'express-rate-limit';
 import { param, body, validationResult } from 'express-validator';
 import { authenticateToken } from '@/middleware/auth.js';
 import { supabase } from '@/config/supabase.js';
@@ -7,13 +9,23 @@ import { logger } from '@/utils/logger.js';
 
 const router = Router();
 
+// Looking up or joining by code is limited so codes cannot be guessed by brute force.
+const codeAttemptLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: 'Too many attempts. Try again in a minute.' },
+});
+
 const asyncHandler = (fn: any) => (req: any, res: any, next: any) =>
   Promise.resolve(fn(req, res, next)).catch(next);
 
 function generateCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no O/0/I/1 to avoid confusion
   let code = '';
-  for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  // crypto.randomInt, not Math.random: invite codes must not be predictable.
+  for (let i = 0; i < 8; i++) code += chars[randomInt(chars.length)];
   return code;
 }
 
@@ -107,9 +119,29 @@ router.post(
   }),
 );
 
+/** DELETE /api/invite/room/:roomId — the creator cancels their own private room while it is still waiting */
+router.delete(
+  '/room/:roomId',
+  authenticateToken,
+  asyncHandler(async (req: any, res: any) => {
+    const userId: string = req.user.userId;
+    const { data, error } = await supabase
+      .from('rooms')
+      .update({ status: 'closed' })
+      .eq('room_id', req.params.roomId)
+      .eq('participant1_id', userId)
+      .eq('status', 'pending')
+      .select('room_id');
+    if (error) return res.status(500).json({ error: 'Could not cancel the room.' });
+    if (!data || data.length === 0) return res.status(404).json({ error: 'No waiting room of yours with that id.' });
+    res.json({ success: true });
+  }),
+);
+
 /** GET /api/invite/:code — look up pending private room info */
 router.get(
   '/:code',
+  codeAttemptLimiter,
   authenticateToken,
   [param('code').isLength({ min: 8, max: 8 }).trim().toUpperCase()],
   asyncHandler(async (req: any, res: any) => {
@@ -146,6 +178,7 @@ router.get(
 /** POST /api/invite/:code/join — join a pending private room */
 router.post(
   '/:code/join',
+  codeAttemptLimiter,
   authenticateToken,
   [param('code').isLength({ min: 8, max: 8 }).trim().toUpperCase()],
   asyncHandler(async (req: any, res: any) => {

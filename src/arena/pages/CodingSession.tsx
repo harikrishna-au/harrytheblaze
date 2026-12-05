@@ -1,3 +1,4 @@
+import { arenaFetch } from '@/arena/lib/arenaFetch';
 import { useState, useEffect, useRef, useContext, useCallback } from 'react';
 import { useLocation, useParams, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
@@ -281,7 +282,7 @@ const CodingSession = () => {
         try {
           const curResult = executeResultRef.current;
           const curCode = isSynced ? (getContent() || codeRef.current) : codeRef.current;
-          await fetch(API_ENDPOINTS.SAVE_SESSION_RESULTS, {
+          await arenaFetch(API_ENDPOINTS.SAVE_SESSION_RESULTS, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
@@ -337,7 +338,7 @@ const CodingSession = () => {
       try {
         const curResult = executeResultRef.current;
         const curCode = isSynced ? (getContent() || codeRef.current) : codeRef.current;
-        await fetch(API_ENDPOINTS.SAVE_SESSION_RESULTS, {
+        await arenaFetch(API_ENDPOINTS.SAVE_SESSION_RESULTS, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
@@ -427,7 +428,7 @@ const CodingSession = () => {
     setIsSubmitting(true);
     setExecuteResult(null);
     try {
-      const res = await fetch(API_ENDPOINTS.EXECUTE, {
+      const res = await arenaFetch(API_ENDPOINTS.EXECUTE, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -480,7 +481,7 @@ const CodingSession = () => {
   const handleExitSession = async () => {
     if (!roomId) { toast.error('Invalid room ID.'); return; }
     try {
-      await fetch(API_ENDPOINTS.SAVE_SESSION_RESULTS, {
+      await arenaFetch(API_ENDPOINTS.SAVE_SESSION_RESULTS, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -494,7 +495,7 @@ const CodingSession = () => {
           endReason: 'user-exit',
         }),
       });
-      const res = await fetch(API_ENDPOINTS.END_ROOM, {
+      const res = await arenaFetch(API_ENDPOINTS.END_ROOM, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

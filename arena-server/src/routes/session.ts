@@ -10,11 +10,12 @@ router.get('/', (_req, res) => {
     res.json({ message: 'Session route' });
 });
 // Validate session/room
-router.get('/validate', asyncHandler(async (req: any, res: any) => {
-    const { roomId, userId } = req.query;
+router.get('/validate', authenticateToken, asyncHandler(async (req: any, res: any) => {
+    const { roomId } = req.query;
+    const userId = req.user?.userId; // who is asking comes from the verified token, not the query string
 
-    if (!roomId || !userId) {
-        return res.status(400).json({ success: false, error: 'Missing roomId or userId' });
+    if (!roomId || typeof roomId !== 'string' || !userId) {
+        return res.status(400).json({ success: false, error: 'Missing roomId' });
     }
 
     const { data: room, error } = await supabase
@@ -36,7 +37,19 @@ router.get('/validate', asyncHandler(async (req: any, res: any) => {
         return res.status(403).json({ success: false, error: 'Not authorized for this room' });
     }
 
-    res.json({ success: true, valid: true, room });
+    // Only what the client needs, not the whole row.
+    res.json({
+        success: true,
+        valid: true,
+        room: {
+            room_id: room.room_id,
+            question_id: room.question_id,
+            mode: room.mode,
+            difficulty: room.difficulty,
+            status: room.status,
+            created_at: room.created_at,
+        },
+    });
 }));
 
 // End a room / session
@@ -48,24 +61,32 @@ router.post('/end-room', authenticateToken, asyncHandler(async (req: any, res: a
         throw new ValidationError('roomId is required');
     }
 
-    // Mark room as ended
+    // Only someone who is in the room may end it.
+    const { data: room } = await supabase
+        .from('rooms')
+        .select('participant1_id, participant2_id, status')
+        .eq('room_id', roomId)
+        .single();
+
+    if (!room) {
+        return res.status(404).json({ success: false, error: 'Room not found' });
+    }
+    if (room.participant1_id !== userId && room.participant2_id !== userId) {
+        return res.status(403).json({ success: false, error: 'Not authorized for this room' });
+    }
+
+    // Mark room as ended (only if it is still running)
     const { error } = await supabase
         .from('rooms')
         .update({ status: 'ended', ended_at: new Date().toISOString() })
-        .eq('room_id', roomId);
+        .eq('room_id', roomId)
+        .eq('status', 'active');
 
     if (error) {
         logger.warn('Failed to update room status', { roomId, error });
     }
 
-    // Reset participant states back to idle
-    const { data: room } = await supabase
-        .from('rooms')
-        .select('participant1_id, participant2_id')
-        .eq('room_id', roomId)
-        .single();
-
-    if (room) {
+    {
         const participants = [room.participant1_id, room.participant2_id].filter(Boolean);
         await supabase.from('user_states').update({
             state: 'idle',
@@ -163,7 +184,7 @@ router.get('/results/:roomId', authenticateToken, asyncHandler(async (req: any, 
 
 // Save session results
 router.post('/save-results', authenticateToken, asyncHandler(async (req: any, res: any) => {
-    const { roomId, testCasesPassed, totalTestCases, runtime, language, finalCode, endReason } = req.body;
+    const { roomId, language, finalCode, endReason } = req.body;
     const userId = req.user?.userId;
 
     if (!roomId || !userId) {
@@ -180,6 +201,29 @@ router.post('/save-results', authenticateToken, asyncHandler(async (req: any, re
     if (!room) {
         throw new ValidationError('Room not found');
     }
+    if (room.participant1_id !== userId && room.participant2_id !== userId) {
+        return res.status(403).json({ success: false, error: 'Not authorized for this room' });
+    }
+
+    // Scores are NEVER taken from the browser. They come from the server's own record of this player's runs
+    // in this room: the best submission (most tests passed, then fastest).
+    const { data: subs } = await supabase
+        .from('submissions')
+        .select('passed, total, runtime_ms')
+        .eq('room_id', roomId)
+        .eq('user_id', userId);
+    const best = (subs || []).reduce<{ passed: number; total: number; runtime_ms: number } | null>(
+        (b, s: any) =>
+            !b || s.passed > b.passed || (s.passed === b.passed && (s.runtime_ms ?? 0) < b.runtime_ms)
+                ? { passed: s.passed || 0, total: s.total || 0, runtime_ms: s.runtime_ms || 0 }
+                : b,
+        null,
+    );
+    const SAFE_LANGS = ['javascript', 'python', 'java', 'cpp'];
+    const safeLanguage = typeof language === 'string' && SAFE_LANGS.includes(language) ? language : 'javascript';
+    // Free text is never stored as sent: a short lowercase label or the default.
+    const safeReason = typeof endReason === 'string' && /^[a-z][a-z-]{0,39}$/.test(endReason) ? endReason : 'user-exit';
+    const safeCode = typeof finalCode === 'string' ? finalCode.slice(0, 50_000) : '';
 
     const partnerId = room.participant1_id === userId ? room.participant2_id : room.participant1_id;
     const durationSeconds = room.created_at
@@ -193,14 +237,14 @@ router.post('/save-results', authenticateToken, asyncHandler(async (req: any, re
         question_id: room.question_id,
         partner_id: partnerId,
         duration: durationSeconds,
-        test_cases_passed: testCasesPassed || 0,
-        total_test_cases: totalTestCases || 0,
-        runtime_ms: runtime || 0,
-        language: language || 'javascript',
-        final_code: finalCode || '',
+        test_cases_passed: best?.passed ?? 0,
+        total_test_cases: best?.total ?? 0,
+        runtime_ms: best?.runtime_ms ?? 0,
+        language: safeLanguage,
+        final_code: safeCode,
         mode: room.mode,
         difficulty: room.difficulty,
-        end_reason: endReason || 'user-exit',
+        end_reason: safeReason,
         completed_at: new Date().toISOString()
     }, {
         onConflict: 'user_id,room_id',
@@ -212,7 +256,7 @@ router.post('/save-results', authenticateToken, asyncHandler(async (req: any, re
         throw new Error('Failed to save session results');
     }
 
-    logger.info('Session results saved', { userId, roomId, endReason });
+    logger.info('Session results saved', { userId, roomId, endReason: safeReason });
     res.json({ success: true, message: 'Results saved' });
 }));
 

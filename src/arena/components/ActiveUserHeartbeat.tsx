@@ -1,3 +1,4 @@
+import { arenaFetch } from '@/arena/lib/arenaFetch';
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { API_ENDPOINTS } from "@/arena/lib/api";
@@ -20,11 +21,9 @@ export default function ActiveUserHeartbeat({ userId }: { userId: string }) {
   // Send heartbeat to backend
   const sendHeartbeat = useCallback(async () => {
     try {
-      await fetch(API_ENDPOINTS.HEARTBEAT, {
+      await arenaFetch(API_ENDPOINTS.HEARTBEAT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ userId }),
       });
     } catch (err) {
       // Optionally handle error
@@ -34,11 +33,10 @@ export default function ActiveUserHeartbeat({ userId }: { userId: string }) {
   // Mark user as inactive when they leave
   const markUserInactive = useCallback(async () => {
     try {
-      await fetch(API_ENDPOINTS.USER_INACTIVE, {
+      await arenaFetch(API_ENDPOINTS.USER_INACTIVE, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ userId }),
+        keepalive: true,
       });
     } catch (err) {
       // Handle error silently

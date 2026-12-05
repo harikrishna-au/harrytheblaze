@@ -130,6 +130,10 @@ export class SocketService {
     const userId = socket.user?.userId;
     if (!userId) return;
 
+    // A socket only joins a room after handleJoinRoom has checked the user is one of its two players, so being
+    // in the socket.io room IS the proof of membership. Every room event below must pass this.
+    const inRoom = (roomId: unknown): roomId is string => typeof roomId === 'string' && socket.rooms.has(roomId);
+
     // Join room event
     socket.on('join', async (data, callback) => {
       try {
@@ -180,6 +184,7 @@ export class SocketService {
 
     // Chat message event
     socket.on('chatMessage', async (data) => {
+      if (!inRoom(data?.roomId)) return;
       try {
         await this.handleChatMessage(socket, data);
       } catch (error) {
@@ -189,6 +194,7 @@ export class SocketService {
 
     // Code change event
     socket.on('codeChange', async (data) => {
+      if (!inRoom(data?.roomId)) return;
       try {
         await this.handleCodeChange(socket, data);
       } catch (error) {
@@ -198,6 +204,7 @@ export class SocketService {
 
     // Fetch chat history event
     socket.on('fetchChatHistory', async (data, callback) => {
+      if (!inRoom(data?.roomId)) return callback?.({ success: false, error: 'Not in this room' });
       try {
         const history = await this.handleFetchChatHistory(socket, data.roomId);
         callback?.({ success: true, messages: history });
@@ -209,6 +216,7 @@ export class SocketService {
 
     // Get room question event
     socket.on('getRoomQuestion', async (data, callback) => {
+      if (!inRoom(data?.roomId)) return callback?.({ success: false, error: 'Not in this room' });
       try {
         const result = await this.handleGetRoomQuestion(socket, data.roomId);
         callback?.(result);
@@ -218,16 +226,8 @@ export class SocketService {
       }
     });
 
-    // Submission result broadcast event
-    socket.on('submissionResult', (data) => {
-      const userId = socket.user?.userId || 'unknown';
-      this.io.to(data.roomId).emit('submissionResult', {
-        userId,
-        passed: data.passed,
-        total: data.total,
-        timestamp: Date.now(),
-      });
-    });
+    // NOTE: `submissionResult` is no longer accepted from clients. A browser could claim "8/8 passed" to the
+    // opponent. The server announces each player's progress itself, from real runs, in routes/execute.ts.
 
     // NOTE: The client-trusted `submissionWin` event was removed (A3). Wins are now
     // decided server-side in routes/execute.ts -> endRoomWithWin(), which verifies the
@@ -236,6 +236,7 @@ export class SocketService {
 
     // Sync code: one user shares their code to activate collaborative editing
     socket.on('syncCode', (data: { roomId: string; code: string }) => {
+      if (!inRoom(data?.roomId) || typeof data.code !== 'string' || data.code.length > 50_000) return;
       const userId = socket.user?.userId || 'unknown';
       logger.info('Code sync initiated', { userId, roomId: data.roomId });
       // Broadcast to everyone in the room (including sender) so all clients activate Yjs with this code
@@ -249,6 +250,7 @@ export class SocketService {
 
     // New joiner requests the full document state
     socket.on('yjs:sync-request', (data) => {
+      if (!inRoom(data?.roomId)) return;
       const doc = this.getOrCreateYjsDoc(data.roomId);
       const state = Buffer.from(Y.encodeStateAsUpdate(doc)).toString('base64');
       socket.emit('yjs:sync-response', { state });
@@ -257,6 +259,7 @@ export class SocketService {
 
     // Incremental update from a client — persist + relay to others
     socket.on('yjs:update', (data) => {
+      if (!inRoom(data?.roomId) || typeof data.update !== 'string' || data.update.length > 1_000_000) return;
       try {
         const update = Buffer.from(data.update, 'base64');
         const doc = this.getOrCreateYjsDoc(data.roomId);
@@ -270,20 +273,21 @@ export class SocketService {
 
     // Awareness (cursor positions) — relay only, no server-side storage needed
     socket.on('yjs:awareness', (data) => {
+      if (!inRoom(data?.roomId) || typeof data.update !== 'string' || data.update.length > 100_000) return;
       socket.to(data.roomId).emit('yjs:awareness', { update: data.update });
     });
 
     // Language change — relay to partners so their language selector updates
     socket.on('languageChange', (data) => {
-      socket.to(data.roomId).emit('languageChange', {
-        language: data.language,
-        template: data.template,
-      });
+      // Only a known language name is passed on. Starter text is never relayed; each browser builds its own.
+      if (!inRoom(data?.roomId) || !['javascript', 'python', 'java', 'cpp'].includes(data.language)) return;
+      socket.to(data.roomId).emit('languageChange', { language: data.language });
       logger.debug('Language change relayed', { roomId: data.roomId, language: data.language });
     });
 
     // Timer sync request — send current timer state for the room
     socket.on('requestTimerSync', async (data: { roomId: string }) => {
+      if (!inRoom(data?.roomId)) return;
       try {
         const { data: room } = await supabase
           .from('rooms')
@@ -315,8 +319,9 @@ export class SocketService {
 
     // WebRTC signaling relay — forward signal to the other peer
     socket.on('webrtc-signal', (data: { roomId: string; from: string; signal: any }) => {
+      if (!inRoom(data?.roomId)) return;
       socket.to(data.roomId).emit('webrtc-signal', {
-        from: data.from,
+        from: userId, // the sender is who the server authenticated, not who the message says
         signal: data.signal,
       });
     });
@@ -603,6 +608,20 @@ export class SocketService {
   private async handleJoinRoom(socket: AuthenticatedSocket, roomId: string): Promise<void> {
     const userId = socket.user?.userId;
     if (!userId) throw new Error('User not authenticated');
+    if (typeof roomId !== 'string' || !roomId) throw new Error('Invalid room');
+
+    // Only the two players of a running room may enter it.
+    const { data: roomRow } = await supabase
+      .from('rooms')
+      .select('participant1_id, participant2_id, status')
+      .eq('room_id', roomId)
+      .single();
+    if (!roomRow || (roomRow.participant1_id !== userId && roomRow.participant2_id !== userId)) {
+      throw new Error('Not authorized for this room');
+    }
+    if (roomRow.status !== 'active') {
+      throw new Error('This room is no longer active');
+    }
 
     // Join the socket room
     await socket.join(roomId);

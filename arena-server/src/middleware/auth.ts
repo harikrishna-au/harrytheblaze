@@ -107,39 +107,34 @@ export const optionalAuth = async (
   }
 };
 
-// Admin authentication middleware
-export const requireAdmin = async (
+const splitList = (v: string) => v.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+
+/** True only for people listed in ADMIN_EMAILS or ADMIN_USER_IDS. With neither set, nobody is an admin. */
+export const isAdminUser = (user?: { userId?: string; email?: string } | null): boolean => {
+  if (!user) return false;
+  const emails = splitList(env.ADMIN_EMAILS);
+  const ids = splitList(env.ADMIN_USER_IDS);
+  return (
+    (!!user.email && emails.includes(user.email.toLowerCase())) ||
+    (!!user.userId && ids.includes(user.userId.toLowerCase()))
+  );
+};
+
+// Admin authentication middleware: signed in AND on the admin list. Answers exactly once.
+export const requireAdmin = (
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
-): Promise<void> => {
-  try {
-    // First authenticate the user
-    await authenticateToken(req, res, () => { });
-
-    // Check if user has admin privileges
-    const adminEmails = ['admin@codetogether.com']; // Add your admin emails
-    // Or check Clerk metadata
-
-    if (!req.user || !adminEmails.includes(req.user.email)) {
-      throw new AuthenticationError('Admin access required');
+): void => {
+  authenticateToken(req, res, () => {
+    if (!isAdminUser(req.user)) {
+      logger.warn('Admin access denied', { userId: req.user?.userId });
+      sendErrorResponse(res, 403, 'Admin access required');
+      return;
     }
-
-    logger.info('Admin access granted', {
-      userId: req.user.userId,
-      email: req.user.email,
-    });
-
+    logger.info('Admin access granted', { userId: req.user?.userId });
     next();
-  } catch (error) {
-    logger.warn('Admin authentication failed', {
-      error: error instanceof Error ? error.message : 'Unknown error',
-      userId: req.user?.userId,
-    });
-
-    const message = error instanceof Error ? error.message : 'Admin access denied';
-    sendErrorResponse(res, 403, message);
-  }
+  });
 };
 
 

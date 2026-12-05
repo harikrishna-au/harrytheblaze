@@ -3,8 +3,12 @@ import express from 'express';
 import { supabase } from '../config/supabase.js';
 import { asyncHandler } from '../utils/errors.js';
 import { getSocketService } from '../server.js';
+import { requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// Listing and closing rooms is admin work. Players never call these.
+router.use(requireAdmin);
 
 // Get active rooms
 router.get('/', asyncHandler(async (_req: any, res: any) => {
