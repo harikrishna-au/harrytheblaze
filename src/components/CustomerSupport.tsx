@@ -5,6 +5,7 @@ import { useAuth, useUser } from "@clerk/clerk-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { OPEN_SUPPORT_EVENT } from "@/lib/support";
+import BuntyClip from "@/components/BuntyClip";
 
 const CATEGORIES = [
   "Payment issue",
@@ -110,15 +111,20 @@ export default function CustomerSupport() {
           >
             {/* Header */}
             <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between" style={{ background: "var(--color-paper)" }}>
-              <div>
-                <p className="font-head font-bold text-[14px] text-stone-900">Support</p>
-                <p className="font-['Inter'] text-xs text-stone-400 mt-0.5">We reply within 24 hours</p>
+              <div className="flex items-center gap-3">
+                {/* Bunty listens, writes while you type, talks while sending, and gives a thumbs-up when it is sent. */}
+                <BuntyClip
+                  mood={submitted ? "sent" : loading ? "talk" : message ? "write" : "listen"}
+                  loop={!submitted}
+                  label="Bunty is helping"
+                  className="-my-1 w-14 shrink-0"
+                />
+                <div>
+                  <p className="font-head font-bold text-[14px] text-stone-900">Support</p>
+                  <p className="font-['Inter'] text-xs text-stone-400 mt-0.5">We reply within 24 hours</p>
+                </div>
               </div>
               <span className="flex items-center gap-2">
-                <span className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-100">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="font-['Inter'] text-xs font-semibold text-emerald-700">Online</span>
-                </span>
                 <button onClick={handleClose} aria-label="Close support" className="flex h-8 w-8 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100 active:scale-95 transition-colors">
                   <X className="w-4 h-4" />
                 </button>

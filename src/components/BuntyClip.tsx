@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { keyOutWhite } from "@/lib/keyOutWhite";
-import type { BuntyMood } from "@/lib/bunty";
+import { STILL_ONLY, stageFor, type BuntyMood } from "@/lib/bunty";
 
 type Props = {
     mood: BuntyMood;
@@ -13,29 +13,40 @@ type Props = {
     className?: string;
 };
 
-const W = 400;
-const H = 374;
+// Decoded stills are kept so the gaze poses can swap instantly as the cursor moves.
+const stills = new Map<string, HTMLImageElement>();
+const loadStill = (mood: string, done: (img: HTMLImageElement) => void, fail: () => void) => {
+    const hit = stills.get(mood);
+    if (hit?.complete && hit.naturalWidth) return done(hit);
+    const img = new Image();
+    img.onload = () => { stills.set(mood, img); done(img); };
+    img.onerror = fail;
+    img.src = `/bunty/${mood}.jpg`;
+};
 
 /**
  * One of Bunty's clips, drawn on a canvas with the white background keyed out so the creature stands
  * straight on the page. Shows the still until it is told to play, and never plays for visitors who
- * prefer reduced motion.
+ * prefer reduced motion. Wide clips overflow the stage on purpose, at the same scale as the rest.
  */
-const BuntyClip = ({ mood, loop = false, play = true, onEnd, label = "Bunty, the youre-selected creature", className = "" }: Props) => {
+const BuntyClip = ({ mood, loop = false, play = true, onEnd, label = "Bunty, the you’re selected creature", className = "" }: Props) => {
     const video = useRef<HTMLVideoElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
+    const onEndRef = useRef(onEnd);
+    onEndRef.current = onEnd;
     const [reduced] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const [failed, setFailed] = useState(false);
-    const running = play && !reduced && !failed;
+    const stage = stageFor(mood);
+    const running = play && !reduced && !failed && !STILL_ONLY.has(mood);
 
     const paint = useCallback((src: CanvasImageSource) => {
         const c = canvas.current;
         const ctx = c?.getContext("2d", { willReadFrequently: true });
         if (!c || !ctx) return;
         try {
-            ctx.clearRect(0, 0, W, H);
-            ctx.drawImage(src, 0, 0, W, H);
-            const frame = ctx.getImageData(0, 0, W, H);
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.drawImage(src, 0, 0, c.width, c.height);
+            const frame = ctx.getImageData(0, 0, c.width, c.height);
             keyOutWhite(frame.data);
             ctx.putImageData(frame, 0, 0);
         } catch {
@@ -43,12 +54,9 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, label = "Bunty, the
         }
     }, []);
 
-    // The still first, so there is never an empty gap while the clip loads.
+    // The still first, so there is never an empty gap while a clip loads.
     useEffect(() => {
-        const img = new Image();
-        img.onload = () => paint(img);
-        img.onerror = () => setFailed(true);
-        img.src = `/bunty/${mood}.jpg`;
+        loadStill(mood, paint, () => setFailed(true));
     }, [mood, paint]);
 
     useEffect(() => {
@@ -67,7 +75,7 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, label = "Bunty, the
             handle = rvfc ? (v as any).requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
         };
         const start = () => { stop(); rvfc = "requestVideoFrameCallback" in v; tick(); };
-        const done = () => { stop(); paint(v); onEnd?.(); };
+        const done = () => { stop(); paint(v); onEndRef.current?.(); };
         v.addEventListener("playing", start);
         v.addEventListener("pause", stop);
         v.addEventListener("ended", done);
@@ -80,8 +88,6 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, label = "Bunty, the
             v.removeEventListener("pause", stop);
             v.removeEventListener("ended", done);
         };
-        // onEnd is read from the latest render on purpose; restarting on every render would replay the clip.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mood, running, paint]);
 
     if (failed) {
@@ -89,8 +95,16 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, label = "Bunty, the
     }
 
     return (
-        <div className={`relative ${className}`}>
-            <canvas ref={canvas} width={W} height={H} role="img" aria-label={label} className="block h-auto w-full" />
+        <div className={`relative ${className}`} style={{ aspectRatio: "400 / 374" }}>
+            <canvas
+                ref={canvas}
+                width={stage.w}
+                height={stage.h}
+                role="img"
+                aria-label={label}
+                className="pointer-events-none absolute block h-auto"
+                style={{ left: `${stage.left}%`, top: `${stage.top}%`, width: `${stage.widthPct}%` }}
+            />
             {running && (
                 <video
                     ref={video}
