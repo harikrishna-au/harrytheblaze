@@ -5,6 +5,8 @@ import { AuthenticationError, sendErrorResponse } from '@/utils/errors.js';
 import type { AuthenticatedRequest } from '@/types/index.js';
 import { env } from '@/config/env.js';
 import { AuthService } from '@/services/AuthService.js';
+import { createHash } from 'crypto';
+import rateLimit from 'express-rate-limit';
 
 const clerkClient = createClerkClient({ secretKey: env.CLERK_SECRET_KEY });
 
@@ -120,12 +122,80 @@ export const isAdminUser = (user?: { userId?: string; email?: string } | null): 
   );
 };
 
-// Admin authentication middleware: signed in AND on the admin list. Answers exactly once.
+/**
+ * The site's own admin login. The admin panel on youreselected.in keeps an admin key after you sign in there;
+ * the arena server checks that same key with the same Supabase function the panel uses, so there is one admin
+ * login for everything and no second password to keep. Results are remembered briefly so each request does not
+ * wait on a network call.
+ */
+const adminKeyCache = new Map<string, { ok: boolean; until: number }>();
+
+const verifyAdminKey = async (key: string): Promise<boolean> => {
+  const id = createHash('sha256').update(key).digest('hex');
+  const hit = adminKeyCache.get(id);
+  if (hit && hit.until > Date.now()) return hit.ok;
+
+  let ok = false;
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/functions/v1/connect-admin`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${env.SUPABASE_KEY}`,
+        'x-admin-key': key,
+      },
+      body: JSON.stringify({ action: 'authenticate' }),
+      signal: AbortSignal.timeout(5000),
+    });
+    ok = res.ok;
+  } catch (err) {
+    logger.warn('Admin key check failed', { error: err instanceof Error ? err.message : 'unknown' });
+  }
+  if (adminKeyCache.size > 200) adminKeyCache.clear();
+  adminKeyCache.set(id, { ok, until: Date.now() + (ok ? 60_000 : 30_000) });
+  return ok;
+};
+
+// Guessing the admin key is slowed down per visitor address (the server trusts Render's one proxy hop).
+const adminKeyLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: 'Too many admin attempts. Try again in a minute.' },
+});
+
+const adminKeyFrom = (req: Request): string | null => {
+  const v = req.headers['x-admin-key'];
+  return typeof v === 'string' && v.trim() ? v.trim() : null;
+};
+
+/** True when the request carries a valid admin key, or is signed in as a user on the admin lists. */
+export const isAdminRequest = async (req: AuthenticatedRequest): Promise<boolean> => {
+  const key = adminKeyFrom(req);
+  if (key && (await verifyAdminKey(key))) return true;
+  return isAdminUser(req.user);
+};
+
+// Admin middleware. Two ways in, both server-checked: the site's admin login (x-admin-key), or a signed-in user
+// listed in ADMIN_EMAILS / ADMIN_USER_IDS. Answers exactly once.
 export const requireAdmin = (
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
 ): void => {
+  const key = adminKeyFrom(req);
+  if (key) {
+    adminKeyLimiter(req, res, async (limitErr?: unknown) => {
+      if (limitErr) return next(limitErr as any);
+      if (await verifyAdminKey(key)) {
+        logger.info('Admin access granted (admin login)');
+        return next();
+      }
+      sendErrorResponse(res, 403, 'Admin access required');
+    });
+    return;
+  }
   authenticateToken(req, res, () => {
     if (!isAdminUser(req.user)) {
       logger.warn('Admin access denied', { userId: req.user?.userId });

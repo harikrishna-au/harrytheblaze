@@ -1,7 +1,7 @@
 import express from 'express';
 import { supabase } from '../config/supabase.js';
 import { AppError, asyncHandler } from '../utils/errors.js';
-import { optionalAuth, requireAdmin, isAdminUser } from '../middleware/auth.js';
+import { optionalAuth, requireAdmin, isAdminRequest } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -15,7 +15,7 @@ router.get('/:questionId', optionalAuth, asyncHandler(async (req: any, res: any)
         .order('is_hidden', { ascending: true });
 
     // Hidden test cases are the answer key: only admins ever see them.
-    if (!isAdminUser(req.user)) query = query.eq('is_hidden', false);
+    if (!(await isAdminRequest(req))) query = query.eq('is_hidden', false);
 
     const { data, error } = await query;
 

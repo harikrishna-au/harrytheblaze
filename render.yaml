@@ -34,7 +34,9 @@ services:
         sync: false
       - key: CLERK_PUBLISHABLE_KEY
         sync: false
-      # Who counts as an admin (comma-separated). With both empty nobody is, and the admin routes stay closed.
+      # Admins sign in through the site's own admin panel (youreselected.in/admin). The arena server checks that
+      # same admin key against your Supabase project, so there is no separate admin password to set here.
+      # Optional extra: signed-in users who may also use the admin routes (comma-separated). Leave empty to skip.
       - key: ADMIN_EMAILS
         sync: false
       - key: ADMIN_USER_IDS
