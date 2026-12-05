@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { keyOutWhite } from "@/lib/keyOutWhite";
 import { STILL_ONLY, stageFor, type BuntyMood } from "@/lib/bunty";
+import { buntySrc } from "@/lib/buntyAssets";
 
 type Props = {
     mood: BuntyMood;
@@ -23,7 +24,7 @@ const loadStill = (mood: string, done: (img: HTMLImageElement) => void, fail: ()
     const img = new Image();
     img.onload = () => { stills.set(mood, img); done(img); };
     img.onerror = fail;
-    img.src = `/bunty/${mood}.jpg`;
+    img.src = buntySrc(mood, "jpg");
 };
 
 /**
@@ -105,7 +106,7 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, nonce = 0, label = 
       }, [mood, nonce, loop, running, paint]);
 
     if (failed) {
-        return <img src={`/bunty/${mood}.jpg`} alt={label} className={`block h-auto ${className}`} loading="lazy" />;
+        return <img src={buntySrc(mood, "jpg")} alt={label} className={`block h-auto ${className}`} loading="lazy" />;
     }
 
     return (
@@ -123,7 +124,7 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, nonce = 0, label = 
                 <video
                     ref={video}
                     key={`${mood}-${nonce}`}
-                    src={`/bunty/${mood}.mp4`}
+                    src={buntySrc(mood, "mp4")}
                     muted
                     playsInline
                     loop={loop}

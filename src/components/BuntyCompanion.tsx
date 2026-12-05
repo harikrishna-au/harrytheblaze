@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import BuntyClip from "@/components/BuntyClip";
 import type { BuntyMood } from "@/lib/bunty";
 import { openSupport } from "@/lib/support";
+import { preloadBunty } from "@/lib/buntyAssets";
 
 type Beat = { mood: BuntyMood; say?: string };
 type Act = { mood: BuntyMood; loop: boolean; n?: number };
@@ -96,6 +97,9 @@ const BuntyCompanion = () => {
         }
         window.setTimeout(settle, 150);
     }, [show, settle]);
+
+    // Fetch every clip in the background so none of them waits on the network when it is needed.
+    useEffect(() => { preloadBunty(); }, []);
 
     // Slide out when a game or interview starts, slide back to rest when it ends.
     const wasQuiet = useRef(quiet);
