@@ -86,7 +86,7 @@ export default function BlogPost() {
   const seoKeywords = [
     blogTypeLabel,
     ...(blog.tags ?? []),
-    'campus placement', 'youreselected', 'placement preparation',
+    'campus placement', 'you’re selected', 'placement preparation',
   ].join(', ');
 
   const jsonLd = {
@@ -102,7 +102,7 @@ export default function BlogPost() {
     },
     publisher: {
       '@type': 'Organization',
-      name: 'youreselected',
+      name: 'you’re selected',
       logo: {
         '@type': 'ImageObject',
         url: 'https://youreselected.in/favicon.svg',
@@ -117,7 +117,7 @@ export default function BlogPost() {
   return (
     <div className="min-h-screen relative" style={{ background: 'var(--color-paper)' }}>
       <SEO
-        title={`${blog.title} | youreselected`}
+        title={`${blog.title} | you’re selected`}
         description={blog.excerpt ?? `${blogTypeLabel}, ${blog.title}`}
         type="article"
         canonical={canonicalUrl}

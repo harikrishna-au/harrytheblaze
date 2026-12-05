@@ -14,11 +14,11 @@ interface SEOProps {
 }
 
 const SEO = ({
-    title = "youreselected",
+    title = "you’re selected",
     description = "Cognitive skill training platform for MNC assessments, game-based aptitude and communication simulations",
-    name = "youreselected",
+    name = "you’re selected",
     type = "website",
-    keywords = "youreselected, cognitive assessment, MNC practice, aptitude training, game-based assessment, communication round, placement preparation",
+    keywords = "you’re selected, cognitive assessment, MNC practice, aptitude training, game-based assessment, communication round, placement preparation",
     canonical,
     image = "https://youreselected.in/og-image.png",
     publishedTime,
@@ -41,7 +41,7 @@ const SEO = ({
             <meta property="og:image:width" content="1200" />
             <meta property="og:image:height" content="630" />
             {canonical && <meta property="og:url" content={canonical} />}
-            <meta property="og:site_name" content="youreselected" />
+            <meta property="og:site_name" content="you’re selected" />
             {publishedTime && <meta property="article:published_time" content={publishedTime} />}
             {authorName && <meta property="article:author" content={authorName} />}
 

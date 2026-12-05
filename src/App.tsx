@@ -159,7 +159,7 @@ const App = () => {
                 path="/ai-interview/:type"
                 element={
                   <PremiumRoute>
-                    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[var(--color-paper)]"><MascotVideo name="typing" mode="loop" label="Loading" className="w-64" /></div>}>
+                    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[var(--color-paper)]"><MascotVideo name="typing" mode="loop" label="Loading" className="w-[min(24rem,80vw)]" /></div>}>
                       <AIInterview />
                     </Suspense>
                   </PremiumRoute>

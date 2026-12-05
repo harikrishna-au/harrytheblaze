@@ -128,7 +128,7 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
   return (
     <div className={`min-h-screen w-full flex flex-col items-center font-sans selection:bg-secondary/20 selection:text-secondary-foreground ${companyId ? 'overflow-y-auto' : 'overflow-y-auto'}`}>
       <SEO
-        title="youreselected | Dashboard"
+        title="you’re selected | Dashboard"
         description="Your central hub for MNC cognitive practice. Track progress, access games, and sharpen your skills for top company assessments."
       />
       {!companyId && (searchParams.get("promo") === "1" || (!isPremium && !premiumLoading)) && (

@@ -63,7 +63,7 @@ function receiptEmail(params: {
   return `
   <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;background:#fafaf9;border:1px solid #e7e5e4;border-radius:18px;overflow:hidden">
     <div style="background:#1c1917;padding:24px 28px;color:#fff">
-      <div style="color:#a8a29e;font-size:11px;letter-spacing:.14em;text-transform:uppercase">youreselected · Connect 1:1</div>
+      <div style="color:#a8a29e;font-size:11px;letter-spacing:.14em;text-transform:uppercase">you’re selected · Connect 1:1</div>
       <h1 style="font-size:21px;margin:8px 0 0">${escapeHtml(params.heading)}</h1>
     </div>
     <div style="padding:28px;color:#44403c">

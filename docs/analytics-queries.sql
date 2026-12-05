@@ -1,4 +1,4 @@
--- youreselected: product analytics. Paste any block into the Supabase SQL editor.
+-- you’re selected: product analytics. Paste any block into the Supabase SQL editor.
 -- Data comes from public.analytics_events (see supabase/migrations/20261114_analytics_events.sql).
 -- Events: session_start, page_view, signed_in, signup, game_open, communication_open, infosys_open,
 --         company_open, connect_view, connect_payment_started, connect_booking_paid,

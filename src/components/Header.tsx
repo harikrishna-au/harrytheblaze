@@ -165,11 +165,11 @@ const HeaderBar = ({ onStartTour }: HeaderProps) => {
           {/* Logo */}
           <Link
             to={pathname === "/" ? "/" : "/dashboard"}
-            aria-label="youreselected home"
+            aria-label="you’re selected home"
             className="mr-1 flex shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <img src="/favicon.svg" alt="" className="h-8 w-8 sm:hidden" />
-            <img src="/logo.svg" alt="youreselected" className="hidden h-9 w-auto sm:block" />
+            <img src="/logo.svg" alt="you’re selected" className="hidden h-9 w-auto sm:block" />
           </Link>
 
           {/* Desktop navigation (signed-in app links) */}

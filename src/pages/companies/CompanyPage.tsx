@@ -18,7 +18,7 @@ const CompanyPage = () => {
   return (
     <AppShell>
       <SEO
-        title={`${company.name} Placement Preparation | youreselected`}
+        title={`${company.name} Placement Preparation | you’re selected`}
         description={`How to prepare for ${company.name} fresher hiring: the commonly reported rounds, what to practise, tips and a daily plan. Independent practice, not affiliated with ${company.name}.`}
       />
       <div className="ws-page">

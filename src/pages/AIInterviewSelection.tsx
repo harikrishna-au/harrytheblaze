@@ -103,7 +103,13 @@ const AIInterviewSelection = () => {
           <p className="text-stone-400 text-[0.88rem] font-['Inter'] font-light">
             Choose your interview type. The AI adapts its questions and feedback style to match.
           </p>
-          <MascotVideo name="interview" mode="loop" label="A friendly AI interviewer talks with a student across a desk" className="mt-6 w-full max-w-md" />
+          <MascotVideo name="interview" mode="loop" label="A friendly AI interviewer talks with a student across a desk"
+            className="mt-6 w-full max-w-2xl"
+            hotspots={[
+              { label: "Start an HR interview", to: "/ai-interview/hr", cx: 285, cy: 320, rx: 125, ry: 150 },
+              { label: "Start a technical interview", to: "/ai-interview/technical", cx: 675, cy: 300, rx: 140, ry: 190 },
+            ]}
+          />
         </div>
 
         {/* ── Active interview types ── */}

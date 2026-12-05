@@ -1,4 +1,4 @@
-/* youreselected service worker.
+/* you’re selected service worker.
  *
  * Deliberately small. It makes the site installable and shows a friendly page when the
  * phone is offline. It does NOT cache pages or API calls: the app always loads fresh from

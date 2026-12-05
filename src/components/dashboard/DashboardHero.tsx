@@ -28,7 +28,7 @@ export const DashboardHero = ({ isPremium }: DashboardHeroProps) => {
                 </p>
             </div>
 
-            <MascotVideo name="wave" mode="once" label="The youreselected mascot waves hello and gives a thumbs-up" className="hidden w-52 shrink-0 md:block" />
+            <MascotVideo name="wave" mode="once" label="The mascot waves hello and gives a thumbs-up" className="hidden w-72 shrink-0 md:block" />
 
             <a
                 href="https://www.youtube.com/@HARIKRISHNA-AU"

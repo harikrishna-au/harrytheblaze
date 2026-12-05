@@ -1,4 +1,4 @@
-# youreselected — Product Reveal Script (Tinglish)
+# you’re selected — Product Reveal Script (Tinglish)
 
 Telugu-English mix, Roman script. Same beats and timings as the English cut.
 **Voice:** a final-year student talking to friends — not a presenter, not a narrator. ~150 wpm, real pauses.
@@ -56,7 +56,7 @@ Telugu-English mix, Roman script. Same beats and timings as the English cut.
 ---
 
 ### 6. Reveal — 1:17–1:33
-**VO:** Idi youreselected. Accenture 2026 cognitive and communication rounds — eppudaina, meeku ishtam vachinappudu practice cheyandi. Taruvata Connect book cheyandi, videos answer cheyyani questions adagandi. Premium practice ₹299. Call booking ki pay chestaru — memu slot confirm chesi, iddariki okate meeting link pampisthamu.
+**VO:** Idi you’re selected. Accenture 2026 cognitive and communication rounds — eppudaina, meeku ishtam vachinappudu practice cheyandi. Taruvata Connect book cheyandi, videos answer cheyyani questions adagandi. Premium practice ₹299. Call booking ki pay chestaru — memu slot confirm chesi, iddariki okate meeting link pampisthamu.
 
 **On-screen:** wordmark → `PRACTICE` / `CONNECT 1:1` → `₹299` → `ONE LINK. IDDARIKI.`
 **Visual:** Stone canvas. Both offers side by side, equally weighted. No badge wall, no testimonials.
@@ -76,7 +76,7 @@ Telugu-English mix, Roman script. Same beats and timings as the English cut.
 Final year. Oka company. First round ela untundo evariki telidu.
 Adi PDF kaadu. Timer meeda games, inka mee voice ni score chese communication round.
 So nenu round ni build chesa. Taruvata adi just clear chesina manishi ni add chesa.
-youreselected. Real rounds practice cheyandi. Taruvata just place ayina senior tho matladandi.
+you’re selected. Real rounds practice cheyandi. Taruvata just place ayina senior tho matladandi.
 
 **Visuals:** hall → tab mess → three games → waveform going flat → Connect slot → wordmark.
 

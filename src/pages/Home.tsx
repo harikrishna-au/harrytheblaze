@@ -33,7 +33,7 @@ const CHIPS = [
   { t: "“What did they ask you?”", bg: "#fff", c: "#15140f", at: { left: "72%", top: "61%" }, r: "4deg", d: "-5s" },
 ];
 
-const STATEMENT = "You can read about the rounds for weeks. Then the clock starts, the screen looks new, and the first five minutes are gone. youreselected gives you those five minutes".split(" ");
+const STATEMENT = "You can read about the rounds for weeks. Then the clock starts, the screen looks new, and the first five minutes are gone. you’re selected gives you those five minutes".split(" ");
 
 const WHY = [
   { k: "01 Games", t: "The rounds, not a lecture", b: `${GAMES.length} cognitive games and two sets of communication rounds, with the clock running. The timing stops being a surprise.` },
@@ -87,7 +87,7 @@ export default function Home() {
   return (
     <div ref={page} className="hx">
       <SEO
-        title="youreselected | IT Placement Preparation for TCS, Infosys, Wipro, Accenture and more"
+        title="you’re selected | IT Placement Preparation for TCS, Infosys, Wipro, Accenture and more"
         description="Prepare for any IT placement: cognitive games, communication rounds, coding questions, AI mock interviews and a daily plan for your drive. Then book a 1:1 with someone just placed."
       />
 
@@ -129,8 +129,15 @@ export default function Home() {
         </section>
 
         <section className="wrap" style={{ paddingBlock: "clamp(24px, 4vw, 56px)" }} aria-label="The moment you are selected">
-          <MascotVideo name="celebrate" mode="once" fade label="Two students find a name circled on the selected list and celebrate" className="mx-auto max-w-3xl" />
-          <p className="small" style={{ textAlign: "center", marginTop: 14 }}>The moment your name is on the list.</p>
+          <MascotVideo
+            name="celebrate"
+            mode="once"
+            fade
+            label="Two students find a name circled on the selected list and celebrate"
+            className="mx-auto max-w-6xl"
+            hotspots={[{ label: "Make my free plan", to: "/plan", cx: 523, cy: 146, rx: 88, ry: 50 }]}
+          />
+          <p className="small" style={{ textAlign: "center", marginTop: 14 }}>The moment your name is on the list. Tap the circled name to make your plan.</p>
         </section>
 
         <Film />
@@ -175,7 +182,19 @@ export default function Home() {
           <ol className="steps" data-up-group>
             {STEPS.map((s) => <li key={s.k}><p className="mono f">{s.k}</p><h3 className="h3">{s.t}</h3><p className="small">{s.b}</p></li>)}
           </ol>
-          <MascotVideo name="journey" mode="once" label="A student walks a winding path past a laptop, a timer, a speech bubble and an ID badge" className="mx-auto mt-10 max-w-4xl" />
+          <MascotVideo
+            name="journey"
+            mode="once"
+            label="A student walks a winding path past a laptop, a timer, a speech bubble and an ID badge"
+            className="mx-auto mt-10 max-w-6xl"
+            hotspots={[
+              { label: "Coding questions", to: "/coding-questions", cx: 170, cy: 238, rx: 58, ry: 58 },
+              { label: "Timed games", to: "/games", cx: 326, cy: 185, rx: 58, ry: 58 },
+              { label: "Speaking rounds", to: "/game/communication", cx: 500, cy: 194, rx: 58, ry: 58 },
+              { label: "Make my free plan", to: "/plan", cx: 644, cy: 272, rx: 56, ry: 56 },
+            ]}
+          />
+          <p className="small" style={{ textAlign: "center", marginTop: 14 }}>When the walk ends, tap an icon to jump straight in.</p>
         </section>
 
         <Timeline />
@@ -320,7 +339,7 @@ export default function Home() {
             <Btn to="/plan">Make my free plan</Btn>
           </div>
           <div className="word" aria-hidden>
-            <svg viewBox="0 0 1440 290"><text data-draw x="720" y="216" textAnchor="middle" fontSize="256" textLength="1380" lengthAdjust="spacingAndGlyphs">youreselected</text></svg>
+            <svg viewBox="0 0 1440 290"><text data-draw x="720" y="216" textAnchor="middle" fontSize="256" textLength="1380" lengthAdjust="spacingAndGlyphs">you’re selected</text></svg>
           </div>
         </section>
       </main>

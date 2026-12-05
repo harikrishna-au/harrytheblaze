@@ -63,8 +63,8 @@ export default function BlogWrite() {
   return (
     <div className="min-h-screen relative" style={{ background: 'var(--color-paper)' }}>
       <SEO
-        title="Write a Blog | youreselected"
-        description="Share your campus placement experience with the youreselected community."
+        title="Write a Blog | you’re selected"
+        description="Share your campus placement experience with the you’re selected community."
       />
       {/* Background — matches Blog.tsx */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -91,7 +91,7 @@ export default function BlogWrite() {
           </div>
           <h2 className="font-head font-bold text-stone-800 text-2xl mb-2 tracking-tight">Sign in to write</h2>
           <p className="font-['Inter'] text-stone-500 text-[14px] mb-7 font-light leading-relaxed">
-            Share your placement experience with the youreselected community.
+            Share your placement experience with the you’re selected community.
           </p>
           <SignInButton mode="modal">
             <button

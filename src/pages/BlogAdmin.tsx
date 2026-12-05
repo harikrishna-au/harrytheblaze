@@ -98,7 +98,7 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
 
       <div className="relative z-10 w-full max-w-sm">
         <div className="text-center mb-6">
-          <span className="font-head font-black text-stone-800 text-lg tracking-tight">youreselected</span>
+          <span className="font-head font-black text-stone-800 text-lg tracking-tight">you’re selected</span>
           <p className="font-['Inter'] text-xs text-stone-400 uppercase tracking-widest mt-0.5">Admin Panel</p>
         </div>
 
@@ -836,7 +836,7 @@ function AdminDashboard() {
               <span className="font-head font-bold text-stone-800 text-[0.95rem]">Admin</span>
               <span className="px-2 py-0.5 rounded-full text-xs font-bold font-['Inter'] uppercase tracking-widest border"
                 style={{ background: '#fdf8f0', color: '#8a6a3a', borderColor: '#e8d5b0' }}>
-                youreselected
+                you’re selected
               </span>
             </div>
           </div>

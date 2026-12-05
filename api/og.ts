@@ -35,7 +35,7 @@ async function handler(req: Request): Promise<Response> {
     { width: "100%", height: "100%", flexDirection: "column", background: INK, color: SHEET, padding: 56, fontFamily: display },
     h(
       { alignItems: "center", justifyContent: "space-between" },
-      h({ fontSize: 34, letterSpacing: 2, textTransform: "uppercase" }, "youreselected"),
+      h({ fontSize: 34, letterSpacing: 2, textTransform: "uppercase" }, "you’re selected"),
       h({ background: ACCENT, color: INK, fontSize: 30, padding: "8px 22px", letterSpacing: 3, textTransform: "uppercase" }, "Now hiring"),
     ),
     h(

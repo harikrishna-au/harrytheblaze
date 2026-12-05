@@ -298,7 +298,7 @@ function BlogPreviewDrawer({ blog, onClose }: { blog: Blog; onClose: () => void 
             <div>
               <p className="font-head font-bold text-stone-800 text-[0.95rem]">{displayAuthor(blog.author_name)}</p>
               <p className="font-['Inter'] text-[12px] text-stone-500 mt-0.5 font-light">
-                {blog.author_email ?? 'Contributed to youreselected community'}
+                {blog.author_email ?? 'Contributed to you’re selected community'}
               </p>
             </div>
           </div>

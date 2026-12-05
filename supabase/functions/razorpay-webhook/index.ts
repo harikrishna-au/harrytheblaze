@@ -25,7 +25,7 @@ async function sendConnectEmail(to: string, subject: string, text: string) {
             from,
             to: [to],
             subject,
-            html: `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#44403c"><h2 style="color:#1c1917">youreselected · Connect 1:1</h2><p style="line-height:1.7">${escapeHtml(text)}</p><p style="color:#78716c;font-size:12px">The Connect team will confirm the schedule and email the meeting link to both participants.</p></div>`,
+            html: `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#44403c"><h2 style="color:#1c1917">you’re selected · Connect 1:1</h2><p style="line-height:1.7">${escapeHtml(text)}</p><p style="color:#78716c;font-size:12px">The Connect team will confirm the schedule and email the meeting link to both participants.</p></div>`,
         }),
     });
     if (!response.ok) console.error('[razorpay-webhook] Connect email failed:', await response.text());

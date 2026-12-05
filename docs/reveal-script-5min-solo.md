@@ -1,4 +1,4 @@
-# youreselected — 5-Minute Solo Script (Starter Story grammar)
+# you’re selected — 5-Minute Solo Script (Starter Story grammar)
 
 **Format:** one person on camera, no host, no guest — but built on Starter Story's actual skeleton: cold open with a number → the big idea → who I am → the problem → v1 and what broke → validation → the turn → how it works → stack → costs → what I'd do differently → final word.
 **Difference from the last draft:** that one was a film. This one is a *breakdown* — every chapter has a number, a decision, or a mistake in it.

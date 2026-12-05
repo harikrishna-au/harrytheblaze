@@ -52,7 +52,7 @@ const CONTENT = {
             ['Who sees my details?', 'Students see your name, photo, company, bio and skills. Your proof of selection is for our team to review.'],
         ],
         share: (url: string) =>
-            `Recently placed? youreselected lets you help juniors with a 20-minute call about the exact rounds you cleared. You set your own slots and price. Takes a few minutes to set up:\n${url}`,
+            `Recently placed? you’re selected lets you help juniors with a 20-minute call about the exact rounds you cleared. You set your own slots and price. Takes a few minutes to set up:\n${url}`,
     },
     prep: {
         eyebrow: 'For students facing Accenture-style rounds',
@@ -73,7 +73,7 @@ const CONTENT = {
             ['Do I need to sign in?', 'Yes, to practice and to book. It takes a minute.'],
         ],
         share: (url: string) =>
-            `Prepping for Accenture / campus placements? youreselected has the cognitive games and communication rounds, plus 20-minute calls with seniors who just got placed:\n${url}`,
+            `Prepping for Accenture / campus placements? you’re selected has the cognitive games and communication rounds, plus 20-minute calls with seniors who just got placed:\n${url}`,
     },
 } as const;
 
@@ -94,8 +94,8 @@ const Campaign = () => {
     useEffect(() => {
         const previous = document.title;
         document.title = audience === 'placed'
-            ? 'Share your placement experience | youreselected'
-            : 'Practice, then talk to a senior | youreselected';
+            ? 'Share your placement experience | you’re selected'
+            : 'Practice, then talk to a senior | you’re selected';
         return () => {
             document.title = previous;
         };
@@ -115,7 +115,7 @@ const Campaign = () => {
     const nativeShare = async () => {
         if (navigator.share) {
             try {
-                await navigator.share({ title: 'youreselected', text: message });
+                await navigator.share({ title: 'you’re selected', text: message });
             } catch {
                 // user dismissed the sheet
             }

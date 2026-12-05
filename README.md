@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="public/favicon.svg" alt="youreselected" width="64" height="64" />
+<img src="public/favicon.svg" alt="you’re selected" width="64" height="64" />
 
-# youreselected
+# you’re selected
 
 **Practice the real placement rounds. Then talk to someone who just got placed.**
 
@@ -18,7 +18,7 @@ Cognitive games and communication rounds modelled on company assessments (Accent
 
 ## What it is
 
-youreselected is a placement-prep web app for final-year engineering students in India. It has two offers:
+you’re selected is a placement-prep web app for final-year engineering students in India. It has two offers:
 
 | Offer | What the student gets | How it's paid |
 | --- | --- | --- |

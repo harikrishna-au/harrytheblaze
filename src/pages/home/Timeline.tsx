@@ -65,7 +65,7 @@ export default function Timeline() {
             </ol>
           </div>
           <div ref={panel} className="panel" aria-hidden style={{ "--p": 0 } as CSSProperties}>
-            <div className="panel-h"><span>youreselected, prep timeline</span><span>{step + 1} / {STEPS.length}</span></div>
+            <div className="panel-h"><span>you’re selected, prep timeline</span><span>{step + 1} / {STEPS.length}</span></div>
             <div className="tracks">
               {tracks.map(([label, art]) => (
                 <div className="track" key={label}><i>{label}</i><div className="fill">{art}</div></div>

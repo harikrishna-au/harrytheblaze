@@ -56,14 +56,14 @@ export const LandingDesktop = ({
       >
         <motion.img
           src="/favicon.svg"
-          alt="youreselected"
+          alt="you’re selected"
           whileHover={{ scale: 1.08, rotate: 4 }}
           transition={{ type: "spring", stiffness: 400, damping: 20 }}
           className="w-8 h-8 flex-shrink-0"
           style={{ filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.22))" }}
         />
         <span className="font-display text-xl font-normal uppercase tracking-[0.005em] text-[var(--color-ink)]">
-          youreselected
+          you’re selected
         </span>
       </Rise>
 
@@ -260,7 +260,7 @@ export const LandingDesktop = ({
 
                 {!isClerkVerificationStep && (
                   <p className="mt-5 text-center font-['Inter'] text-[12.5px] text-[var(--color-muted)]">
-                    {view === "sign-in" ? "New to youreselected? " : "Already have an account? "}
+                    {view === "sign-in" ? "New to you’re selected? " : "Already have an account? "}
                     <button
                       onClick={() => setView(view === "sign-in" ? "sign-up" : "sign-in")}
                       className="font-semibold text-[var(--color-ink)] underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]"

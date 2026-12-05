@@ -10,7 +10,7 @@ export interface TourStep {
 
 const JOURNEY_STEPS: TourStep[] = [
     {
-        title: "Welcome to youreselected",
+        title: "Welcome to you’re selected",
         description: "This is a practice environment built to take the fear out of your real placement assessment. Practice repeatedly and the format stops being a surprise.",
     },
     {
@@ -26,7 +26,7 @@ const JOURNEY_STEPS: TourStep[] = [
 
 const LANDING_STEPS: TourStep[] = [
     {
-        title: "Welcome to youreselected",
+        title: "Welcome to you’re selected",
         description: "Every tool you need for MNC hiring, from cognitive puzzles to job matching. A quick tour, seven stops.",
     },
     {

@@ -82,7 +82,7 @@ export default function ProblemsPage() {
   return (
     <AppShell>
       <SEO
-        title="Infosys SP & DSE Coding Questions | youreselected"
+        title="Infosys SP & DSE Coding Questions | you’re selected"
         description="Coding practice problems for the Infosys SP and DSE rounds, grouped by topic and linked to public problem pages. 50 free, the full set for Premium."
       />
       <div className="ws-page">

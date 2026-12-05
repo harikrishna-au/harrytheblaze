@@ -1,4 +1,4 @@
-# youreselected: UI guidelines
+# you’re selected: UI guidelines
 
 The rule set for the product screens (everything after sign-in, plus the problem list). The marketing pages keep their own look; they borrow the colours and the sharp corners, nothing else.
 

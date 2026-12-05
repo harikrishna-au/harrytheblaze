@@ -93,7 +93,7 @@ Treat these as indicative, not official.
 $c$,
   $e$What the main Infosys fresher tracks are, how they differ, and what pay figures are being reported, with the caveat that sources disagree.$e$, 'company_profile',
   ARRAY['infosys', 'off campus', 'specialist programmer', 'dse', 'salary'], '🏢',
-  'yourselected-team', 'youreselected Team', 'published', 2, now()
+  'yourselected-team', 'you’re selected Team', 'published', 2, now()
 )
 ON CONFLICT (slug) DO NOTHING;
 
@@ -133,7 +133,7 @@ The third problem is where most candidates lose marks. A student who shared thei
 $c$,
   $e$HackWithInfy is Infosys's coding competition and a route into its top fresher tracks. Here is the reported format, eligibility and a practical prep plan.$e$, 'aptitude_strategy',
   ARRAY['hackwithinfy', 'infosys', 'coding test', 'specialist programmer', 'dsa'], '🧠',
-  'yourselected-team', 'youreselected Team', 'published', 2, now()
+  'yourselected-team', 'you’re selected Team', 'published', 2, now()
 )
 ON CONFLICT (slug) DO NOTHING;
 
@@ -179,6 +179,6 @@ Prepare an honest answer to **why Infosys** and your **long-term goals**. Keep i
 $c$,
   $e$A topic-by-topic prep list built from a real candidate's Infosys interview: DP, heaps, REST, Redis, load balancers, WebRTC, SOLID, Observer, caching and system design.$e$, 'interview_experience',
   ARRAY['infosys', 'technical interview', 'system design', 'dsa', 'prep'], '🎯',
-  'yourselected-team', 'youreselected Team', 'published', 2, now()
+  'yourselected-team', 'you’re selected Team', 'published', 2, now()
 )
 ON CONFLICT (slug) DO NOTHING;

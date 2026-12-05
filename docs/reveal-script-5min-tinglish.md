@@ -1,4 +1,4 @@
-# youreselected — 5-Minute Starter Story Script (Tinglish)
+# you’re selected — 5-Minute Starter Story Script (Tinglish)
 
 **Shape:** founder interview, not a product tour. Background → problem → first version → first users → what broke → the insight → what it is now → money → close.
 **Runtime:** 5:00–5:15. Product first appears at 4:15 — everything before that has to earn it.
@@ -119,7 +119,7 @@ Everything else is scaffolding.
 ### 8. The reveal — 4:15–4:45
 
 **VO:**
-> Idi youreselected.
+> Idi you’re selected.
 > Modati bhagam — practice. Accenture 2026 cognitive games inka communication rounds, mee time lo, mee phone lo. Games lo levels unnayi, speaking round mee voice ni score chestundi, ekkada aagipoyaro chepthundi.
 > Rendu — Connect 1:1. Iravai nimishalu, oka senior tho, one-to-one. Aa senior ee year ne place ayyaru.
 > Meeru adagalsina questions asalu adagandi. "Round lo em adigaru." "Resume ela chusaru." "Nenu ekkada fail avuthanu."

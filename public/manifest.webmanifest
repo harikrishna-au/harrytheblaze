@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "youreselected",
-  "short_name": "youreselected",
+  "name": "you’re selected",
+  "short_name": "you’re selected",
   "description": "Campus placement prep: cognitive games, communication rounds, Infosys practice problems and 1:1 sessions with recently placed seniors.",
   "lang": "en-IN",
   "start_url": "/dashboard?source=pwa",

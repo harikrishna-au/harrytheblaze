@@ -12,7 +12,7 @@ const sections: Array<{ title: string; body: React.ReactNode }> = [
     title: "Who we are",
     body: (
       <p>
-        youreselected is an independent placement-practice website for students in India. This policy explains what personal data we
+        you’re selected is an independent placement-practice website for students in India. This policy explains what personal data we
         collect, why, who we share it with, and the choices you have. Contact us at{" "}
         <a className="underline" href={`mailto:${CONTACT}`}>{CONTACT}</a>.
       </p>
@@ -107,7 +107,7 @@ const sections: Array<{ title: string; body: React.ReactNode }> = [
     title: "Young users",
     body: (
       <p>
-        youreselected is built for college students. If you are under 18, please use the site together with a parent or guardian, and have
+        you’re selected is built for college students. If you are under 18, please use the site together with a parent or guardian, and have
         them contact us if you want your data removed.
       </p>
     ),
@@ -135,8 +135,8 @@ const sections: Array<{ title: string; body: React.ReactNode }> = [
 const PrivacyPolicy = () => (
   <div className="min-h-screen bg-[var(--color-paper)] font-sans text-[var(--color-ink)]">
     <SEO
-      title="Privacy Policy | youreselected"
-      description="What personal data youreselected collects, why, who we share it with, and the choices you have."
+      title="Privacy Policy | you’re selected"
+      description="What personal data you’re selected collects, why, who we share it with, and the choices you have."
     />
     <Header />
     <main className={`${WRAP} max-w-[820px] pb-20 pt-28 lg:pt-32`}>

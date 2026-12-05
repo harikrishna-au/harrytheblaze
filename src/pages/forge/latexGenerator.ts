@@ -19,7 +19,7 @@ function e(s: string): string {
 const PREAMBLE = `%-------------------------
 % Resume - Harry Resume Style
 % Author  : Nalla Hari Krishna
-% Project : Resume builder for youreselected platform
+% Project : Resume builder for you’re selected platform
 %-------------------------
 \\documentclass[letterpaper,11pt]{article}
 

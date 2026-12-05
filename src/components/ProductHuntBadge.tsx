@@ -44,7 +44,7 @@ export const ProductHuntBadge = () => {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <img
-                alt="youreselected"
+                alt="you’re selected"
                 src="https://ph-files.imgix.net/3e0364db-1857-47e8-b87b-b8006e87367a.svg?auto=compress,format&codec=mozjpeg&cs=strip&fit=crop&h=80&w=80"
                 style={{ width: '56px', height: '56px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }}
               />
@@ -61,7 +61,7 @@ export const ProductHuntBadge = () => {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  youreselected
+                  you’re selected
                 </h3>
                 <p
                   style={{

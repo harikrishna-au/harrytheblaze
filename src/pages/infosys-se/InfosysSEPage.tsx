@@ -145,7 +145,7 @@ export default function InfosysSEPage() {
         <div className={`${WRAP} flex items-center justify-between gap-4 py-3`}>
           <Link to={isSignedIn ? "/dashboard" : "/"} className={`inline-flex items-center gap-2.5 ${FOCUS}`}>
             <img src="/favicon.svg" alt="" className="h-8 w-8" />
-            <span className={`${DISPLAY} whitespace-nowrap text-lg sm:text-xl`}>youreselected</span>
+            <span className={`${DISPLAY} whitespace-nowrap text-lg sm:text-xl`}>you’re selected</span>
           </Link>
           {owned ? (
             <Link to="/dashboard" className="text-[15px] underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]">

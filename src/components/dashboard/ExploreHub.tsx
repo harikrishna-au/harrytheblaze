@@ -191,7 +191,7 @@ export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
           <Grid
             items={[
               { to: "/share", label: "Share with friends", hint: "Invite a friend and see what you both get." },
-              { to: "/about", label: "About us", hint: "Who runs youreselected and why." },
+              { to: "/about", label: "About us", hint: "Who runs you’re selected and why." },
             ]}
           />
         </Group>

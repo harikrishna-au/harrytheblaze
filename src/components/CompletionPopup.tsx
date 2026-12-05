@@ -45,7 +45,7 @@ const CompletionPopup = () => {
                 </button>
 
                 <div className="text-center space-y-6">
-                    <MascotVideo name="confetti" mode="once" label="The mascot jumps with confetti" className="mx-auto w-full max-w-xs" />
+                    <MascotVideo name="confetti" mode="once" label="The mascot jumps with confetti" className="mx-auto -mt-2 w-full" />
 
                     <h2 className="text-3xl font-black text-neutral-900">Amazing Job!</h2>
                     <p className="text-lg text-neutral-600">

@@ -28,7 +28,7 @@ const SplashScreen = ({ onFinish }: { onFinish: () => void }) => {
     return (
         <div
             role="img"
-            aria-label="youreselected, you're selected"
+            aria-label="you’re selected"
             // The landing page starts its entrance when the splash begins to fade.
             data-splash=""
             data-leaving={phase === 'out' ? '' : undefined}

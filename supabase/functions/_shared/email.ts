@@ -77,7 +77,7 @@ export function emailShell(params: {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${SHEET};border:2px solid ${INK};border-bottom-width:6px;border-right-width:6px">
     <tr><td style="background:${INK};padding:16px 28px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td style="font-family:${DISPLAY};font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:#fff"><span style="color:${ACCENT}">&#9679;</span>&nbsp; youreselected</td>
+        <td style="font-family:${DISPLAY};font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:#fff"><span style="color:${ACCENT}">&#9679;</span>&nbsp; you’re selected</td>
         <td align="right" style="font-family:${BODY};font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#bdb4a8">${esc(params.kicker)}</td>
       </tr></table>
     </td></tr>
