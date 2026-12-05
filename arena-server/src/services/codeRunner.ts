@@ -69,6 +69,14 @@ export class CodeRunner {
     async execute(input: ExecuteInput): Promise<ExecuteResult> {
         const { code, language, starterCode, testCases } = input;
 
+        // Fail closed: never run players' code on a production host without a real sandbox. Running it in this
+        // process would expose the server's secrets (database service key, Clerk secret) to whoever submits code.
+        const unsafeLocalInProd =
+            env.EXECUTION_MODE === 'local' && env.NODE_ENV === 'production' && process.env.ALLOW_UNSAFE_LOCAL_EXECUTION !== 'yes';
+        if (env.EXECUTION_MODE === 'disabled' || unsafeLocalInProd) {
+            throw new AppError('Running code is switched off on this server until a sandboxed runner is set up.', 503);
+        }
+
         this.validateCodeSafety(code, language);
 
         const signature = this.parseSignature(starterCode, language);

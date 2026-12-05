@@ -43,7 +43,8 @@ const envSchema = z.object({
   // Code execution isolation (A2): 'docker' runs submissions in locked-down
   // containers (the security boundary); 'local' spawns directly on the host
   // and must ONLY be used for development machines without Docker.
-  EXECUTION_MODE: z.enum(['docker', 'local']).default('docker'),
+  // 'disabled' refuses to run any submitted code (use it on hosts with no sandbox, such as Render).
+  EXECUTION_MODE: z.enum(['docker', 'local', 'disabled']).default('docker'),
 
   // Logging
   LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),

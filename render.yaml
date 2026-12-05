@@ -15,10 +15,12 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22"
-      # Runs players' code directly on this server. Render cannot run Docker containers inside a service,
-      # so keep the arena private until a safe runner (Judge0 or Piston) is wired in.
+      # Render cannot run Docker containers inside a service, and running players' code in the server process
+      # would expose its secrets. So code running is OFF here: matches, chat and the shared editor work, but
+      # "Run" and "Submit" answer that code running is switched off. Turn it on only after a sandboxed runner
+      # (Judge0 or Piston) is wired in, or by moving this server to a host with Docker.
       - key: EXECUTION_MODE
-        value: local
+        value: disabled
       - key: CORS_ORIGIN
         value: https://www.youreselected.in,https://youreselected.in
       # Secrets: Render asks for these when the Blueprint is created. Never put real values in this file.
