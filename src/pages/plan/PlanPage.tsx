@@ -3,6 +3,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check, Flame } from "lucide-react";
 import SEO from "@/components/SEO";
 import AppShell from "@/app/AppShell";
+import { useAuth } from "@clerk/clerk-react";
+import AiCoachCard from "./AiCoachCard";
+import { trackStudentEvent } from "@/lib/agents";
 import { track } from "@/lib/analytics";
 import {
   COMPANIES, SKILLS, SKILL_IDS, addDays, buildPlan, daysBetween, gaps, getCompany, readiness, streak, todayISO,
@@ -47,6 +50,7 @@ const RATING_WORDS = ["", "Not started", "Shaky", "Okay", "Good", "Strong"];
 
 const PlanPage = () => {
   const [params] = useSearchParams();
+  const { getToken } = useAuth();
   const [saved, setSaved] = useState<Saved | null>(load);
   const [editing, setEditing] = useState(() => !load());
 
@@ -85,6 +89,7 @@ const PlanPage = () => {
       gap: gaps(c, saved.ratings).slice(0, 3),
       daysLeft: daysBetween(today, saved.drive),
       streak: streak(saved.done, today),
+      missed: plan.filter((d) => d.date < today && d.kind !== "rest" && !saved.done.includes(d.date)).length,
     };
   }, [saved, today]);
 
@@ -94,7 +99,10 @@ const PlanPage = () => {
     const next = { ...saved, done };
     store(next);
     setSaved(next);
-    if (!saved.done.includes(date)) track("plan_day_done", { company: saved.company });
+    if (!saved.done.includes(date)) {
+      track("plan_day_done", { company: saved.company });
+      trackStudentEvent({ kind: "plan_day_done", company: saved.company }, () => getToken());
+    }
   };
 
   const reset = () => {
@@ -205,6 +213,19 @@ const PlanPage = () => {
                     <p className="ws-faint">Days in a row you ticked off. Miss a day and it starts again.</p>
                   </div>
                 </section>
+
+                <AiCoachCard
+                  day={today}
+                  facts={{
+                    company: view.c.id,
+                    daysLeft: view.daysLeft,
+                    readiness: view.score,
+                    gaps: view.gap.map((g) => g.skill),
+                    streak: view.streak,
+                    doneToday: saved!.done.includes(today),
+                    missedDays: Math.min(21, view.missed),
+                  }}
+                />
 
                 <section className="ws-sec" aria-labelledby="days-title">
                   <h2 id="days-title" className="ws-h2">Your daily plan</h2>

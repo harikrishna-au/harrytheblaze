@@ -86,3 +86,10 @@ verify_jwt = false
 
 [functions.admin-support]
 verify_jwt = false
+
+# Coach and event functions verify the Clerk session token themselves (see _shared/guard.ts).
+[functions.agent-prepare]
+verify_jwt = false
+
+[functions.student-events]
+verify_jwt = false
