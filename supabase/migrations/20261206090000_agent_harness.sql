@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS public.agent_runs (
   prompt_tokens integer NOT NULL DEFAULT 0,
   completion_tokens integer NOT NULL DEFAULT 0,
   cost_inr numeric(10, 4) NOT NULL DEFAULT 0,
-  status text NOT NULL CHECK (status IN ('ok', 'cached', 'rules', 'error')),
+  status text NOT NULL CHECK (status IN ('pending', 'ok', 'cached', 'rules', 'error')),
   error text,
   created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -58,3 +58,46 @@ $$;
 
 REVOKE ALL ON FUNCTION public.agent_spend_24h() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.agent_spend_24h() TO service_role;
+
+-- Atomically check both caps and reserve the estimated cost, so parallel requests cannot all
+-- pass the check before any of them has been charged. A single advisory lock serialises
+-- reservations (they are tiny and fast). A 'pending' row carries the estimate until
+-- the caller replaces it with the real cost; a crashed call keeps the estimate, which errs safe.
+-- Per-student count includes failed calls that still cost money.
+CREATE OR REPLACE FUNCTION public.agent_reserve(
+  p_user text, p_agent text, p_key text, p_user_limit integer, p_budget numeric, p_est numeric
+)
+RETURNS TABLE (decision text, run_id uuid)
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+DECLARE
+  v_spend numeric;
+  v_user_runs integer;
+  v_id uuid;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('agent_budget'));
+
+  SELECT COALESCE(SUM(cost_inr), 0) INTO v_spend
+    FROM agent_runs WHERE created_at >= now() - interval '24 hours';
+  IF v_spend + p_est > p_budget THEN
+    RETURN QUERY SELECT 'global_cap'::text, NULL::uuid;
+    RETURN;
+  END IF;
+
+  SELECT count(*) INTO v_user_runs FROM agent_runs
+   WHERE user_id = p_user AND agent = p_agent AND created_at >= now() - interval '24 hours'
+     AND (status IN ('ok', 'pending') OR (status = 'error' AND cost_inr > 0));
+  IF v_user_runs >= p_user_limit THEN
+    RETURN QUERY SELECT 'user_cap'::text, NULL::uuid;
+    RETURN;
+  END IF;
+
+  INSERT INTO agent_runs (user_id, agent, cache_key, status, cost_inr)
+    VALUES (p_user, p_agent, p_key, 'pending', p_est) RETURNING id INTO v_id;
+  RETURN QUERY SELECT 'allow'::text, v_id;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.agent_reserve(text, text, text, integer, numeric, numeric) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.agent_reserve(text, text, text, integer, numeric, numeric) TO service_role;

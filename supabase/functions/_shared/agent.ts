@@ -58,6 +58,25 @@ export async function cachedOutput(db: Db, cacheKey: string): Promise<unknown | 
   return data?.[0]?.output ?? null;
 }
 
+/** Atomically checks both caps and reserves the estimated cost. Throws on any database problem (never spend blind). */
+export async function reserveRun(
+  db: Db, userId: string, agent: string, cacheKey: string, cfg: ReturnType<typeof agentConfig>, estInr: number,
+): Promise<{ decision: "allow" | "user_cap" | "global_cap"; runId: string | null }> {
+  const { data, error } = await db.rpc("agent_reserve", {
+    p_user: userId, p_agent: agent, p_key: cacheKey,
+    p_user_limit: cfg.userFreshRuns, p_budget: cfg.dailyBudgetInr, p_est: estInr,
+  });
+  if (error) throw new Error(`reserve failed: ${error.message}`);
+  const row = Array.isArray(data) ? data[0] : data;
+  return { decision: row?.decision, runId: row?.run_id ?? null };
+}
+
+/** Replaces the reservation with the real outcome and cost. */
+export async function finishRun(db: Db, runId: string, patch: Partial<RunLog>): Promise<void> {
+  const { error } = await db.from("agent_runs").update({ ...patch, error: patch.error?.slice(0, 300) }).eq("id", runId);
+  if (error) console.error("[agent] could not finish run:", error.message);
+}
+
 export interface RunLog {
   user_id: string | null;
   agent: string;

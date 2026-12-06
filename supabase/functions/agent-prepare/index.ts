@@ -9,9 +9,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { requireUser } from "../_shared/guard.ts";
 import {
-  buildMessages, decideBudget, normalizePrepareInput, rulesCoach, sha256Hex, situationKey, validateCoach,
+  buildMessages, costInr, normalizePrepareInput, rulesCoach, sha256Hex, situationKey, validateCoach,
 } from "../_shared/agent-core.ts";
-import { agentConfig, cachedOutput, callModel, logRun, serviceDb, spend24h, userFreshRuns24h } from "../_shared/agent.ts";
+import { agentConfig, cachedOutput, callModel, finishRun, logRun, reserveRun, serviceDb } from "../_shared/agent.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -46,40 +46,37 @@ serve(async (req: Request) => {
       return json({ coach: hit, source: "cache" });
     }
 
-    // 3. Budget. A failed lookup counts as "no budget": never spend blind.
-    const [spend, userRuns] = await Promise.all([spend24h(db), userFreshRuns24h(db, userId, AGENT)]);
-    const decision = decideBudget({
-      userFreshRuns24h: userRuns,
-      userLimit: cfg.userFreshRuns,
-      spend24hInr: spend,
-      dailyBudgetInr: cfg.dailyBudgetInr,
-    });
-    if (decision !== "allow") {
+    // 3. Reserve budget atomically (both caps checked and the estimated cost booked in one step).
+    //    A failed reservation throws, which lands in the catch below: never spend blind.
+    const est = costInr(1500, 400, cfg.rates);
+    const { decision, runId } = await reserveRun(db, userId, AGENT, cacheKey, cfg, est);
+    if (decision !== "allow" || !runId) {
       await logRun(db, { user_id: userId, agent: AGENT, cache_key: cacheKey, status: "rules", error: decision });
       return json({ coach: rules(), source: "rules", reason: decision });
     }
 
     // 4. One small model call, then validate whatever comes back.
-    const reply = await callModel(buildMessages(facts), cfg);
+    let reply;
+    try {
+      reply = await callModel(buildMessages(facts), cfg);
+    } catch (e) {
+      // The call failed before billing as far as we know; keep the reservation as the cost so it errs safe.
+      await finishRun(db, runId, { status: "error", error: e instanceof Error ? e.message : "model call failed", model: cfg.model });
+      throw e;
+    }
     let parsed: unknown = null;
     try {
       parsed = JSON.parse(reply.content.replace(/^```json\s*|\s*```$/g, ""));
     } catch { /* handled below */ }
     const coach = validateCoach(parsed);
+    const usage = { model: cfg.model, prompt_tokens: reply.promptTokens, completion_tokens: reply.completionTokens, cost_inr: reply.costInr };
 
     if (!coach) {
-      // We paid for the call, so log the cost even though the answer was unusable.
-      await logRun(db, {
-        user_id: userId, agent: AGENT, cache_key: cacheKey, model: cfg.model, status: "error", error: "unusable model output",
-        prompt_tokens: reply.promptTokens, completion_tokens: reply.completionTokens, cost_inr: reply.costInr,
-      });
+      await finishRun(db, runId, { ...usage, status: "error", error: "unusable model output" });
       return json({ coach: rules(), source: "rules", reason: "error" });
     }
 
-    await logRun(db, {
-      user_id: userId, agent: AGENT, cache_key: cacheKey, output: coach, model: cfg.model, status: "ok",
-      prompt_tokens: reply.promptTokens, completion_tokens: reply.completionTokens, cost_inr: reply.costInr,
-    });
+    await finishRun(db, runId, { ...usage, status: "ok", output: coach });
     return json({ coach, source: "ai" });
   } catch (e) {
     console.error("[agent-prepare]", e instanceof Error ? e.message : e);
