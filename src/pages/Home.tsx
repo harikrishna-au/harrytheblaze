@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Gamepad2, Code2, Mic, Users } from "lucide-react";
 import SEO from "@/components/SEO";
 import LegalNote from "@/components/LegalNote";
 import { openConsentSettings } from "@/lib/consent";
@@ -24,14 +24,6 @@ import { useHomeMotion } from "./home/useHomeMotion";
 import "./home/home.css";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
-
-const CHIPS = [
-  { t: "Hidden maze", bg: "#f4581f", c: "#15140f", at: { left: "57%", top: "15%" }, r: "5deg", d: "0s" },
-  { t: `${TOTAL_PROBLEMS} coding questions`, bg: "#15140f", c: "#fff", at: { left: "73%", top: "24%" }, r: "-6deg", d: "-1.4s" },
-  { t: "Read it aloud", bg: "#1f4d43", c: "#fff", at: { left: "84%", top: "41%" }, r: "8deg", d: "-2.7s" },
-  { t: "Balloon math", bg: "#f3eee3", c: "#15140f", at: { left: "68%", top: "47%" }, r: "-4deg", d: "-3.9s" },
-  { t: "“What did they ask you?”", bg: "#fff", c: "#15140f", at: { left: "72%", top: "61%" }, r: "4deg", d: "-5s" },
-];
 
 const STATEMENT = "You can read about the rounds for weeks. Then the clock starts, the screen looks new, and the first five minutes are gone. you’re selected gives you those five minutes".split(" ");
 
@@ -95,38 +87,47 @@ export default function Home() {
 
       <main>
         <section className="hero">
-          <div className="chips" aria-hidden>
-            {CHIPS.map((c) => (
-              <span key={c.t} className="chip" data-chip style={c.at}><b style={v({ background: c.bg, color: c.c, "--r": c.r, "--d": c.d })}>{c.t}</b></span>
-            ))}
-          </div>
           <div className="wrap">
-            <span className="tag" data-intro>Placement practice for engineering students</span>
-            <div className="hero-h">
-              <Lines as="h1" className="h1" intro lines={["Practice the", <em key="e">placement rounds.</em>]} />
-            </div>
-            <div className="hero-b">
-              <p className="lead" data-intro>
-                Pick your company, set your drive date and get a daily 20-minute plan. Practise with placement games, communication rounds,
-                coding questions and calls with people who were just placed. Play a round on this page before you decide anything.
-              </p>
-              <div className="cta" data-intro>
-                <Btn to="/plan">Make my free plan</Btn>
-                <Btn to="#try" kind="s" down>Play a round</Btn>
+            <div className="hero-layout">
+              <div className="hero-copy">
+                <span className="tag" data-intro>Placement preparation for engineering students</span>
+                <div className="hero-h">
+                  <h1 className="h1">Practice the rounds.<br /><em>Be ready for yours.</em></h1>
+                </div>
+                <p className="lead hero-lead">Prepare for coding tests, cognitive games and communication rounds. Build a free daily plan, then talk to a recently placed senior when you need guidance.</p>
+                <div className="cta">
+                  <Btn to="/plan">Make my free plan</Btn>
+                  <Btn to="#try" kind="s" down>Try a free round</Btn>
+                </div>
+                <Link className="hero-connect" to="/connect">Book a 20-minute senior call <ArrowUpRight size={17} aria-hidden /></Link>
               </div>
+              <aside className="hero-board" aria-label="Explore practice tools">
+                <div className="hero-board-head"><span>YOUR PREP KIT</span><span>01 — 04</span></div>
+                <div className="hero-board-grid">
+                  {[
+                    { to: primaryTo, title: "Cognitive games", detail: GAMES.length + " games to practise", icon: Gamepad2 },
+                    { to: "/coding-questions", title: "Coding practice", detail: FREE_COUNT + " free problems", icon: Code2 },
+                    { to: isSignedIn ? "/game/communication-patterns" : "/login", title: "Communication", detail: "Two practice sets", icon: Mic },
+                    { to: "/connect", title: "Connect 1:1", detail: "20-minute senior calls", icon: Users },
+                  ].map(({ to, title, detail, icon: Icon }) => (
+                    <Link className="hero-tool" key={title} to={to}>
+                      <span className="hero-tool-icons"><Icon size={25} aria-hidden /><ArrowUpRight size={17} aria-hidden /></span>
+                      <strong>{title}</strong><small>{detail}</small>
+                    </Link>
+                  ))}
+                </div>
+                <div className="hero-board-foot">Start free. Choose paid access when you need it.</div>
+              </aside>
             </div>
-            <div className="chips-m" aria-hidden>
-              {CHIPS.slice(0, 4).map((c) => (
-                <span key={c.t} className="chip" data-chip><b style={v({ background: c.bg, color: c.c, "--d": c.d })}>{c.t}</b></span>
-              ))}
-            </div>
-            <ul className="facts mono" data-intro>
+            <ul className="facts mono">
               <li>No card for the free questions</li>
               <li>One payment, no renewal</li>
               <li>Works on a phone or laptop</li>
             </ul>
           </div>
         </section>
+
+        <TryRound startTo={primaryTo} />
 
         <section className="wrap" style={{ paddingBlock: "clamp(24px, 4vw, 56px)" }} aria-label="The moment you are selected">
           <MascotVideo
@@ -141,8 +142,6 @@ export default function Home() {
         </section>
 
         <Film />
-
-        <TryRound startTo={primaryTo} />
 
         <section className="wrap" style={{ paddingBlock: "clamp(40px, 6vw, 90px)" }}>
           <p className="statement" data-fill>
