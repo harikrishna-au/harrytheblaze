@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { eventsForPath, identify, markSessionStart, track } from "@/lib/analytics";
+import { trackMetaCompleteRegistration, trackMetaCustom } from "@/lib/meta-pixel";
 
 /** Page views, per-feature events and sign-in / sign-up, for every route. Renders nothing. */
 export function AnalyticsTracker() {
@@ -24,13 +25,17 @@ export function AnalyticsTracker() {
       if (createdMs && Date.now() - createdMs < 30 * 60 * 1000 && !localStorage.getItem(signupKey)) {
         localStorage.setItem(signupKey, "1");
         track("signup");
+        trackMetaCompleteRegistration(`reg-${user.id}`);
       }
     } catch { /* storage blocked: skip */ }
   }, [isLoaded, user]);
 
   useEffect(() => {
     markSessionStart();
-    for (const [event, props] of eventsForPath(location.pathname)) track(event, props);
+    for (const [event, props] of eventsForPath(location.pathname)) {
+      track(event, props);
+      if (event === "game_open") trackMetaCustom("GameOpened", { game: props.game ?? null });
+    }
   }, [location.pathname]);
 
   return null;

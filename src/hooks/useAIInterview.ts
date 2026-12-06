@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { backendFetch, backendErrorMessage } from "@/lib/backendAuth";
+import { trackMetaCustom } from "@/lib/meta-pixel";
 
 const INTERVIEW_DURATION_SECONDS = 10 * 60; // 10 minutes
 
@@ -137,6 +138,7 @@ export const useAIInterview = () => {
 
             const data = await response.json();
 
+            trackMetaCustom("StartInterview", { interview_type: interviewType });
             setSessionId(data.session_id);
             setPhase("live");
             setTextToSpeak(data.ai_message);

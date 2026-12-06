@@ -26,6 +26,42 @@ from boto3.dynamodb.conditions import Key, Attr
 
 router = APIRouter(prefix="/api/interview", tags=["interview"])
 
+
+def _ai_http_error(e: Exception) -> HTTPException:
+    """Map an AI provider failure to a user-safe HTTP error.
+
+    Out-of-credit, bad-key and rate-limit problems are on our side, so they are a 503
+    ("try again later") and not a 502, which reads like a gateway crash in logs and alerts.
+    The raw provider message never reaches the client.
+    """
+    text = str(e).lower()
+    name = type(e).__name__
+    if (
+        "insufficient_quota" in text
+        or "credit_balance" in text
+        or "no credits" in text
+        or "invalid_api_key" in text
+        or name in ("AuthenticationError", "PermissionDeniedError")
+    ):
+        return HTTPException(
+            status_code=503,
+            detail="Our AI interviewer is temporarily unavailable. Please try again in a little while.",
+        )
+    if name == "RateLimitError" or "rate limit" in text:
+        return HTTPException(
+            status_code=503,
+            detail="Lots of students are practising right now. Please try again in a minute.",
+        )
+    if name in ("APITimeoutError", "APIConnectionError") or "timed out" in text:
+        return HTTPException(
+            status_code=504,
+            detail="The AI interviewer took too long to respond. Please try again.",
+        )
+    return HTTPException(
+        status_code=502,
+        detail="Could not prepare your interview. Please try again.",
+    )
+
 INTERVIEW_TYPES = {"hr", "technical", "hackwithinfy"}
 MAX_RESUME_CHARS = 10_000
 MAX_RESUME_BYTES = 5 * 1024 * 1024
@@ -131,7 +167,7 @@ def start_interview(
         question_queue = q_data.get("questions", [])
     except Exception as e:
         print(f"OpenAI Error: {e}")
-        raise HTTPException(status_code=502, detail="Could not prepare your interview. Please try again.")
+        raise _ai_http_error(e)
     if not question_queue:
         raise HTTPException(status_code=502, detail="Could not prepare your interview. Please try again.")
 
