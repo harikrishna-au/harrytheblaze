@@ -399,3 +399,35 @@
 /* The long manifesto sentence is body copy, not a headline: Inter, sentence case, em in flame. */
 .hx .statement { font-family: var(--sans); font-weight: 600; text-transform: none; font-size: clamp(1.9rem, 4.2vw, 3.5rem); line-height: 1.12; letter-spacing: -0.028em; max-width: 26ch; }
 .hx .statement em { font-family: inherit; font-style: normal; font-weight: 700; letter-spacing: inherit; }
+
+
+/* Polish only: retain the original Ink & Flame layout and storytelling. */
+.hx .btn { max-width: 100%; white-space: normal; text-align: left; }
+.hx .amt { flex-wrap: wrap; gap: 6px 12px; }
+.hx .tr > *, .hx .price, .hx .call > *, .hx .hero-b > * { min-width: 0; overflow-wrap: anywhere; }
+.hx .tag::before, .hx .facts li::before { flex-shrink: 0; }
+.hx .call .tag { border-color: rgba(255,255,255,.35); background: transparent; }
+.hx .call .btn:focus-visible { outline-color: #fff; }
+.hx .sheet { overscroll-behavior: contain; }
+@media (max-width: 1199px) and (min-width: 1000px) {
+  .hx .hero-b { grid-template-columns: minmax(0,1fr); gap: 24px; }
+}
+@media (max-width: 999px) {
+  .hx .hero { padding-top: clamp(112px, 15vh, 144px); padding-bottom: 40px; }
+  .hx .hero-b { gap: 22px; }
+  .hx .sec { padding-block: clamp(64px, 10vw, 96px); }
+  .hx .grid3, .hx .steps { margin-top: 32px; }
+  .hx .chips-m { gap: 12px 8px; }
+  .hx .chips-m .chip b { white-space: normal; }
+}
+@media (max-width: 480px) {
+  .hx .hero .cta { display: grid; grid-template-columns: minmax(0,1fr); padding-right: 4px; }
+  .hx .hero .facts { margin-top: 32px; gap: 12px; }
+  .hx .call { padding: 24px 18px; gap: 28px; }
+  .hx .call ol li { grid-template-columns: 32px minmax(0,1fr); }
+  .hx .price { padding: 22px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hx .chip b, .hx .rec::before, .hx .wave span, .hx .callbox div::before { animation: none !important; }
+  .hx .btn, .hx .btn i, .hx .btn i svg, .hx .nav, .hx .sheet { transition-duration: 0.01ms !important; }
+}
