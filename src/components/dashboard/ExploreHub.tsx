@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useRef } from "react";
-import { ArrowUpRight, Lock } from "lucide-react";
+import { ArrowUpRight, Lock, ArrowRight, CalendarDays, Flame, CheckCircle2, Gamepad2, Code2, Mic, Users } from "lucide-react";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { useSeAccess } from "@/hooks/useSeAccess";
 import { SE_LIST_PRICE, SE_PRICE } from "@/lib/sePremium";
@@ -8,6 +8,7 @@ import { SHOW_LIST_PRICES } from "@/lib/promo";
 import { COMPANIES } from "@/lib/companies";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { SECTIONS } from "@/app/nav";
+import { usePractice } from "@/app/practice";
 import { ConnectFeature } from "./ConnectFeature";
 
 const PREMIUM_RESOURCES_URL =
@@ -49,7 +50,7 @@ const Tile = ({ item }: { item: Item }) => {
     </>
   );
   const cls =
-    "group flex h-full flex-col border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-5 text-left transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]";
+    "group flex h-full min-w-0 flex-col border border-[var(--color-rule)] bg-[var(--color-paper-3)] p-4 sm:p-5 text-left transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]";
   const id = item.to ? TOUR_ID[item.to] : undefined;
   return item.to ? (
     <Link id={id} to={item.to} className={cls}>{body}</Link>
@@ -59,17 +60,17 @@ const Tile = ({ item }: { item: Item }) => {
 };
 
 const Group = ({ title, blurb, children }: { title: string; blurb: string; children: React.ReactNode }) => (
-  <section data-reveal className="grid gap-5 border-t-2 border-[var(--color-ink)] pt-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
+  <section data-reveal className="grid gap-4 border-t border-[var(--color-rule)] pt-6">
     <div>
       <h2 className="font-display text-[1.75rem] font-normal uppercase leading-none">{title}</h2>
-      <p className="mt-2 max-w-[28ch] text-[14px] leading-relaxed text-[var(--color-muted)]">{blurb}</p>
+      <p className="mt-2 max-w-[65ch] text-[14px] leading-relaxed text-[var(--color-muted)]">{blurb}</p>
     </div>
     <div className="min-w-0">{children}</div>
   </section>
 );
 
 const Grid = ({ items }: { items: Item[] }) => (
-  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
     {items.map((it) => <Tile key={it.label} item={it} />)}
   </div>
 );
@@ -85,6 +86,7 @@ interface Props {
  */
 export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
   const page = useRef<HTMLDivElement>(null);
+  const { streak, dates, practisedToday } = usePractice();
   useGsapReveal(page);
   const { access: hasSe, loading: seLoading } = useSeAccess();
 
@@ -119,17 +121,48 @@ export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
 
   return (
     <div ref={page} className="mx-auto w-full max-w-[1240px] px-1 py-6 sm:px-6 sm:py-8">
-      <header className="mb-10">
-        <p data-intro className="text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]">All tools</p>
-        <h1 data-intro className="mt-2 font-display text-[clamp(2.25rem,4.6vw,3.5rem)] font-normal uppercase leading-none">
-          Everything in <em>one place</em>
-        </h1>
-        <p data-intro className="mt-3 max-w-[56ch] text-[17px] leading-snug text-[var(--color-muted)]">
-          Practice, company playbooks, interviews and reading, grouped by what you are trying to do. Start with Today, or pick a tool.
-        </p>
+      <header className="mb-8">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]">Student dashboard</p>
+        <h1 className="mt-2 font-display text-[clamp(2rem,4vw,3.25rem)] leading-none">Your next <em>move</em></h1>
+        <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-[var(--color-muted)]">Build a daily practice habit, prepare for your next assessment and get help from a recently placed senior.</p>
       </header>
+      <div className="mb-8 grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <section className="flex min-w-0 flex-col justify-between gap-5 border border-[var(--color-ink)] bg-[var(--color-ink)] p-5 text-[var(--color-paper)] sm:p-7" aria-labelledby="dashboard-next">
+          <div>
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider"><CalendarDays size={16} aria-hidden /> Daily practice</p>
+            <h2 id="dashboard-next" className="mt-4 text-3xl leading-tight">{practisedToday ? "Keep the momentum" : "Make today count"}</h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed opacity-90">Open your daily problem, practice plan and activity register.</p>
+          </div>
+          <Link to="/today" className="inline-flex min-h-11 w-fit items-center gap-2 bg-[var(--color-paper)] px-4 py-3 text-sm font-bold text-[var(--color-ink)]">Open Today <ArrowRight size={16} aria-hidden /></Link>
+        </section>
+        <section className="min-w-0 border border-[var(--color-rule)] bg-[var(--color-paper-3)] p-5" aria-label="Practice activity on this device">
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Your activity · this device</p>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div><Flame size={20} aria-hidden /><p className="mt-2 text-3xl font-bold tabular-nums">{streak}</p><p className="text-sm text-[var(--color-muted)]">Day streak</p></div>
+            <div><CheckCircle2 size={20} aria-hidden /><p className="mt-2 text-3xl font-bold tabular-nums">{dates.length}</p><p className="text-sm text-[var(--color-muted)]">Active days</p></div>
+          </div>
+          <p className="mt-4 border-t border-[var(--color-rule)] pt-3 text-sm">{practisedToday ? "Practice recorded today." : "No practice recorded today yet."}</p>
+          <Link to="/path" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">View your path <ArrowRight size={14} aria-hidden /></Link>
+        </section>
+      </div>
+      <section className="mb-10" aria-labelledby="quick-practice">
+        <h2 id="quick-practice" className="mb-3 text-xl">Quick access</h2>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {[
+            { to: "/games", label: "Cognitive games", icon: Gamepad2 },
+            { to: "/coding-questions", label: "Coding problems", icon: Code2 },
+            { to: "/game/communication-patterns", label: "Communication", icon: Mic },
+            { to: "/connect", label: "Connect 1:1", icon: Users },
+          ].map(({ to, label, icon: Icon }) => (
+            <Link key={to} to={to} className="group flex min-w-0 flex-col gap-3 border border-[var(--color-rule)] bg-[var(--color-paper-3)] p-4 hover:border-[var(--color-ink)]">
+              <span className="flex items-center justify-between"><Icon size={22} aria-hidden /><ArrowUpRight size={16} aria-hidden /></span>
+              <span className="break-words text-sm font-semibold">{label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-      <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-9">
         <Group title="Start here" blurb="Your daily problem and a route for where you are right now.">
           <Grid items={fromNav("start")} />
         </Group>
