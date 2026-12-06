@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useInRouterContext, useNavigate } from "react-router-dom";
-import { keyOutWhite } from "@/lib/keyOutWhite";
+import { paintKeyed } from "@/lib/keyOutWhite";
 
 /** A clickable area on the clip, in the clip's own 960 x 540 pixel space. */
 export type Hotspot = { label: string; to: string; cx: number; cy: number; rx: number; ry: number };
@@ -85,14 +85,9 @@ const MascotVideo = ({ name, label, mode = "once", className = "", fade = false,
     const paint = useCallback((src: CanvasImageSource) => {
         const c = canvas.current;
         if (!c) return;
-        const ctx = c.getContext("2d", { willReadFrequently: true });
-        if (!ctx) return;
         try {
-            ctx.clearRect(0, 0, c.width, c.height);
-            ctx.drawImage(src, 0, 0, c.width, c.height);
-            const frame = ctx.getImageData(0, 0, c.width, c.height);
-            keyOutWhite(frame.data);
-            ctx.putImageData(frame, 0, 0);
+            // Keeps the previous frame on screen if this one has nothing to show yet (no black flash).
+            paintKeyed(c, src);
         } catch {
             setFailed(true);
         }

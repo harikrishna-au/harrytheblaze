@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { keyOutWhite } from "@/lib/keyOutWhite";
+import { paintKeyed } from "@/lib/keyOutWhite";
 import { STILL_ONLY, stageFor, type BuntyMood } from "@/lib/bunty";
 import { buntySrc } from "@/lib/buntyAssets";
 
@@ -44,14 +44,10 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, nonce = 0, label = 
 
     const paint = useCallback((src: CanvasImageSource) => {
         const c = canvas.current;
-        const ctx = c?.getContext("2d", { willReadFrequently: true });
-        if (!c || !ctx) return;
+        if (!c) return;
         try {
-            ctx.clearRect(0, 0, c.width, c.height);
-            ctx.drawImage(src, 0, 0, c.width, c.height);
-            const frame = ctx.getImageData(0, 0, c.width, c.height);
-            keyOutWhite(frame.data);
-            ctx.putImageData(frame, 0, 0);
+            // Keeps the previous frame on screen if this one has nothing to show yet (no black flash).
+            paintKeyed(c, src);
         } catch {
             setFailed(true);
         }
