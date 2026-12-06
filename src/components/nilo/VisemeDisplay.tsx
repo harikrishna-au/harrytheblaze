@@ -1,20 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import * as sdk from "microsoft-cognitiveservices-speech-sdk";
+import { cartoonVisemes } from "./cartoonVisemes";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-// Bunty: one mouth-less picture, one blink picture, and 22 mouths (Azure viseme ids 0 to 21), all drawn on the same
-// 1024 x 1024 frame so a mouth only has to be swapped, never moved.
-const BASE = "/bunty/talk/base.webp";
-const BLINK = "/bunty/talk/blink.webp";
-const MOUTH_IDS = Array.from({ length: 22 }, (_, i) => i);
-
-// Which mouths suit how loud and how bright the voice is right now. There are no word timings, so the shape is
-// chosen from the sound itself: quiet means barely open, loud means wide open, hissy means teeth together.
-const QUIET = [12, 1, 4, 13];
-const MID = [4, 5, 8, 10, 6, 14, 7, 16];
-const LOUD = [2, 3, 9, 11];
-const HISS = [15, 6, 16];
+// Assets
+import cartoonAvatarVideo from "@/assets/nilo/AvatarImages/3.png";
+import blinkGif from "@/assets/nilo/AvatarImages/blink.gif";
 
 interface VisemeDisplayProps {
     text?: string;
@@ -35,7 +27,6 @@ export const VisemeDisplay = ({ text, audioSrc, onAudioEnd }: VisemeDisplayProps
     const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
     const animationFrameRef = useRef<number | null>(null);
     const lastUpdateTimeRef = useRef<number>(0);
-    const visemeStepRef = useRef(0);
     const blinkTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     // 1. Blinking Logic
@@ -182,14 +173,8 @@ export const VisemeDisplay = ({ text, audioSrc, onAudioEnd }: VisemeDisplayProps
             const average = sum / bufferLength;
 
             if (average > 10) {
-                // Where the energy sits in the spectrum: low numbers are vowels, high numbers are s, sh, f.
-                let weighted = 0;
-                for (let i = 0; i < bufferLength; i++) weighted += i * dataArray[i];
-                const centroid = sum > 0 ? weighted / sum / bufferLength : 0;
-                const pool = centroid > 0.3 && average < 70 ? HISS : average > 62 ? LOUD : average > 32 ? MID : QUIET;
-                const next = pool[(visemeStepRef.current++ + Math.floor(Math.random() * pool.length)) % pool.length];
-                // Never repeat the same mouth twice in a row: that reads as a freeze.
-                setImageIndex((prev) => (next === prev ? pool[(pool.indexOf(next) + 1) % pool.length] : next));
+                const randomViseme = Math.floor(Math.random() * 15) + 1;
+                setImageIndex(randomViseme);
             } else {
                 setImageIndex(0);
             }
@@ -232,52 +217,34 @@ export const VisemeDisplay = ({ text, audioSrc, onAudioEnd }: VisemeDisplayProps
                 }}
             />
 
-            <div className="relative w-full max-w-[600px] aspect-square overflow-hidden bg-transparent">
-                <style>{`
-                    @keyframes bunty-breathe { 0%,100% { transform: scale(1.55) translateY(0); } 50% { transform: scale(1.55, 1.57) translateY(-0.6%); } }
-                    @keyframes bunty-talk { 0%,100% { transform: scale(1.55) translateY(0); } 50% { transform: scale(1.55, 1.54) translateY(0.5%); } }
-                    @media (prefers-reduced-motion: reduce) { .bunty-stack { animation: none !important; transform: scale(1.55) !important; } }
-                `}</style>
-                {/* Bunty fills the frame; everything inside is on the same 1024 grid, so the layers stay lined up. */}
-                <div
-                    className="bunty-stack absolute inset-0"
-                    style={{
-                        transformOrigin: "50% 54%",
-                        animation: `${imageIndex > 0 ? "bunty-talk 0.32s" : "bunty-breathe 3.6s"} ease-in-out infinite`,
-                    }}
-                >
-                    <img src={BASE} alt="Bunty" className="absolute inset-0 h-full w-full object-contain" draggable={false} />
-
-                    {/* Blink */}
+            <div className="relative w-full max-w-[600px] aspect-square bg-transparent">
+                <div className="relative w-full h-full flex items-center justify-center">
+                    {/* Base layer */}
                     <img
-                        src={BLINK}
-                        alt=""
-                        aria-hidden
-                        className={cn(
-                            "absolute inset-0 h-full w-full object-contain transition-opacity duration-75",
-                            shouldBlink ? "opacity-100" : "opacity-0"
-                        )}
-                        draggable={false}
+                        src={cartoonAvatarVideo}
+                        alt="Base Avatar"
+                        className="w-full h-full object-contain relative z-10"
                     />
 
-                    {/* Mouths: all 22 stay loaded and stacked; only the current one shows, so a swap never waits on the network. */}
-                    {MOUTH_IDS.map((id) => (
-                        <img
-                            key={id}
-                            src={`/bunty/talk/v${id}.webp`}
-                            alt=""
-                            aria-hidden
-                            draggable={false}
-                            className="pointer-events-none absolute"
-                            style={{
-                                left: "42.27%",
-                                top: "57.47%",
-                                width: "15.47%",
-                                opacity: imageIndex === id || (id === 0 && !MOUTH_IDS.includes(imageIndex)) ? 1 : 0,
-                            }}
-                        />
-                    ))}
-                </div>
+                    {/* Blink overlay */}
+                    <img
+                        src={blinkGif}
+                        alt="Blinking"
+                        className={cn(
+                            "absolute top-0 left-0 w-full h-full object-contain z-20 transition-opacity duration-100",
+                            shouldBlink ? "opacity-100" : "opacity-0"
+                        )}
+                    />
+
+                    {/* Viseme overlay */}
+                    <img
+                        src={cartoonVisemes[imageIndex] || cartoonVisemes[0]}
+                        alt="Viseme"
+                        className={cn(
+                            "absolute top-[47%] left-[49%] -translate-x-1/2 -translate-y-1/2 h-auto z-30 transition-transform duration-100",
+                            "w-[30%] sm:w-[28%] md:w-[25%] lg:w-[20%] xl:w-[18%]"
+                        )}
+                    />
 
                     {/* Manual Play Button */}
                     {showManualPlay && (
@@ -294,6 +261,7 @@ export const VisemeDisplay = ({ text, audioSrc, onAudioEnd }: VisemeDisplayProps
                             </button>
                         </div>
                     )}
+                </div>
             </div>
         </div>
     );
