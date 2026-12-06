@@ -36,7 +36,7 @@ const NotFound = () => {
 
       <main className="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 text-center -mt-16">
         <BuntyClip mood="shock" loop label="Bunty gasps: page not found" className="mb-2 w-44" />
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-stone-100 text-xs font-['Inter'] font-semibold text-stone-400 mb-7 shadow-sm">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-stone-100 text-xs font-['Inter'] font-semibold text-stone-600 mb-7 shadow-sm">
           <span className="w-1.5 h-1.5 rounded-full bg-stone-300 inline-block" />
           404. Page not found
         </div>
@@ -48,7 +48,7 @@ const NotFound = () => {
           Lost?
         </h1>
 
-        <p className="font-['Inter'] text-[15px] text-stone-500 max-w-xs leading-relaxed mb-9">
+        <p className="font-['Inter'] text-[15px] text-stone-600 w-full max-w-xs break-words leading-relaxed mb-9">
           We couldn't find <span className="text-stone-700 font-medium">{location.pathname}</span>. It may have moved or the URL might be wrong.
         </p>
 
@@ -64,7 +64,7 @@ const NotFound = () => {
           <ArrowRight className="w-4 h-4" />
         </Link>
 
-        <div className="mt-10 flex items-center gap-5">
+        <div className="mt-10 flex flex-wrap justify-center items-center gap-5">
           {[
             { label: "Blog", to: "/blog" },
             { label: "About", to: "/about" },
@@ -73,7 +73,7 @@ const NotFound = () => {
             <Link
               key={label}
               to={to}
-              className="text-[11.5px] font-['Inter'] text-stone-400 hover:text-stone-700 transition-colors"
+              className="text-[11.5px] font-['Inter'] text-stone-600 hover:text-stone-900 transition-colors"
             >
               {label}
             </Link>
