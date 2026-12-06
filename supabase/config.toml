@@ -93,3 +93,9 @@ verify_jwt = false
 
 [functions.student-events]
 verify_jwt = false
+
+[functions.agent-recovery]
+verify_jwt = false
+
+[functions.agent-opportunity]
+verify_jwt = false

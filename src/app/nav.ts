@@ -1,5 +1,6 @@
 import {
   BookOpen, Brain, Swords, Compass, LayoutGrid, Building2, CalendarCheck, Code2, FileText, Footprints, Home, MessageCircle, MessagesSquare, Mic, ScrollText, Target, Timer, UserRound, Users,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import { COMPANIES } from "@/lib/companies";
@@ -46,6 +47,7 @@ export const SECTIONS: Section[] = [
     id: "prepare", label: "Prepare for a company",
     items: [
       { to: "/companies", label: "Companies", hint: "What each company tests and how to prepare", icon: Building2, words: "tcs infosys wipro accenture cognizant process rounds" },
+      { to: "/coaches", label: "AI coaches", hint: "Pip plans today, Mend learns from your drives, Scout shows where to aim", icon: Sparkles, words: "ai coach pip mend scout recovery rejected failed opportunity aim" },
       { to: "/plan", label: "Study plan", hint: "A day-by-day plan to your drive date", icon: CalendarCheck, match: ["/placement"], words: "schedule calendar drive date" },
       { to: "/forge", label: "Resume builder", hint: "Build a resume that gets shortlisted", icon: FileText, words: "cv resume forge" },
       { to: "/radar", label: "Job match", hint: "Find openings that fit your skills", icon: Target, words: "jobs openings apply radar" },

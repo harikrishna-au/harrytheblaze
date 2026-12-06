@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "@clerk/clerk-react";
+import Creature, { type CreatureMood } from "@/components/coaches/Creature";
+import { sourceLine } from "./CoachNote";
+import { SKILL_IDS, SKILLS, type SkillId } from "@/lib/companies";
+import { CREATURES } from "@/lib/coaches";
+import { fetchOpportunity, type OpportunityResult } from "@/lib/agents";
+import { track } from "@/lib/analytics";
+
+const KEY = "htb_ratings_v1";
+const PLAN_KEY = "htb_plan_v1";
+const WORDS = ["", "Not started", "Shaky", "Okay", "Good", "Strong"];
+const TIER: Record<string, string> = { best: "Closest fit now", close: "Close behind", stretch: "A stretch worth aiming at" };
+
+type R = Record<SkillId, number>;
+
+const clamp = (v: unknown) => (typeof v === "number" && v >= 1 && v <= 5 ? Math.round(v) : 3);
+const fromStorage = (key: string, pick: (o: Record<string, unknown>) => unknown): R | null => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) ?? "null");
+    const src = raw && typeof raw === "object" ? pick(raw as Record<string, unknown>) : null;
+    if (!src || typeof src !== "object") return null;
+    return Object.fromEntries(SKILL_IDS.map((s) => [s, clamp((src as Record<string, unknown>)[s])])) as R;
+  } catch {
+    return null;
+  }
+};
+/** Your own edits here win. Otherwise start from the ratings on your plan, else "okay" everywhere. */
+const initial = (): { ratings: R; fromPlan: boolean } => {
+  const own = fromStorage(KEY, (o) => o);
+  if (own) return { ratings: own, fromPlan: false };
+  const plan = fromStorage(PLAN_KEY, (o) => o.ratings);
+  if (plan) return { ratings: plan, fromPlan: true };
+  return { ratings: Object.fromEntries(SKILL_IDS.map((s) => [s, 3])) as R, fromPlan: false };
+};
+
+/** Scout: ranks the companies from your own ratings. The ranking is plain code; AI only writes the reasons. */
+const OpportunitySection = () => {
+  const { isSignedIn, getToken } = useAuth();
+  const [{ ratings, fromPlan }, setState] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [result, setResult] = useState<OpportunityResult | null>(null);
+
+  const set = (s: SkillId, n: number) => {
+    const next = { ...ratings, [s]: n };
+    setState({ ratings: next, fromPlan: false });
+    setResult(null);
+    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* private mode: still works for this visit */ }
+  };
+
+  const ask = async () => {
+    setBusy(true);
+    setFailed(false);
+    const r = await fetchOpportunity(ratings, () => getToken());
+    setBusy(false);
+    if (!r) return setFailed(true);
+    setResult(r);
+    track("coach_note", { coach: "opportunity", source: r.source });
+  };
+
+  const mood: CreatureMood = busy ? "think" : failed ? "oops" : result ? "happy" : "idle";
+  const src = result ? sourceLine(result.source, result.reason) : null;
+
+  return (
+    <section className="ws-coach" aria-labelledby="scout-title">
+      <div className="ws-coach-head">
+        <Creature kind="scout" mood={mood} size={104} />
+        <div>
+          <p className="ws-kicker">{CREATURES.scout.role}</p>
+          <h2 id="scout-title" className="ws-h2">Scout: where to aim first</h2>
+          <p className="ws-sub">{CREATURES.scout.line} It is a fit estimate from your own ratings, not a prediction of who selects you.</p>
+        </div>
+      </div>
+
+      <div className="ws-coach-body">
+        <fieldset className="ws-checks" style={{ gap: 12 }}>
+          <legend>How ready do you feel?{fromPlan ? " (starting from your plan)" : ""}</legend>
+          <div className="ws-fields">
+            {SKILL_IDS.map((s) => (
+              <label key={s} className="ws-field">
+                {SKILLS[s].label}
+                <select name={s} value={ratings[s]} onChange={(e) => set(s, Number(e.target.value))} className="ws-select">
+                  {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}: {WORDS[n]}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {!isSignedIn ? (
+          <p><Link to="/login" className="ws-link">Sign in</Link> to see where your ratings fit best.</p>
+        ) : (
+          <div className="ws-acts" style={{ marginTop: 0 }}>
+            <button type="button" onClick={ask} disabled={busy} className="ws-btn primary">{busy ? "Scout is looking" : "Where should I aim?"}</button>
+          </div>
+        )}
+        <p role="status" className="ws-err" hidden={!failed}>Could not load it just now. Try again in a minute.</p>
+
+        {result && (
+          <>
+            <div className="ws-coach-note">
+              <h3>{result.headline}</h3>
+              <p>{result.why}</p>
+              <p className="ws-faint">{result.tip}</p>
+              {src && <p className="ws-faint">{src}</p>}
+            </div>
+            <div className="ws-picks3">
+              {result.picks.map((p) => (
+                <article key={p.company} className="ws-pick3">
+                  <p className="ws-faint">{TIER[p.tier]}</p>
+                  <h4>{p.name}</h4>
+                  <span className="ws-bar" role="img" aria-label={`Fit ${p.fit} out of 100`}><i style={{ width: `${p.fit}%` }} /></span>
+                  <p className="ws-faint">Fit {p.fit}/100</p>
+                  <p>{p.line}</p>
+                  <p>
+                    <Link to={`/companies/${p.company}`} className="ws-link">{p.name} overview</Link>{" "}
+                    <Link to={`/plan?company=${p.company}`} className="ws-link">Build a plan</Link>
+                    {p.focus && p.focus in SKILLS && <> <Link to={SKILLS[p.focus as SkillId].practice.to} className="ws-link">Practise {SKILLS[p.focus as SkillId].label.toLowerCase()}</Link></>}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default OpportunitySection;

@@ -215,7 +215,9 @@ const clean = (v: unknown, max: number): string => {
   // eslint-disable-next-line no-control-regex
   return v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 };
-const hasLink = (s: string) => /https?:\/\/|www\.|\.(com|in|org|io)\b/i.test(s);
+// Links, promises of a result, and claims about why a company decided something are never shown.
+const hasLink = (s: string) =>
+  /https?:\/\/|www\.|\.(com|in|org|io)\b|guarantee|definitely (get|crack)|will (get|crack|clear) (the|a|it)|recruiters? (rejected|thought|felt|saw|did not like)|(rejected|turned down) you because/i.test(s);
 
 /** Returns a safe Coach, or null if the model's answer is unusable. Null means "use the rules". */
 export function validateCoach(raw: unknown): Coach | null {

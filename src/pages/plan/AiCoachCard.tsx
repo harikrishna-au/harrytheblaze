@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import { fetchPrepareCoach, type CoachResult, type PrepareFacts } from "@/lib/agents";
-import { SKILLS, type SkillId } from "@/lib/companies";
+import Creature from "@/components/coaches/Creature";
+import CoachNote from "@/pages/coaches/CoachNote";
 
 const KEY = "htb_coach_v1";
 
@@ -45,41 +46,32 @@ const AiCoachCard = ({ facts, day }: { facts: PrepareFacts; day: string }) => {
   };
 
   return (
-    <section className="ws-card" aria-labelledby="coach-title" style={{ marginTop: 16 }}>
-      <p className="ws-faint">Today's coaching</p>
-      <h2 id="coach-title" className="ws-h2">{result ? result.coach.headline : "What should I do today?"}</h2>
+    <section className="ws-coach" aria-labelledby="coach-title" style={{ marginTop: 16 }}>
+      <div className="ws-coach-head">
+        <Creature kind="pip" mood={busy ? "think" : result ? "happy" : failed ? "oops" : "idle"} size={88} />
+        <div>
+          <p className="ws-faint">Pip, your daily plan coach</p>
+          <h2 id="coach-title" className="ws-h2">{result ? "Today's note" : "What should I do today?"}</h2>
+        </div>
+      </div>
 
       {!isSignedIn ? (
         <p>
           <Link to="/login" className="ws-link">Sign in</Link> to get a short note on what to do today, based on your plan.
         </p>
       ) : result ? (
-        <>
-          <p>{result.coach.why}</p>
-          <ol style={{ margin: "8px 0", paddingLeft: 20, display: "grid", gap: 6 }}>
-            {result.coach.tasks.map((t, i) => (
-              <li key={i}>
-                {t.text} <span className="ws-faint">({t.minutes} min)</span>{" "}
-                {t.skill && t.skill in SKILLS && (
-                  <Link to={SKILLS[t.skill as SkillId].practice.to} className="ws-link" style={{ fontSize: 13 }}>
-                    {SKILLS[t.skill as SkillId].practice.label}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ol>
-          <p className="ws-faint">{result.coach.tip}</p>
-        </>
+        <CoachNote coach={result.coach} source={result.source} reason={result.reason} />
       ) : (
-        <>
+        <div className="ws-coach-body">
           <p>A short note on what to practise today, based on your gaps and how many days are left.</p>
-          <div className="ws-acts" style={{ marginTop: 8 }}>
+          <div className="ws-acts" style={{ marginTop: 0 }}>
             <button type="button" onClick={ask} disabled={busy} className="ws-btn primary">
-              {busy ? "Thinking…" : "Get today's note"}
+              {busy ? "Pip is thinking" : "Get today's note"}
             </button>
+            <Link to="/coaches" className="ws-link">Meet Mend and Scout too</Link>
           </div>
-          {failed && <p role="alert" className="ws-err">Could not load it just now. Your plan below still works.</p>}
-        </>
+          <p role="status" className="ws-err" hidden={!failed}>Could not load it just now. Your plan below still works.</p>
+        </div>
       )}
     </section>
   );

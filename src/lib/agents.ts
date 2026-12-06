@@ -64,3 +64,71 @@ export function trackStudentEvent(event: StudentEvent, getToken: TokenFn): void 
     } catch { /* ignore */ }
   })();
 }
+
+// ─── Recovery coach: drive logs ──────────────────────────────────────────────
+
+export interface DriveLogInput {
+  company: string;
+  round: string;
+  outcome: string;
+  blockers: string[];
+}
+export interface SavedDrive extends DriveLogInput { id: string; created_at: string }
+
+const post = async <T>(fn: string, body: unknown, getToken: TokenFn): Promise<{ ok: boolean; data: T & { error?: string } } | null> => {
+  try {
+    const token = await getToken();
+    if (!token) return null;
+    const res = await fetch(FN(fn), { method: "POST", headers: headers(token), body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, data };
+  } catch {
+    return null;
+  }
+};
+
+/** Saves one drive log. Returns an error message to show, or null on success. */
+export async function saveDrive(d: DriveLogInput, getToken: TokenFn): Promise<string | null> {
+  const r = await post<{ saved?: number }>("student-events", { events: [{ kind: "drive_result", company: d.company, meta: { round: d.round, outcome: d.outcome, blockers: d.blockers } }] }, getToken);
+  if (!r) return "Could not reach the server. Check your connection and try again.";
+  return r.ok ? null : r.data.error ?? "Could not save this drive.";
+}
+
+export async function listDrives(getToken: TokenFn): Promise<SavedDrive[] | null> {
+  const r = await post<{ drives?: SavedDrive[] }>("student-events", { action: "list_drives" }, getToken);
+  return r?.ok ? r.data.drives ?? [] : null;
+}
+
+export async function deleteDrives(getToken: TokenFn): Promise<boolean> {
+  const r = await post<{ deleted?: boolean }>("student-events", { action: "delete_drives" }, getToken);
+  return !!r?.ok;
+}
+
+export async function fetchRecoveryCoach(getToken: TokenFn): Promise<CoachResult | null> {
+  const r = await post<CoachResult>("agent-recovery", {}, getToken);
+  return r?.ok && r.data.coach ? r.data : null;
+}
+
+// ─── Opportunity coach ───────────────────────────────────────────────────────
+
+export interface OpportunityPick {
+  company: string;
+  name: string;
+  fit: number;
+  focus: string | null;
+  tier: "best" | "close" | "stretch";
+  line: string;
+}
+export interface OpportunityResult {
+  headline: string;
+  why: string;
+  tip: string;
+  picks: OpportunityPick[];
+  source: "ai" | "cache" | "rules";
+  reason?: "user_cap" | "global_cap" | "error";
+}
+
+export async function fetchOpportunity(ratings: Record<string, number>, getToken: TokenFn): Promise<OpportunityResult | null> {
+  const r = await post<OpportunityResult>("agent-opportunity", { ratings }, getToken);
+  return r?.ok && r.data.picks ? r.data : null;
+}
