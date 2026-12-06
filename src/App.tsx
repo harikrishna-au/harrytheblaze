@@ -26,6 +26,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import ConnectPage from "./pages/ConnectPage";
 import PlacedGuruPage from "./pages/PlacedGuruPage";
 import Campaign from "./pages/Campaign";
+import StartPage from "./pages/StartPage";
 import GoogleOAuthCallback from "./pages/GoogleOAuthCallback";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
@@ -149,6 +150,7 @@ const App = () => {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Landing />} />
+              <Route path="/start/:company" element={<StartPage />} />
               <Route path="/oauth/google/callback" element={<GoogleOAuthCallback />} />
               {/* Admin keeps its own full-width console layout. */}
               <Route path="/admin" element={<BlogAdmin />} />
