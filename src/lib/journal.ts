@@ -70,9 +70,13 @@ export const removeEntry = (list: JournalEntry[], id: string): JournalEntry[] =>
 // One journal per signed-in account, so a shared computer never shows one student's notes to the next.
 // There is no journal while signed out.
 const keyFor = (userId: string) => `htb_journal_v1::${userId}`;
+// An early build kept one journal for the whole browser. It cannot be tied to anyone, so it is deleted, never read.
+const LEGACY_KEY = "htb_journal_v1";
+const dropLegacy = () => { try { localStorage.removeItem(LEGACY_KEY); } catch { /* nothing to drop */ } };
 export const JOURNAL_EVENT = "htb-journal";
 
 export function loadJournal(userId: string | null | undefined): JournalEntry[] {
+    dropLegacy();
     if (!userId) return [];
     try { return parseJournal(JSON.parse(localStorage.getItem(keyFor(userId)) ?? "[]")); } catch { return []; }
 }
@@ -89,6 +93,7 @@ export function saveJournal(userId: string | null | undefined, list: JournalEntr
 }
 
 export function clearJournal(userId: string | null | undefined) {
+    dropLegacy();
     if (userId) { try { localStorage.removeItem(keyFor(userId)); } catch { /* nothing to clear */ } }
     window.dispatchEvent(new Event(JOURNAL_EVENT));
 }

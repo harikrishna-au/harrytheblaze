@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { territoryOf, buntyStepsAside, isQuietPath } from "./coachTerritory.ts";
 import { buildSnapshot, type SnapshotInput } from "./coachSnapshot.ts";
 import { briefFor } from "./coachBrains.ts";
-import { addEntry, parseJournal, removeEntry, journalAsText, MAX_ENTRIES } from "./journal.ts";
+import { addEntry, parseJournal, removeEntry, journalAsText, MAX_ENTRIES, loadJournal, saveJournal, clearJournal } from "./journal.ts";
 
 let passed = 0;
 const test = (name: string, fn: () => void) => { fn(); passed++; console.log(`ok  ${name}`); };
@@ -105,6 +105,24 @@ test("the journal feeds the snapshot", () => {
     assert.equal(s.journal.checkedInToday, true);
     assert.equal(s.journal.lastMood, 4);
     assert.equal(s.journal.avgMood7, 3);
+});
+
+test("each account has its own journal, signed-out has none, and the old shared key is deleted unread", () => {
+    const store = new Map<string, string>();
+    const g = globalThis as unknown as Record<string, unknown>;
+    g.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+    g.window = { dispatchEvent: () => true };
+    g.Event = class { type: string; constructor(t: string) { this.type = t; } };
+    store.set("htb_journal_v1", JSON.stringify([{ date: "2026-12-07", mood: 1, note: "someone else" }]));
+    assert.deepEqual(loadJournal("alice"), []);
+    assert.equal(store.has("htb_journal_v1"), false);
+    assert.equal(saveJournal("alice", addEntry([], { date: "2026-12-07", mood: 4, note: "alice note" })), true);
+    assert.equal(loadJournal("alice").length, 1);
+    assert.equal(loadJournal("bob").length, 0);
+    assert.equal(loadJournal(null).length, 0);
+    assert.equal(saveJournal(null, []), false);
+    clearJournal("alice");
+    assert.equal(loadJournal("alice").length, 0);
 });
 
 // ── what the coaches say ──

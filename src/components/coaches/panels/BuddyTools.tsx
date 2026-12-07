@@ -21,11 +21,21 @@ const BuddyTools = ({ snap }: { snap: Snapshot }) => {
 
     useEffect(() => { if (error) fieldset.current?.focus(); }, [error]);
 
+    // A different student on a shared computer: drop everything held for the last one before anything can be saved.
+    useEffect(() => {
+        setList(loadJournal(uid));
+        setMood(0);
+        setNote("");
+        setError("");
+        setStatus("");
+        setConfirmClear(false);
+    }, [uid]);
+
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!mood) return setError("Pick how you feel first.");
         setError("");
-        const next = addEntry(list, { date: snap.today, mood, note });
+        const next = addEntry(loadJournal(uid), { date: snap.today, mood, note });
         if (!saveJournal(uid, next)) return setError("Could not save on this device. Check that storage is not blocked.");
         setList(next);
         setStatus("Saved on this device.");
@@ -36,7 +46,7 @@ const BuddyTools = ({ snap }: { snap: Snapshot }) => {
         setNote("");
     };
 
-    const remove = (id: string) => { const next = removeEntry(list, id); saveJournal(uid, next); setList(next); setStatus("Entry deleted."); };
+    const remove = (id: string) => { const next = removeEntry(loadJournal(uid), id); saveJournal(uid, next); setList(next); setStatus("Entry deleted."); };
     const copyAll = async () => {
         try { await navigator.clipboard.writeText(journalAsText(list)); setStatus("Copied to your clipboard."); }
         catch { setStatus("Could not copy. Select the entries and copy them yourself."); }
