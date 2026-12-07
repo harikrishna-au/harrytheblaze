@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import GurujiClip from "@/components/GurujiClip";
-import { buntyIsGone, isGurujiPath, type GurujiBeat, type GurujiMood } from "@/lib/guruji";
+import { COACH_NAME, buntyIsGone, isGurujiPath, type CoachId, type GurujiBeat, type GurujiMood } from "@/lib/guruji";
 
 type Act = { mood: GurujiMood; loop: boolean; n: number };
 const IDLE = (n: number): Act => ({ mood: "idle", loop: true, n });
@@ -20,12 +20,16 @@ const GurujiCompanion = () => {
     const [shown, setShown] = useState(false);
     const [act, setAct] = useState<Act>(IDLE(0));
     const [say, setSay] = useState<string | null>(null);
+    const [who, setWho] = useState<CoachId>("guruji");
+    const whoRef = useRef<CoachId>("guruji");
+    whoRef.current = who;
     const moodRef = useRef<GurujiMood>("idle");
     moodRef.current = act.mood;
     const sayTimer = useRef<number>();
     const lastActive = useRef(Date.now());
 
-    const play = useCallback((mood: GurujiMood, text?: string) => {
+    const play = useCallback((mood: GurujiMood, text?: string, coach?: CoachId) => {
+        if (coach && coach !== whoRef.current) { whoRef.current = coach; setWho(coach); }
         setAct((a) => ({ mood, loop: mood === "idle" || mood === "sleep", n: a.n + 1 }));
         if (text) {
             setSay(text);
@@ -44,6 +48,7 @@ const GurujiCompanion = () => {
                 if (done) return;
                 done = true;
                 setShown(true);
+                whoRef.current = "guruji"; setWho("guruji");
                 play("namaste", "Namaste. I am Guruji, your placement coach.");
             };
             // Walk in the moment Bunty has left (or straight away if Bunty was not on screen).
@@ -64,6 +69,7 @@ const GurujiCompanion = () => {
     // A clip finished: namaste leads into the introduction, everything else goes back to rest.
     const onEnd = useCallback(() => {
         const m = moodRef.current;
+        if (m === "salute") return play("idle");
         if (m === "namaste") return play("point", "I do three jobs: shape your plan, help you bounce back, and pick where to aim.");
         if (m === "idle" || m === "sleep") return;
         play("idle");
@@ -74,7 +80,7 @@ const GurujiCompanion = () => {
         if (!here) return;
         const on = (e: Event) => {
             const b = (e as CustomEvent<GurujiBeat>).detail;
-            if (b) { lastActive.current = Date.now(); play(b.mood, b.say); }
+            if (b) { lastActive.current = Date.now(); play(b.mood, b.say, b.who); }
         };
         window.addEventListener("guruji:react", on);
         return () => window.removeEventListener("guruji:react", on);
@@ -115,10 +121,11 @@ const GurujiCompanion = () => {
                     aria-live="polite"
                     className="guruji-say pointer-events-auto absolute bottom-full right-0 mb-1 w-[220px] rounded-2xl rounded-br-md bg-[#15140F] px-3.5 py-2.5 text-[13px] leading-snug text-[#F7F5EF] shadow-lg"
                 >
+                    <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-wide text-[#E2B659]">{COACH_NAME[who]}</span>
                     {say}
                 </div>
             )}
-            <GurujiClip mood={act.mood} loop={act.loop} nonce={act.n} onEnd={onEnd} play={shown} />
+            <GurujiClip who={who} mood={act.mood} loop={act.loop} nonce={act.n} onEnd={onEnd} play={shown} />
         </div>
     );
 };

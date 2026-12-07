@@ -1,18 +1,21 @@
 /** Guruji, the single coach creature. Clips live in public/guruji (graded to white, keyed on a canvas like Bunty). */
-export type GurujiMood = "idle" | "think" | "happy" | "oops" | "point" | "getup" | "namaste" | "sleep";
+export type CoachId = "guruji" | "captain";
+/** "namaste" is Guruji's greeting and "salute" is Captain's; every other clip exists for both. */
+export type GurujiMood = "idle" | "think" | "happy" | "oops" | "point" | "getup" | "namaste" | "salute" | "sleep";
 
-export const GURUJI_MOODS: GurujiMood[] = ["idle", "think", "happy", "oops", "point", "getup", "namaste", "sleep"];
-export const gurujiSrc = (mood: GurujiMood, kind: "mp4" | "jpg") => `/guruji/${mood}.${kind}`;
+export const COACH_NAME: Record<CoachId, string> = { guruji: "Guruji", captain: "Captain" };
+export const greeting = (who: CoachId): GurujiMood => (who === "captain" ? "salute" : "namaste");
+export const gurujiSrc = (mood: GurujiMood, kind: "mp4" | "jpg", who: CoachId = "guruji") => `/${who}/${mood}.${kind}`;
 
 /** The page where Guruji takes over from Bunty. */
 export const isGurujiPath = (p: string) => p === "/coaches";
 
-export type GurujiBeat = { mood: GurujiMood; say?: string };
+export type GurujiBeat = { mood: GurujiMood; say?: string; who?: CoachId };
 
 /** Ask Guruji to react: gurujiReact("happy", "Here is your plan."). Does nothing when Guruji is not on screen. */
-export const gurujiReact = (mood: GurujiMood, say?: string) => {
+export const gurujiReact = (mood: GurujiMood, say?: string, who: CoachId = "guruji") => {
     if (typeof window === "undefined") return;
-    window.dispatchEvent(new CustomEvent<GurujiBeat>("guruji:react", { detail: { mood, say } }));
+    window.dispatchEvent(new CustomEvent<GurujiBeat>("guruji:react", { detail: { mood, say, who } }));
 };
 
 /**

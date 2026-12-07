@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { paintKeyed } from "@/lib/keyOutWhite";
-import { gurujiSrc, type GurujiMood } from "@/lib/guruji";
+import { COACH_NAME, gurujiSrc, type CoachId, type GurujiMood } from "@/lib/guruji";
 
 type Props = {
     mood: GurujiMood;
+    who?: CoachId;
     loop?: boolean;
     play?: boolean;
     nonce?: number;
@@ -12,7 +13,7 @@ type Props = {
 };
 
 /** One Guruji clip on a canvas with the white keyed out. Shows the still first; never plays for reduced motion. */
-const GurujiClip = ({ mood, loop = false, play = true, nonce = 0, onEnd, className = "" }: Props) => {
+const GurujiClip = ({ who = "guruji", mood, loop = false, play = true, nonce = 0, onEnd, className = "" }: Props) => {
     const video = useRef<HTMLVideoElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const onEndRef = useRef(onEnd);
@@ -31,8 +32,8 @@ const GurujiClip = ({ mood, loop = false, play = true, nonce = 0, onEnd, classNa
         const img = new Image();
         img.onload = () => paint(img);
         img.onerror = () => setFailed(true);
-        img.src = gurujiSrc(mood, "jpg");
-    }, [mood, paint]);
+        img.src = gurujiSrc(mood, "jpg", who);
+    }, [who, mood, paint]);
 
     useEffect(() => {
         const v = video.current;
@@ -72,18 +73,18 @@ const GurujiClip = ({ mood, loop = false, play = true, nonce = 0, onEnd, classNa
             v.removeEventListener("pause", stop);
             v.removeEventListener("ended", done);
         };
-    }, [mood, nonce, loop, running, paint]);
+    }, [who, mood, nonce, loop, running, paint]);
 
-    if (failed) return <img src={gurujiSrc(mood, "jpg")} alt="Guruji" className={`block h-auto w-full ${className}`} />;
+    if (failed) return <img src={gurujiSrc(mood, "jpg", who)} alt={COACH_NAME[who]} className={`block h-auto w-full ${className}`} />;
 
     return (
         <div className={`relative ${className}`} style={{ aspectRatio: "1 / 1" }}>
-            <canvas ref={canvas} width={400} height={400} role="img" aria-label="Guruji, your coach" className="pointer-events-none block h-full w-full" />
+            <canvas ref={canvas} width={400} height={400} role="img" aria-label={`${COACH_NAME[who]}, your coach`} className="pointer-events-none block h-full w-full" />
             {running && (
                 <video
                     ref={video}
-                    key={`${mood}-${nonce}`}
-                    src={gurujiSrc(mood, "mp4")}
+                    key={`${who}-${mood}-${nonce}`}
+                    src={gurujiSrc(mood, "mp4", who)}
                     muted
                     playsInline
                     loop={loop}

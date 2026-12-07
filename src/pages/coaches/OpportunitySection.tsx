@@ -63,9 +63,9 @@ const OpportunitySection = () => {
 
   const mood: CreatureMood = busy ? "think" : failed ? "oops" : result ? "happy" : "idle";
   useEffect(() => {
-    if (busy) gurujiReact("think", "Comparing your ratings with each company.");
-    else if (failed) gurujiReact("oops", "That did not work. Try again in a moment.");
-    else if (result) gurujiReact("happy", "These are the closest fits right now.");
+    if (busy) gurujiReact("think", "Comparing your ratings with each company.", "captain");
+    else if (failed) gurujiReact("oops", "That did not work. Try again in a moment.", "captain");
+    else if (result) gurujiReact("point", "These are the closest fits right now. Aim for the first one.", "captain");
   }, [busy, failed, result]);
   const src = result ? sourceLine(result.source, result.reason) : null;
 
