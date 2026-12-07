@@ -7,11 +7,6 @@ export const COACH_NAME: Record<CoachId, string> = { guruji: "Guruji", buddy: "B
 export const greeting = (who: CoachId): GurujiMood => (who === "captain" ? "salute" : who === "buddy" ? "wave" : "namaste");
 export const gurujiSrc = (mood: GurujiMood, kind: "mp4" | "jpg", who: CoachId = "guruji") => `/${who}/${mood}.${kind}`;
 
-/** Bunty steps aside on the coaches hub and on every coach's own page. */
-export const isGurujiPath = (p: string) => p === "/coaches" || p.startsWith("/coaches/");
-/** Only the hub has the floating Guruji; each coach's own page has its coach in the page header. */
-export const isCoachHub = (p: string) => p === "/coaches";
-
 export type GurujiBeat = { mood: GurujiMood; say?: string; who?: CoachId };
 
 /** Ask Guruji to react: gurujiReact("happy", "Here is your plan."). Does nothing when Guruji is not on screen. */
@@ -29,4 +24,11 @@ export const buntyIsGone = () => gone;
 export const setBuntyGone = (v: boolean) => {
     gone = v;
     if (v && typeof window !== "undefined") window.dispatchEvent(new Event("bunty:gone"));
+};
+
+/** What each coach says the first time they meet a student in a visit. */
+export const INTRO: Record<CoachId, string> = {
+    guruji: "Namaste. I am Guruji. I help you get better at the skills, a little every day.",
+    buddy: "Hey, I am Buddy. I keep your journal and your progress, and I am on your side.",
+    captain: "Captain here. I show you the way from ready to applied.",
 };

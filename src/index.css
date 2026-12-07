@@ -321,11 +321,15 @@ body:has([data-support-panel]) .bunty-companion { display: none; }
 @media (max-width: 1023px) { body.ws-active .bunty-companion { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 
 /* Guruji arrives on the coaches page after Bunty leaves, and slides out when you go elsewhere. */
-.guruji-companion { opacity: 0; }
-.guruji-companion.is-in { opacity: 1; }
+.coach-dock { opacity: 0; }
+.coach-dock.is-in { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .guruji-companion { translate: 130% 0; transition: translate 600ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease; }
-  .guruji-companion.is-in { translate: 0 0; }
+  .coach-dock { translate: 130% 0; transition: translate 600ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease; }
+  .coach-dock.is-in { translate: 0 0; }
 }
-@media (max-width: 1023px) { body.ws-active .guruji-companion { bottom: calc(76px + env(safe-area-inset-bottom)); } }
-body:has([data-support-panel]) .guruji-companion { display: none; }
+@media (max-width: 1023px) { body.ws-active .coach-dock { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+body:has([data-support-panel]) .coach-dock { display: none; }
+
+/* With a coach panel open on a wide screen, the coach stands beside the drawer. On phones the sheet covers them. */
+@media (min-width: 1024px) { body:has([data-coach-panel]) .coach-dock { right: 396px; } }
+@media (max-width: 1023px) { body:has([data-coach-panel]) .coach-dock { display: none; } }

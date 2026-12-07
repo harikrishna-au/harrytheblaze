@@ -3,7 +3,8 @@ import { useLocation } from "react-router-dom";
 import BuntyClip from "@/components/BuntyClip";
 import type { BuntyMood } from "@/lib/bunty";
 import { openSupport } from "@/lib/support";
-import { isGurujiPath, setBuntyGone } from "@/lib/guruji";
+import { setBuntyGone } from "@/lib/guruji";
+import { buntyStepsAside, isQuietPath } from "@/lib/coachTerritory";
 import { preloadBunty } from "@/lib/buntyAssets";
 
 type Beat = { mood: BuntyMood; say?: string };
@@ -29,7 +30,7 @@ const FIDGET: BuntyMood[] = ["smirk", "think", "bounce", "wave", "relief"];
 const pick = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
 
 /** Bunty is not shown while you are mid-game or mid-interview, where a creature would only distract. */
-const quietPath = (p: string) => isGurujiPath(p) || p.startsWith("/game/") || p.startsWith("/arena/session/") || /^\/ai-interview\/[^/]+/.test(p);
+const quietPath = (p: string) => isQuietPath(p) || buntyStepsAside(p);
 
 const STORE = "bunty_pos";
 const readPos = (): Pos | null => {

@@ -674,3 +674,49 @@ button:hover > .htb-bar { transform: translateY(-4px); }
   .coach-hero { translate: -24px 0; transition: translate 600ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease; }
   .coach-hero.is-in { translate: 0 0; }
 }
+
+/* The coach panel: what a coach sees right now and their own tools. Drawer on desktop, sheet on phones. */
+.cp-panel { position: fixed; z-index: 160; left: 0; right: 0; bottom: 0; max-height: 82vh; min-height: 0; overflow-y: auto; display: grid; align-content: start; background: var(--surface); border-top: 2px solid var(--line-strong); padding-bottom: env(safe-area-inset-bottom); outline: none; }
+@media (min-width: 1024px) { .cp-panel { left: auto; top: 56px; width: 380px; max-height: none; border-top: 0; border-left: 2px solid var(--line-strong); } }
+.cp-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.cp-head > div { flex: 1; min-width: 0; }
+.cp-close { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line-strong); }
+.cp-close:hover { background: var(--raised); }
+.cp-body { display: grid; gap: 16px; padding: 16px; }
+.cp-now { padding: 12px 14px; background: var(--neel-tint); display: grid; gap: 6px; }
+.cp-now h3 { margin: 0; font-size: 20px; line-height: 26px; }
+.cp-now p { margin: 0; }
+.cp-block { display: grid; gap: 8px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.cp-h { margin: 0; font-family: var(--display); font-weight: 400; font-size: 16px; line-height: 22px; text-transform: uppercase; letter-spacing: 0.005em; padding: 0; }
+.cp-skills, .cp-targets, .cp-actions, .cp-journal { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cp-skills li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; min-height: 32px; }
+.cp-meter { display: inline-flex; gap: 3px; }
+.cp-meter i { width: 14px; height: 8px; background: var(--raised); border: 1px solid var(--line); }
+.cp-meter i[data-on="1"] { background: var(--agni); border-color: var(--line-strong); }
+.cp-targets { counter-reset: t; }
+.cp-targets li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cp-checks label { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; min-height: 44px; }
+.cp-checks input { width: 20px; height: 20px; accent-color: var(--agni); }
+.cp-moods { border: 0; margin: 0; padding: 0; min-width: 0; outline: none; }
+.cp-moods > div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.cp-moods label { display: block; }
+.cp-moods input { position: absolute; opacity: 0; pointer-events: none; }
+.cp-moods span { display: grid; place-items: center; min-height: 44px; padding: 0 4px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 13px; cursor: pointer; }
+.cp-moods input:checked + span { background: var(--agni); font-weight: 600; box-shadow: 2px 2px 0 var(--line-strong); }
+.cp-moods input:focus-visible + span { outline: 2px solid var(--line-strong); outline-offset: 2px; }
+.cp-note { display: grid; gap: 4px; }
+.cp-note em { font-style: normal; color: var(--ink-3); }
+.cp-note textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; resize: vertical; min-height: 64px; }
+.cp-error { margin: 0; color: var(--sindoor); font-weight: 600; }
+.cp-care { margin: 0; padding: 10px 12px; border: 1px solid var(--line-strong); background: var(--surface); }
+.cp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.cp-stats div { padding: 10px 12px; border: 1px solid var(--line); background: var(--surface); }
+.cp-stats dt { color: var(--ink-3); font-size: 12px; }
+.cp-stats dd { margin: 2px 0 0; font-family: var(--display); font-size: 26px; line-height: 30px; }
+.cp-journal li { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cp-journal p { margin: 0; }
+.cp-journal button { justify-self: start; }
+.cp-row { display: flex; flex-wrap: wrap; gap: 16px; }
+.cp-actions li { min-height: 32px; display: flex; align-items: center; }
+.cp-foot { display: grid; gap: 4px; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+.cp-foot p { margin: 0; }

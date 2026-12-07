@@ -18,7 +18,7 @@ export interface CoachInfo {
 
 export const COACHES: Record<CoachId, CoachInfo> = {
   guruji: {
-    name: "Guruji", role: "Daily plan coach", slug: "guruji",
+    name: "Guruji", role: "Teacher and skills coach", slug: "guruji",
     line: "Tells you what to practise today, in 20 minutes or less.",
     title: "What to practise today",
     does: [
@@ -29,7 +29,7 @@ export const COACHES: Record<CoachId, CoachInfo> = {
     doesNot: ["Know what a company will ask.", "Promise a result."],
   },
   buddy: {
-    name: "Buddy", role: "Bounce-back coach", slug: "buddy",
+    name: "Buddy", role: "Support, journal and progress", slug: "buddy",
     line: "Reads the drives you logged and shows the pattern to fix first.",
     title: "Bounce back after a drive",
     does: [
@@ -40,7 +40,7 @@ export const COACHES: Record<CoachId, CoachInfo> = {
     doesNot: ["Say why a company decided what it did. He only reports what you tick.", "Store anything you type. There is no typing."],
   },
   captain: {
-    name: "Captain", role: "Where to aim", slug: "captain",
+    name: "Captain", role: "Guide to applying", slug: "captain",
     line: "Compares your ratings with each company and ranks where to aim first.",
     title: "Where to aim first",
     does: [
