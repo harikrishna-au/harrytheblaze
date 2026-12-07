@@ -628,40 +628,7 @@ button:hover > .htb-bar { transform: translateY(-4px); }
 .ws-personal svg { flex: none; }
 @media (max-width: 639px) { .ws-personal { padding: 0 9px; min-height: 40px; } .ws-personal span { display: none; } }
 
-/* ─── Coaches: Pip, Mend and Scout (Bunty's siblings) ────────────────────────────────────────────
-   They stand still by default. Movement is opt-in for people who have not asked for reduced motion,
-   and only translate, rotate, scale and opacity ever change. Separate properties are used so a mood
-   pose and a running animation add up instead of cancelling each other. */
-.creature { display: block; flex: none; overflow: visible; }
-/* Only the animated parts get a centre. Shapes posed with an SVG transform attribute (arms, plaster) must not. */
-.creature .c-body, .creature .c-pupils, .creature .c-dots circle { transform-box: fill-box; transform-origin: center; }
-.creature .c-smile, .creature .c-dots, .creature .c-sweat { opacity: 0; }
-.creature .c-pupils { transition: translate 0.25s ease-out, scale 0.25s ease-out; }
-.creature[data-mood="think"] .c-pupils { translate: 4px -7px; }
-.creature[data-mood="think"] .c-dots { opacity: 1; }
-.creature[data-mood="happy"] .c-smile { opacity: 1; }
-.creature[data-mood="happy"] .c-pupils { translate: 0 3px; }
-.creature[data-mood="oops"] .c-sweat { opacity: 1; }
-.creature[data-mood="oops"] .c-pupils { translate: -3px 4px; scale: 0.8; }
-.creature[data-mood="oops"] .c-body { rotate: -4deg; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .creature .c-body { animation: creature-bob 3.4s ease-in-out infinite; }
-  .creature[data-mood="happy"] .c-body { animation: creature-hop 0.9s ease-out 2; }
-  .creature .c-pupils { animation: creature-blink 5.2s ease-in-out infinite; }
-  .creature[data-kind="pip"] .c-hand { animation: creature-tick 6s linear infinite; transform-origin: 148px 52px; transform-box: view-box; }
-  .creature[data-kind="scout"] .c-flag { animation: creature-wave 1.6s ease-in-out infinite; transform-origin: 106px 22px; transform-box: view-box; }
-  .creature[data-mood="think"] .c-dots circle { animation: creature-dot 1.2s ease-in-out infinite; }
-  .creature[data-mood="think"] .c-dots circle:nth-child(2) { animation-delay: 0.2s; }
-  .creature[data-mood="think"] .c-dots circle:nth-child(3) { animation-delay: 0.4s; }
-}
-@keyframes creature-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
-@keyframes creature-hop { 0%, 100% { translate: 0 0; } 40% { translate: 0 -10px; } }
-@keyframes creature-blink { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.1; } }
-@keyframes creature-tick { to { rotate: 360deg; } }
-@keyframes creature-wave { 0%, 100% { transform: skewY(0deg); } 50% { transform: skewY(-9deg); } }
-@keyframes creature-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-
+/* ─── Coaches: Guruji, Buddy and Captain. Their clips and faces are drawn by GurujiClip, so no creature CSS lives here. ─── */
 /* A coach: creature on the left, what it says on the right */
 .ws-coach { display: grid; gap: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--line); }
 .ws-coach + .ws-coach { margin-top: 16px; }

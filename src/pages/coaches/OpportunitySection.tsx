@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
-import Creature, { type CreatureMood } from "@/components/coaches/Creature";
+import CoachFace from "@/components/coaches/CoachFace";
 import { gurujiReact } from "@/lib/guruji";
 import { sourceLine } from "./CoachNote";
 import { SKILL_IDS, SKILLS, type SkillId } from "@/lib/companies";
-import { CREATURES } from "@/lib/coaches";
+import { COACHES } from "@/lib/coaches";
 import { fetchOpportunity, type OpportunityResult } from "@/lib/agents";
 import { track } from "@/lib/analytics";
 
@@ -36,7 +36,7 @@ const initial = (): { ratings: R; fromPlan: boolean } => {
   return { ratings: Object.fromEntries(SKILL_IDS.map((s) => [s, 3])) as R, fromPlan: false };
 };
 
-/** Scout: ranks the companies from your own ratings. The ranking is plain code; AI only writes the reasons. */
+/** Captain: ranks the companies from your own ratings. The ranking is plain code; AI only writes the reasons. */
 const OpportunitySection = () => {
   const { isSignedIn, getToken } = useAuth();
   const [{ ratings, fromPlan }, setState] = useState(initial);
@@ -61,7 +61,6 @@ const OpportunitySection = () => {
     track("coach_note", { coach: "opportunity", source: r.source });
   };
 
-  const mood: CreatureMood = busy ? "think" : failed ? "oops" : result ? "happy" : "idle";
   useEffect(() => {
     if (busy) gurujiReact("think", "Comparing your ratings with each company.", "captain");
     else if (failed) gurujiReact("oops", "That did not work. Try again in a moment.", "captain");
@@ -70,13 +69,13 @@ const OpportunitySection = () => {
   const src = result ? sourceLine(result.source, result.reason) : null;
 
   return (
-    <section className="ws-coach" aria-labelledby="scout-title">
+    <section className="ws-coach" aria-labelledby="captain-title">
       <div className="ws-coach-head">
-        <Creature kind="scout" mood={mood} size={104} />
+        <CoachFace who="captain" />
         <div>
-          <p className="ws-kicker">{CREATURES.scout.role}</p>
-          <h2 id="scout-title" className="ws-h2">Scout: where to aim first</h2>
-          <p className="ws-sub">{CREATURES.scout.line} It is a fit estimate from your own ratings, not a prediction of who selects you.</p>
+          <p className="ws-kicker">{COACHES.captain.role}</p>
+          <h2 id="captain-title" className="ws-h2">Captain: where to aim first</h2>
+          <p className="ws-sub">{COACHES.captain.line} It is a fit estimate from your own ratings, not a prediction of who selects you.</p>
         </div>
       </div>
 
@@ -99,7 +98,7 @@ const OpportunitySection = () => {
           <p><Link to="/login" className="ws-link">Sign in</Link> to see where your ratings fit best.</p>
         ) : (
           <div className="ws-acts" style={{ marginTop: 0 }}>
-            <button type="button" onClick={ask} disabled={busy} className="ws-btn primary">{busy ? "Scout is looking" : "Where should I aim?"}</button>
+            <button type="button" onClick={ask} disabled={busy} className="ws-btn primary">{busy ? "Captain is looking" : "Where should I aim?"}</button>
           </div>
         )}
         <p role="status" className="ws-err" hidden={!failed}>Could not load it just now. Try again in a minute.</p>

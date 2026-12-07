@@ -2,10 +2,10 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import SEO from "@/components/SEO";
 import AppShell from "@/app/AppShell";
-import Creature from "@/components/coaches/Creature";
+import CoachFace from "@/components/coaches/CoachFace";
 import RecoverySection from "./RecoverySection";
 import OpportunitySection from "./OpportunitySection";
-import { CREATURES } from "@/lib/coaches";
+import { COACHES } from "@/lib/coaches";
 import { COMPANIES, daysBetween, todayISO } from "@/lib/companies";
 
 /** The plan lives on this device. Read just enough of it to say where the student stands. */
@@ -33,24 +33,24 @@ const CoachesPage = () => {
         <p className="ws-kicker">AI coaches</p>
         <h1 className="ws-h1">Three coaches, <em>one goal</em></h1>
         <p className="ws-sub">
-          Pip plans today, Mend learns from your drives, Scout shows where to aim. They work from numbers and choices you give them.
+          Guruji plans today, Buddy picks you up after a drive, Captain shows where to aim. They work from numbers and choices you give them.
           They do not know what a company will ask and they cannot promise a result. Each note says whether AI or plain rules wrote it.
         </p>
 
-        <section className="ws-coach" aria-labelledby="pip-title" style={{ marginTop: 24 }}>
+        <section className="ws-coach" aria-labelledby="guruji-title" style={{ marginTop: 24 }}>
           <div className="ws-coach-head">
-            <Creature kind="pip" size={104} />
+            <CoachFace who="guruji" />
             <div>
-              <p className="ws-kicker">{CREATURES.pip.role}</p>
-              <h2 id="pip-title" className="ws-h2">Pip: what to do today</h2>
-              <p className="ws-sub">{CREATURES.pip.line}</p>
+              <p className="ws-kicker">{COACHES.guruji.role}</p>
+              <h2 id="guruji-title" className="ws-h2">Guruji: what to do today</h2>
+              <p className="ws-sub">{COACHES.guruji.line}</p>
             </div>
           </div>
           <div className="ws-coach-body">
             <p>
               {plan
-                ? `Your plan for ${plan.name} has ${plan.daysLeft} day${plan.daysLeft === 1 ? "" : "s"} to go. Pip's note sits above your daily list.`
-                : "Pip works from your plan: your company, your drive date and how ready you feel. Make a plan first."}
+                ? `Your plan for ${plan.name} has ${plan.daysLeft} day${plan.daysLeft === 1 ? "" : "s"} to go. Guruji's note sits above your daily list.`
+                : "Guruji works from your plan: your company, your drive date and how ready you feel. Make a plan first."}
             </p>
             <div className="ws-acts" style={{ marginTop: 0 }}>
               <Link to="/plan" className="ws-btn primary">{plan ? "Open today's note" : "Make my plan"} <ArrowRight aria-hidden /></Link>

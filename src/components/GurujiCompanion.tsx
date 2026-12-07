@@ -69,7 +69,7 @@ const GurujiCompanion = () => {
     // A clip finished: namaste leads into the introduction, everything else goes back to rest.
     const onEnd = useCallback(() => {
         const m = moodRef.current;
-        if (m === "salute") return play("idle");
+        if (m === "salute" || m === "wave") return play("idle");
         if (m === "namaste") return play("point", "I do three jobs: shape your plan, help you bounce back, and pick where to aim.");
         if (m === "idle" || m === "sleep") return;
         play("idle");

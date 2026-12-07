@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
-import Creature, { type CreatureMood } from "@/components/coaches/Creature";
+import CoachFace from "@/components/coaches/CoachFace";
 import { gurujiReact } from "@/lib/guruji";
 import CoachNote from "./CoachNote";
 import { COMPANIES } from "@/lib/companies";
-import { BLOCKERS, CREATURES, MAX_BLOCKERS, OUTCOMES, ROUNDS } from "@/lib/coaches";
+import { BLOCKERS, COACHES, MAX_BLOCKERS, OUTCOMES, ROUNDS } from "@/lib/coaches";
 import { deleteDrives, fetchRecoveryCoach, listDrives, saveDrive, type CoachResult, type SavedDrive } from "@/lib/agents";
 import { buntyReact } from "@/lib/bunty";
 import { track } from "@/lib/analytics";
@@ -13,7 +13,7 @@ import { track } from "@/lib/analytics";
 const nameOf = (id: string) => COMPANIES.find((c) => c.id === id)?.name ?? id;
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
-/** Mend: log a drive with fixed choices only, then read the pattern across the drives. */
+/** Buddy: log a drive with fixed choices only, then read the pattern across the drives. */
 const RecoverySection = () => {
   const { isSignedIn, getToken } = useAuth();
   const tok = useCallback(() => getToken(), [getToken]);
@@ -72,21 +72,20 @@ const RecoverySection = () => {
     else setError("Could not delete just now. Try again.");
   };
 
-  const mood: CreatureMood = asking ? "think" : askFailed || error ? "oops" : result || saved ? "happy" : "idle";
   useEffect(() => {
-    if (asking) gurujiReact("think", "Reading your drive logs.");
-    else if (askFailed || error) gurujiReact("oops", "That did not work. Try again in a moment.");
-    else if (result) gurujiReact("happy", "Here is the pattern from your own logs.");
+    if (asking) gurujiReact("think", "Reading your drive logs.", "buddy");
+    else if (askFailed || error) gurujiReact("oops", "That did not work. Try again in a moment.", "buddy");
+    else if (result) gurujiReact("point", "One drive is not you. Here is the pattern from your own logs.", "buddy");
   }, [asking, askFailed, error, result]);
 
   return (
-    <section className="ws-coach" aria-labelledby="mend-title">
+    <section className="ws-coach" aria-labelledby="buddy-title">
       <div className="ws-coach-head">
-        <Creature kind="mend" mood={mood} size={104} />
+        <CoachFace who="buddy" />
         <div>
-          <p className="ws-kicker">{CREATURES.mend.role}</p>
-          <h2 id="mend-title" className="ws-h2">Mend: bounce back after a drive</h2>
-          <p className="ws-sub">{CREATURES.mend.line} It only reports what you tick, never why a company decided.</p>
+          <p className="ws-kicker">{COACHES.buddy.role}</p>
+          <h2 id="buddy-title" className="ws-h2">Buddy: bounce back after a drive</h2>
+          <p className="ws-sub">{COACHES.buddy.line} It only reports what you tick, never why a company decided.</p>
         </div>
       </div>
 
@@ -94,7 +93,7 @@ const RecoverySection = () => {
         <p><Link to="/login" className="ws-link">Sign in</Link> to log drives and see your pattern.</p>
       ) : (
         <div className="ws-coach-body">
-          <form onSubmit={submit} className="ws-form" style={{ margin: 0, maxWidth: "none" }} aria-labelledby="mend-title" noValidate>
+          <form onSubmit={submit} className="ws-form" style={{ margin: 0, maxWidth: "none" }} aria-labelledby="buddy-title" noValidate>
             <div className="ws-fields">
               <label className="ws-field">
                 Company
@@ -158,7 +157,7 @@ const RecoverySection = () => {
               {drives.length > 6 && <p className="ws-faint">Showing the latest 6 of {drives.length}. The pattern uses your latest 20.</p>}
 
               <div className="ws-acts" style={{ marginTop: 0 }}>
-                <button type="button" onClick={ask} disabled={asking} className="ws-btn primary">{asking ? "Mend is thinking" : "Show my pattern"}</button>
+                <button type="button" onClick={ask} disabled={asking} className="ws-btn primary">{asking ? "Buddy is thinking" : "Show my pattern"}</button>
                 {confirmDelete ? (
                   <>
                     <button type="button" onClick={wipe} className="ws-btn">Yes, delete all my drive logs</button>

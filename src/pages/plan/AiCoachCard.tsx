@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import { fetchPrepareCoach, type CoachResult, type PrepareFacts } from "@/lib/agents";
-import Creature from "@/components/coaches/Creature";
+import CoachFace from "@/components/coaches/CoachFace";
 import CoachNote from "@/pages/coaches/CoachNote";
 
 const KEY = "htb_coach_v1";
@@ -48,9 +48,9 @@ const AiCoachCard = ({ facts, day }: { facts: PrepareFacts; day: string }) => {
   return (
     <section className="ws-coach" aria-labelledby="coach-title" style={{ marginTop: 16 }}>
       <div className="ws-coach-head">
-        <Creature kind="pip" mood={busy ? "think" : result ? "happy" : failed ? "oops" : "idle"} size={88} />
+        <CoachFace who="guruji" mood={busy ? "think" : result ? "happy" : failed ? "oops" : "idle"} size={88} />
         <div>
-          <p className="ws-faint">Pip, your daily plan coach</p>
+          <p className="ws-faint">Guruji, your daily plan coach</p>
           <h2 id="coach-title" className="ws-h2">{result ? "Today's note" : "What should I do today?"}</h2>
         </div>
       </div>
@@ -66,9 +66,9 @@ const AiCoachCard = ({ facts, day }: { facts: PrepareFacts; day: string }) => {
           <p>A short note on what to practise today, based on your gaps and how many days are left.</p>
           <div className="ws-acts" style={{ marginTop: 0 }}>
             <button type="button" onClick={ask} disabled={busy} className="ws-btn primary">
-              {busy ? "Pip is thinking" : "Get today's note"}
+              {busy ? "Guruji is thinking" : "Get today's note"}
             </button>
-            <Link to="/coaches" className="ws-link">Meet Mend and Scout too</Link>
+            <Link to="/coaches" className="ws-link">Meet Buddy and Captain too</Link>
           </div>
           <p role="status" className="ws-err" hidden={!failed}>Could not load it just now. Your plan below still works.</p>
         </div>

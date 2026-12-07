@@ -1,10 +1,10 @@
 /** Guruji, the single coach creature. Clips live in public/guruji (graded to white, keyed on a canvas like Bunty). */
-export type CoachId = "guruji" | "captain";
-/** "namaste" is Guruji's greeting and "salute" is Captain's; every other clip exists for both. */
-export type GurujiMood = "idle" | "think" | "happy" | "oops" | "point" | "getup" | "namaste" | "salute" | "sleep";
+export type CoachId = "guruji" | "buddy" | "captain";
+/** "namaste" is Guruji's greeting, "wave" is Buddy's and "salute" is Captain's; every other clip exists for both. */
+export type GurujiMood = "idle" | "think" | "happy" | "oops" | "point" | "getup" | "namaste" | "salute" | "wave" | "sleep";
 
-export const COACH_NAME: Record<CoachId, string> = { guruji: "Guruji", captain: "Captain" };
-export const greeting = (who: CoachId): GurujiMood => (who === "captain" ? "salute" : "namaste");
+export const COACH_NAME: Record<CoachId, string> = { guruji: "Guruji", buddy: "Buddy", captain: "Captain" };
+export const greeting = (who: CoachId): GurujiMood => (who === "captain" ? "salute" : who === "buddy" ? "wave" : "namaste");
 export const gurujiSrc = (mood: GurujiMood, kind: "mp4" | "jpg", who: CoachId = "guruji") => `/${who}/${mood}.${kind}`;
 
 /** The page where Guruji takes over from Bunty. */

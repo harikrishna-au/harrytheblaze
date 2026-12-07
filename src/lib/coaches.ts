@@ -1,12 +1,13 @@
 // What the drive-log form offers. Mirrors supabase/functions/_shared/agent-recovery.ts, which is the
 // one that decides what is accepted. agent-recovery.test.ts fails if the two lists drift apart.
 
-export type CreatureKind = "pip" | "mend" | "scout";
+import type { CoachId } from "@/lib/guruji";
 
-export const CREATURES: Record<CreatureKind, { name: string; role: string; line: string }> = {
-  pip: { name: "Pip", role: "Daily plan coach", line: "Tells you what to practise today, in 20 minutes or less." },
-  mend: { name: "Mend", role: "Bounce-back coach", line: "Reads the drives you logged and shows the pattern to fix first." },
-  scout: { name: "Scout", role: "Where to aim", line: "Compares your ratings with each company and ranks where to aim first." },
+/** The three coaches. Guruji teaches, Buddy picks you up after a drive, Captain sets the course. */
+export const COACHES: Record<CoachId, { name: string; role: string; line: string }> = {
+  guruji: { name: "Guruji", role: "Daily plan coach", line: "Tells you what to practise today, in 20 minutes or less." },
+  buddy: { name: "Buddy", role: "Bounce-back coach", line: "Reads the drives you logged and shows the pattern to fix first." },
+  captain: { name: "Captain", role: "Where to aim", line: "Compares your ratings with each company and ranks where to aim first." },
 };
 
 export const ROUNDS = {
