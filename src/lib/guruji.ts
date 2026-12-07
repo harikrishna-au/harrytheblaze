@@ -3,8 +3,8 @@ export type CoachId = "guruji" | "buddy" | "captain";
 /** "namaste" is Guruji's greeting, "wave" is Buddy's and "salute" is Captain's; every other clip exists for both. */
 export type GurujiMood = "idle" | "think" | "happy" | "oops" | "point" | "getup" | "namaste" | "salute" | "wave" | "sleep" | "slide-in" | "slide-out";
 
-/** Coaches that have their own slide-in and slide-out clips. The rest slide in with a simple animation. */
-export const HAS_SLIDE: Record<CoachId, boolean> = { guruji: false, buddy: true, captain: true };
+/** Coaches that have their own slide-in and slide-out clips (all three now). One without would slide in with a simple animation. */
+export const HAS_SLIDE: Record<CoachId, boolean> = { guruji: true, buddy: true, captain: true };
 /** The slide clips are a wider frame so there is room to travel in from the screen edge. */
 export const isSlide = (m: GurujiMood) => m === "slide-in" || m === "slide-out";
 
