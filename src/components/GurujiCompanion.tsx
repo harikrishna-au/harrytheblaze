@@ -114,7 +114,7 @@ const GurujiCompanion = () => {
     if (!mounted) return null;
 
     return (
-        <div className={`guruji-companion pointer-events-none fixed bottom-5 right-3 z-[150] w-[132px] sm:right-5 sm:w-[176px]${shown ? " is-in" : ""}`}>
+        <div className={`guruji-companion pointer-events-none fixed bottom-5 right-3 z-[150] w-[106px] sm:right-5 sm:w-[140px]${shown ? " is-in" : ""}`}>
             {say && (
                 <div
                     role="status"

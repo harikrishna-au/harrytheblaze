@@ -220,7 +220,7 @@ const BuntyCompanion = () => {
 
     // Keep a dragged Bunty on screen if the window shrinks.
     useEffect(() => {
-        const on = () => setPos((p) => (p ? clamp(p, box.current?.offsetWidth ?? 104, box.current?.offsetHeight ?? 100) : p));
+        const on = () => setPos((p) => (p ? clamp(p, box.current?.offsetWidth ?? 136, box.current?.offsetHeight ?? 100) : p));
         window.addEventListener("resize", on);
         return () => window.removeEventListener("resize", on);
     }, []);
@@ -282,7 +282,7 @@ const BuntyCompanion = () => {
     return (
         <div
             ref={box}
-            className="bunty-companion pointer-events-none fixed bottom-5 right-3 z-[150] w-[84px] sm:right-5 sm:w-[104px]"
+            className="bunty-companion pointer-events-none fixed bottom-5 right-3 z-[150] w-[108px] sm:right-5 sm:w-[136px]"
             style={pos ? { right: pos.right, bottom: pos.bottom } : undefined}
         >
             {say && (
