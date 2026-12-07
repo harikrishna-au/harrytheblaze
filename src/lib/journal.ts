@@ -1,4 +1,4 @@
-// Buddy's journal. Everything here stays on this device: it is never sent to a server or to a model.
+// Buddy's journal. It stays in this browser, under the signed-in account: never sent to a server or to a model.
 // The pure functions are tested in coaches.check.ts; the storage functions are the only browser parts.
 
 export interface JournalEntry {
@@ -67,16 +67,20 @@ export function addEntry(list: JournalEntry[], input: { date: string; mood: numb
 
 export const removeEntry = (list: JournalEntry[], id: string): JournalEntry[] => list.filter((e) => e.id !== id);
 
-const KEY = "htb_journal_v1";
+// One journal per signed-in account, so a shared computer never shows one student's notes to the next.
+// There is no journal while signed out.
+const keyFor = (userId: string) => `htb_journal_v1::${userId}`;
 export const JOURNAL_EVENT = "htb-journal";
 
-export function loadJournal(): JournalEntry[] {
-    try { return parseJournal(JSON.parse(localStorage.getItem(KEY) ?? "[]")); } catch { return []; }
+export function loadJournal(userId: string | null | undefined): JournalEntry[] {
+    if (!userId) return [];
+    try { return parseJournal(JSON.parse(localStorage.getItem(keyFor(userId)) ?? "[]")); } catch { return []; }
 }
 
-export function saveJournal(list: JournalEntry[]): boolean {
+export function saveJournal(userId: string | null | undefined, list: JournalEntry[]): boolean {
+    if (!userId) return false;
     try {
-        localStorage.setItem(KEY, JSON.stringify(list));
+        localStorage.setItem(keyFor(userId), JSON.stringify(list));
         window.dispatchEvent(new Event(JOURNAL_EVENT));
         return true;
     } catch {
@@ -84,8 +88,8 @@ export function saveJournal(list: JournalEntry[]): boolean {
     }
 }
 
-export function clearJournal() {
-    try { localStorage.removeItem(KEY); } catch { /* nothing to clear */ }
+export function clearJournal(userId: string | null | undefined) {
+    if (userId) { try { localStorage.removeItem(keyFor(userId)); } catch { /* nothing to clear */ } }
     window.dispatchEvent(new Event(JOURNAL_EVENT));
 }
 

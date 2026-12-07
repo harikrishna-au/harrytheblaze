@@ -2,6 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { paintKeyed } from "@/lib/keyOutWhite";
 import { COACH_NAME, gurujiSrc, type CoachId, type GurujiMood } from "@/lib/guruji";
 
+type FrameVideo = HTMLVideoElement & {
+    requestVideoFrameCallback: (cb: () => void) => number;
+    cancelVideoFrameCallback: (h: number) => void;
+};
+
 type Props = {
     mood: GurujiMood;
     who?: CoachId;
@@ -42,12 +47,12 @@ const GurujiClip = ({ who = "guruji", mood, loop = false, play = true, nonce = 0
         let rvfc = false;
         const stop = () => {
             if (!handle) return;
-            if (rvfc) (v as any).cancelVideoFrameCallback(handle); else cancelAnimationFrame(handle);
+            if (rvfc) (v as FrameVideo).cancelVideoFrameCallback(handle); else cancelAnimationFrame(handle);
             handle = 0;
         };
         const tick = () => {
             if (v.readyState >= 2) paint(v);
-            handle = rvfc ? (v as any).requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
+            handle = rvfc ? (v as FrameVideo).requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
         };
         const start = () => { stop(); rvfc = "requestVideoFrameCallback" in v; tick(); };
         let finished = false;

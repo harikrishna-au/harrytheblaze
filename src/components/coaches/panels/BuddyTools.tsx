@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useUser } from "@clerk/clerk-react";
 import { MAX_NOTE, MOODS, addEntry, clearJournal, journalAsText, loadJournal, removeEntry, saveJournal, type JournalEntry } from "@/lib/journal";
 import { gurujiReact } from "@/lib/guruji";
 import type { Snapshot } from "@/lib/coachSnapshot";
@@ -7,7 +9,9 @@ const when = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en
 
 /** Buddy's tools: a one-tap check-in, the journal, and the numbers behind your progress. All on this device. */
 const BuddyTools = ({ snap }: { snap: Snapshot }) => {
-    const [list, setList] = useState<JournalEntry[]>(loadJournal);
+    const { user } = useUser();
+    const uid = user?.id;
+    const [list, setList] = useState<JournalEntry[]>(() => loadJournal(uid));
     const [mood, setMood] = useState(0);
     const [note, setNote] = useState("");
     const [error, setError] = useState("");
@@ -22,7 +26,7 @@ const BuddyTools = ({ snap }: { snap: Snapshot }) => {
         if (!mood) return setError("Pick how you feel first.");
         setError("");
         const next = addEntry(list, { date: snap.today, mood, note });
-        if (!saveJournal(next)) return setError("Could not save on this device. Check that storage is not blocked.");
+        if (!saveJournal(uid, next)) return setError("Could not save on this device. Check that storage is not blocked.");
         setList(next);
         setStatus("Saved on this device.");
         if (mood <= 2) gurujiReact("point", "That is okay. One day is not you. I am here.", "buddy");
@@ -32,15 +36,24 @@ const BuddyTools = ({ snap }: { snap: Snapshot }) => {
         setNote("");
     };
 
-    const remove = (id: string) => { const next = removeEntry(list, id); saveJournal(next); setList(next); setStatus("Entry deleted."); };
+    const remove = (id: string) => { const next = removeEntry(list, id); saveJournal(uid, next); setList(next); setStatus("Entry deleted."); };
     const copyAll = async () => {
         try { await navigator.clipboard.writeText(journalAsText(list)); setStatus("Copied to your clipboard."); }
         catch { setStatus("Could not copy. Select the entries and copy them yourself."); }
     };
-    const wipe = () => { clearJournal(); setList([]); setConfirmClear(false); setStatus("Journal deleted from this device."); };
+    const wipe = () => { clearJournal(uid); setList([]); setConfirmClear(false); setStatus("Journal deleted from this device."); };
 
     const recentLow = snap.journal.lastMood !== null && snap.journal.lastMood <= 2 && (snap.journal.daysSinceLast ?? 99) <= 2;
     const shown = [...list].reverse().slice(0, 5);
+
+    if (!uid) {
+        return (
+            <section className="cp-block" aria-labelledby="cp-signin">
+                <h3 id="cp-signin" className="cp-h">My journal</h3>
+                <p className="ws-muted"><Link to="/login" className="ws-link">Sign in</Link> to keep a private journal and check in. It is saved under your account in this browser, so a shared computer never shows it to someone else.</p>
+            </section>
+        );
+    }
 
     return (
         <>
@@ -63,7 +76,7 @@ const BuddyTools = ({ snap }: { snap: Snapshot }) => {
                 </label>
                 {error && <p id="cp-mood-err" className="cp-error" role="alert">{error}</p>}
                 <button type="submit" className="ws-btn primary">Save check-in</button>
-                <p className="ws-faint">Your journal stays on this device. It is never sent to a server or to the AI.</p>
+                <p className="ws-faint">Your journal is saved in this browser under your account. It is never sent to a server or to the AI. Sign out on shared computers.</p>
             </form>
 
             {recentLow && (

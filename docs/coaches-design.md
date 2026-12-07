@@ -48,7 +48,7 @@ All of it is data the student already has on this device or account. Nothing new
 | Plan: company, drive date, days left, days done | The study plan on this device |
 | Skill self-ratings | Ratings on this device |
 | Stage, biggest worry, target companies, daily time | First-run answers (account, mirrored on device) |
-| Journal and mood | The journal on this device (new, see 7) |
+| Journal and mood | The journal in this browser, under the signed-in account (new, see 7) |
 | Drive logs and patterns | Buddy's drive log (server, fixed choices only) |
 
 The briefing is a plain object (a "snapshot"). Building it and every coach line from it are pure functions,
@@ -84,8 +84,11 @@ Tools per coach:
 
 ## 7. Privacy decisions
 
-- The journal is the first thing we store that a student types. It stays on the student's own device, is never
-  sent to a model, never shared, can be exported and cleared at any time, and is capped at 200 entries.
+- The journal is the first thing we store that a student types. It is saved in the student's own browser under
+  their signed-in account (key per Clerk user id), so a shared college computer never shows one student's notes
+  to the next. There is no journal while signed out. It is never sent to a server or a model, can be copied and
+  deleted at any time, and is capped at 200 entries. Anyone who can use the browser while the student is signed in
+  can read it, and the panel tells students to sign out on shared computers.
 - The AI notes keep the old rules: only the facts above go in, never typed text, with the daily limits and the
   global budget unchanged.
 - Buddy is not a counsellor. If a check-in is very low, he is kind and points to a real person and a helpline.

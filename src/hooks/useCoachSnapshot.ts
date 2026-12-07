@@ -24,7 +24,7 @@ const skillInfo = Object.fromEntries(SKILL_IDS.map((s) => [s, { label: SKILLS[s]
  */
 export function useCoachSnapshot(): Snapshot {
     const { pathname } = useLocation();
-    const { isSignedIn } = useUser();
+    const { user, isSignedIn } = useUser();
     const { answers } = useOnboarding();
     const [tick, setTick] = useState(0);
 
@@ -56,7 +56,7 @@ export function useCoachSnapshot(): Snapshot {
             plan: company && drive ? { company: company.id, companyName: company.name, drive } : null,
             ratings,
             answers: answers ? { stage: answers.stage, worry: answers.worry, companies: answers.companies, daily: answers.daily } : undefined,
-            journal: loadJournal(),
+            journal: loadJournal(user?.id),
             fits,
             apply: { done: loadApply().length, total: APPLY_ITEMS.length },
             signedIn: !!isSignedIn,
@@ -64,5 +64,5 @@ export function useCoachSnapshot(): Snapshot {
         });
         // pathname: a fresh look at the data every time the student moves to another page
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tick, pathname, isSignedIn, answers]);
+    }, [tick, pathname, isSignedIn, user?.id, answers]);
 }
