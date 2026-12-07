@@ -70,6 +70,7 @@ import DualTaskChallenge from "./pages/DualTaskChallenge";
 import { lazy, Suspense, useState } from "react";
 import BuntyClip from "@/components/BuntyClip";
 import BuntyCompanion from "@/components/BuntyCompanion";
+import GurujiCompanion from "@/components/GurujiCompanion";
 const ArenaLayout = lazy(() => import("@/arena/ArenaLayout"));
 const ArenaStage = lazy(() => import("@/arena/ArenaStage"));
 const ArenaSessionFrame = lazy(() => import("@/arena/SessionFrame"));
@@ -148,6 +149,7 @@ const App = () => {
             <InstallPrompt />
             <ConsentBanner />
             <BuntyCompanion />
+            <GurujiCompanion />
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Landing />} />

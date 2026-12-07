@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import Creature, { type CreatureMood } from "@/components/coaches/Creature";
+import { gurujiReact } from "@/lib/guruji";
 import { sourceLine } from "./CoachNote";
 import { SKILL_IDS, SKILLS, type SkillId } from "@/lib/companies";
 import { CREATURES } from "@/lib/coaches";
@@ -61,6 +62,11 @@ const OpportunitySection = () => {
   };
 
   const mood: CreatureMood = busy ? "think" : failed ? "oops" : result ? "happy" : "idle";
+  useEffect(() => {
+    if (busy) gurujiReact("think", "Comparing your ratings with each company.");
+    else if (failed) gurujiReact("oops", "That did not work. Try again in a moment.");
+    else if (result) gurujiReact("happy", "These are the closest fits right now.");
+  }, [busy, failed, result]);
   const src = result ? sourceLine(result.source, result.reason) : null;
 
   return (

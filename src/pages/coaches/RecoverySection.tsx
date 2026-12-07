@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import Creature, { type CreatureMood } from "@/components/coaches/Creature";
+import { gurujiReact } from "@/lib/guruji";
 import CoachNote from "./CoachNote";
 import { COMPANIES } from "@/lib/companies";
 import { BLOCKERS, CREATURES, MAX_BLOCKERS, OUTCOMES, ROUNDS } from "@/lib/coaches";
@@ -72,6 +73,11 @@ const RecoverySection = () => {
   };
 
   const mood: CreatureMood = asking ? "think" : askFailed || error ? "oops" : result || saved ? "happy" : "idle";
+  useEffect(() => {
+    if (asking) gurujiReact("think", "Reading your drive logs.");
+    else if (askFailed || error) gurujiReact("oops", "That did not work. Try again in a moment.");
+    else if (result) gurujiReact("happy", "Here is the pattern from your own logs.");
+  }, [asking, askFailed, error, result]);
 
   return (
     <section className="ws-coach" aria-labelledby="mend-title">
