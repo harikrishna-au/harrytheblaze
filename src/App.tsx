@@ -37,6 +37,7 @@ import CompaniesIndex from "./pages/companies/CompaniesIndex";
 import CompanyPage from "./pages/companies/CompanyPage";
 import PlanPage from "./pages/plan/PlanPage";
 import CoachesPage from "./pages/coaches/CoachesPage";
+import CoachPage from "./pages/coaches/CoachPage";
 import TodayPage from "./app/TodayPage";
 import ProblemsPage from "./app/ProblemsPage";
 import { ShellLayout } from "./app/AppShell";
@@ -209,6 +210,9 @@ const App = () => {
               <Route path="/companies/:company" element={<CompanyPage />} />
               <Route path="/plan" element={<PlanPage />} />
               <Route path="/coaches" element={<CoachesPage />} />
+              <Route path="/coaches/guruji" element={<CoachPage who="guruji" />} />
+              <Route path="/coaches/buddy" element={<CoachPage who="buddy" />} />
+              <Route path="/coaches/captain" element={<CoachPage who="captain" />} />
               <Route path="/placement" element={<PlacementPage />} />
               <Route path="/placement/:code" element={<PlacementPage />} />
               <Route path="/share" element={<Campaign />} />

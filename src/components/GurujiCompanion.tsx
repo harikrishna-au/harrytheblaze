@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import GurujiClip from "@/components/GurujiClip";
-import { COACH_NAME, buntyIsGone, isGurujiPath, type CoachId, type GurujiBeat, type GurujiMood } from "@/lib/guruji";
+import { COACH_NAME, buntyIsGone, isCoachHub, type CoachId, type GurujiBeat, type GurujiMood } from "@/lib/guruji";
 
 type Act = { mood: GurujiMood; loop: boolean; n: number };
 const IDLE = (n: number): Act => ({ mood: "idle", loop: true, n });
@@ -13,7 +13,7 @@ const IDLE = (n: number): Act => ({ mood: "idle", loop: true, n });
  */
 const GurujiCompanion = () => {
     const { pathname } = useLocation();
-    const here = isGurujiPath(pathname);
+    const here = isCoachHub(pathname);
     const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const [mounted, setMounted] = useState(false);

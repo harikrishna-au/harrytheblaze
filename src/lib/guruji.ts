@@ -7,8 +7,10 @@ export const COACH_NAME: Record<CoachId, string> = { guruji: "Guruji", buddy: "B
 export const greeting = (who: CoachId): GurujiMood => (who === "captain" ? "salute" : who === "buddy" ? "wave" : "namaste");
 export const gurujiSrc = (mood: GurujiMood, kind: "mp4" | "jpg", who: CoachId = "guruji") => `/${who}/${mood}.${kind}`;
 
-/** The page where Guruji takes over from Bunty. */
-export const isGurujiPath = (p: string) => p === "/coaches";
+/** Bunty steps aside on the coaches hub and on every coach's own page. */
+export const isGurujiPath = (p: string) => p === "/coaches" || p.startsWith("/coaches/");
+/** Only the hub has the floating Guruji; each coach's own page has its coach in the page header. */
+export const isCoachHub = (p: string) => p === "/coaches";
 
 export type GurujiBeat = { mood: GurujiMood; say?: string; who?: CoachId };
 

@@ -651,3 +651,26 @@ button:hover > .htb-bar { transform: translateY(-4px); }
 .ws-pick3 p { margin: 0; }
 .ws-drives { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ws-drives li { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; }
+
+/* Coaches hub and each coach's own page */
+.coach-cards { display: grid; gap: 16px; margin-top: 24px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .coach-cards { grid-template-columns: repeat(3, 1fr); } }
+.coach-card { display: grid; align-content: start; gap: 6px; padding: 20px; background: var(--surface); border: 1px solid var(--line); color: inherit; text-decoration: none; }
+.coach-card:hover { border-color: var(--line-strong); }
+.coach-card:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
+.coach-card .ws-link { margin-top: 6px; }
+.coach-page-head { display: grid; gap: 20px; margin-top: 12px; }
+@media (min-width: 860px) { .coach-page-head { grid-template-columns: 300px 1fr; align-items: start; gap: 32px; } }
+.coach-hero { display: grid; gap: 10px; justify-items: start; opacity: 0; }
+.coach-hero.is-in { opacity: 1; }
+.coach-hero-face { display: block; width: 220px; padding: 0; background: none; border: 0; cursor: pointer; border-radius: 24px; }
+.coach-hero-face:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
+.coach-hero-say { margin: 0; max-width: 300px; padding: 10px 14px; background: #15140F; color: #F7F5EF; font-size: 14px; line-height: 20px; border-radius: 16px 16px 16px 4px; }
+.coach-hero-name { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #E2B659; }
+.coach-lists { display: grid; gap: 16px; margin-top: 16px; }
+@media (min-width: 640px) { .coach-lists { grid-template-columns: 1fr 1fr; } }
+.coach-lists ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; list-style: disc; }
+@media (prefers-reduced-motion: no-preference) {
+  .coach-hero { translate: -24px 0; transition: translate 600ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease; }
+  .coach-hero.is-in { translate: 0 0; }
+}

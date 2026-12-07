@@ -37,7 +37,7 @@ const initial = (): { ratings: R; fromPlan: boolean } => {
 };
 
 /** Captain: ranks the companies from your own ratings. The ranking is plain code; AI only writes the reasons. */
-const OpportunitySection = () => {
+const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
   const { isSignedIn, getToken } = useAuth();
   const [{ ratings, fromPlan }, setState] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -70,14 +70,16 @@ const OpportunitySection = () => {
 
   return (
     <section className="ws-coach" aria-labelledby="captain-title">
-      <div className="ws-coach-head">
-        <CoachFace who="captain" />
-        <div>
-          <p className="ws-kicker">{COACHES.captain.role}</p>
-          <h2 id="captain-title" className="ws-h2">Captain: where to aim first</h2>
-          <p className="ws-sub">{COACHES.captain.line} It is a fit estimate from your own ratings, not a prediction of who selects you.</p>
+      {!hideHead && (
+        <div className="ws-coach-head">
+          <CoachFace who="captain" />
+          <div>
+            <p className="ws-kicker">{COACHES.captain.role}</p>
+            <h2 id="captain-title" className="ws-h2">Captain: where to aim first</h2>
+            <p className="ws-sub">{COACHES.captain.line} It is a fit estimate from your own ratings, not a prediction of who selects you.</p>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="ws-coach-body">
         <fieldset className="ws-checks" style={{ gap: 12 }}>

@@ -14,7 +14,7 @@ const nameOf = (id: string) => COMPANIES.find((c) => c.id === id)?.name ?? id;
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
 /** Buddy: log a drive with fixed choices only, then read the pattern across the drives. */
-const RecoverySection = () => {
+const RecoverySection = ({ hideHead = false }: { hideHead?: boolean }) => {
   const { isSignedIn, getToken } = useAuth();
   const tok = useCallback(() => getToken(), [getToken]);
   const errRef = useRef<HTMLParagraphElement>(null);
@@ -80,14 +80,16 @@ const RecoverySection = () => {
 
   return (
     <section className="ws-coach" aria-labelledby="buddy-title">
-      <div className="ws-coach-head">
-        <CoachFace who="buddy" />
-        <div>
-          <p className="ws-kicker">{COACHES.buddy.role}</p>
-          <h2 id="buddy-title" className="ws-h2">Buddy: bounce back after a drive</h2>
-          <p className="ws-sub">{COACHES.buddy.line} It only reports what you tick, never why a company decided.</p>
+      {!hideHead && (
+        <div className="ws-coach-head">
+          <CoachFace who="buddy" />
+          <div>
+            <p className="ws-kicker">{COACHES.buddy.role}</p>
+            <h2 id="buddy-title" className="ws-h2">Buddy: bounce back after a drive</h2>
+            <p className="ws-sub">{COACHES.buddy.line} It only reports what you tick, never why a company decided.</p>
+          </div>
         </div>
-      </div>
+      )}
 
       {!isSignedIn ? (
         <p><Link to="/login" className="ws-link">Sign in</Link> to log drives and see your pattern.</p>
