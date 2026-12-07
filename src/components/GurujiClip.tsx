@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { paintKeyed } from "@/lib/keyOutWhite";
-import { COACH_NAME, gurujiSrc, type CoachId, type GurujiMood } from "@/lib/guruji";
+import { COACH_NAME, gurujiSrc, isSlide, type CoachId, type GurujiMood } from "@/lib/guruji";
 
 type FrameVideo = HTMLVideoElement & {
     requestVideoFrameCallback: (cb: () => void) => number;
@@ -26,6 +26,7 @@ const GurujiClip = ({ who = "guruji", mood, loop = false, play = true, nonce = 0
     const [reduced] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const [failed, setFailed] = useState(false);
     const running = play && !reduced && !failed;
+    const wide = isSlide(mood);
 
     const paint = useCallback((src: CanvasImageSource) => {
         if (!canvas.current) return;
@@ -34,11 +35,13 @@ const GurujiClip = ({ who = "guruji", mood, loop = false, play = true, nonce = 0
 
     useEffect(() => {
         setFailed(false);
+        // A slide clip starts off screen, so showing its still first would flash him standing there.
+        if (wide && running) return;
         const img = new Image();
         img.onload = () => paint(img);
         img.onerror = () => setFailed(true);
         img.src = gurujiSrc(mood, "jpg", who);
-    }, [who, mood, paint]);
+    }, [who, mood, wide, running, paint]);
 
     useEffect(() => {
         const v = video.current;
@@ -84,7 +87,15 @@ const GurujiClip = ({ who = "guruji", mood, loop = false, play = true, nonce = 0
 
     return (
         <div className={`relative ${className}`} style={{ aspectRatio: "1 / 1" }}>
-            <canvas ref={canvas} width={400} height={400} role="img" aria-label={`${COACH_NAME[who]}, your coach`} className="pointer-events-none block h-full w-full" />
+            <canvas
+                ref={canvas}
+                width={wide ? 600 : 400}
+                height={400}
+                role="img"
+                aria-label={`${COACH_NAME[who]}, your coach`}
+                className="pointer-events-none absolute left-0 top-0 block h-full"
+                style={{ width: wide ? "150%" : "100%" }}
+            />
             {running && (
                 <video
                     ref={video}

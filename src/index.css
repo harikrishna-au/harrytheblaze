@@ -326,6 +326,8 @@ body:has([data-support-panel]) .bunty-companion { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .coach-dock { translate: 130% 0; transition: translate 600ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease; }
   .coach-dock.is-in { translate: 0 0; }
+  /* A coach with their own slide clips travels inside the clip, so the box itself stays put. */
+  .coach-dock.has-slide { translate: 0 0; transition: opacity 300ms ease; }
 }
 @media (max-width: 1023px) { body.ws-active .coach-dock { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 body:has([data-support-panel]) .coach-dock { display: none; }

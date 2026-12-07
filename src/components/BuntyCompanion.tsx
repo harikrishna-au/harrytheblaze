@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import BuntyClip from "@/components/BuntyClip";
 import type { BuntyMood } from "@/lib/bunty";
 import { openSupport } from "@/lib/support";
-import { setBuntyGone } from "@/lib/guruji";
+import { coachIsOnScreen, setBuntyGone } from "@/lib/guruji";
 import { buntyStepsAside, isQuietPath } from "@/lib/coachTerritory";
 import { preloadBunty } from "@/lib/buntyAssets";
 
@@ -121,9 +121,22 @@ const BuntyCompanion = () => {
             if (reduced) settle();
             else {
                 setHeld(true);
-                const back = window.setTimeout(() => { setHeld(false); playOnce("peek-in"); }, 650);
+                // Bunty only comes back once the coach has really gone (a slide-out clip takes a few seconds).
+                let back = 0;
+                let fallback = 0;
+                let fired = false;
+                const come = () => {
+                    if (fired) return;
+                    fired = true;
+                    window.clearTimeout(fallback);
+                    back = window.setTimeout(() => { setHeld(false); playOnce("peek-in"); }, 650);
+                };
+                if (coachIsOnScreen()) {
+                    window.addEventListener("coach:gone", come, { once: true });
+                    fallback = window.setTimeout(come, 5000);
+                } else come();
                 wasQuiet.current = quiet;
-                return () => { window.clearTimeout(back); setHeld(false); };
+                return () => { window.clearTimeout(back); window.clearTimeout(fallback); window.removeEventListener("coach:gone", come); setHeld(false); };
             }
         }
         wasQuiet.current = quiet;

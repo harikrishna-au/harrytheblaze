@@ -5,7 +5,7 @@ import CoachPanel from "@/components/coaches/CoachPanel";
 import { useCoachSnapshot } from "@/hooks/useCoachSnapshot";
 import { briefFor } from "@/lib/coachBrains";
 import { territoryOf } from "@/lib/coachTerritory";
-import { COACH_NAME, INTRO, buntyIsGone, greeting, type CoachId, type GurujiBeat, type GurujiMood } from "@/lib/guruji";
+import { COACH_NAME, HAS_SLIDE, INTRO, buntyIsGone, greeting, setCoachOnScreen, type CoachId, type GurujiBeat, type GurujiMood } from "@/lib/guruji";
 
 type Act = { mood: GurujiMood; loop: boolean; n: number };
 const KEY_MET = (c: CoachId) => `coach_met_${c}`;
@@ -50,12 +50,19 @@ const CoachDock = () => {
     }, []);
 
     // What a coach does the moment they arrive, or when you move to another of their pages.
-    const arrive = useCallback((c: CoachId) => {
+    const arrive = useCallback((c: CoachId, slide = false) => {
         lastActive.current = Date.now();
         const page = pathRef.current;
         const b = briefFor(c, snapRef.current, page);
         const firstTime = !seen(KEY_MET(c));
-        if (firstTime) {
+        if (slide) {
+            // The slide-in clip already ends with a wave, so go straight to what they have to say.
+            mark(KEY_MET(c));
+            const fresh = !seen(KEY_SEEN(c, page));
+            mark(KEY_SEEN(c, page));
+            after.current = firstTime ? { mood: b.mood, say: INTRO[c] } : fresh ? { mood: b.mood, say: b.nudge } : null;
+            play("slide-in");
+        } else if (firstTime) {
             mark(KEY_MET(c));
             mark(KEY_SEEN(c, page));
             after.current = { mood: b.mood, say: b.nudge };
@@ -74,13 +81,19 @@ const CoachDock = () => {
         let waiting: (() => void) | null = null;
         const timers: number[] = [];
         const later = (fn: () => void, ms: number) => { timers.push(window.setTimeout(() => { if (alive) fn(); }, ms)); };
-        const enter = (c: CoachId) => { setWho(c); setShown(true); arrive(c); };
+        const slides = (c: CoachId | null) => !!c && HAS_SLIDE[c] && !reduced;
+        const enter = (c: CoachId) => { setWho(c); setShown(true); setCoachOnScreen(true); arrive(c, slides(c)); };
 
         if (!target) {
-            setShown(false);
             setOpen(false);
             setSay(null);
-            later(() => setWho(null), 650);
+            if (slides(whoRef.current) && shownRef.current) {
+                play("slide-out");
+                later(() => { setShown(false); setWho(null); setCoachOnScreen(false); }, 3500);
+            } else {
+                setShown(false);
+                later(() => { setWho(null); setCoachOnScreen(false); }, 650);
+            }
         } else if (whoRef.current === null) {
             // First coach after Bunty: wait until Bunty reports he has gone (or was never there).
             if (reduced || buntyIsGone()) later(() => enter(target), 80);
@@ -90,13 +103,19 @@ const CoachDock = () => {
                 later(() => enter(target), 3600);
             }
         } else if (whoRef.current !== target) {
-            setShown(false);
             setOpen(false);
             setSay(null);
-            later(() => enter(target), 700);
+            if (slides(whoRef.current) && shownRef.current) {
+                play("slide-out");
+                later(() => enter(target), 3500);
+            } else {
+                setShown(false);
+                later(() => enter(target), 700);
+            }
         } else if (!shownRef.current) {
             setShown(true);
-            arrive(target);
+            setCoachOnScreen(true);
+            arrive(target, slides(target));
         } else {
             arrive(target); // moved to another page of the same coach
         }
@@ -106,11 +125,11 @@ const CoachDock = () => {
             timers.forEach((t) => window.clearTimeout(t));
             if (waiting) window.removeEventListener("bunty:gone", waiting);
         };
-    }, [target, pathname, reduced, arrive]);
+    }, [target, pathname, reduced, arrive, play]);
 
     const onEnd = useCallback(() => {
         const m = moodRef.current;
-        if (m === "idle" || m === "sleep") return;
+        if (m === "idle" || m === "sleep" || m === "slide-out") return;
         const next = after.current;
         if (next) { after.current = null; return play(next.mood, next.say); }
         play("idle");
@@ -152,7 +171,7 @@ const CoachDock = () => {
 
     return (
         <>
-            <div className={`coach-dock pointer-events-none fixed bottom-5 right-3 z-[150] w-[106px] sm:right-5 sm:w-[140px]${shown ? " is-in" : ""}`} data-open={open ? "1" : undefined}>
+            <div className={`coach-dock pointer-events-none fixed bottom-5 right-3 z-[150] w-[106px] sm:right-5 sm:w-[140px]${shown ? " is-in" : ""}${HAS_SLIDE[who] && !reduced ? " has-slide" : ""}`} data-open={open ? "1" : undefined}>
                 {say && !open && (
                     <div role="status" aria-live="polite" className="coach-say pointer-events-auto absolute bottom-full right-0 mb-1 w-[220px] rounded-2xl rounded-br-md bg-[#15140F] px-3.5 py-2.5 text-[13px] leading-snug text-[#F7F5EF] shadow-lg">
                         <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-wide text-[#E2B659]">{name}</span>
