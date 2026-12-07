@@ -28,19 +28,41 @@ const GurujiClip = ({ who = "guruji", mood, loop = false, play = true, nonce = 0
     const running = play && !reduced && !failed;
     const wide = isSlide(mood);
 
+    // One fixed 600x400 canvas for every clip. A normal clip fills its left 400x400 part, a slide clip all of it.
+    // Resizing a canvas clears it, which showed as a blank flash when a slide clip handed over to a normal one,
+    // so the size never changes and the last frame stays until the next clip draws its own.
+    const off = useRef<HTMLCanvasElement | null>(null);
+    const wideRef = useRef(wide);
+    wideRef.current = wide;
     const paint = useCallback((src: CanvasImageSource) => {
-        if (!canvas.current) return;
-        try { paintKeyed(canvas.current, src); } catch { setFailed(true); }
+        const main = canvas.current;
+        if (!main) return;
+        try {
+            if (!off.current) off.current = document.createElement("canvas");
+            const o = off.current;
+            const w = wideRef.current ? 600 : 400;
+            if (o.width !== w || o.height !== 400) { o.width = w; o.height = 400; }
+            if (!paintKeyed(o, src)) return;
+            const ctx = main.getContext("2d");
+            if (!ctx) return;
+            ctx.clearRect(0, 0, main.width, main.height);
+            ctx.drawImage(o, 0, 0);
+        } catch { setFailed(true); }
     }, []);
 
+    // The still is only for the very first paint, and for visitors who asked for less motion. While clips are
+    // playing, the canvas keeps the last frame until the next clip draws its own, so nothing flashes in between
+    // (the old still of the next mood is a different pose and read as a blink).
+    const painted = useRef(false);
+    useEffect(() => { painted.current = false; }, [who]);
     useEffect(() => {
         setFailed(false);
-        // A slide clip starts off screen, so showing its still first would flash him standing there.
-        if (wide && running) return;
+        if (running && (wide || painted.current)) return;
+        const m: GurujiMood = running ? "idle" : mood;
         const img = new Image();
-        img.onload = () => paint(img);
+        img.onload = () => { paint(img); painted.current = true; };
         img.onerror = () => setFailed(true);
-        img.src = gurujiSrc(mood, "jpg", who);
+        img.src = gurujiSrc(m, "jpg", who);
     }, [who, mood, wide, running, paint]);
 
     useEffect(() => {
@@ -67,7 +89,7 @@ const GurujiClip = ({ who = "guruji", mood, loop = false, play = true, nonce = 0
             paint(v);
             onEndRef.current?.();
         };
-        const watchdog = loop ? 0 : window.setTimeout(done, 4500);
+        const watchdog = loop ? 0 : window.setTimeout(done, 9000);
         v.addEventListener("playing", start);
         v.addEventListener("pause", stop);
         v.addEventListener("ended", done);
@@ -89,12 +111,12 @@ const GurujiClip = ({ who = "guruji", mood, loop = false, play = true, nonce = 0
         <div className={`relative ${className}`} style={{ aspectRatio: "1 / 1" }}>
             <canvas
                 ref={canvas}
-                width={wide ? 600 : 400}
+                width={600}
                 height={400}
                 role="img"
                 aria-label={`${COACH_NAME[who]}, your coach`}
                 className="pointer-events-none absolute left-0 top-0 block h-full"
-                style={{ width: wide ? "150%" : "100%" }}
+                style={{ width: "150%" }}
             />
             {running && (
                 <video

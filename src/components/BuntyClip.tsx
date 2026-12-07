@@ -3,6 +3,11 @@ import { paintKeyed } from "@/lib/keyOutWhite";
 import { STILL_ONLY, stageFor, type BuntyMood } from "@/lib/bunty";
 import { buntySrc } from "@/lib/buntyAssets";
 
+type FrameVideo = HTMLVideoElement & {
+    requestVideoFrameCallback: (cb: () => void) => number;
+    cancelVideoFrameCallback: (h: number) => void;
+};
+
 type Props = {
     mood: BuntyMood;
     /** Keep playing the clip over and over. Otherwise it plays once and holds the last frame. */
@@ -53,11 +58,15 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, nonce = 0, label = 
         }
     }, []);
 
-    // The still first, so there is never an empty gap while a clip loads.
+    // The still is only for the first paint, and for visitors who asked for less motion. While clips play, the canvas
+    // keeps the last frame until the next clip draws its own, so nothing flashes in between (a still of the next mood is
+    // a different pose, and reads as a blink).
+    const painted = useRef(false);
     useEffect(() => {
         setFailed(false); // a problem with one clip must never leave Bunty stuck as a broken picture for every other clip
-        loadStill(mood, paint, () => setFailed(true));
-    }, [mood, paint]);
+        if (running && painted.current && stageFor(mood) === stage) return;
+        loadStill(mood, (img) => { paint(img); painted.current = true; }, () => setFailed(true));
+    }, [mood, paint, running, stage]);
 
     useEffect(() => {
         const v = video.current;
@@ -66,13 +75,13 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, nonce = 0, label = 
         let rvfc = false;
         const stop = () => {
             if (!handle) return;
-            if (rvfc) (v as any).cancelVideoFrameCallback(handle);
+            if (rvfc) (v as FrameVideo).cancelVideoFrameCallback(handle);
             else cancelAnimationFrame(handle);
             handle = 0;
         };
         const tick = () => {
             if (v.readyState >= 2) paint(v);
-            handle = rvfc ? (v as any).requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
+            handle = rvfc ? (v as FrameVideo).requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
         };
         const start = () => { stop(); rvfc = "requestVideoFrameCallback" in v; tick(); };
         let finished = false;
@@ -85,7 +94,7 @@ const BuntyClip = ({ mood, loop = false, play = true, onEnd, nonce = 0, label = 
             onEndRef.current?.();
         };
         // If the clip never ends (slow network, blocked autoplay, a stalled decoder), move on instead of freezing.
-        const watchdog = loop ? 0 : window.setTimeout(done, 4500);
+        const watchdog = loop ? 0 : window.setTimeout(done, 9000);
         v.addEventListener("playing", start);
         v.addEventListener("pause", stop);
         v.addEventListener("ended", done);

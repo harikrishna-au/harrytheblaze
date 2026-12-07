@@ -5,7 +5,7 @@ import CoachPanel from "@/components/coaches/CoachPanel";
 import { useCoachSnapshot } from "@/hooks/useCoachSnapshot";
 import { briefFor } from "@/lib/coachBrains";
 import { territoryOf } from "@/lib/coachTerritory";
-import { COACH_NAME, HAS_SLIDE, INTRO, buntyIsGone, greeting, setCoachOnScreen, type CoachId, type GurujiBeat, type GurujiMood } from "@/lib/guruji";
+import { COACH_NAME, HAS_SLIDE, gurujiSrc, INTRO, buntyIsGone, greeting, setCoachOnScreen, type CoachId, type GurujiBeat, type GurujiMood } from "@/lib/guruji";
 
 type Act = { mood: GurujiMood; loop: boolean; n: number };
 const KEY_MET = (c: CoachId) => `coach_met_${c}`;
@@ -134,6 +134,21 @@ const CoachDock = () => {
         if (next) { after.current = null; return play(next.mood, next.say); }
         play("idle");
     }, [play]);
+
+    // Warm the cache with this coach's clips so none of them waits on the network the moment it is needed.
+    useEffect(() => {
+        if (!who || reduced) return;
+        const moods = ["idle", "think", "happy", "oops", "point", "getup", "sleep", greeting(who), "slide-in", "slide-out"] as const;
+        const ctl = new AbortController();
+        const go = () => moods.forEach((m) => { fetch(gurujiSrc(m, "mp4", who), { signal: ctl.signal }).catch(() => undefined); });
+        // Safari has no requestIdleCallback, so fall back to a short timer.
+        const hasIdle = "requestIdleCallback" in window;
+        const handle = hasIdle ? window.requestIdleCallback(go, { timeout: 1500 }) : window.setTimeout(go, 400);
+        return () => {
+            ctl.abort();
+            if (hasIdle) window.cancelIdleCallback(handle); else window.clearTimeout(handle);
+        };
+    }, [who, reduced]);
 
     // Pages and panels can ask the coach on screen to react.
     useEffect(() => {
