@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import BuntyClip from "@/components/BuntyClip";
 import type { BuntyMood } from "@/lib/bunty";
 import { openSupport } from "@/lib/support";
-import { isGurujiPath } from "@/lib/guruji";
+import { isGurujiPath, setBuntyGone } from "@/lib/guruji";
 import { preloadBunty } from "@/lib/buntyAssets";
 
 type Beat = { mood: BuntyMood; say?: string };
@@ -87,7 +87,7 @@ const BuntyCompanion = () => {
     const onEnd = useCallback(() => {
         const m = moodRef.current;
         if (m === "fall-asleep") return setAct({ mood: "sleep-loop", loop: true });
-        if (m === "peek-out") return setLeaving(false);
+        if (m === "peek-out") { setLeaving(false); setBuntyGone(true); return; }
         if (m === "peek-in") {
             sessionStorage.setItem("bunty_peeked", "1");
             if (!localStorage.getItem("bunty_met")) {
@@ -102,17 +102,29 @@ const BuntyCompanion = () => {
     // Fetch every clip in the background so none of them waits on the network when it is needed.
     useEffect(() => { preloadBunty(); }, []);
 
-    // Slide out when a game or interview starts, slide back to rest when it ends.
+    // Slide out when a game, interview or Guruji starts, slide back to rest when it ends.
+    // Going to Guruji: Bunty says when it has left. Coming back from Guruji: Bunty waits for Guruji to slide away.
     const wasQuiet = useRef(quiet);
+    const [held, setHeld] = useState(false);
     useEffect(() => {
         if (!wasQuiet.current && quiet && !reduced) {
+            setBuntyGone(false);
             setLeaving(true);
             playOnce("peek-out");
-            const failsafe = window.setTimeout(() => setLeaving(false), 3200);
+            const failsafe = window.setTimeout(() => { setLeaving(false); setBuntyGone(true); }, 3200);
             wasQuiet.current = quiet;
             return () => window.clearTimeout(failsafe);
         }
-        if (wasQuiet.current && !quiet) settle();
+        if (!wasQuiet.current && quiet) setBuntyGone(true);
+        if (wasQuiet.current && !quiet) {
+            if (reduced) settle();
+            else {
+                setHeld(true);
+                const back = window.setTimeout(() => { setHeld(false); playOnce("peek-in"); }, 650);
+                wasQuiet.current = quiet;
+                return () => { window.clearTimeout(back); setHeld(false); };
+            }
+        }
         wasQuiet.current = quiet;
     }, [quiet, reduced, playOnce, settle]);
 
@@ -215,7 +227,7 @@ const BuntyCompanion = () => {
 
     useEffect(() => () => window.clearTimeout(sayTimer.current), []);
 
-    if (quiet && !leaving) return null;
+    if ((quiet && !leaving) || held) return null;
 
     const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
         if (e.button !== 0 || !box.current) return;

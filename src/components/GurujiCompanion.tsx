@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import GurujiClip from "@/components/GurujiClip";
-import { isGurujiPath, type GurujiBeat, type GurujiMood } from "@/lib/guruji";
+import { buntyIsGone, isGurujiPath, type GurujiBeat, type GurujiMood } from "@/lib/guruji";
 
 type Act = { mood: GurujiMood; loop: boolean; n: number };
 const IDLE = (n: number): Act => ({ mood: "idle", loop: true, n });
@@ -39,11 +39,21 @@ const GurujiCompanion = () => {
         if (here) {
             setMounted(true);
             lastActive.current = Date.now();
-            const t = window.setTimeout(() => {
+            let done = false;
+            const enter = () => {
+                if (done) return;
+                done = true;
                 setShown(true);
                 play("namaste", "Namaste. I am Guruji, your placement coach.");
-            }, reduced ? 0 : 1100);
-            return () => window.clearTimeout(t);
+            };
+            // Walk in the moment Bunty has left (or straight away if Bunty was not on screen).
+            let t = 0;
+            if (reduced || buntyIsGone()) t = window.setTimeout(enter, 80);
+            else {
+                window.addEventListener("bunty:gone", enter, { once: true });
+                t = window.setTimeout(enter, 3600); // never wait forever
+            }
+            return () => { done = true; window.clearTimeout(t); window.removeEventListener("bunty:gone", enter); };
         }
         setShown(false);
         setSay(null);
