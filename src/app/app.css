@@ -535,9 +535,10 @@ a.ws-card:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--li
 
 /* ── Guided tour ── */
 .htb-card { animation: htb-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; overflow-x: hidden; overflow-y: auto; }
-.htb-tour-actor { position: relative; width: 104px; height: 104px; flex: none; overflow: hidden; animation: htb-actor-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
-@media (max-width: 639px) { .htb-tour-actor { width: 84px; height: 84px; } }
-@keyframes htb-actor-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.htb-tour-character-stage { position: fixed; z-index: 2; right: 20px; bottom: 20px; width: 140px; height: 140px; pointer-events: none; }
+.htb-tour-actor { position: relative; width: 100%; height: 100%; animation: htb-actor-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (max-width: 639px) { .htb-tour-character-stage { right: 14px; width: 108px; height: 108px; } }
+@keyframes htb-actor-in { from { opacity: 0; transform: translateY(110px); } to { opacity: 1; transform: translateY(0); } }
 body.htb-tour-open .bunty-companion, body.htb-tour-open .coach-dock { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .htb-card, .htb-tour-actor, .htb-pulse, .htb-burst, .htb-confetti { animation: none !important; } }
 @keyframes htb-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }

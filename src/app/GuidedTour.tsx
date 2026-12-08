@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
-import { ArrowRight, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import BuntyClip from "@/components/BuntyClip";
 import GurujiClip from "@/components/GurujiClip";
-import { COACH_NAME, greeting, type CoachId, type GurujiMood } from "@/lib/guruji";
+import { greeting, type CoachId, type GurujiMood } from "@/lib/guruji";
 import type { BuntyMood } from "@/lib/bunty";
 
 /**
@@ -119,12 +119,13 @@ export default function GuidedTour() {
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
-  const [narration, setNarration] = useState(false);
+  const [cardHeight, setCardHeight] = useState(0);
   const { isSignedIn } = useAuth();
   const nav = useNavigate();
   const { pathname } = useLocation();
   const narrow = useNarrow();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
@@ -134,11 +135,9 @@ export default function GuidedTour() {
   );
   const step = steps[Math.min(i, steps.length - 1)];
   const chapters = useMemo(() => Array.from(new Set(steps.map((s) => s.chapter))), [steps]);
-  const canNarrate = typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 
   const close = useCallback((finished: boolean) => {
     setOpen(false);
-    setNarration(false);
     try { localStorage.setItem(SEEN_KEY, "true"); } catch { /* storage unavailable */ }
     window.dispatchEvent(new CustomEvent(TOUR_CLOSED_EVENT, { detail: { finished } }));
   }, []);
@@ -149,15 +148,14 @@ export default function GuidedTour() {
   }, [open]);
 
   useEffect(() => {
-    if (!canNarrate || !open || !narration || !step) return;
-    const utterance = new SpeechSynthesisUtterance(`${step.speaker ? COACH_NAME[step.speaker] : "Bunty"}. ${step.title}. ${step.body}`);
-    utterance.lang = "en-IN";
-    utterance.rate = 0.94;
-    utterance.pitch = step.speaker === "captain" ? 0.85 : step.speaker === "buddy" ? 1.12 : 1;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-    return () => window.speechSynthesis.cancel();
-  }, [canNarrate, open, narration, step]);
+    if (!open || !cardRef.current) return;
+    const card = cardRef.current;
+    const measure = () => setCardHeight(card.getBoundingClientRect().height);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [open, step]);
 
   // A link like /today?tour=1 opens the tour on load (`&tourStep=4` starts partway), handy for sharing and for checking a step.
   useEffect(() => {
@@ -236,7 +234,9 @@ export default function GuidedTour() {
   let cardStyle: React.CSSProperties;
   if (centered || vp.w < 640) {
     cardStyle = vp.w < 640
-      ? { left: 12, right: 12, bottom: 12 }
+      ? step.speaker
+        ? { left: 12, right: 12, top: 12, maxHeight: "calc(100dvh - 150px)" }
+        : { left: 12, right: 12, bottom: 12 }
       : { left: "50%", top: "50%", width: Math.min(step.kind ? 460 : CARD_W, vp.w - 32), transform: "translate(-50%, -50%)" };
   } else {
     const w = Math.min(CARD_W, vp.w - 32);
@@ -272,7 +272,12 @@ export default function GuidedTour() {
 
       {step.kind === "finale" && <Confetti />}
 
+      <div className="htb-tour-character-stage" style={vp.w < 640 ? { bottom: step.speaker ? 14 : Math.max(12, Math.min(vp.h - 112, cardHeight + 24)) } : undefined}>
+        <TourCharacter key={step.speaker ?? "bunty"} step={step} />
+      </div>
+
       <div
+        ref={cardRef}
         key={step.id}
         className="htb-card fixed max-h-[calc(100dvh-24px)] overflow-y-auto border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-5 text-[var(--color-ink)] shadow-[6px_6px_0_var(--color-ink)] sm:p-6"
         style={cardStyle}
@@ -287,14 +292,6 @@ export default function GuidedTour() {
           <button onClick={() => close(false)} aria-label="Close tour" className="-m-1 p-1 hover:bg-[var(--color-paper-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
             <X className="h-5 w-5" aria-hidden />
           </button>
-        </div>
-
-        <div className="relative mt-3 flex items-center gap-4 border-b border-[var(--color-rule)] pb-3">
-          <TourCharacter key={step.id} step={step} />
-          <div className="min-w-0">
-            <p className="text-sm font-bold text-[var(--color-agni-text)]">{step.speaker ? COACH_NAME[step.speaker] : "Bunty"} is showing you around</p>
-            <p className="mt-1 text-xs text-[var(--color-muted)]">{step.speaker ? "Your crew" : "Your guide"}</p>
-          </div>
         </div>
 
         <div ref={headingRef} id="gt-title" role="heading" aria-level={2} tabIndex={-1} className={`relative mt-4 font-display font-normal uppercase leading-[1.02] focus:outline-none ${step.kind ? "text-[2.2rem]" : "text-[1.75rem]"}`}>
@@ -317,16 +314,9 @@ export default function GuidedTour() {
         </div>
 
         <div className="relative mt-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button onClick={() => close(false)} className="text-[14px] font-medium text-[var(--color-muted)] underline decoration-[var(--color-rule)] underline-offset-4 hover:text-[var(--color-ink)]">
-              {step.kind === "finale" ? "Close" : "Skip tour"}
-            </button>
-            {canNarrate && (
-              <button type="button" onClick={() => setNarration((on) => !on)} aria-label={narration ? "Turn off tour narration" : "Listen to tour narration"} aria-pressed={narration} className="inline-flex h-9 w-9 items-center justify-center border border-[var(--color-rule)] hover:bg-[var(--color-paper-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
-                {narration ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
-              </button>
-            )}
-          </div>
+          <button onClick={() => close(false)} className="text-[14px] font-medium text-[var(--color-muted)] underline decoration-[var(--color-rule)] underline-offset-4 hover:text-[var(--color-ink)]">
+            {step.kind === "finale" ? "Close" : "Skip tour"}
+          </button>
           <div className="ml-auto flex items-center gap-2">
             {i > 0 && step.kind !== "finale" && (
               <button onClick={back} className="px-3 py-2 text-[15px] font-medium underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]">Back</button>
