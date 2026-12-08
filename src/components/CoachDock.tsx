@@ -70,6 +70,8 @@ const CoachDock = () => {
         } else if (!seen(KEY_SEEN(c, page))) {
             mark(KEY_SEEN(c, page));
             play(b.mood, b.nudge);
+        } else if (c === "guruji" && page.startsWith("/everyday-india-coding/")) {
+            play(b.mood, b.nudge);
         } else {
             play("idle");
         }

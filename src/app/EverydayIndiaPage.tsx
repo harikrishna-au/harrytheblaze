@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { SignedIn, UserButton, useAuth } from '@clerk/clerk-react';
-import { ArrowLeft, Loader2, UserRound } from 'lucide-react';
+import { useAuth } from '@clerk/clerk-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import SEO from '@/components/SEO';
@@ -9,7 +9,7 @@ import ProblemPanel from '@/arena/components/session/ProblemPanel';
 import EditorPanel, { type SupportedLanguage } from '@/arena/components/session/EditorPanel';
 import ResultsPanel, { type ExecuteResult } from '@/arena/components/session/ResultsPanel';
 import { API_ENDPOINTS } from '@/arena/lib/api';
-import '@/arena/arena.css';
+import { gurujiReact } from '@/lib/guruji';
 import AppShell from './AppShell';
 
 type Language = SupportedLanguage;
@@ -24,12 +24,6 @@ type Question = Summary & {
 
 const storageKey = (id: string, lang: Language) => `everyday-india:${id}:${lang}`;
 
-const difficultyColors: Record<string, string> = {
-  easy: '#FFCB5C',
-  medium: '#F4B63F',
-  hard: '#FF7A63',
-};
-
 export default function EverydayIndiaPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -41,6 +35,15 @@ export default function EverydayIndiaPage() {
   const [result, setResult] = useState<ExecuteResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [isWide, setIsWide] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth >= 900));
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 900px)');
+    const onChange = () => setIsWide(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const getJson = useCallback(async (url: string, options?: RequestInit) => {
     const token = await getToken({ skipCache: true });
@@ -109,6 +112,9 @@ export default function EverydayIndiaPage() {
         toast.error('Compilation error');
       } else if (execResult.passed === execResult.totalTests) {
         toast.success(`${visibleOnly ? 'Run' : 'Submit'}: ${execResult.passed}/${execResult.totalTests} passed!`);
+        if (!visibleOnly) {
+          gurujiReact('happy', 'All tests passed! Clean work.');
+        }
       } else {
         toast.error(`${execResult.passed}/${execResult.totalTests} test cases passed`);
       }
@@ -154,124 +160,104 @@ export default function EverydayIndiaPage() {
 
   if (!question) {
     return (
-      <div className="arena flex min-h-screen flex-col items-center justify-center bg-[#15140F] px-4 text-center">
+      <AppShell>
         <SEO title="Everyday India Coding 50 | you’re selected" description="Fifty coding challenges based on familiar daily situations." />
-        {error ? (
-          <div className="space-y-4">
-            <p role="alert" className="text-sm text-[#FF7A63]">{error}</p>
-            <Link
-              to="/everyday-india-coding"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/[0.12] px-4 py-2 text-xs font-semibold text-[#F0EDE6] hover:bg-white/[0.06]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to Everyday India 50
-            </Link>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 text-sm text-[#9aa1a9]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#F4B63F]" />
-            <span>Loading challenge…</span>
-          </div>
-        )}
-      </div>
+        <div className="flex min-h-[calc(100dvh-112px)] flex-col items-center justify-center px-4 text-center">
+          {error ? (
+            <div className="space-y-4">
+              <p role="alert" className="text-sm font-medium text-[var(--sindoor)]">{error}</p>
+              <Link to="/everyday-india-coding" className="ws-btn">
+                <ArrowLeft className="h-3.5 w-3.5" /> Back to Everyday India 50
+              </Link>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 text-sm text-[var(--ink-3)]">
+              <Loader2 className="h-4 w-4 animate-spin text-[var(--agni)]" />
+              <span>Loading challenge…</span>
+            </div>
+          )}
+        </div>
+      </AppShell>
     );
   }
 
-  const diffColor = difficultyColors[question.difficulty.toLowerCase()] ?? '#FFCB5C';
+  const diffLabel = question.difficulty[0].toUpperCase() + question.difficulty.slice(1);
 
   return (
-    <div className="arena flex flex-col h-screen bg-[#15140F]">
+    <AppShell>
       <SEO title={`${question.title} | Everyday India Coding 50`} description="Fifty coding challenges based on familiar daily situations." />
-      {/* ── Arena-style top bar ── */}
-      <div
-        className="relative flex items-center justify-between px-4 h-12 border-b border-white/[0.08] shrink-0"
-        style={{ background: 'linear-gradient(180deg, #0e1114, #15140F)' }}
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <Link
-            to="/everyday-india-coding"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9aa1a9] hover:text-[#F0EDE6] transition-colors shrink-0"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>All 50</span>
-          </Link>
-          <span className="hidden sm:flex items-center gap-2 text-xs">
-            <span
-              className="px-2 py-0.5 rounded-full font-semibold"
-              style={{ color: '#FFCB5C', background: 'rgba(244,182,63,0.12)', border: '1px solid rgba(244,182,63,0.25)' }}
+      <div className="flex flex-col bg-[var(--surface)] border-b border-[var(--line)]">
+        {/* ── Sub-header inside the global shell ── */}
+        <div className="flex items-center justify-between gap-3 px-4 h-12 border-b border-[var(--line)] bg-[var(--surface)] shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              to="/everyday-india-coding"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--ink)] ws-link shrink-0"
             >
-              Everyday India 50
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>All 50</span>
+            </Link>
+            <span className="hidden sm:inline-flex items-center gap-2.5 text-xs">
+              <span className="px-2 py-0.5 font-semibold border border-[var(--line)] bg-[var(--ground)] text-[var(--agni-text)]">
+                Everyday India 50
+              </span>
+              <span className={`ws-diff ${diffLabel}`}>{question.difficulty}</span>
+              <span className="text-[var(--ink-3)] truncate max-w-[200px]">{question.category}</span>
             </span>
-            <span
-              className="px-2 py-0.5 rounded-full capitalize border"
-              style={{ color: diffColor, borderColor: `${diffColor}40`, background: `${diffColor}12` }}
-            >
-              {question.difficulty}
-            </span>
-            <span className="text-[#7d786b] truncate max-w-[180px]">{question.category}</span>
-          </span>
+          </div>
+
+          <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-[var(--ink)] truncate max-w-[38vw]">
+            <span className="font-mono text-[var(--agni-text)]">#{question.position}</span>
+            <span className="truncate">{question.title}</span>
+          </div>
         </div>
 
-        <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-[#e8ebee] truncate max-w-[36vw]">
-          <span className="font-mono text-[#F4B63F]">#{question.position}</span>
-          <span className="truncate">{question.title}</span>
-        </div>
+        {/* ── Split-pane IDE in the global Gurukul paper theme ── */}
+        <div className={isWide ? 'h-[calc(100dvh-105px)] min-h-[540px] flex min-w-0' : 'h-[920px] flex min-w-0'}>
+          <ResizablePanelGroup direction={isWide ? 'horizontal' : 'vertical'} className="flex-1">
+            <ResizablePanel order={1} defaultSize={isWide ? 34 : 38} minSize={22}>
+              <ProblemPanel
+                variant="global"
+                difficulty={question.difficulty}
+                initialQuestion={question}
+                initialQuestionIndex={question.position - 1}
+              />
+            </ResizablePanel>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <SignedIn>
-            <div className="ring-1 ring-white/10 rounded-full hover:ring-[#F4B63F]/40 transition-all">
-              <UserButton afterSignOutUrl="/">
-                <UserButton.MenuItems>
-                  <UserButton.Link label="My profile" labelIcon={<UserRound size={16} />} href="/profile" />
-                </UserButton.MenuItems>
-              </UserButton>
-            </div>
-          </SignedIn>
-        </div>
-      </div>
+            <ResizableHandle withHandle />
 
-      {/* ── Split panes (same layout as CodeTogether Arena) ── */}
-      <div className="flex flex-1 min-h-0">
-        <ResizablePanelGroup direction="horizontal" className="flex-1">
-          <ResizablePanel order={1} defaultSize={32} minSize={22}>
-            <ProblemPanel
-              difficulty={question.difficulty}
-              initialQuestion={question}
-              initialQuestionIndex={question.position - 1}
-            />
-          </ResizablePanel>
+            <ResizablePanel order={2} defaultSize={isWide ? 66 : 62}>
+              <div className="flex flex-col h-full">
+                <div className="flex-1 overflow-hidden">
+                  <ResizablePanelGroup direction="vertical">
+                    <ResizablePanel defaultSize={70} minSize={42}>
+                      <EditorPanel
+                        variant="global"
+                        soloMode
+                        exitTitle="Back to Everyday India 50"
+                        code={code}
+                        setCode={updateCode}
+                        isSubmitting={busy}
+                        onRun={() => execute(true)}
+                        onSubmit={() => execute(false)}
+                        onLanguageChange={(lang) => setLanguage(lang)}
+                        language={language}
+                        handleExitSession={() => navigate('/everyday-india-coding')}
+                      />
+                    </ResizablePanel>
 
-          <ResizableHandle withHandle />
+                    <ResizableHandle withHandle />
 
-          <ResizablePanel order={2} defaultSize={68}>
-            <div className="flex flex-col h-full">
-              <div className="flex-1 overflow-hidden">
-                <ResizablePanelGroup direction="vertical">
-                  <ResizablePanel defaultSize={70} minSize={45}>
-                    <EditorPanel
-                      soloMode
-                      exitTitle="Back to Everyday India 50"
-                      code={code}
-                      setCode={updateCode}
-                      isSubmitting={busy}
-                      onRun={() => execute(true)}
-                      onSubmit={() => execute(false)}
-                      onLanguageChange={(lang) => setLanguage(lang)}
-                      language={language}
-                      handleExitSession={() => navigate('/everyday-india-coding')}
-                    />
-                  </ResizablePanel>
-
-                  <ResizableHandle withHandle />
-
-                  <ResizablePanel defaultSize={30} minSize={20}>
-                    <ResultsPanel isSubmitting={busy} executeResult={result} />
-                  </ResizablePanel>
-                </ResizablePanelGroup>
+                    <ResizablePanel defaultSize={30} minSize={20}>
+                      <ResultsPanel variant="global" isSubmitting={busy} executeResult={result} />
+                    </ResizablePanel>
+                  </ResizablePanelGroup>
+                </div>
               </div>
-            </div>
-          </ResizablePanel>
-        </ResizablePanelGroup>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
       </div>
-    </div>
+    </AppShell>
   );
 }

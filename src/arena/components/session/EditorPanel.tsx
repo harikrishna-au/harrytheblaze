@@ -206,6 +206,7 @@ interface EditorPanelProps {
   partnerTyping?: boolean;
   soloMode?: boolean;
   exitTitle?: string;
+  variant?: 'arena' | 'global';
   isVideoOn?: boolean;
   setIsVideoOn?: (v: (prev: boolean) => boolean) => void;
   isAudioOn?: boolean;
@@ -221,6 +222,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
   language: controlledLanguage, onEditorMount, unbind,
   partnerUsers = [], partnerTyping = false,
   soloMode = false, exitTitle = 'Exit session',
+  variant = 'arena',
   isVideoOn = false, setIsVideoOn,
   isAudioOn = false, setIsAudioOn,
   isChatOpen = false, setIsChatOpen,
@@ -346,7 +348,39 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
         'minimap.background':             '#15140F',
       },
     });
-    monaco.editor.setTheme('codetogether-dark');
+    monaco.editor.defineTheme('harrytheblaze-paper', {
+      base: 'vs',
+      inherit: true,
+      rules: [
+        { token: '',          foreground: '130E0B' },
+        { token: 'comment',   foreground: '7a7064', fontStyle: 'italic' },
+        { token: 'keyword',   foreground: 'A93A0C', fontStyle: 'bold' },
+        { token: 'string',    foreground: '21763C' },
+        { token: 'number',    foreground: '875a00' },
+        { token: 'type',      foreground: '29231D' },
+        { token: 'class',     foreground: '29231D' },
+        { token: 'function',  foreground: '130E0B' },
+        { token: 'variable',  foreground: '130E0B' },
+        { token: 'operator',  foreground: '564B42' },
+        { token: 'delimiter', foreground: '564B42' },
+      ],
+      colors: {
+        'editor.background':                  '#FDFCF9',
+        'editor.foreground':                  '#130E0B',
+        'editor.lineHighlightBackground':     '#F258200f',
+        'editor.selectionBackground':         '#F2582024',
+        'editor.inactiveSelectionBackground': '#F2582012',
+        'editorLineNumber.foreground':        '#8c8275',
+        'editorLineNumber.activeForeground':  '#F25820',
+        'editorCursor.foreground':            '#F25820',
+        'editorWhitespace.foreground':        '#E9E4DA',
+        'editorIndentGuide.background1':      '#E9E4DA',
+        'editorIndentGuide.activeBackground1':'#CECAC2',
+        'editorGutter.background':            '#F7F5EF',
+        'minimap.background':                 '#FDFCF9',
+      },
+    });
+    monaco.editor.setTheme(variant === 'global' ? 'harrytheblaze-paper' : 'codetogether-dark');
 
     // Enable better IntelliSense for TypeScript/JavaScript
     if (monaco.languages.typescript) {
@@ -373,18 +407,24 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
     }
   }, [onEditorMount, unbind, setCode]);
 
+  const isGlobal = variant === 'global';
+
   return (
-    <div className="h-full bg-[#15140F] flex flex-col">
-      <div className="h-11 border-b border-white/[0.08] flex items-center justify-between px-4"
-           style={{ background: 'linear-gradient(180deg, #0e1114, #15140F)' }}>
+    <div className={`h-full flex flex-col ${isGlobal ? 'bg-[var(--surface)]' : 'bg-[#15140F]'}`}>
+      <div
+        className={`h-11 border-b flex items-center justify-between px-4 ${isGlobal ? 'border-[var(--line)] bg-[var(--ground)]' : 'border-white/[0.08]'}`}
+        style={isGlobal ? undefined : { background: 'linear-gradient(180deg, #0e1114, #15140F)' }}
+      >
         <div className="flex items-center space-x-3">
-          <span className="flex items-center gap-1.5 text-xs font-mono-ct font-semibold text-[#FFCB5C]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#F4B63F]" /> editor
+          <span className={`flex items-center gap-1.5 text-xs font-mono font-semibold ${isGlobal ? 'text-[var(--ink)]' : 'text-[#FFCB5C]'}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${isGlobal ? 'bg-[var(--agni)]' : 'bg-[#F4B63F]'}`} /> editor
           </span>
           <select
             value={selectedLanguage}
             onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
-            className="bg-white/[0.04] border border-white/[0.08] rounded-md px-2.5 py-1 text-xs text-[#cfd3d6] focus:outline-none focus:border-[#F4B63F]/40 cursor-pointer"
+            className={isGlobal
+              ? 'bg-[var(--surface)] border border-[var(--line)] px-2.5 py-1 text-xs font-medium text-[var(--ink)] focus:outline-none focus:border-[var(--line-strong)] cursor-pointer'
+              : 'bg-white/[0.04] border border-white/[0.08] rounded-md px-2.5 py-1 text-xs text-[#cfd3d6] focus:outline-none focus:border-[#F4B63F]/40 cursor-pointer'}
           >
             <option value="javascript">JavaScript</option>
             <option value="python">Python</option>
@@ -424,18 +464,24 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
             onClick={onRun}
             disabled={isSubmitting}
             variant="secondary"
-            className="bg-white/[0.04] hover:bg-white/[0.08] text-[#9aa1a9] hover:text-[#e8ebee] text-xs h-7 px-3 border border-white/[0.08] hover:border-[#F4B63F]/30"
+            className={isGlobal
+              ? 'rounded-none bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--ink)] text-xs h-7 px-3 border border-[var(--line-strong)] font-semibold'
+              : 'bg-white/[0.04] hover:bg-white/[0.08] text-[#9aa1a9] hover:text-[#e8ebee] text-xs h-7 px-3 border border-white/[0.08] hover:border-[#F4B63F]/30'}
           >
             <Play className="w-3 h-3 mr-1" />
             Run
           </Button>
 
-          {/* Submit Button (All Tests) — arena teal */}
+          {/* Submit Button (All Tests) */}
           <Button
             onClick={onSubmit}
             disabled={isSubmitting}
-            className="text-xs h-7 px-4 font-semibold border-0 text-[#04201b] transition-all hover:brightness-110 disabled:opacity-60"
-            style={{ background: 'linear-gradient(100deg,#FFCB5C,#F4B63F)', boxShadow: '0 4px 16px -4px rgba(244,182,63,0.5)' }}
+            className={isGlobal
+              ? 'rounded-none text-xs h-7 px-4 font-semibold border border-[var(--line-strong)] bg-[var(--agni)] text-[var(--on-agni)] hover:brightness-105 disabled:opacity-60'
+              : 'text-xs h-7 px-4 font-semibold border-0 text-[#04201b] transition-all hover:brightness-110 disabled:opacity-60'}
+            style={isGlobal
+              ? { boxShadow: '2px 2px 0 var(--line-strong)' }
+              : { background: 'linear-gradient(100deg,#FFCB5C,#F4B63F)', boxShadow: '0 4px 16px -4px rgba(244,182,63,0.5)' }}
           >
             {isSubmitting ? (
               <>
@@ -478,7 +524,9 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
           )}
           <button
             onClick={handleExitSession}
-            className="p-2 rounded border border-white/[0.08] bg-transparent text-[#4a5057] hover:border-red-900/60 hover:text-red-400 hover:bg-red-950/30 transition-colors duration-150 focus:outline-none ml-1"
+            className={isGlobal
+              ? 'p-1.5 border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-3)] hover:border-[var(--line-strong)] hover:text-[var(--ink)] hover:bg-[var(--raised)] transition-colors duration-150 focus:outline-none ml-1'
+              : 'p-2 rounded border border-white/[0.08] bg-transparent text-[#4a5057] hover:border-red-900/60 hover:text-red-400 hover:bg-red-950/30 transition-colors duration-150 focus:outline-none ml-1'}
             title={exitTitle}
           >
             <LogOut className="w-4 h-4" />
@@ -497,7 +545,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
             : { value: code, onChange: (v) => setCode(v || '') }
           )}
           onMount={handleEditorDidMount}
-          theme="codetogether-dark"
+          theme={isGlobal ? 'harrytheblaze-paper' : 'codetogether-dark'}
           options={{
             minimap: { enabled: false },
             scrollBeyondLastLine: false,

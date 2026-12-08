@@ -62,6 +62,11 @@ function guruji(s: Snapshot, page: string): Brief {
     const p = path0(page);
     let nudge: string | null = lines[0] ?? null;
     if (at(p, "/coding-questions")) nudge = s.practisedToday ? `${n(s.problemsThisWeek, "problem")} this week. One more keeps the pace.` : "Pick one easy problem to begin. I will be here.";
+    else if (at(p, "/everyday-india-coding/")) {
+        mood = "happy";
+        nudge = "You have got this! Trace the example once, then write it step by step.";
+    }
+    else if (p === "/everyday-india-coding") nudge = "Fifty real-world challenges. Pick one and write your first pass.";
     else if (at(p, "/games")) nudge = "Timed rounds. Warm up with one you have not tried.";
     else if (at(p, "/infosys-se") || at(p, "/hackwithinfy") || at(p, "/infosys-sp-dse")) nudge = "Do one timed set, then review every miss.";
     else if (at(p, "/plan")) nudge = s.plan ? `Day ${s.plan.daysDone + 1} of your plan. Do today's task first.` : "Tell me your drive date and I will shape your days.";

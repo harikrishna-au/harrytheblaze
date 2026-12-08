@@ -5,7 +5,7 @@ const under = (p: string, to: string) => p === to || p.startsWith(`${to}/`) || p
 
 /** Pages where nobody floats in the corner: mid-game, mid-arena, mid-interview. */
 export const isQuietPath = (p: string): boolean =>
-    p.startsWith("/game/") || p.startsWith("/arena/session/") || /^\/ai-interview\/[^/]+/.test(p) || /^\/everyday-india-coding\/[^/]+/.test(p);
+    p.startsWith("/game/") || p.startsWith("/arena/session/") || /^\/ai-interview\/[^/]+/.test(p);
 
 /** A coach's own page: the coach is the page header there, so no corner coach. */
 export const isCoachPage = (p: string): boolean => p.startsWith("/coaches/");
@@ -13,7 +13,7 @@ export const isCoachPage = (p: string): boolean => p.startsWith("/coaches/");
 // Longest prefix wins, the same rule as the sidebar highlight.
 const RULES: Array<[prefix: string, who: CoachId]> = [
     // Guruji teaches: practice, tests, the daily plan.
-    ["/coding-questions", "guruji"], ["/today", "guruji"], ["/games", "guruji"], ["/dashboard", "guruji"],
+    ["/coding-questions", "guruji"], ["/everyday-india-coding", "guruji"], ["/today", "guruji"], ["/games", "guruji"], ["/dashboard", "guruji"],
     ["/accenture", "guruji"], ["/infosys-se", "guruji"], ["/infosys-sp-dse", "guruji"], ["/hackwithinfy", "guruji"],
     ["/plan", "guruji"], ["/ai-interview", "guruji"], ["/coaches", "guruji"],
     // Captain leads you into applying.

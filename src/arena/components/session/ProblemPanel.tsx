@@ -7,6 +7,7 @@ interface ProblemPanelProps {
   roomId?: string;
   initialQuestion?: Question;
   initialQuestionIndex?: number | null;
+  variant?: 'arena' | 'global';
 }
 
 interface Question {
@@ -30,7 +31,13 @@ const difficultyClass: Record<string, string> = {
   hard: 'text-[#FF7A63] border-[#E5432D]/40 bg-[#E5432D]/10',
 };
 
-const ProblemPanel: React.FC<ProblemPanelProps> = ({ difficulty, roomId, initialQuestion, initialQuestionIndex = null }) => {
+const ProblemPanel: React.FC<ProblemPanelProps> = ({
+  difficulty,
+  roomId,
+  initialQuestion,
+  initialQuestionIndex = null,
+  variant = 'arena',
+}) => {
   const [question, setQuestion] = useState<Question | null>(initialQuestion ?? null);
   const [loading, setLoading] = useState(!initialQuestion);
   const [questionIndex, setQuestionIndex] = useState<number | null>(initialQuestionIndex);
@@ -104,6 +111,92 @@ const ProblemPanel: React.FC<ProblemPanelProps> = ({ difficulty, roomId, initial
 
   const diff = question.difficulty.toLowerCase();
   const badgeCls = difficultyClass[diff] ?? 'text-[#8a9099] border-white/20 bg-white/[0.04]';
+  const isGlobal = variant === 'global';
+  const diffLabel = diff.charAt(0).toUpperCase() + diff.slice(1);
+
+  if (isGlobal) {
+    return (
+      <div className="h-full bg-[var(--surface)] border-r border-[var(--line)] overflow-y-auto">
+        <div className="sticky top-0 z-10 px-5 py-3.5 bg-[var(--surface)] border-b border-[var(--line)]">
+          <div className="flex items-center gap-2.5 mb-1.5">
+            <span className="text-[11px] uppercase tracking-[0.16em] font-bold text-[var(--agni-text)]">Problem</span>
+            <span className={`ws-diff ${diffLabel}`}>{question.difficulty}</span>
+          </div>
+          <h1 className="text-lg font-bold text-[var(--ink)] leading-snug tracking-tight">
+            {questionIndex !== null ? `${questionIndex + 1}. ` : ''}{question.title}
+          </h1>
+        </div>
+
+        <div className="p-5 space-y-6">
+          <p className="text-[var(--ink-2)] text-[14px] leading-relaxed whitespace-pre-wrap">
+            {question.description}
+          </p>
+
+          {question.examples && question.examples.length > 0 && (
+            <div className="space-y-3">
+              {question.examples.map((example, index) => (
+                <div key={index}>
+                  <h3 className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-[var(--ink-3)] font-bold mb-2">
+                    <span className="w-4 h-px bg-[var(--agni)]" /> Example {index + 1}
+                  </h3>
+                  <div className="relative bg-[var(--ground)] border border-[var(--line)] p-3.5 text-xs font-mono space-y-2 text-[var(--ink)] overflow-hidden">
+                    <span className="absolute left-0 top-0 bottom-0 w-[2px] bg-[var(--agni)]" />
+                    <div className="break-words">
+                      <span className="text-[var(--agni-text)] font-semibold">Input </span>
+                      <span>{example.input}</span>
+                    </div>
+                    <div className="break-words">
+                      <span className="text-[var(--tulsi)] font-semibold">Output </span>
+                      <span>{example.output}</span>
+                    </div>
+                    {example.explanation && (
+                      <div className="pt-1 border-t border-[var(--line)] text-[var(--ink-3)]">
+                        <span>Explanation: </span>
+                        <span>{example.explanation}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {question.constraints && question.constraints.length > 0 && (
+            <div>
+              <h3 className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-[var(--ink-3)] font-bold mb-2">
+                <span className="w-4 h-px bg-[var(--agni)]" /> Constraints
+              </h3>
+              <ul className="space-y-1.5">
+                {question.constraints.map((constraint, index) => (
+                  <li key={index} className="flex items-start gap-2 text-xs text-[var(--ink-2)]">
+                    <span className="mt-1.5 w-1.5 h-1.5 bg-[var(--agni)] flex-shrink-0" />
+                    <span className="font-mono leading-relaxed">{constraint}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {question.hints && question.hints.length > 0 && (
+            <div className="pt-3 border-t border-[var(--line)]">
+              <button
+                type="button"
+                onClick={() => setShowHint((prev) => !prev)}
+                className="text-xs font-semibold text-[var(--agni-text)] underline underline-offset-4 hover:text-[var(--ink)] focus:outline-none"
+              >
+                {showHint ? 'Hide hint' : 'Show hint'}
+              </button>
+              {showHint && (
+                <p className="mt-2.5 border border-[var(--line-strong)] bg-[var(--ground)] p-3 text-xs leading-relaxed text-[var(--ink-2)]">
+                  {question.hints.join(' ')}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="h-full bg-[#15140F] border-r border-white/[0.06] overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">

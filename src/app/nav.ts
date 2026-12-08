@@ -36,7 +36,7 @@ export const SECTIONS: Section[] = [
   {
     id: "practice", label: "Practice",
     items: [
-      { to: "/coding-questions", label: "Coding problems", hint: "Every topic, easy to hard, with progress", icon: Code2, words: "dsa arrays strings dp trees leetcode" },
+      { to: "/coding-questions", label: "Coding problems", hint: "Every topic, easy to hard, with progress", icon: Code2, match: ["/everyday-india-coding"], words: "dsa arrays strings dp trees leetcode" },
       { to: "/arena", label: "Code arena", hint: "Solve live with a friend or race a stranger", icon: Swords, match: ["/arena"], words: "duel 1v1 pair battle compete collaborate friend live" },
       { to: "/games", label: "Cognitive games", hint: "Timed games used in company assessments", icon: Brain, match: ["/game", "/accenture"], words: "puzzle matrix balloon maze sudoku memory aptitude" },
       { to: "/game/communication-patterns", label: "Communication tests", hint: "Read aloud, listen and answer on the clock", icon: Mic, words: "speaking english voice fluency" },
