@@ -138,6 +138,7 @@ export default function GuidedTour() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  const navigatedStep = useRef<string | null>(null);
 
   const steps = useMemo(
     () => STEPS.filter((s) => !(s.private && !isSignedIn) && !(s.desktopOnly && narrow)),
@@ -172,7 +173,10 @@ export default function GuidedTour() {
 
   // Change page when the step lives on another one.
   useEffect(() => {
-    if (!open || !step?.route) return;
+    if (!open) { navigatedStep.current = null; return; }
+    if (!step || navigatedStep.current === step.id) return;
+    navigatedStep.current = step.id;
+    if (!step.route) return;
     if (window.location.pathname !== step.route) {
       nav(step.route);
       window.scrollTo(0, 0);
