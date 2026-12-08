@@ -19,7 +19,6 @@ type Props = { who: CoachId; snap: Snapshot; brief: Brief; onClose: () => void }
 const CoachPanel = ({ who, snap, brief, onClose }: Props) => {
     const root = useRef<HTMLElement>(null);
     const c = COACHES[who];
-    const theme = (() => { try { return localStorage.getItem("htb_theme") === "dark" ? "dark" : "light"; } catch { return "light"; } })();
 
     useEffect(() => { root.current?.focus(); }, []);
 
@@ -31,7 +30,7 @@ const CoachPanel = ({ who, snap, brief, onClose }: Props) => {
             aria-labelledby={`cp-title-${who}`}
             tabIndex={-1}
             data-coach-panel
-            data-theme={theme}
+            data-theme="light"
             className="ws cp-panel"
             onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}
         >

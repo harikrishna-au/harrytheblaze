@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
-import { Compass, Flame, HelpCircle, Maximize, Menu, Minimize, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, UserRound, X } from "lucide-react";
+import { Compass, Flame, HelpCircle, Maximize, Menu, Minimize, PanelLeftClose, PanelLeftOpen, Search, UserRound, X } from "lucide-react";
 import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
@@ -9,17 +9,7 @@ import GuidedTour, { START_TOUR_EVENT } from "./GuidedTour";
 import { onboardingSkipped, useOnboarding } from "./onboarding";
 import "./app.css";
 
-const THEME_KEY = "htb_theme";
 const SIDE_KEY = "htb_side";
-type Theme = "light" | "dark";
-
-const initialTheme = (): Theme => {
-  try {
-    const s = localStorage.getItem(THEME_KEY);
-    if (s === "light" || s === "dark") return s;
-  } catch { /* fall through */ }
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-};
 
 const TABS = TAB_PATHS.map((to) => ALL.find((d) => d.to === to)!);
 
@@ -49,7 +39,6 @@ export function ShellLayout() {
 }
 
 function ShellFrame({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(initialTheme);
   const [native, setNative] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [full, setFull] = useState(false);
@@ -105,12 +94,6 @@ function ShellFrame({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const flip = () => {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    try { localStorage.setItem(THEME_KEY, next); } catch { /* this visit only */ }
-  };
-
   const toggleFull = () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
     else document.exitFullscreen?.().catch(() => {});
@@ -160,8 +143,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
   return (
     <ShellContext.Provider value={ctx}>
-      {/* "dark" also flips the shadcn colour variables used by the older pages. */}
-      <div className={`ws${theme === "dark" ? " dark" : ""}`} data-theme={theme} data-side={min ? "min" : "full"}>
+      <div className="ws" data-theme="light" data-side={min ? "min" : "full"}>
         <a href="#main" className="skip">Skip to content</a>
 
         <header className="ws-top">
@@ -208,9 +190,6 @@ function ShellFrame({ children }: { children: ReactNode }) {
             </button>
             <button type="button" className="ws-ibtn ws-wide" onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen"}>
               {full ? <Minimize size={18} aria-hidden /> : <Maximize size={18} aria-hidden />}
-            </button>
-            <button type="button" className="ws-ibtn" onClick={flip} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
-              {theme === "dark" ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
             </button>
             <SignedIn><span style={{ padding: "0 6px", display: "inline-flex" }}><UserButton afterSignOutUrl="/"><UserButton.MenuItems><UserButton.Link label="My profile" labelIcon={<UserRound size={16} />} href="/profile" /></UserButton.MenuItems></UserButton></span></SignedIn>
             <SignedOut><Link to="/login" className="ws-signin">Sign in</Link></SignedOut>

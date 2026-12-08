@@ -21,7 +21,7 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Gurukul palette: Prabhat (dawn, light) here, Ratri (night, dark) in .dark. Values mirror src/tokens.css. */
+    /* Gurukul palette: Prabhat (dawn, light). Values mirror src/tokens.css. */
 
     /* Base: Warm Paper / Rice Paper */
     --background: 43 28% 95%;
@@ -74,41 +74,6 @@ All colors MUST be HSL.
     --transition-smooth: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  /* Dark Mode: "Evening Tea Room" - Dim, warm, cozy (NOT pitch black) */
-  .dark {
-    --background: 228 33% 6%;
-    /* #262422 - Dark Wood/Charcoal */
-    --foreground: 40 35% 92%;
-    /* #ebe9e4 - Washi Paper White */
-
-    --card: 227 29% 9%;
-    /* #2e2b29 - slightly lighter wood */
-    --card-foreground: 40 35% 92%;
-
-    --popover: 227 29% 9%;
-    --popover-foreground: 40 35% 92%;
-
-    --primary: 16 100% 60%;
-    /* #6d8e80 - Lighter Moss */
-    --primary-foreground: 22 33% 6%;
-
-    --secondary: 231 100% 80%;
-    /* #c49a7f - Light Clay */
-    --secondary-foreground: 228 33% 6%;
-
-    --muted: 227 26% 13%;
-    --muted-foreground: 43 9% 52%;
-
-    --accent: 227 26% 13%;
-    --accent-foreground: 40 35% 92%;
-
-    --destructive: 0 50% 50%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 227 23% 20%;
-    --input: 227 23% 20%;
-    --ring: 40 35% 92%;
-  }
 }
 
 /* ── Brand keyframes ── */
@@ -144,6 +109,7 @@ All colors MUST be HSL.
   }
 
   html {
+    color-scheme: light;
     scrollbar-color: var(--color-muted) var(--color-paper);
   }
 
