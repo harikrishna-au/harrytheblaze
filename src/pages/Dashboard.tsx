@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { SignedIn, SignedOut, SignInButton, useAuth } from "@clerk/clerk-react";
 import PageWrapper from "@/components/PageWrapper";
 import OutlineButton from "@/components/OutlineButton";
@@ -53,7 +53,7 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
   const tourTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const triggerFeedbackCheck = () => {
+  const triggerFeedbackCheck = useCallback(() => {
     if (feedbackTimer.current) return;
     const hasSeenFeedback = localStorage.getItem('has_seen_feedback_v1');
     if (hasSeenFeedback || premiumLoading || !isSignedIn) return;
@@ -61,19 +61,21 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
       setShowFeedbackPopup(true);
       localStorage.setItem('has_seen_feedback_v1', 'true');
     }, 2000);
-  };
+  }, [premiumLoading, isSignedIn]);
 
   useEffect(() => {
     const hasSeenTour = localStorage.getItem('has_seen_tour_v1');
     if (!hasSeenTour) {
       if (tourTimer.current) return;
-      tourTimer.current = setTimeout(() => setShowTour(true), 1000);
+      tourTimer.current = setTimeout(() => {
+        if (!document.body.classList.contains('htb-tour-open')) setShowTour(true);
+      }, 1000);
       // Feedback will be triggered after tour closes
       return;
     }
     // Tour already seen, safe to trigger feedback check directly
     triggerFeedbackCheck();
-  }, [premiumLoading, isSignedIn]);
+  }, [triggerFeedbackCheck]);
 
   useEffect(() => () => {
     if (tourTimer.current) clearTimeout(tourTimer.current);
@@ -85,7 +87,7 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
     // Trigger feedback check when tour is closed
     triggerFeedbackCheck();
   };
-  // The tour itself lives in the app shell. Opening it from here (first visit, or the Tour button) is an event,
+  // The tour lives above the routes. Opening it from here (first visit, or the Tour button) is an event,
   // and when it ends we carry on with the feedback survey as before.
   useEffect(() => {
     if (showTour) window.dispatchEvent(new CustomEvent(START_TOUR_EVENT));

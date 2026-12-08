@@ -534,7 +534,12 @@ a.ws-card:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--li
 .ws-group p { font-size: 12px; letter-spacing: 0.07em; white-space: nowrap; }
 
 /* ── Guided tour ── */
-.htb-card { animation: htb-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; overflow: hidden; }
+.htb-card { animation: htb-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; overflow-x: hidden; overflow-y: auto; }
+.htb-tour-actor { position: relative; width: 104px; height: 104px; flex: none; overflow: hidden; animation: htb-actor-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (max-width: 639px) { .htb-tour-actor { width: 84px; height: 84px; } }
+@keyframes htb-actor-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+body.htb-tour-open .bunty-companion, body.htb-tour-open .coach-dock { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .htb-card, .htb-tour-actor, .htb-pulse, .htb-burst, .htb-confetti { animation: none !important; } }
 @keyframes htb-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
 .htb-card[style*="translate(-50%"] { animation-name: htb-in-c; }
 @keyframes htb-in-c { from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%); } }

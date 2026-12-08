@@ -5,7 +5,7 @@ import { Compass, Flame, HelpCircle, Maximize, Menu, Minimize, PanelLeftClose, P
 import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
-import GuidedTour, { START_TOUR_EVENT } from "./GuidedTour";
+import { START_TOUR_EVENT } from "./GuidedTour";
 import { onboardingSkipped, useOnboarding } from "./onboarding";
 import "./app.css";
 
@@ -227,8 +227,6 @@ function ShellFrame({ children }: { children: ReactNode }) {
           {children}
           <LegalNote className="ws-legal" />
         </main>
-
-        <GuidedTour />
 
         {sheet && (
           <div className="ws-sheet" role="menu" aria-label="All sections">
