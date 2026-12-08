@@ -204,25 +204,28 @@ interface EditorPanelProps {
   partnerUsers?: PartnerUser[];
   /** True while the partner moved their cursor in the last 1.5 s */
   partnerTyping?: boolean;
-  isVideoOn: boolean;
-  setIsVideoOn: (v: (prev: boolean) => boolean) => void;
-  isAudioOn: boolean;
-  setIsAudioOn: (v: (prev: boolean) => boolean) => void;
-  isChatOpen: boolean;
-  setIsChatOpen: (v: (prev: boolean) => boolean) => void;
+  soloMode?: boolean;
+  exitTitle?: string;
+  isVideoOn?: boolean;
+  setIsVideoOn?: (v: (prev: boolean) => boolean) => void;
+  isAudioOn?: boolean;
+  setIsAudioOn?: (v: (prev: boolean) => boolean) => void;
+  isChatOpen?: boolean;
+  setIsChatOpen?: (v: (prev: boolean) => boolean) => void;
   handleExitSession: () => void;
-  roomId: string;
+  roomId?: string;
 }
 
 const EditorPanel: React.FC<EditorPanelProps> = ({
   code, setCode, isSubmitting, onRun, onSubmit, onLanguageChange,
   language: controlledLanguage, onEditorMount, unbind,
   partnerUsers = [], partnerTyping = false,
-  isVideoOn, setIsVideoOn,
-  isAudioOn, setIsAudioOn,
-  isChatOpen, setIsChatOpen,
+  soloMode = false, exitTitle = 'Exit session',
+  isVideoOn = false, setIsVideoOn,
+  isAudioOn = false, setIsAudioOn,
+  isChatOpen = false, setIsChatOpen,
   handleExitSession,
-  roomId,
+  roomId = '',
 }) => {
   const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguage>('javascript');
   // Inject y-monaco cursor CSS once when the editor is first used
@@ -446,33 +449,37 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
               </>
             )}
           </Button>
-          {/* Video toggle */}
-          <button
-            onClick={() => setIsVideoOn((v) => !v)}
-            className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isVideoOn ? 'bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]' : 'bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]'}`}
-            title={isVideoOn ? 'Turn off video' : 'Turn on video'}
-          >
-            {isVideoOn ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
-          </button>
-          <button
-            onClick={() => setIsAudioOn((a) => !a)}
-            className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isAudioOn ? 'bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]' : 'bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]'}`}
-            title={isAudioOn ? 'Mute mic' : 'Unmute mic'}
-          >
-            {isAudioOn ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
-          </button>
-          <button
-            onClick={() => setIsChatOpen((c) => !c)}
-            className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isChatOpen ? 'bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]' : 'bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]'}`}
-            title={isChatOpen ? 'Hide chat' : 'Show chat'}
-          >
-            <MessageSquare className="w-4 h-4" />
-          </button>
-          {roomId && <RoomTimer roomId={roomId} className="ml-2" />}
+          {!soloMode && (
+            <>
+              {/* Video toggle */}
+              <button
+                onClick={() => setIsVideoOn?.((v) => !v)}
+                className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isVideoOn ? 'bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]' : 'bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]'}`}
+                title={isVideoOn ? 'Turn off video' : 'Turn on video'}
+              >
+                {isVideoOn ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
+              </button>
+              <button
+                onClick={() => setIsAudioOn?.((a) => !a)}
+                className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isAudioOn ? 'bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]' : 'bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]'}`}
+                title={isAudioOn ? 'Mute mic' : 'Unmute mic'}
+              >
+                {isAudioOn ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+              </button>
+              <button
+                onClick={() => setIsChatOpen?.((c) => !c)}
+                className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isChatOpen ? 'bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]' : 'bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]'}`}
+                title={isChatOpen ? 'Hide chat' : 'Show chat'}
+              >
+                <MessageSquare className="w-4 h-4" />
+              </button>
+              {roomId && <RoomTimer roomId={roomId} className="ml-2" />}
+            </>
+          )}
           <button
             onClick={handleExitSession}
             className="p-2 rounded border border-white/[0.08] bg-transparent text-[#4a5057] hover:border-red-900/60 hover:text-red-400 hover:bg-red-950/30 transition-colors duration-150 focus:outline-none ml-1"
-            title="Exit session"
+            title={exitTitle}
           >
             <LogOut className="w-4 h-4" />
           </button>

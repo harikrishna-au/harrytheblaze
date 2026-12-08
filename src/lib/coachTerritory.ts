@@ -5,7 +5,7 @@ const under = (p: string, to: string) => p === to || p.startsWith(`${to}/`) || p
 
 /** Pages where nobody floats in the corner: mid-game, mid-arena, mid-interview. */
 export const isQuietPath = (p: string): boolean =>
-    p.startsWith("/game/") || p.startsWith("/arena/session/") || /^\/ai-interview\/[^/]+/.test(p);
+    p.startsWith("/game/") || p.startsWith("/arena/session/") || /^\/ai-interview\/[^/]+/.test(p) || /^\/everyday-india-coding\/[^/]+/.test(p);
 
 /** A coach's own page: the coach is the page header there, so no corner coach. */
 export const isCoachPage = (p: string): boolean => p.startsWith("/coaches/");

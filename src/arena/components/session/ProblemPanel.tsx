@@ -6,6 +6,7 @@ interface ProblemPanelProps {
   difficulty: string;
   roomId?: string;
   initialQuestion?: Question;
+  initialQuestionIndex?: number | null;
 }
 
 interface Question {
@@ -13,6 +14,8 @@ interface Question {
   title: string;
   description: string;
   difficulty: string;
+  category?: string;
+  hints?: string[];
   examples?: Array<{
     input: string;
     output: string;
@@ -27,11 +30,21 @@ const difficultyClass: Record<string, string> = {
   hard: 'text-[#FF7A63] border-[#E5432D]/40 bg-[#E5432D]/10',
 };
 
-const ProblemPanel: React.FC<ProblemPanelProps> = ({ difficulty, roomId, initialQuestion }) => {
+const ProblemPanel: React.FC<ProblemPanelProps> = ({ difficulty, roomId, initialQuestion, initialQuestionIndex = null }) => {
   const [question, setQuestion] = useState<Question | null>(initialQuestion ?? null);
   const [loading, setLoading] = useState(!initialQuestion);
-  const [questionIndex, setQuestionIndex] = useState<number | null>(null);
+  const [questionIndex, setQuestionIndex] = useState<number | null>(initialQuestionIndex);
+  const [showHint, setShowHint] = useState(false);
   const { socket } = useSocket();
+
+  useEffect(() => {
+    if (initialQuestion) {
+      setQuestion(initialQuestion);
+      setQuestionIndex(initialQuestionIndex);
+      setShowHint(false);
+      setLoading(false);
+    }
+  }, [initialQuestion, initialQuestionIndex]);
 
   useEffect(() => {
     if (!socket || !roomId || initialQuestion) return;
@@ -158,6 +171,24 @@ const ProblemPanel: React.FC<ProblemPanelProps> = ({ difficulty, roomId, initial
                 </li>
               ))}
             </ul>
+          </div>
+        )}
+
+        {/* Hints */}
+        {question.hints && question.hints.length > 0 && (
+          <div className="pt-2 border-t border-white/[0.06]">
+            <button
+              type="button"
+              onClick={() => setShowHint((prev) => !prev)}
+              className="text-xs font-semibold text-[#FFCB5C] hover:underline focus:outline-none"
+            >
+              {showHint ? 'Hide hint' : 'Show hint'}
+            </button>
+            {showHint && (
+              <p className="mt-2 rounded-xl border border-[#F4B63F]/25 bg-[#F4B63F]/[0.06] p-3 text-xs leading-relaxed text-[#cfd3d6]">
+                {question.hints.join(' ')}
+              </p>
+            )}
           </div>
         )}
       </div>

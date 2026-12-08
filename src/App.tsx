@@ -181,6 +181,8 @@ const App = () => {
                   <Route path="session/:roomId" element={<ArenaSession />} />
                 </Route>
               </Route>
+              {/* Everyday India individual challenge uses the full-screen CodeTogether editor */}
+              <Route path="/everyday-india-coding/:id" element={<PrivateRoute><Suspense fallback={null}><EverydayIndiaPage /></Suspense></PrivateRoute>} />
               {/* Every other screen shares one frame: the app shell (sidebar, top bar, tab bar). */}
               <Route element={<ShellLayout />}>
               <Route path="/profile" element={<PrivateRoute><MyProfile /></PrivateRoute>} />
@@ -296,7 +298,6 @@ const App = () => {
               {/* Coding Questions — Premium */}
               <Route path="/coding-questions" element={<ProblemsPage />} />
               <Route path="/everyday-india-coding" element={<PrivateRoute><Suspense fallback={null}><EverydayIndiaPage /></Suspense></PrivateRoute>} />
-              <Route path="/everyday-india-coding/:id" element={<PrivateRoute><Suspense fallback={null}><EverydayIndiaPage /></Suspense></PrivateRoute>} />
               <Route path="/today" element={<TodayPage />} />
               <Route path="/path" element={<PathPage />} />
 
