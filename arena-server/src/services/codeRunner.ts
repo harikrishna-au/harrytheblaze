@@ -8,6 +8,7 @@ import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 import { AppError } from '../utils/errors.js';
 import { SandboxRunner, SANDBOX_RUN_TIMEOUT_MS } from './sandboxRunner.js';
+import { Judge0Runner, type Judge0Language } from './judge0Runner.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -61,9 +62,27 @@ export class CodeRunner {
 
     /** Docker-isolated backend (A2). `EXECUTION_MODE=local` bypasses it for dev. */
     private readonly sandbox = new SandboxRunner();
+    private readonly judge0 = new Judge0Runner();
 
     private useDocker(): boolean {
         return env.EXECUTION_MODE === 'docker';
+    }
+
+    private async runOnJudge0(
+        language: Judge0Language, source: string, stdin: string,
+        testCases: TestCaseInput[], tmpDir: string
+    ): Promise<ExecuteResult> {
+        const submission = await this.judge0.run(language, source, stdin);
+        if (submission.status?.id === 6) {
+            return this.buildCompilationError(submission.compile_output || submission.stderr || 'Compilation failed', testCases, tmpDir);
+        }
+        if (submission.status?.id !== 3) {
+            const message = submission.status?.id === 5
+                ? 'Time Limit Exceeded'
+                : submission.stderr || submission.message || submission.status?.description || 'Execution failed';
+            return this.buildErrorResult(new Error(message), testCases, tmpDir);
+        }
+        return this.buildResult(submission.stdout || '', testCases, tmpDir);
     }
 
     async execute(input: ExecuteInput): Promise<ExecuteResult> {
@@ -263,6 +282,10 @@ process.stdout.write(JSON.stringify(__results));
         await writeFile(filePath, harness, 'utf8');
         const stdinData = JSON.stringify(testCases.map(tc => ({ input: tc.input })));
 
+        if (env.EXECUTION_MODE === 'judge0') {
+            return this.runOnJudge0('javascript', harness, stdinData, testCases, tmpDir);
+        }
+
         try {
             const { stdout } = this.useDocker()
                 ? await this.sandbox.run({
@@ -319,6 +342,10 @@ sys.stdout.write(json.dumps(__results))
         await writeFile(filePath, harness, 'utf8');
         const stdinData = JSON.stringify(testCases.map(tc => ({ input: tc.input })));
 
+        if (env.EXECUTION_MODE === 'judge0') {
+            return this.runOnJudge0('python', harness, stdinData, testCases, tmpDir);
+        }
+
         try {
             const { stdout } = this.useDocker()
                 ? await this.sandbox.run({
@@ -350,6 +377,10 @@ sys.stdout.write(json.dumps(__results))
         const filePath = join(tmpDir, 'Main.java');
         await writeFile(filePath, wrapper, 'utf8');
 
+        if (env.EXECUTION_MODE === 'judge0') {
+            return this.runOnJudge0('java', wrapper, '', testCases, tmpDir);
+        }
+
         // Compile
         try {
             if (this.useDocker()) {
@@ -370,18 +401,7 @@ sys.stdout.write(json.dumps(__results))
             }
         } catch (err: any) {
             const msg = this.sanitizeError(err.stderr || err.message, tmpDir);
-            return {
-                totalTests: testCases.length,
-                passed: 0,
-                failed: testCases.length,
-                results: testCases.map(tc => ({
-                    testCaseId: tc.id, passed: false, actual: null,
-                    error: 'Compilation failed', runtime: 0, isHidden: tc.isHidden,
-                    ...(!tc.isHidden ? { input: tc.input, expected: tc.expectedOutput } : {}),
-                })),
-                compilationError: msg,
-                overallRuntime: 0,
-            };
+            return this.buildCompilationError(msg, testCases, tmpDir);
         }
 
         // Execute
@@ -572,6 +592,10 @@ ${testBlocks}
         const binPath = join(tmpDir, 'solution');
         await writeFile(srcPath, wrapper, 'utf8');
 
+        if (env.EXECUTION_MODE === 'judge0') {
+            return this.runOnJudge0('cpp', wrapper, '', testCases, tmpDir);
+        }
+
         // Compile
         try {
             if (this.useDocker()) {
@@ -592,18 +616,7 @@ ${testBlocks}
             }
         } catch (err: any) {
             const msg = this.sanitizeError(err.stderr || err.message, tmpDir);
-            return {
-                totalTests: testCases.length,
-                passed: 0,
-                failed: testCases.length,
-                results: testCases.map(tc => ({
-                    testCaseId: tc.id, passed: false, actual: null,
-                    error: 'Compilation failed', runtime: 0, isHidden: tc.isHidden,
-                    ...(!tc.isHidden ? { input: tc.input, expected: tc.expectedOutput } : {}),
-                })),
-                compilationError: msg,
-                overallRuntime: 0,
-            };
+            return this.buildCompilationError(msg, testCases, tmpDir);
         }
 
         // Execute
@@ -837,6 +850,25 @@ ${testBlocks}
 
     // ─── Result Building ─────────────────────────────────────────────
 
+    private buildCompilationError(message: string, testCases: TestCaseInput[], tmpDir: string): ExecuteResult {
+        return {
+            totalTests: testCases.length,
+            passed: 0,
+            failed: testCases.length,
+            results: testCases.map(tc => ({
+                testCaseId: tc.id, passed: false, actual: null,
+                error: 'Compilation failed', runtime: 0, isHidden: tc.isHidden,
+                ...(!tc.isHidden ? { input: tc.input, expected: tc.expectedOutput } : {}),
+            })),
+            // Generated Java/C++ wrappers include test literals. Compiler diagnostics can
+            // echo a source line, so full submissions must never expose them.
+            compilationError: testCases.some(tc => tc.isHidden)
+                ? 'Compilation failed. Run the visible tests for compiler details.'
+                : this.sanitizeError(message, tmpDir),
+            overallRuntime: 0,
+        };
+    }
+
     private buildResult(stdout: string, testCases: TestCaseInput[], tmpDir: string): ExecuteResult {
         let rawResults: Array<{ actual: any; error: string | null; runtime: number }>;
         try {
@@ -848,7 +880,9 @@ ${testBlocks}
                 failed: testCases.length,
                 results: testCases.map(tc => ({
                     testCaseId: tc.id, passed: false, actual: null,
-                    error: `Invalid output: ${this.sanitizeError(stdout.substring(0, 500), tmpDir)}`,
+                    error: testCases.some(item => item.isHidden)
+                        ? 'Invalid output from submitted code'
+                        : `Invalid output: ${this.sanitizeError(stdout.substring(0, 500), tmpDir)}`,
                     runtime: 0, isHidden: tc.isHidden,
                     ...(!tc.isHidden ? { input: tc.input, expected: tc.expectedOutput } : {}),
                 })),
@@ -898,7 +932,9 @@ ${testBlocks}
 
     private buildErrorResult(err: any, testCases: TestCaseInput[], tmpDir: string): ExecuteResult {
         const isTimeout = err.message === 'TIMEOUT' || err.killed;
-        const errorMsg = isTimeout
+        const errorMsg = testCases.some(tc => tc.isHidden)
+            ? (isTimeout ? 'Time Limit Exceeded' : 'Execution failed. Run the visible tests for details.')
+            : isTimeout
             ? 'Time Limit Exceeded'
             : this.sanitizeError(err.stderr || err.message || 'Runtime error', tmpDir);
 

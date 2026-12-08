@@ -205,6 +205,7 @@ const CodingSession = () => {
   // Refs to avoid stale closures in socket callbacks
   const executeResultRef = useRef<ExecuteResult | null>(null);
   const codeRef = useRef<string>(code);
+  const draftsRef = useRef<Partial<Record<SupportedLanguage, string>>>({ javascript: code });
   const selectedLanguageRef = useRef<SupportedLanguage>(selectedLanguage);
 
   // ── WebRTC ───────────────────────────────────────────────────────────────────
@@ -217,7 +218,7 @@ const CodingSession = () => {
   });
 
   // ── Yjs collaboration (active only when isSynced = true) ─────────────────────
-  const { bindToMonaco, resetContent, getContent, partnerUsers, partnerTyping, isContentEmpty } =
+  const { bindToMonaco, unbind, resetContent, getContent, partnerUsers, partnerTyping, isContentEmpty } =
     useYjsCollaboration({ socket, roomId, userId: user?.id ?? '', userName });
 
   // Keep refs in sync with latest state for socket callbacks
@@ -399,6 +400,7 @@ const CodingSession = () => {
 
   // ── Language change ──────────────────────────────────────────────────────────
   const handleLanguageChange = (lang: SupportedLanguage) => {
+    draftsRef.current[selectedLanguage] = isSynced ? (getContent() || code) : code;
     setSelectedLanguage(lang);
     const sc = locationQuestion?.starterCode;
     let template: string;
@@ -407,13 +409,14 @@ const CodingSession = () => {
     } else {
       template = languageTemplates[lang];
     }
+    const nextCode = draftsRef.current[lang] ?? template;
     if (isSynced) {
-      resetContent(template);
+      resetContent(nextCode);
     } else {
-      setCode(template);
+      setCode(nextCode);
     }
     if (socket && roomId) {
-      socket.emit('languageChange', { roomId, language: lang, template });
+      socket.emit('languageChange', { roomId, language: lang, template: nextCode });
     }
   };
 
@@ -586,8 +589,17 @@ const CodingSession = () => {
               <Switch
                 checked={isSynced}
                 onCheckedChange={(checked) => {
-                  setIsSynced(checked);
-                  checked ? toast.success('Collaborative editing enabled') : toast.info('Collaborative editing disabled');
+                  if (checked) {
+                    if (!socket?.connected || !roomId) {
+                      toast.error('Connect to the room before sharing your code.');
+                      return;
+                    }
+                    socket.emit('syncCode', { roomId, code });
+                  } else {
+                    setCode(getContent() || code);
+                    setIsSynced(false);
+                    toast.info('Collaborative editing disabled');
+                  }
                 }}
                 className="data-[state=checked]:bg-[#F4B63F] data-[state=unchecked]:bg-white/[0.06]"
               />
@@ -627,6 +639,7 @@ const CodingSession = () => {
                     language={selectedLanguage}
                     // Pass Yjs binding only when collaborative mode is active
                     onEditorMount={isSynced ? bindToMonaco : undefined}
+                    unbind={unbind}
                     partnerUsers={isSynced ? partnerUsers : []}
                     partnerTyping={isSynced ? partnerTyping : false}
                     isVideoOn={isVideoOn}

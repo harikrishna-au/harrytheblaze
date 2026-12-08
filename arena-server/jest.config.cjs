@@ -12,7 +12,7 @@ module.exports = {
   transform: {
     '^.+\\.ts$': [
       'ts-jest',
-      { tsconfig: { module: 'commonjs', verbatimModuleSyntax: false } },
+      { tsconfig: { module: 'commonjs', verbatimModuleSyntax: false, types: ['node', 'jest'] } },
     ],
   },
 };

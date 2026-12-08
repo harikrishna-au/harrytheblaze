@@ -48,7 +48,14 @@ const envSchema = z.object({
   // containers (the security boundary); 'local' spawns directly on the host
   // and must ONLY be used for development machines without Docker.
   // 'disabled' refuses to run any submitted code (use it on hosts with no sandbox, such as Render).
-  EXECUTION_MODE: z.enum(['docker', 'local', 'disabled']).default('docker'),
+  EXECUTION_MODE: z.enum(['docker', 'local', 'judge0', 'disabled']).default('docker'),
+  JUDGE0_URL: z.string().url().optional(),
+  JUDGE0_API_KEY: z.string().optional(),
+  JUDGE0_AUTH_HEADER: z.string().regex(/^[A-Za-z0-9-]+$/).default('X-Auth-Token'),
+  JUDGE0_LANGUAGE_ID_JAVASCRIPT: z.coerce.number().int().positive().default(63),
+  JUDGE0_LANGUAGE_ID_PYTHON: z.coerce.number().int().positive().default(71),
+  JUDGE0_LANGUAGE_ID_JAVA: z.coerce.number().int().positive().default(62),
+  JUDGE0_LANGUAGE_ID_CPP: z.coerce.number().int().positive().default(54),
 
   // Logging
   LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),

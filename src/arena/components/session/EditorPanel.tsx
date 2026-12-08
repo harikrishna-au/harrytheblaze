@@ -242,7 +242,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
   // Update code when language changes (template reset is handled by Yjs in parent)
   const handleLanguageChange = (newLanguage: SupportedLanguage) => {
     setSelectedLanguage(newLanguage);
-    if (!onEditorMount) {
+    if (!onEditorMount && !onLanguageChange) {
       // Fallback: update code directly when not in Yjs mode
       setCode(languageTemplates[newLanguage]);
     }
@@ -513,7 +513,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
             },
             acceptSuggestionOnCommitCharacter: true,
             acceptSuggestionOnEnter: 'on',
-            accessibilitySupport: 'off',
+            accessibilitySupport: 'auto',
             tabCompletion: 'on',
             wordBasedSuggestions: 'matchingDocuments',
             // Enhanced IntelliSense
