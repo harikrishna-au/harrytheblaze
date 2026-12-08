@@ -12,9 +12,6 @@ const modes = [
     label: 'Collaborate',
     tag: 'Friendly',
     desc: 'Solve a problem side by side. Shared editor, no clock, no rating — just two minds learning out loud.',
-    accent: 'var(--teal)',
-    accentBright: 'var(--teal-bright)',
-    glow: 'rgba(244,182,63,0.5)',
   },
   {
     id: 'challenge' as const,
@@ -22,55 +19,52 @@ const modes = [
     label: 'Compete',
     tag: 'Ranked',
     desc: 'First to pass every test wins. Timed, rated, head-to-head. Climb the leaderboard one duel at a time.',
-    accent: 'var(--coral)',
-    accentBright: 'var(--coral-bright)',
-    glow: 'rgba(229,67,45,0.5)',
   },
 ];
 
 export const ModeSelector = ({ selectedMode, onModeSelect }: ModeSelectorProps) => {
   return (
-    <div className="grid sm:grid-cols-2 gap-5 max-w-2xl mx-auto">
+    <div className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2" role="group" aria-label="Choose how to play">
       {modes.map((mode) => {
         const active = selectedMode === mode.id;
         const Icon = mode.icon;
         return (
           <button
             key={mode.id}
+            type="button"
             onClick={() => onModeSelect(mode.id)}
-            className="group relative text-left rounded-2xl p-6 transition-all duration-300 active:scale-[0.98] overflow-hidden"
+            aria-pressed={active}
+            className="group relative min-h-40 overflow-hidden rounded-xl p-5 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--fg)] active:translate-y-0"
             style={{
               background: 'var(--panel)',
-              border: '2px solid var(--fg)',
-              boxShadow: active ? '6px 6px 0 var(--coral)' : '4px 4px 0 var(--line)',
+              border: `2px solid ${active ? 'var(--coral)' : 'var(--line-strong)'}`,
+              boxShadow: active ? '4px 4px 0 var(--coral)' : '3px 3px 0 var(--line)',
             }}
           >
 
-            {/* selected check */}
             {active && (
               <span
                 className="absolute top-4 right-4 w-6 h-6 rounded-full flex items-center justify-center"
-                style={{ background: 'var(--coral)', color: '#130E0B' }}
+                style={{ background: 'var(--coral)', color: 'var(--fg)' }}
               >
                 <Check className="w-3.5 h-3.5" strokeWidth={3} />
               </span>
             )}
 
             <div
-              className="relative w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-all duration-300"
+              className="relative mb-3 flex h-10 w-10 items-center justify-center rounded-lg"
               style={{
                 background: active ? 'var(--coral)' : 'var(--wash-2)',
-                color: active ? '#130E0B' : 'var(--fg-dim)',
+                color: 'var(--fg)',
               }}
             >
-              <Icon className="w-6 h-6" />
+              <Icon className="h-5 w-5" />
             </div>
 
-            <div className="flex items-center gap-2 mb-1.5">
+            <div className="mb-1.5 flex items-center gap-2">
               <h3 className="font-display text-xl font-bold text-[var(--fg)]">{mode.label}</h3>
               <span
-                className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full"
-                style={{ color: 'var(--fg)', border: '1px solid var(--line-strong)' }}
+                className="rounded-full border border-[var(--line-strong)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
               >
                 {mode.tag}
               </span>

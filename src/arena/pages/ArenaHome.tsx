@@ -40,7 +40,7 @@ const ArenaHome = () => {
     return (
         <>
             {user && <ActiveUserHeartbeat userId={user.id} />}
-            <div className="relative min-h-screen overflow-x-hidden px-4 pb-24 pt-8">
+            <div className="relative min-h-[calc(100dvh-56px)] overflow-x-hidden px-4 pb-16 pt-6">
                 <BackgroundEffects />
 
                 <nav className="mx-auto flex max-w-5xl items-center justify-between">
@@ -55,55 +55,55 @@ const ArenaHome = () => {
                     </div>
                 </nav>
 
-                <header className="mx-auto mt-10 grid max-w-5xl items-center gap-6 md:grid-cols-[1.2fr_0.8fr]">
+                <header className="mx-auto mt-8 grid max-w-4xl items-center gap-6 md:grid-cols-[1.3fr_0.7fr]">
                     <div className="text-center md:text-left">
                         <span className="inline-block rounded-full border border-[var(--line-strong)] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--teal-bright)]">
                             1v1 coding arena
                         </span>
-                        <h1 className="mt-5 text-[clamp(2.8rem,8vw,5.5rem)] leading-[0.95] text-[var(--fg)]">
-                            Code with a friend.
+                        <h1 className="mt-4 text-[clamp(2.4rem,6vw,4.2rem)] leading-[0.98] text-[var(--fg)]">
+                            Practice together.
                             <br />
-                            <span className="ct-text-duel">Or beat one.</span>
+                            <span className="ct-text-duel">Or compete.</span>
                         </h1>
-                        <p className="mx-auto mt-5 max-w-lg text-base text-[var(--fg-dim)] md:mx-0">
-                            Pair up on one problem with a shared editor and live video, or race a stranger to pass every test. Practice for placement rounds with someone beside you.
+                        <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-[var(--fg-dim)] md:mx-0">
+                            Choose a mode and difficulty. We’ll find a partner for a shared coding problem.
                         </p>
                     </div>
-                    <div className="mx-auto w-56 rounded-[36px] border-2 border-[var(--fg)] bg-[#F0EDE6] p-3 md:w-72" style={{ boxShadow: "6px 6px 0 var(--coral)" }}>
+                    <div className="mx-auto w-40 rounded-[28px] border-2 border-[var(--fg)] bg-[#F0EDE6] p-2 md:w-52" style={{ boxShadow: "5px 5px 0 var(--coral)" }}>
                         <BuntyClip mood="stopwatch" loop className="w-full" label="Bunty is ready for a duel" />
                     </div>
                 </header>
 
-                <section className="mx-auto mt-14 max-w-4xl text-center">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--fg-faint)]">Step 1</p>
-                    <h2 className="mb-8 mt-2 text-4xl text-[var(--fg)]">Choose your side</h2>
+                <section className="mx-auto mt-8 max-w-4xl text-center" aria-labelledby="arena-setup-title">
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--coral-bright)]">Set up your match</p>
+                    <h2 id="arena-setup-title" className="mb-6 mt-1 text-3xl text-[var(--fg)]">1. How do you want to play?</h2>
                     <ModeSelector selectedMode={mode} onModeSelect={setMode} />
 
-                    {mode && (
-                        <div className="mt-12">
-                            <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--fg-faint)]">Step 2 · Pick a level</p>
-                            <DifficultySelector selectedDifficulty={level} onDifficultySelect={setLevel} />
-                        </div>
-                    )}
+                    <div className="mt-8">
+                        <h3 className="mb-4 text-xl font-semibold text-[var(--fg)]">2. Choose a difficulty</h3>
+                        <DifficultySelector selectedDifficulty={level} onDifficultySelect={setLevel} disabled={!mode} />
+                        {!mode && <p className="mt-3 text-sm text-[var(--fg-dim)]">Choose how to play first.</p>}
+                    </div>
 
-                    {mode && level && (
-                        <div className="mt-12 flex flex-col items-center gap-6">
-                            <div className="w-full max-w-md">
-                                <LiveUserCounts mode={mode} difficulty={level} />
-                            </div>
-                            <button
-                                onClick={start}
-                                className="inline-flex items-center gap-2.5 border-2 border-[var(--fg)] px-9 py-4 text-lg font-bold text-white transition-transform active:translate-x-0.5 active:translate-y-0.5"
-                                style={{ background: mode === "friendly" ? "#15140F" : "var(--coral)", boxShadow: "5px 5px 0 var(--fg)", borderRadius: 10 }}
-                            >
-                                <Zap className="h-5 w-5" />
-                                {mode === "friendly" ? "Start collaborating" : "Start competing"}
-                                <ArrowRight className="h-5 w-5" />
-                            </button>
-                        </div>
-                    )}
+                    <div className="mt-8 flex flex-col items-center gap-4">
+                        <p className="text-sm text-[var(--fg-dim)]" aria-live="polite">
+                            {mode && level ? `${mode === "friendly" ? "Collaborative" : "Ranked"} · ${level} problem` : "Choose a mode and difficulty to continue"}
+                        </p>
+                        <button
+                            type="button"
+                            onClick={start}
+                            disabled={!mode || !level}
+                            className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-lg border-2 border-[var(--fg)] bg-[var(--fg)] px-8 py-3 text-base font-bold text-[var(--panel)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--fg)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
+                            style={{ boxShadow: mode && level ? "4px 4px 0 var(--coral)" : "none" }}
+                        >
+                            <Zap className="h-5 w-5" />
+                            Find a match
+                            <ArrowRight className="h-5 w-5" />
+                        </button>
+                        {mode && level && <LiveUserCounts mode={mode} difficulty={level} />}
+                    </div>
 
-                    <div className="mt-16 border-t border-[var(--line)] pt-8">
+                    <div className="mt-10 border-t border-[var(--line)] pt-6">
                         <Link to="/arena/private-room" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--fg-dim)] hover:text-[var(--fg)]">
                             <Lock className="h-4 w-4" /> Have a friend? Make a private room
                         </Link>

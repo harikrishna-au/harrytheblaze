@@ -68,7 +68,7 @@ const Matchmaking = () => {
     if (matchedRoomId) {
       navigate(`/arena/session/${matchedRoomId}`, { state: { mode, difficulty, question: matchedQuestion } });
     }
-  }, [matchedRoomId, navigate, mode, difficulty]);
+  }, [matchedRoomId, matchedQuestion, navigate, mode, difficulty]);
 
   // Cancel queue handler
   const handleCancelQueue = () => {
@@ -130,14 +130,14 @@ const Matchmaking = () => {
     <>
       {user && <ActiveUserHeartbeat userId={user.id} />}
       <ArenaLoading
-        title={matchFound ? 'Match found!' : 'Matching players'}
+        title={matchFound ? 'Match found!' : connected ? 'Finding a partner' : 'Connecting to arena'}
         subtitle={subtitle}
-        statusText={matchFound ? 'preparing your session' : 'searching the arena'}
+        statusText={matchFound ? 'Preparing your session' : connected ? 'Searching the queue' : 'Waiting for a connection'}
         showProgress={false}
       >
         {/* Live queue status — appears after first server tick (~5s) */}
         {queueStatus && !matchFound && (
-          <div className="mt-7 w-72 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-xs space-y-2 backdrop-blur-sm">
+          <div className="mt-7 w-full max-w-xs space-y-2 rounded-lg border border-[var(--line-strong)] bg-[var(--panel)] px-5 py-4 text-sm" role="status" aria-live="polite">
             <div className="flex justify-between">
               <span className="text-[var(--fg-faint)]">Position</span>
               <span className="font-semibold text-[var(--fg)] tabular-nums">#{queueStatus.position} of {queueStatus.queueSize}</span>
@@ -168,12 +168,16 @@ const Matchmaking = () => {
         )}
 
         {!matchedRoomId && !matchFound && (
-          <button
-            onClick={handleCancelQueue}
-            className="mt-8 px-6 py-2.5 rounded-full text-sm font-semibold text-[var(--coral-bright)] border border-[#E5432D]/30 bg-[#E5432D]/[0.08] hover:bg-[#E5432D]/[0.16] transition-colors"
-          >
-            Cancel
-          </button>
+          <div className="mt-7 flex flex-col items-center gap-3">
+            <p className="max-w-xs text-sm text-[var(--fg-dim)]">Stay here while we search. You can leave the queue at any time.</p>
+            <button
+              type="button"
+              onClick={handleCancelQueue}
+              className="min-h-11 rounded-lg border border-[var(--line-strong)] bg-[var(--panel)] px-6 py-2.5 text-sm font-semibold text-[var(--fg)] transition-colors hover:bg-[var(--wash-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fg)]"
+            >
+              Leave queue
+            </button>
+          </div>
         )}
       </ArenaLoading>
     </>

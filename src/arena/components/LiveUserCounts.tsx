@@ -9,7 +9,7 @@ interface LiveUserCountsProps {
 }
 
 export const LiveUserCounts = ({ mode, difficulty }: LiveUserCountsProps) => {
-  const [userCount, setUserCount] = useState(0);
+  const [userCount, setUserCount] = useState<number | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -21,7 +21,7 @@ export const LiveUserCounts = ({ mode, difficulty }: LiveUserCountsProps) => {
           setUserCount(data.count);
         }
       } catch {
-        if (isMounted) setUserCount(0);
+        if (isMounted) setUserCount(null);
       }
     }
     fetchCount();
@@ -33,15 +33,14 @@ export const LiveUserCounts = ({ mode, difficulty }: LiveUserCountsProps) => {
   }, [mode, difficulty]);
 
   return (
-    <div className="flex items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--wash)] px-4 py-2.5 max-w-md mx-auto backdrop-blur-sm">
+    <div className="mx-auto flex max-w-md items-center justify-center gap-2.5 rounded-lg border border-[var(--line)] bg-[var(--panel)] px-4 py-2.5" role="status" aria-live="polite">
       <Users className="w-4 h-4 text-[var(--teal-bright)]" />
       <span className="text-sm text-[var(--fg-dim)]">
-        <span className="font-semibold text-[var(--fg)] tabular-nums">{userCount}</span> waiting in{' '}
-        <span className="capitalize text-[var(--fg)]">{mode}</span> · <span className="capitalize">{difficulty}</span>
-      </span>
-      <span className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--teal)] opacity-75" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--teal-bright)]" />
+        {userCount === null
+          ? 'Checking this queue…'
+          : userCount === 0
+            ? 'No one waiting yet — you can be first.'
+            : <><span className="font-semibold tabular-nums text-[var(--fg)]">{userCount}</span> {userCount === 1 ? 'player' : 'players'} waiting in {mode} · {difficulty}</>}
       </span>
     </div>
   );

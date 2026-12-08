@@ -15,7 +15,7 @@ type Props = {
 
 /** Full-screen waiting scene (queue, countdown): Bunty fidgets nervously while you wait for an opponent. */
 const ArenaLoading = ({ title = "Loading", subtitle, statusText, centerpiece, mood = "nervous", children }: Props) => (
-    <div className="arena relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 text-center">
+    <div className="relative flex min-h-[calc(100dvh-56px)] flex-col items-center justify-center overflow-hidden px-4 py-10 text-center">
         <BackgroundEffects />
         {centerpiece ?? (
             <div className="mb-6 w-44 rounded-[32px] border-2 border-[var(--fg)] bg-[#F0EDE6] p-2" style={{ boxShadow: "5px 5px 0 var(--coral)" }}>

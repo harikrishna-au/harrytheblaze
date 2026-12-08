@@ -79,8 +79,9 @@ const Leaderboard = () => {
             <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 py-8 pt-10 space-y-6">
                 {/* Back button */}
                 <button
+                    type="button"
                     onClick={() => navigate(-1)}
-                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors duration-200 group"
+                    className="group flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--fg-dim)] transition-colors hover:text-[var(--fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fg)]"
                 >
                     <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
                     Back
@@ -93,15 +94,17 @@ const Leaderboard = () => {
                 </div>
 
                 {/* Period tabs */}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Leaderboard time range">
                     {periods.map(({ key, label }) => (
                         <button
                             key={key}
+                            type="button"
                             onClick={() => setPeriod(key)}
-                            className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-all duration-200
+                            aria-pressed={period === key}
+                            className={`min-h-11 px-4 py-2 rounded-lg text-sm font-semibold border-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fg)]
                                 ${period === key
-                                    ? 'bg-[var(--wash)] border-[var(--line)] text-[var(--fg)]'
-                                    : 'bg-[var(--wash)] border-[var(--line)] text-muted-foreground hover:text-[var(--fg)]'}`}
+                                    ? 'bg-[var(--fg)] border-[var(--fg)] text-[var(--panel)]'
+                                    : 'bg-[var(--panel)] border-[var(--line)] text-[var(--fg-dim)] hover:border-[var(--fg)] hover:text-[var(--fg)]'}`}
                         >
                             {label}
                         </button>
@@ -109,7 +112,8 @@ const Leaderboard = () => {
                 </div>
 
                 {/* Table */}
-                <div className="rounded-xl bg-[var(--wash)] border border-[var(--line)] backdrop-blur-xl overflow-hidden animate-fade-in">
+                <div className="rounded-xl bg-[var(--panel)] border border-[var(--line)] backdrop-blur-xl overflow-x-auto animate-fade-in">
+                  <div className="min-w-[540px]">
                     <div className="grid grid-cols-[3rem_1fr_5rem_4.5rem_3.5rem] gap-2 px-4 py-2.5 text-[11px] uppercase tracking-wider text-muted-foreground border-b border-[var(--line)]">
                         <span>Rank</span>
                         <span>Player</span>
@@ -171,6 +175,7 @@ const Leaderboard = () => {
                             </div>
                         );
                     })}
+                  </div>
                 </div>
             </div>
         </div>

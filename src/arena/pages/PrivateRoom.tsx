@@ -16,13 +16,13 @@ interface RoomState {
   roomId: string;
   mode: Mode;
   difficulty: Difficulty;
-  question: any;
+  question: unknown;
 }
 
 const PrivateRoom = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, sessionToken } = useSessionAuth();
+  const { sessionToken } = useSessionAuth();
   const { socket } = useSocket();
 
   // If navigated here with existing room state, go straight to waiting view
@@ -41,7 +41,7 @@ const PrivateRoom = () => {
     if (!socket || !roomState || hasListened.current) return;
     hasListened.current = true;
 
-    const onMatchFound = (data: any) => {
+    const onMatchFound = (data: { roomId: string; question?: unknown }) => {
       if (data.roomId !== roomState.roomId) return;
       setFriendJoined(true);
       setTimeout(() => {
@@ -108,12 +108,12 @@ const PrivateRoom = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-[10%] -right-[10%] w-[60%] h-[60%] rounded-full blur-[120px] bg-primary/10" />
       </div>
 
-      <div className="relative z-10 bg-card/80 border border-border/50 backdrop-blur-xl rounded-2xl p-8 max-w-md w-full shadow-2xl shadow-primary/20 text-center">
+      <div className="relative z-10 bg-card border border-border rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-lg text-center">
 
         {!roomState ? (
           /* ── Setup: pick mode + difficulty ── */
@@ -128,16 +128,18 @@ const PrivateRoom = () => {
 
             <div className="space-y-4 text-left mb-7">
               <div>
-                <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wide">Mode</p>
+                <p className="text-xs font-semibold text-foreground mb-2 uppercase tracking-wide">Mode</p>
                 <div className="flex gap-2">
                   {modeOptions.map(o => (
                     <button
                       key={o.value}
+                      type="button"
                       onClick={() => setMode(o.value)}
-                      className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium border transition-all
+                      aria-pressed={mode === o.value}
+                      className={`flex-1 min-h-11 px-3 py-2 rounded-lg text-sm font-semibold border-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
                         ${mode === o.value
-                          ? 'bg-primary/20 border-primary/50 text-primary'
-                          : 'bg-muted/30 border-border/40 text-muted-foreground hover:border-border/70'}`}
+                          ? 'bg-primary/10 border-primary text-foreground'
+                          : 'bg-card border-border text-muted-foreground hover:border-foreground/50'}`}
                     >
                       {o.label}
                     </button>
@@ -145,16 +147,18 @@ const PrivateRoom = () => {
                 </div>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wide">Difficulty</p>
+                <p className="text-xs font-semibold text-foreground mb-2 uppercase tracking-wide">Difficulty</p>
                 <div className="flex gap-2">
                   {difficultyOptions.map(d => (
                     <button
                       key={d}
+                      type="button"
                       onClick={() => setDifficulty(d)}
-                      className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium capitalize border transition-all
+                      aria-pressed={difficulty === d}
+                      className={`flex-1 min-h-11 px-3 py-2 rounded-lg text-sm font-semibold capitalize border-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
                         ${difficulty === d
-                          ? 'bg-accent/20 border-accent/50 text-accent'
-                          : 'bg-muted/30 border-border/40 text-muted-foreground hover:border-border/70'}`}
+                          ? 'bg-primary/10 border-primary text-foreground'
+                          : 'bg-card border-border text-muted-foreground hover:border-foreground/50'}`}
                     >
                       {d}
                     </button>
@@ -167,8 +171,8 @@ const PrivateRoom = () => {
               onClick={handleCreate}
               disabled={creating}
               size="lg"
-              variant="gradient"
-              className="w-full rounded-full gap-2"
+              variant="default"
+              className="w-full min-h-12 gap-2 font-semibold"
             >
               {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
               {creating ? 'Creating…' : 'Create Room'}
@@ -201,8 +205,10 @@ const PrivateRoom = () => {
                   {roomState.code}
                 </span>
                 <button
+                  type="button"
+                  aria-label={copied ? 'Code copied' : 'Copy room code'}
                   onClick={copyCode}
-                  className="p-2 rounded-lg hover:bg-[var(--wash-2)] transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-2 rounded-lg hover:bg-[var(--wash-2)] transition-colors text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   {copied ? <Check className="w-4 h-4 text-[var(--ok)]" /> : <Copy className="w-4 h-4" />}
                 </button>
@@ -224,10 +230,10 @@ const PrivateRoom = () => {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
               </span>
-              <span className="text-xs text-muted-foreground">Waiting for opponent…</span>
+              <span className="text-sm text-muted-foreground" role="status">Waiting for your friend to join…</span>
             </div>
 
-            <Button variant="destructive" size="sm" onClick={handleCancel}>Cancel</Button>
+            <Button variant="outline" size="sm" onClick={handleCancel}>Close room</Button>
           </>
         )}
       </div>

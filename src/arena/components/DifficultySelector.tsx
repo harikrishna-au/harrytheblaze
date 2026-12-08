@@ -1,6 +1,7 @@
 interface DifficultySelectorProps {
   selectedDifficulty: 'easy' | 'medium' | 'hard' | null;
   onDifficultySelect: (difficulty: 'easy' | 'medium' | 'hard') => void;
+  disabled?: boolean;
 }
 
 const levels = [
@@ -9,20 +10,23 @@ const levels = [
   { value: 'hard' as const, label: 'Hard', dots: 3, accent: 'var(--coral)' },
 ];
 
-export const DifficultySelector = ({ selectedDifficulty, onDifficultySelect }: DifficultySelectorProps) => {
+export const DifficultySelector = ({ selectedDifficulty, onDifficultySelect, disabled = false }: DifficultySelectorProps) => {
   return (
-    <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl border border-[var(--line)] bg-[var(--wash)] backdrop-blur-sm">
+    <div className="mx-auto grid w-full max-w-xl grid-cols-3 gap-2" role="group" aria-label="Choose difficulty">
       {levels.map((lvl) => {
         const active = selectedDifficulty === lvl.value;
         return (
           <button
             key={lvl.value}
+            type="button"
             onClick={() => onDifficultySelect(lvl.value)}
-            className="relative flex items-center gap-2.5 px-5 sm:px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300"
+            disabled={disabled}
+            aria-pressed={active}
+            className="relative flex min-h-12 items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fg)] disabled:cursor-not-allowed disabled:opacity-45"
             style={{
-              background: active ? 'var(--coral)' : 'transparent',
-              border: `2px solid ${active ? 'var(--fg)' : 'transparent'}`,
-              color: active ? '#130E0B' : 'var(--fg-dim)',
+              background: active ? 'var(--fg)' : 'var(--panel)',
+              border: `2px solid ${active ? 'var(--fg)' : 'var(--line)'}`,
+              color: active ? 'var(--panel)' : 'var(--fg)',
             }}
           >
             <span className="flex items-center gap-0.5">
@@ -31,7 +35,7 @@ export const DifficultySelector = ({ selectedDifficulty, onDifficultySelect }: D
                   key={i}
                   className="w-1.5 h-1.5 rounded-full transition-colors duration-300"
                   style={{
-                    background: i < lvl.dots ? (active ? '#130E0B' : 'var(--fg-faint)') : 'var(--wash-2)',
+                    background: i < lvl.dots ? (active ? 'var(--panel)' : lvl.accent) : 'var(--line)',
                   }}
                 />
               ))}

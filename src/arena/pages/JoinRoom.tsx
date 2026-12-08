@@ -21,7 +21,7 @@ interface RoomInfo {
 const JoinRoom = () => {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
-  const { user, sessionToken } = useSessionAuth();
+  const { user, sessionToken, loading: authLoading } = useSessionAuth();
 
   const [roomInfo, setRoomInfo] = useState<RoomInfo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -29,7 +29,12 @@ const JoinRoom = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!code || !sessionToken) return;
+    if (authLoading) return;
+    if (!code || !sessionToken) {
+      setError(!code ? 'This invite link is incomplete.' : 'Sign in to join this room.');
+      setLoading(false);
+      return;
+    }
 
     const fetchRoom = async () => {
       try {
@@ -50,7 +55,7 @@ const JoinRoom = () => {
     };
 
     fetchRoom();
-  }, [code, sessionToken]);
+  }, [authLoading, code, sessionToken]);
 
   const handleJoin = async () => {
     if (!roomInfo || !sessionToken) return;
@@ -78,22 +83,13 @@ const JoinRoom = () => {
     }
   };
 
-  // Wait for auth to load before fetching
-  if (!sessionToken && !loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-4">
-        <p className="text-muted-foreground text-sm">Sign in to join this room.</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[60%] h-[50%] rounded-full blur-[120px] bg-accent/10" />
       </div>
 
-      <div className="relative z-10 bg-card/80 border border-border/50 backdrop-blur-xl rounded-2xl p-8 max-w-sm w-full shadow-2xl text-center">
+      <div className="relative z-10 bg-card border border-border rounded-2xl p-6 sm:p-8 max-w-sm w-full shadow-lg text-center">
         {loading ? (
           <div className="flex flex-col items-center gap-3 py-4">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -103,7 +99,7 @@ const JoinRoom = () => {
           <div className="flex flex-col items-center gap-3 py-4">
             <AlertCircle className="w-8 h-8 text-destructive" />
             <p className="text-foreground font-medium">{error}</p>
-            <Button variant="outline" size="sm" onClick={() => navigate('/arena')}>Go home</Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/arena')}>Back to Arena</Button>
           </div>
         ) : roomInfo ? (
           <>
@@ -116,9 +112,9 @@ const JoinRoom = () => {
             </p>
 
             <div className="flex items-center justify-center gap-3 mb-8 text-sm text-muted-foreground">
-              <span className="capitalize font-medium text-foreground/70">{roomInfo.mode}</span>
+              <span className="capitalize font-semibold text-foreground">{roomInfo.mode === 'friendly' ? 'Collaborative' : roomInfo.mode === 'challenge' ? 'Competitive' : roomInfo.mode}</span>
               <span className="text-border">•</span>
-              <span className="capitalize font-medium text-foreground/70">{roomInfo.difficulty}</span>
+              <span className="capitalize font-semibold text-foreground">{roomInfo.difficulty}</span>
             </div>
 
             {roomInfo.creatorId === user?.id ? (
@@ -128,8 +124,8 @@ const JoinRoom = () => {
                 onClick={handleJoin}
                 disabled={joining}
                 size="lg"
-                variant="gradient-alt"
-                className="w-full rounded-full gap-2"
+                variant="default"
+                className="w-full min-h-12 gap-2 font-semibold"
               >
                 {joining ? (
                   <><Loader2 className="w-4 h-4 animate-spin" /> Joining…</>
