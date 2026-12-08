@@ -5,7 +5,7 @@ import { Compass, Flame, HelpCircle, Maximize, Menu, Minimize, PanelLeftClose, P
 import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
-import { START_TOUR_EVENT } from "./GuidedTour";
+import { START_TOUR_EVENT, TOUR_CLOSED_EVENT, TOUR_NAV_EVENT } from "./GuidedTour";
 import { onboardingSkipped, useOnboarding } from "./onboarding";
 import "./app.css";
 
@@ -45,6 +45,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [min, setMin] = useState<boolean>(() => { try { return localStorage.getItem(SIDE_KEY) === "min"; } catch { return false; } });
+  const beforeTourMin = useRef<boolean | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const ind = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(0);
@@ -64,6 +65,25 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const [ctx] = useState(() => ({ setNative }));
 
   useEffect(() => { setSheet(false); }, [pathname]);
+
+  useEffect(() => {
+    const showStep = (event: Event) => {
+      if (beforeTourMin.current === null) beforeTourMin.current = min;
+      setMin(false);
+      if (window.innerWidth < 1024) setSheet(Boolean((event as CustomEvent<{ open: boolean }>).detail?.open));
+    };
+    const endTour = () => {
+      if (beforeTourMin.current !== null) setMin(beforeTourMin.current);
+      beforeTourMin.current = null;
+      setSheet(false);
+    };
+    window.addEventListener(TOUR_NAV_EVENT, showStep);
+    window.addEventListener(TOUR_CLOSED_EVENT, endTour);
+    return () => {
+      window.removeEventListener(TOUR_NAV_EVENT, showStep);
+      window.removeEventListener(TOUR_CLOSED_EVENT, endTour);
+    };
+  }, [min]);
 
   // Lets the support bubble (outside the shell) sit above the mobile tab bar.
   useEffect(() => {
@@ -197,11 +217,12 @@ function ShellFrame({ children }: { children: ReactNode }) {
         </header>
 
         <aside className="ws-side" aria-label="Sections">
+          <div className="ws-side-intro" aria-hidden="true"><span>YOUR FIELD GUIDE</span><strong>Make your move<span className="ws-side-spark">✳</span></strong><small>Pick the next step that fits today.</small></div>
           <nav className="ws-nav" aria-label="Main" ref={navRef}>
             <span className="ws-ind" ref={ind} aria-hidden />
-            {SECTIONS.map((sec) => (
+            {SECTIONS.map((sec, index) => (
               <div key={sec.id} className="ws-group">
-                <p>{sec.label}</p>
+                <p><span className="ws-group-num">{String(index + 1).padStart(2, "0")}</span>{sec.label}</p>
                 {sec.items.map((d) => (
                   <Link key={d.to} to={d.to} aria-current={here === d ? "page" : undefined} title={min ? d.label : d.hint}>
                     <d.icon aria-hidden /><span className="lbl">{d.label}</span>
