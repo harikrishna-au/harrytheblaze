@@ -27,6 +27,8 @@ interface Step {
   /** Short hint shown as a key cap, e.g. the shortcut. */
   keys?: string;
   route?: string;
+  /** Opens the feature page and lets the student use it before continuing. */
+  interactive?: boolean;
   target?: string;
   /** Used instead of `target` on narrow screens, where the sidebar becomes the bottom bar. */
   targetNarrow?: string;
@@ -39,10 +41,12 @@ interface Step {
   mood?: BuntyMood;
 }
 
-const navSpot = (to: string): Pick<Step, "target" | "targetNarrow" | "placement"> => ({
+const navSpot = (to: string): Pick<Step, "route" | "target" | "targetNarrow" | "placement" | "interactive"> => ({
+  route: to,
   target: `.ws-nav a[href="${to}"]`,
   targetNarrow: `.ws-sheet a[href="${to}"]`,
   placement: "right",
+  interactive: true,
 });
 
 const STEPS: Step[] = [
@@ -125,6 +129,7 @@ export default function GuidedTour() {
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
+  const [compact, setCompact] = useState(false);
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
   const { isSignedIn } = useAuth();
   const nav = useNavigate();
@@ -139,6 +144,7 @@ export default function GuidedTour() {
     [isSignedIn, narrow],
   );
   const step = steps[Math.min(i, steps.length - 1)];
+  const interactive = Boolean(step?.interactive);
   const chapters = useMemo(() => Array.from(new Set(steps.map((s) => s.chapter))), [steps]);
 
   const close = useCallback((finished: boolean) => {
@@ -159,7 +165,7 @@ export default function GuidedTour() {
   }, []);
 
   useEffect(() => {
-    const start = () => { setI(0); setBox(null); setOpen(true); };
+    const start = () => { setI(0); setCompact(false); setBox(null); setOpen(true); };
     window.addEventListener(START_TOUR_EVENT, start);
     return () => window.removeEventListener(START_TOUR_EVENT, start);
   }, []);
@@ -167,12 +173,15 @@ export default function GuidedTour() {
   // Change page when the step lives on another one.
   useEffect(() => {
     if (!open || !step?.route) return;
-    if (pathname !== step.route) nav(step.route);
-  }, [open, step, pathname, nav]);
+    if (window.location.pathname !== step.route) {
+      nav(step.route);
+      window.scrollTo(0, 0);
+    }
+  }, [open, step, nav]);
 
   useEffect(() => {
     if (!open) return;
-    window.dispatchEvent(new CustomEvent(TOUR_NAV_EVENT, { detail: { open: narrow && Boolean(step?.targetNarrow?.startsWith(".ws-sheet")) } }));
+    window.dispatchEvent(new CustomEvent(TOUR_NAV_EVENT, { detail: { open: narrow && Boolean(step?.targetNarrow?.startsWith(".ws-sheet")) && (!step?.route || pathname === step.route) } }));
   }, [open, narrow, step, pathname]);
 
   // Follow the target every frame: it may not exist yet (page loading), it moves with scroll and animation.
@@ -184,7 +193,7 @@ export default function GuidedTour() {
     const loop = () => {
       setVp((v) => (v.w === window.innerWidth && v.h === window.innerHeight ? v : { w: window.innerWidth, h: window.innerHeight }));
       const el = sel ? document.querySelector<HTMLElement>(sel) : null;
-      const onRoute = !step.route || window.location.pathname === step.route;
+      const onRoute = step.interactive || !step.route || window.location.pathname === step.route;
       if (el && onRoute) {
         const r = el.getBoundingClientRect();
         if (r.width > 0 && r.height > 0) {
@@ -209,16 +218,18 @@ export default function GuidedTour() {
   }, [open, step, narrow]);
 
   const next = useCallback(() => {
+    setCompact(false);
     if (i >= steps.length - 1) close(true);
     else setI(i + 1);
   }, [i, steps.length, close]);
-  const back = useCallback(() => setI((n) => Math.max(0, n - 1)), []);
+  const back = useCallback(() => { setCompact(false); setI((n) => Math.max(0, n - 1)); }, []);
 
   useEffect(() => {
     if (!open) return;
     headingRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Tab") {
+      if (interactive && !dialogRef.current?.contains(document.activeElement)) return;
+      if (e.key === "Tab" && !interactive) {
         const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]') ?? []);
         if (!focusable.length) return;
         const first = focusable[0];
@@ -231,7 +242,7 @@ export default function GuidedTour() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, i, next, back, close]);
+  }, [open, i, interactive, next, back, close]);
 
   if (!open || !step) return null;
 
@@ -239,7 +250,11 @@ export default function GuidedTour() {
   const spot = !centered && box ? { top: box.top - PAD, left: box.left - PAD, width: box.width + PAD * 2, height: box.height + PAD * 2 } : null;
 
   let cardStyle: React.CSSProperties;
-  if (centered || vp.w < 640) {
+  if (interactive) {
+    cardStyle = vp.w < 640
+      ? { left: 12, right: 12, bottom: "calc(68px + env(safe-area-inset-bottom))", maxHeight: "min(55dvh, 410px)" }
+      : { right: 20, bottom: 20, width: Math.min(compact ? 360 : 410, vp.w - 32), maxHeight: "calc(100dvh - 80px)" };
+  } else if (centered || vp.w < 640) {
     cardStyle = vp.w < 640
       ? step.speaker
         ? { left: 12, right: 12, top: 12, maxHeight: "calc(100dvh - 168px)" }
@@ -264,19 +279,19 @@ export default function GuidedTour() {
   const last = i === steps.length - 1;
 
   return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="gt-title" className="fixed inset-0 z-[300]">
+    <div ref={dialogRef} role="dialog" aria-modal={!interactive} aria-labelledby="gt-title" className={`fixed inset-0 z-[300]${interactive ? " pointer-events-none" : ""}`}>
       {spot ? (
         <>
           <div
             aria-hidden
             className="pointer-events-none fixed transition-[top,left,width,height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-            style={{ ...spot, boxShadow: "0 0 0 9999px color-mix(in oklab, var(--color-ink) 68%, transparent)", outline: "3px solid var(--color-accent)", outlineOffset: 2 }}
+            style={{ ...spot, boxShadow: interactive ? "0 0 0 5px color-mix(in oklab, var(--color-accent) 16%, transparent)" : "0 0 0 9999px color-mix(in oklab, var(--color-ink) 68%, transparent)", outline: "3px solid var(--color-accent)", outlineOffset: 2 }}
           />
           <div aria-hidden className="htb-pulse pointer-events-none fixed transition-[top,left,width,height] duration-500 motion-reduce:transition-none" style={spot} />
         </>
-      ) : (
+      ) : !interactive ? (
         <div aria-hidden className="fixed inset-0" style={{ background: "color-mix(in oklab, var(--color-ink) 68%, transparent)" }} />
-      )}
+      ) : null}
 
       {step.kind === "finale" && <Confetti />}
 
@@ -288,9 +303,17 @@ export default function GuidedTour() {
 
       <div
         key={step.id}
-        className="htb-card fixed max-h-[calc(100dvh-24px)] overflow-y-auto border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-5 text-[var(--color-ink)] shadow-[6px_6px_0_var(--color-ink)] sm:p-6"
+        className={`htb-card fixed max-h-[calc(100dvh-24px)] overflow-y-auto border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-5 text-[var(--color-ink)] shadow-[6px_6px_0_var(--color-ink)] sm:p-6${interactive ? " htb-tour-visit pointer-events-auto" : ""}${compact ? " htb-tour-compact" : ""}`}
         style={cardStyle}
       >
+        {interactive && compact ? (
+          <div className="htb-tour-dock">
+            <div className="htb-tour-dock-actor" aria-hidden><TourCharacter step={step} /></div>
+            <div className="htb-tour-dock-label"><small>{String(i + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}</small><strong id="gt-title">{step.title}</strong></div>
+            <button type="button" onClick={() => { setCompact(false); if (narrow && pathname === step.route) window.dispatchEvent(new CustomEvent(TOUR_NAV_EVENT, { detail: { open: true } })); }} aria-label="Show Bunty's guide">Guide</button>
+            <button type="button" onClick={next} className="htb-tour-dock-next">Next <ArrowRight className="h-4 w-4" aria-hidden /></button>
+          </div>
+        ) : <>
         {step.kind === "welcome" && <div aria-hidden className="htb-burst" />}
 
         <div className="relative flex items-center justify-between gap-4">
@@ -314,6 +337,7 @@ export default function GuidedTour() {
               {step.title}
             </div>
             <p className="relative mt-3 text-[15px] leading-relaxed text-[var(--color-ink)]">{step.body}</p>
+            {interactive && <p className="relative mt-3 text-[13px] font-medium text-[var(--color-muted)]">This page is open. Try it, then click Next on Bunty to continue.</p>}
             {step.keys && (
               <p className="relative mt-3 text-[13px] text-[var(--color-muted)]">
                 Shortcut <kbd className="ml-1 inline-flex h-6 min-w-6 items-center justify-center border-2 border-[var(--color-ink)] bg-[var(--color-paper-2)] px-1.5 font-mono text-xs font-bold text-[var(--color-ink)]">{step.keys}</kbd>
@@ -332,6 +356,7 @@ export default function GuidedTour() {
         </div>
 
         <div className="relative mt-5 flex flex-wrap items-center justify-between gap-3">
+          {interactive && <button type="button" onClick={() => { setCompact(true); window.dispatchEvent(new CustomEvent(TOUR_NAV_EVENT, { detail: { open: false } })); }} className="text-[14px] font-semibold underline decoration-[var(--color-rule)] underline-offset-4 hover:text-[var(--color-accent)]">Explore page</button>}
           <button onClick={() => close(false)} className="text-[14px] font-medium text-[var(--color-muted)] underline decoration-[var(--color-rule)] underline-offset-4 hover:text-[var(--color-ink)]">
             {step.kind === "finale" ? "Close" : "Skip tour"}
           </button>
@@ -358,6 +383,7 @@ export default function GuidedTour() {
             )}
           </div>
         </div>
+        </>}
       </div>
     </div>
   );
