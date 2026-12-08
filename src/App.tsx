@@ -84,6 +84,7 @@ const MyProfile = lazy(() => import("@/pages/MyProfile"));
 const ArenaLeaderboard = lazy(() => import("@/arena/pages/Leaderboard"));
 const ArenaPrivateRoom = lazy(() => import("@/arena/pages/PrivateRoom"));
 const ArenaJoin = lazy(() => import("@/arena/pages/JoinRoom"));
+const EverydayIndiaPage = lazy(() => import("@/app/EverydayIndiaPage"));
 import SplashScreen from "@/components/SplashScreen";
 import CustomerSupport from "@/components/CustomerSupport";
 import { MetaPixelTracker } from "@/components/MetaPixelTracker";
@@ -294,6 +295,8 @@ const App = () => {
 
               {/* Coding Questions — Premium */}
               <Route path="/coding-questions" element={<ProblemsPage />} />
+              <Route path="/everyday-india-coding" element={<PrivateRoute><Suspense fallback={null}><EverydayIndiaPage /></Suspense></PrivateRoute>} />
+              <Route path="/everyday-india-coding/:id" element={<PrivateRoute><Suspense fallback={null}><EverydayIndiaPage /></Suspense></PrivateRoute>} />
               <Route path="/today" element={<TodayPage />} />
               <Route path="/path" element={<PathPage />} />
 

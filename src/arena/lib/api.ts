@@ -18,6 +18,7 @@ export const API_ENDPOINTS = {
   ACTIVE_USERS: `${API_BASE_URL}/active-users`,
   VALIDATE_SESSION: `${API_BASE_URL}/session/validate`,
   EXECUTE: `${API_BASE_URL}/execute`,
+  PRACTICE: `${API_BASE_URL}/practice`,
   SESSION_RESULTS: `${API_BASE_URL}/session/results`,
   SAVE_SESSION_RESULTS: `${API_BASE_URL}/session/save-results`,
   USER_STATS: `${API_BASE_URL}/users/stats`,

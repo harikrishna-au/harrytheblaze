@@ -1,0 +1,3703 @@
+[
+  {
+    "id": "EIC-01",
+    "collection": "everyday-india-50",
+    "position": 1,
+    "title": "Two tickets for the exact fare",
+    "difficulty": "easy",
+    "category": "Arrays and everyday records",
+    "description": "Ravi has a list of bus ticket prices and a fixed amount of money. Find two different tickets whose prices add up to that amount. Return their indices in increasing order. There is exactly one valid pair.\n\nInput: prices: number[], amount: number\nReturn: [i, j] with i < j.",
+    "examples": [
+      {
+        "input": "{\"prices\":[12,7,19,5],\"amount\":24}",
+        "output": "[2,3]"
+      }
+    ],
+    "constraints": [
+      "2–100,000 prices; each price and the amount fit in a signed 32-bit integer."
+    ],
+    "hints": [
+      "Remember where each earlier price was seen while scanning once."
+    ],
+    "starter_code": {
+      "javascript": "function solve01(prices, amount) {\n    // Write your solution here.\n}",
+      "python": "def solve01(prices, amount):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve01(int[] prices, int amount) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve01(vector<int> prices, int amount) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-01-1",
+        "input": {
+          "prices": [
+            12,
+            7,
+            19,
+            5
+          ],
+          "amount": 24
+        },
+        "expected_output": [
+          2,
+          3
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-01-2",
+        "input": {
+          "prices": [
+            3,
+            8
+          ],
+          "amount": 11
+        },
+        "expected_output": [
+          0,
+          1
+        ],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-01-3",
+        "input": {
+          "prices": [
+            4,
+            4,
+            9
+          ],
+          "amount": 8
+        },
+        "expected_output": [
+          0,
+          1
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-02",
+    "collection": "everyday-india-50",
+    "position": 2,
+    "title": "Canteen sales so far",
+    "difficulty": "easy",
+    "category": "Arrays and everyday records",
+    "description": "A canteen records its sales in order. After every sale, show how much it has earned so far that day.\n\nInput: sales: number[]\nReturn: an array of running totals of the same length.",
+    "examples": [
+      {
+        "input": "{\"sales\":[20,35,10]}",
+        "output": "[20,55,65]"
+      }
+    ],
+    "constraints": [
+      "0–100,000 non-negative sales; the final total fits in a signed 32-bit integer."
+    ],
+    "hints": [
+      "Carry one total forward as you visit each sale."
+    ],
+    "starter_code": {
+      "javascript": "function solve02(sales) {\n    // Write your solution here.\n}",
+      "python": "def solve02(sales):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve02(int[] sales) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve02(vector<int> sales) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-02-1",
+        "input": {
+          "sales": [
+            20,
+            35,
+            10
+          ]
+        },
+        "expected_output": [
+          20,
+          55,
+          65
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-02-2",
+        "input": {
+          "sales": []
+        },
+        "expected_output": [],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-02-3",
+        "input": {
+          "sales": [
+            0,
+            8,
+            0
+          ]
+        },
+        "expected_output": [
+          0,
+          8,
+          8
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-03",
+    "collection": "everyday-india-50",
+    "position": 3,
+    "title": "Longest run of open stalls",
+    "difficulty": "easy",
+    "category": "Arrays and everyday records",
+    "description": "Along a market lane, 1 means a stall is open and 0 means it is closed. Find the longest uninterrupted run of open stalls.\n\nInput: stalls: number[] containing only 0 and 1\nReturn: the run length.",
+    "examples": [
+      {
+        "input": "{\"stalls\":[1,1,0,1,1,1,0]}",
+        "output": "3"
+      }
+    ],
+    "constraints": [
+      "0–100,000 stalls."
+    ],
+    "hints": [
+      "Reset the current run whenever you reach a closed stall."
+    ],
+    "starter_code": {
+      "javascript": "function solve03(stalls) {\n    // Write your solution here.\n}",
+      "python": "def solve03(stalls):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve03(int[] stalls) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve03(vector<int> stalls) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-03-1",
+        "input": {
+          "stalls": [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        "expected_output": 3,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-03-2",
+        "input": {
+          "stalls": []
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-03-3",
+        "input": {
+          "stalls": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "expected_output": 2,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-04",
+    "collection": "everyday-india-50",
+    "position": 4,
+    "title": "Missing roll number",
+    "difficulty": "easy",
+    "category": "Arrays and everyday records",
+    "description": "Meena has roll numbers from 1 through n, except one number is missing from the attendance sheet. Find it. The list is in any order and has no duplicates.\n\nInput: numbers: number[], n: number; the array has n-1 entries\nReturn: the missing number.",
+    "examples": [
+      {
+        "input": "{\"numbers\":[4,1,2,5],\"n\":5}",
+        "output": "3"
+      }
+    ],
+    "constraints": [
+      "1–100,000 for n."
+    ],
+    "hints": [
+      "Compare the expected sum with the sum on the sheet."
+    ],
+    "starter_code": {
+      "javascript": "function solve04(numbers, n) {\n    // Write your solution here.\n}",
+      "python": "def solve04(numbers, n):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve04(int[] numbers, int n) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve04(vector<int> numbers, int n) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-04-1",
+        "input": {
+          "numbers": [
+            4,
+            1,
+            2,
+            5
+          ],
+          "n": 5
+        },
+        "expected_output": 3,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-04-2",
+        "input": {
+          "numbers": [],
+          "n": 1
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-04-3",
+        "input": {
+          "numbers": [
+            2,
+            3
+          ],
+          "n": 3
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-05",
+    "collection": "everyday-india-50",
+    "position": 5,
+    "title": "Move empty boxes aside",
+    "difficulty": "easy",
+    "category": "Arrays and everyday records",
+    "description": "A shop shelf uses 0 for an empty box and a positive number for a filled box. Move all empty boxes to the end while keeping the filled boxes in their original order.\n\nInput: boxes: number[]\nReturn: the reordered array.",
+    "examples": [
+      {
+        "input": "{\"boxes\":[0,4,0,2,7]}",
+        "output": "[4,2,7,0,0]"
+      }
+    ],
+    "constraints": [
+      "0–100,000 boxes; values are 0–1,000,000."
+    ],
+    "hints": [
+      "Write filled boxes from the left, then fill the remaining positions with zero."
+    ],
+    "starter_code": {
+      "javascript": "function solve05(boxes) {\n    // Write your solution here.\n}",
+      "python": "def solve05(boxes):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve05(int[] boxes) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve05(vector<int> boxes) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-05-1",
+        "input": {
+          "boxes": [
+            0,
+            4,
+            0,
+            2,
+            7
+          ]
+        },
+        "expected_output": [
+          4,
+          2,
+          7,
+          0,
+          0
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-05-2",
+        "input": {
+          "boxes": []
+        },
+        "expected_output": [],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-05-3",
+        "input": {
+          "boxes": [
+            0,
+            0,
+            3
+          ]
+        },
+        "expected_output": [
+          3,
+          0,
+          0
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-06",
+    "collection": "everyday-india-50",
+    "position": 6,
+    "title": "Most requested snack",
+    "difficulty": "easy",
+    "category": "Counting and grouping",
+    "description": "Students vote for a snack using its name. Return the name with the most votes. If several names tie, choose the alphabetically smallest name.\n\nInput: votes: string[]\nReturn: a snack name, or \"\" when there are no votes.",
+    "examples": [
+      {
+        "input": "{\"votes\":[\"samosa\",\"idli\",\"idli\",\"samosa\"]}",
+        "output": "\"idli\""
+      }
+    ],
+    "constraints": [
+      "0–100,000 votes; names contain 1–30 lowercase English letters."
+    ],
+    "hints": [
+      "Count names, then compare both count and name when choosing the winner."
+    ],
+    "starter_code": {
+      "javascript": "function solve06(votes) {\n    // Write your solution here.\n}",
+      "python": "def solve06(votes):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public String solve06(String[] votes) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    string solve06(vector<string> votes) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-06-1",
+        "input": {
+          "votes": [
+            "samosa",
+            "idli",
+            "idli",
+            "samosa"
+          ]
+        },
+        "expected_output": "idli",
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-06-2",
+        "input": {
+          "votes": []
+        },
+        "expected_output": "",
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-06-3",
+        "input": {
+          "votes": [
+            "vada",
+            "idli",
+            "vada"
+          ]
+        },
+        "expected_output": "vada",
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-07",
+    "collection": "everyday-india-50",
+    "position": 7,
+    "title": "Count exact change pairs",
+    "difficulty": "medium",
+    "category": "Counting and grouping",
+    "description": "A tea stall has a list of coin values. Count every pair of positions i < j whose values add up to the requested change. Equal-valued coins at different positions are different coins.\n\nInput: coins: number[], change: number\nReturn: the number of pairs.",
+    "examples": [
+      {
+        "input": "{\"coins\":[5,5,2,8],\"change\":10}",
+        "output": "1"
+      }
+    ],
+    "constraints": [
+      "0–100,000 coins; the answer fits in a signed 32-bit integer."
+    ],
+    "hints": [
+      "For each coin, count how many matching earlier coins have been seen."
+    ],
+    "starter_code": {
+      "javascript": "function solve07(coins, change) {\n    // Write your solution here.\n}",
+      "python": "def solve07(coins, change):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve07(int[] coins, int change) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve07(vector<int> coins, int change) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-07-1",
+        "input": {
+          "coins": [
+            5,
+            5,
+            2,
+            8
+          ],
+          "change": 10
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-07-2",
+        "input": {
+          "coins": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "change": 2
+        },
+        "expected_output": 6,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-07-3",
+        "input": {
+          "coins": [],
+          "change": 2
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-08",
+    "collection": "everyday-india-50",
+    "position": 8,
+    "title": "First repeated token",
+    "difficulty": "easy",
+    "category": "Counting and grouping",
+    "description": "At a counter, token numbers are called in order. Find the first token whose number has already been called earlier. If no token repeats, return -1.\n\nInput: tokens: number[]\nReturn: the repeated token value, or -1.",
+    "examples": [
+      {
+        "input": "{\"tokens\":[8,3,5,3,8]}",
+        "output": "3"
+      }
+    ],
+    "constraints": [
+      "0–100,000 tokens; token numbers are non-negative."
+    ],
+    "hints": [
+      "Keep a set of values already called."
+    ],
+    "starter_code": {
+      "javascript": "function solve08(tokens) {\n    // Write your solution here.\n}",
+      "python": "def solve08(tokens):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve08(int[] tokens) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve08(vector<int> tokens) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-08-1",
+        "input": {
+          "tokens": [
+            8,
+            3,
+            5,
+            3,
+            8
+          ]
+        },
+        "expected_output": 3,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-08-2",
+        "input": {
+          "tokens": [
+            1,
+            2,
+            3
+          ]
+        },
+        "expected_output": -1,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-08-3",
+        "input": {
+          "tokens": [
+            0,
+            0
+          ]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-09",
+    "collection": "everyday-india-50",
+    "position": 9,
+    "title": "Common books on two lists",
+    "difficulty": "easy",
+    "category": "Counting and grouping",
+    "description": "Two classmates each write down book IDs they can lend. Return the IDs on both lists, without duplicates, in increasing numerical order.\n\nInput: a: number[], b: number[]\nReturn: a sorted array of common IDs.",
+    "examples": [
+      {
+        "input": "{\"a\":[4,2,2,9],\"b\":[2,9,9,1]}",
+        "output": "[2,9]"
+      }
+    ],
+    "constraints": [
+      "Each list has 0–100,000 IDs."
+    ],
+    "hints": [
+      "Use sets for membership and uniqueness, then sort the result."
+    ],
+    "starter_code": {
+      "javascript": "function solve09(a, b) {\n    // Write your solution here.\n}",
+      "python": "def solve09(a, b):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve09(int[] a, int[] b) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve09(vector<int> a, vector<int> b) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-09-1",
+        "input": {
+          "a": [
+            4,
+            2,
+            2,
+            9
+          ],
+          "b": [
+            2,
+            9,
+            9,
+            1
+          ]
+        },
+        "expected_output": [
+          2,
+          9
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-09-2",
+        "input": {
+          "a": [],
+          "b": [
+            1
+          ]
+        },
+        "expected_output": [],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-09-3",
+        "input": {
+          "a": [
+            3,
+            1
+          ],
+          "b": [
+            1,
+            3
+          ]
+        },
+        "expected_output": [
+          1,
+          3
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-10",
+    "collection": "everyday-india-50",
+    "position": 10,
+    "title": "Count visitors in each hour",
+    "difficulty": "easy",
+    "category": "Counting and grouping",
+    "description": "A clinic records the arrival hour for each visitor, from 0 through 23. Return a 24-element array in which position h is the number of visitors who arrived during hour h.\n\nInput: hours: number[]\nReturn: a 24-element count array.",
+    "examples": [
+      {
+        "input": "{\"hours\":[9,9,10,9]}",
+        "output": "[0,0,0,0,0,0,0,0,0,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0]"
+      }
+    ],
+    "constraints": [
+      "0–100,000 visitors; every hour is 0–23."
+    ],
+    "hints": [
+      "Use the hour directly as an index into a fixed-size counter array."
+    ],
+    "starter_code": {
+      "javascript": "function solve10(hours) {\n    // Write your solution here.\n}",
+      "python": "def solve10(hours):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve10(int[] hours) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve10(vector<int> hours) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-10-1",
+        "input": {
+          "hours": [
+            9,
+            9,
+            10,
+            9
+          ]
+        },
+        "expected_output": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-10-2",
+        "input": {
+          "hours": []
+        },
+        "expected_output": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-10-3",
+        "input": {
+          "hours": [
+            0,
+            23
+          ]
+        },
+        "expected_output": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-11",
+    "collection": "everyday-india-50",
+    "position": 11,
+    "title": "Find a ticket number",
+    "difficulty": "easy",
+    "category": "Search and ordering",
+    "description": "Ticket numbers are already sorted in increasing order. Find the position of a requested number, or -1 if it is absent. All numbers are distinct.\n\nInput: tickets: number[], target: number\nReturn: an index or -1.",
+    "examples": [
+      {
+        "input": "{\"tickets\":[4,10,16,25],\"target\":16}",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "0–100,000 tickets."
+    ],
+    "hints": [
+      "Repeatedly discard the half that cannot contain the target."
+    ],
+    "starter_code": {
+      "javascript": "function solve11(tickets, target) {\n    // Write your solution here.\n}",
+      "python": "def solve11(tickets, target):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve11(int[] tickets, int target) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve11(vector<int> tickets, int target) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-11-1",
+        "input": {
+          "tickets": [
+            4,
+            10,
+            16,
+            25
+          ],
+          "target": 16
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-11-2",
+        "input": {
+          "tickets": [],
+          "target": 1
+        },
+        "expected_output": -1,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-11-3",
+        "input": {
+          "tickets": [
+            2,
+            2,
+            2
+          ],
+          "target": 2
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-12",
+    "collection": "everyday-india-50",
+    "position": 12,
+    "title": "First affordable item",
+    "difficulty": "easy",
+    "category": "Search and ordering",
+    "description": "Prices on a shelf are sorted in increasing order. Find the index of the first price that is at least the amount Arjun has. If all prices are smaller, return the list length.\n\nInput: prices: number[], amount: number\nReturn: an index from 0 through prices.length.",
+    "examples": [
+      {
+        "input": "{\"prices\":[10,20,20,35],\"amount\":20}",
+        "output": "1"
+      }
+    ],
+    "constraints": [
+      "0–100,000 prices; duplicates are allowed."
+    ],
+    "hints": [
+      "Binary search for the first position satisfying price >= amount."
+    ],
+    "starter_code": {
+      "javascript": "function solve12(prices, amount) {\n    // Write your solution here.\n}",
+      "python": "def solve12(prices, amount):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve12(int[] prices, int amount) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve12(vector<int> prices, int amount) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-12-1",
+        "input": {
+          "prices": [
+            10,
+            20,
+            20,
+            35
+          ],
+          "amount": 20
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-12-2",
+        "input": {
+          "prices": [
+            1,
+            2
+          ],
+          "amount": 3
+        },
+        "expected_output": 2,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-12-3",
+        "input": {
+          "prices": [
+            5,
+            8
+          ],
+          "amount": 1
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-13",
+    "collection": "everyday-india-50",
+    "position": 13,
+    "title": "Last price within budget",
+    "difficulty": "easy",
+    "category": "Search and ordering",
+    "description": "Prices are sorted in increasing order. Find the index of the last price no greater than a student's budget. Return -1 if nothing is affordable.\n\nInput: prices: number[], budget: number\nReturn: an index or -1.",
+    "examples": [
+      {
+        "input": "{\"prices\":[10,20,20,35],\"budget\":20}",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "0–100,000 prices; duplicates are allowed."
+    ],
+    "hints": [
+      "Find the first price above the budget, then step back once."
+    ],
+    "starter_code": {
+      "javascript": "function solve13(prices, budget) {\n    // Write your solution here.\n}",
+      "python": "def solve13(prices, budget):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve13(int[] prices, int budget) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve13(vector<int> prices, int budget) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-13-1",
+        "input": {
+          "prices": [
+            10,
+            20,
+            20,
+            35
+          ],
+          "budget": 20
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-13-2",
+        "input": {
+          "prices": [
+            5,
+            8
+          ],
+          "budget": 1
+        },
+        "expected_output": -1,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-13-3",
+        "input": {
+          "prices": [
+            1,
+            2
+          ],
+          "budget": 4
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-14",
+    "collection": "everyday-india-50",
+    "position": 14,
+    "title": "Minimum van capacity",
+    "difficulty": "medium",
+    "category": "Search and ordering",
+    "description": "Packages must be delivered in their listed order over at most days days. A van carries a consecutive group each day and its total load cannot exceed its capacity. Find the smallest capacity that allows all packages to be delivered in time.\n\nInput: weights: number[], days: number\nReturn: the minimum capacity.",
+    "examples": [
+      {
+        "input": "{\"weights\":[3,2,2,4,1,4],\"days\":3}",
+        "output": "6"
+      }
+    ],
+    "constraints": [
+      "1–100,000 positive weights; 1–100,000 days; total weight fits in a signed 32-bit integer."
+    ],
+    "hints": [
+      "Test a capacity by counting needed days, then binary search the answer."
+    ],
+    "starter_code": {
+      "javascript": "function solve14(weights, days) {\n    // Write your solution here.\n}",
+      "python": "def solve14(weights, days):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve14(int[] weights, int days) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve14(vector<int> weights, int days) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-14-1",
+        "input": {
+          "weights": [
+            3,
+            2,
+            2,
+            4,
+            1,
+            4
+          ],
+          "days": 3
+        },
+        "expected_output": 6,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-14-2",
+        "input": {
+          "weights": [
+            5
+          ],
+          "days": 1
+        },
+        "expected_output": 5,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-14-3",
+        "input": {
+          "weights": [
+            1,
+            2,
+            3
+          ],
+          "days": 3
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-15",
+    "collection": "everyday-india-50",
+    "position": 15,
+    "title": "Sort students by score",
+    "difficulty": "medium",
+    "category": "Search and ordering",
+    "description": "A teacher has equal-length arrays of student names and test scores. Return the names ordered from highest score to lowest. Break equal-score ties alphabetically by name.\n\nInput: names: string[], scores: number[]\nReturn: reordered names.",
+    "examples": [
+      {
+        "input": "{\"names\":[\"Asha\",\"Ravi\",\"Meena\"],\"scores\":[80,90,80]}",
+        "output": "[\"Ravi\",\"Asha\",\"Meena\"]"
+      }
+    ],
+    "constraints": [
+      "0–100,000 students; names are non-empty and unique."
+    ],
+    "hints": [
+      "Sort name-score pairs with a two-part comparison."
+    ],
+    "starter_code": {
+      "javascript": "function solve15(names, scores) {\n    // Write your solution here.\n}",
+      "python": "def solve15(names, scores):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public String[] solve15(String[] names, int[] scores) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<string> solve15(vector<string> names, vector<int> scores) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-15-1",
+        "input": {
+          "names": [
+            "Asha",
+            "Ravi",
+            "Meena"
+          ],
+          "scores": [
+            80,
+            90,
+            80
+          ]
+        },
+        "expected_output": [
+          "Ravi",
+          "Asha",
+          "Meena"
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-15-2",
+        "input": {
+          "names": [],
+          "scores": []
+        },
+        "expected_output": [],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-15-3",
+        "input": {
+          "names": [
+            "Z",
+            "A",
+            "B"
+          ],
+          "scores": [
+            1,
+            1,
+            2
+          ]
+        },
+        "expected_output": [
+          "B",
+          "A",
+          "Z"
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-16",
+    "collection": "everyday-india-50",
+    "position": 16,
+    "title": "Clean a notice title",
+    "difficulty": "easy",
+    "category": "Messages and strings",
+    "description": "A notice board title may have extra spaces before, after, or between words. Return the words separated by exactly one space, with no space at either end.\n\nInput: title: string\nReturn: the cleaned title.",
+    "examples": [
+      {
+        "input": "{\"title\":\"  Exam   starts tomorrow  \"}",
+        "output": "\"Exam starts tomorrow\""
+      }
+    ],
+    "constraints": [
+      "0–100,000 characters; only the ordinary space character needs cleaning."
+    ],
+    "hints": [
+      "Split into non-empty words and join them with one space."
+    ],
+    "starter_code": {
+      "javascript": "function solve16(title) {\n    // Write your solution here.\n}",
+      "python": "def solve16(title):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public String solve16(String title) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    string solve16(string title) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-16-1",
+        "input": {
+          "title": "  Exam   starts tomorrow  "
+        },
+        "expected_output": "Exam starts tomorrow",
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-16-2",
+        "input": {
+          "title": "  "
+        },
+        "expected_output": "",
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-16-3",
+        "input": {
+          "title": "one\t two\nthree"
+        },
+        "expected_output": "one two three",
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-17",
+    "collection": "everyday-india-50",
+    "position": 17,
+    "title": "Reverse the words in a message",
+    "difficulty": "easy",
+    "category": "Messages and strings",
+    "description": "Priya wants the words of a message in reverse order, but the letters inside each word should stay the same. Ignore extra spaces in the input and use one space in the result.\n\nInput: message: string\nReturn: the reordered message.",
+    "examples": [
+      {
+        "input": "{\"message\":\"  come home  early \"}",
+        "output": "\"early home come\""
+      }
+    ],
+    "constraints": [
+      "0–100,000 characters; words are separated by ordinary spaces."
+    ],
+    "hints": [
+      "Extract the words first, reverse their order, then join them."
+    ],
+    "starter_code": {
+      "javascript": "function solve17(message) {\n    // Write your solution here.\n}",
+      "python": "def solve17(message):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public String solve17(String message) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    string solve17(string message) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-17-1",
+        "input": {
+          "message": "  come home  early "
+        },
+        "expected_output": "early home come",
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-17-2",
+        "input": {
+          "message": ""
+        },
+        "expected_output": "",
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-17-3",
+        "input": {
+          "message": "one two"
+        },
+        "expected_output": "two one",
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-18",
+    "collection": "everyday-india-50",
+    "position": 18,
+    "title": "Same letters on two cards",
+    "difficulty": "easy",
+    "category": "Messages and strings",
+    "description": "Two cards contain lowercase English letters. Decide whether they contain the same letters with the same frequencies, regardless of order.\n\nInput: a: string, b: string\nReturn: true or false.",
+    "examples": [
+      {
+        "input": "{\"a\":\"silent\",\"b\":\"listen\"}",
+        "output": "true"
+      }
+    ],
+    "constraints": [
+      "Each string has 0–100,000 lowercase letters."
+    ],
+    "hints": [
+      "Compare character counts after checking the lengths."
+    ],
+    "starter_code": {
+      "javascript": "function solve18(a, b) {\n    // Write your solution here.\n}",
+      "python": "def solve18(a, b):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public boolean solve18(String a, String b) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    bool solve18(string a, string b) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-18-1",
+        "input": {
+          "a": "silent",
+          "b": "listen"
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-18-2",
+        "input": {
+          "a": "ab",
+          "b": "aa"
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-18-3",
+        "input": {
+          "a": "",
+          "b": ""
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-19",
+    "collection": "everyday-india-50",
+    "position": 19,
+    "title": "Longest stretch without a repeated letter",
+    "difficulty": "medium",
+    "category": "Messages and strings",
+    "description": "A message is written using lowercase English letters. Find the length of its longest consecutive stretch in which no letter appears twice.\n\nInput: message: string\nReturn: the maximum length.",
+    "examples": [
+      {
+        "input": "{\"message\":\"abcaef\"}",
+        "output": "5"
+      }
+    ],
+    "constraints": [
+      "0–100,000 lowercase letters."
+    ],
+    "hints": [
+      "Move the left edge of a window past the previous occurrence of a repeated letter."
+    ],
+    "starter_code": {
+      "javascript": "function solve19(message) {\n    // Write your solution here.\n}",
+      "python": "def solve19(message):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve19(String message) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve19(string message) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-19-1",
+        "input": {
+          "message": "abcaef"
+        },
+        "expected_output": 5,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-19-2",
+        "input": {
+          "message": ""
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-19-3",
+        "input": {
+          "message": "aaaa"
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-20",
+    "collection": "everyday-india-50",
+    "position": 20,
+    "title": "Shortest complete note",
+    "difficulty": "medium",
+    "category": "Messages and strings",
+    "description": "A note must contain each letter of the word \"abc\" at least once. Find the length of the shortest consecutive piece of the note that does so. Return 0 if no such piece exists.\n\nInput: note: string\nReturn: the minimum length or 0.",
+    "examples": [
+      {
+        "input": "{\"note\":\"aaabcbc\"}",
+        "output": "3"
+      }
+    ],
+    "constraints": [
+      "0–100,000 lowercase letters."
+    ],
+    "hints": [
+      "Expand a window until it contains a, b, and c; then shrink it while it still qualifies."
+    ],
+    "starter_code": {
+      "javascript": "function solve20(note) {\n    // Write your solution here.\n}",
+      "python": "def solve20(note):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve20(String note) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve20(string note) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-20-1",
+        "input": {
+          "note": "aaabcbc"
+        },
+        "expected_output": 3,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-20-2",
+        "input": {
+          "note": "aaaa"
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-20-3",
+        "input": {
+          "note": "acb"
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-21",
+    "collection": "everyday-india-50",
+    "position": 21,
+    "title": "Busiest three days",
+    "difficulty": "easy",
+    "category": "Time and sliding windows",
+    "description": "A stall records daily customer counts. Find the largest total over any three consecutive days. If fewer than three days are recorded, return 0.\n\nInput: counts: number[]\nReturn: the largest three-day total or 0.",
+    "examples": [
+      {
+        "input": "{\"counts\":[4,7,2,9,1]}",
+        "output": "18"
+      }
+    ],
+    "constraints": [
+      "0–100,000 non-negative counts; totals fit in a signed 32-bit integer."
+    ],
+    "hints": [
+      "Update a three-day sum by adding the new day and removing the oldest one."
+    ],
+    "starter_code": {
+      "javascript": "function solve21(counts) {\n    // Write your solution here.\n}",
+      "python": "def solve21(counts):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve21(int[] counts) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve21(vector<int> counts) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-21-1",
+        "input": {
+          "counts": [
+            4,
+            7,
+            2,
+            9,
+            1
+          ]
+        },
+        "expected_output": 18,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-21-2",
+        "input": {
+          "counts": [
+            2,
+            3
+          ]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-21-3",
+        "input": {
+          "counts": [
+            1,
+            1,
+            1
+          ]
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-22",
+    "collection": "everyday-india-50",
+    "position": 22,
+    "title": "Longest study streak with breaks",
+    "difficulty": "medium",
+    "category": "Time and sliding windows",
+    "description": "In a study log, 1 means a study day and 0 means a missed day. If a student may change at most k missed days to study days, find the longest possible consecutive study streak.\n\nInput: days: number[], k: number\nReturn: the maximum streak length.",
+    "examples": [
+      {
+        "input": "{\"days\":[1,0,1,0,1,1],\"k\":1}",
+        "output": "4"
+      }
+    ],
+    "constraints": [
+      "0–100,000 days; entries are 0 or 1; 0 ≤ k ≤ number of days."
+    ],
+    "hints": [
+      "Keep a window containing at most k zeros."
+    ],
+    "starter_code": {
+      "javascript": "function solve22(days, k) {\n    // Write your solution here.\n}",
+      "python": "def solve22(days, k):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve22(int[] days, int k) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve22(vector<int> days, int k) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-22-1",
+        "input": {
+          "days": [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          "k": 1
+        },
+        "expected_output": 4,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-22-2",
+        "input": {
+          "days": [],
+          "k": 0
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-22-3",
+        "input": {
+          "days": [
+            0,
+            0,
+            0
+          ],
+          "k": 2
+        },
+        "expected_output": 2,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-23",
+    "collection": "everyday-india-50",
+    "position": 23,
+    "title": "Smallest bill window",
+    "difficulty": "medium",
+    "category": "Time and sliding windows",
+    "description": "Daily sales are positive numbers. Find the length of the shortest consecutive run of days whose total sales reach at least a target. Return 0 if no run reaches it.\n\nInput: target: number, sales: number[]\nReturn: the minimum run length or 0.",
+    "examples": [
+      {
+        "input": "{\"target\":7,\"sales\":[2,3,1,2,4,3]}",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "0–100,000 positive sales; target is positive; total fits in a signed 32-bit integer."
+    ],
+    "hints": [
+      "Positive values let you shrink a qualifying window from the left."
+    ],
+    "starter_code": {
+      "javascript": "function solve23(target, sales) {\n    // Write your solution here.\n}",
+      "python": "def solve23(target, sales):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve23(int target, int[] sales) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve23(int target, vector<int> sales) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-23-1",
+        "input": {
+          "target": 7,
+          "sales": [
+            2,
+            3,
+            1,
+            2,
+            4,
+            3
+          ]
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-23-2",
+        "input": {
+          "target": 5,
+          "sales": []
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-23-3",
+        "input": {
+          "target": 10,
+          "sales": [
+            1,
+            2,
+            3
+          ]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-24",
+    "collection": "everyday-india-50",
+    "position": 24,
+    "title": "First crowded day in each week",
+    "difficulty": "medium",
+    "category": "Time and sliding windows",
+    "description": "For each window of k consecutive days, report the first day in that window whose visitor count is at least limit. Report -1 if none qualifies. Return day indices, not visitor counts.\n\nInput: visitors: number[], k: number, limit: number\nReturn: an array with one index per window.",
+    "examples": [
+      {
+        "input": "{\"visitors\":[2,8,3,9],\"k\":2,\"limit\":7}",
+        "output": "[1,1,3]"
+      }
+    ],
+    "constraints": [
+      "1 ≤ k ≤ number of days ≤ 100,000."
+    ],
+    "hints": [
+      "Keep qualifying indices in a queue and drop those that leave the window."
+    ],
+    "starter_code": {
+      "javascript": "function solve24(visitors, k, limit) {\n    // Write your solution here.\n}",
+      "python": "def solve24(visitors, k, limit):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve24(int[] visitors, int k, int limit) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve24(vector<int> visitors, int k, int limit) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-24-1",
+        "input": {
+          "visitors": [
+            2,
+            8,
+            3,
+            9
+          ],
+          "k": 2,
+          "limit": 7
+        },
+        "expected_output": [
+          1,
+          1,
+          3
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-24-2",
+        "input": {
+          "visitors": [
+            1,
+            2
+          ],
+          "k": 2,
+          "limit": 3
+        },
+        "expected_output": [
+          -1
+        ],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-24-3",
+        "input": {
+          "visitors": [
+            4,
+            5,
+            6
+          ],
+          "k": 1,
+          "limit": 5
+        },
+        "expected_output": [
+          -1,
+          1,
+          2
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-25",
+    "collection": "everyday-india-50",
+    "position": 25,
+    "title": "Fewest buses for all students",
+    "difficulty": "medium",
+    "category": "Time and sliding windows",
+    "description": "Groups of students must board buses in their listed order. Each bus takes one or more consecutive groups and has at most capacity seats. Return the minimum number of buses. If any group alone exceeds capacity, return -1.\n\nInput: groups: number[], capacity: number\nReturn: the minimum bus count, or -1.",
+    "examples": [
+      {
+        "input": "{\"groups\":[3,4,2,5],\"capacity\":7}",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "0–100,000 positive group sizes; capacity is positive; an empty list needs 0 buses."
+    ],
+    "hints": [
+      "Fill the current bus until the next group no longer fits."
+    ],
+    "starter_code": {
+      "javascript": "function solve25(groups, capacity) {\n    // Write your solution here.\n}",
+      "python": "def solve25(groups, capacity):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve25(int[] groups, int capacity) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve25(vector<int> groups, int capacity) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-25-1",
+        "input": {
+          "groups": [
+            3,
+            4,
+            2,
+            5
+          ],
+          "capacity": 7
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-25-2",
+        "input": {
+          "groups": [],
+          "capacity": 5
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-25-3",
+        "input": {
+          "groups": [
+            6
+          ],
+          "capacity": 5
+        },
+        "expected_output": -1,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-26",
+    "collection": "everyday-india-50",
+    "position": 26,
+    "title": "Check paired brackets in a form",
+    "difficulty": "easy",
+    "category": "Counters, stacks, and queues",
+    "description": "A form uses (), [], and {} to group parts of an expression. Decide whether every opening bracket has a matching closing bracket in the correct order. Other characters do not appear.\n\nInput: form: string\nReturn: true if the brackets are valid, otherwise false.",
+    "examples": [
+      {
+        "input": "{\"form\":\"{[()]}\"}",
+        "output": "true"
+      }
+    ],
+    "constraints": [
+      "0–100,000 bracket characters."
+    ],
+    "hints": [
+      "The most recently opened bracket must close first."
+    ],
+    "starter_code": {
+      "javascript": "function solve26(form) {\n    // Write your solution here.\n}",
+      "python": "def solve26(form):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public boolean solve26(String form) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    bool solve26(string form) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-26-1",
+        "input": {
+          "form": "{[()]}"
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-26-2",
+        "input": {
+          "form": "([)]"
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-26-3",
+        "input": {
+          "form": ""
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-27",
+    "collection": "everyday-india-50",
+    "position": 27,
+    "title": "Next busier day",
+    "difficulty": "medium",
+    "category": "Counters, stacks, and queues",
+    "description": "A shop records customers for each day. For every day, find how many days pass before a day with strictly more customers. Use 0 when no busier day comes later.\n\nInput: visitors: number[]\nReturn: an array of waiting times.",
+    "examples": [
+      {
+        "input": "{\"visitors\":[10,12,9,15]}",
+        "output": "[1,2,1,0]"
+      }
+    ],
+    "constraints": [
+      "0–100,000 non-negative counts."
+    ],
+    "hints": [
+      "Keep the indices of days still waiting for a larger value on a stack."
+    ],
+    "starter_code": {
+      "javascript": "function solve27(visitors) {\n    // Write your solution here.\n}",
+      "python": "def solve27(visitors):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve27(int[] visitors) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve27(vector<int> visitors) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-27-1",
+        "input": {
+          "visitors": [
+            10,
+            12,
+            9,
+            15
+          ]
+        },
+        "expected_output": [
+          1,
+          2,
+          1,
+          0
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-27-2",
+        "input": {
+          "visitors": []
+        },
+        "expected_output": [],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-27-3",
+        "input": {
+          "visitors": [
+            3,
+            3,
+            4
+          ]
+        },
+        "expected_output": [
+          2,
+          1,
+          0
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-28",
+    "collection": "everyday-india-50",
+    "position": 28,
+    "title": "Process a token queue",
+    "difficulty": "easy",
+    "category": "Counters, stacks, and queues",
+    "description": "A service desk receives a sequence of operations: a positive number adds that token to the back of a queue, and -1 calls and removes the front token. For each -1, report the called token, or -1 if the queue is empty.\n\nInput: operations: number[]\nReturn: one number for each -1 operation.",
+    "examples": [
+      {
+        "input": "{\"operations\":[5,8,-1,3,-1,-1]}",
+        "output": "[5,8,3]"
+      }
+    ],
+    "constraints": [
+      "0–100,000 operations; token numbers are positive."
+    ],
+    "hints": [
+      "Use a queue or an array with a moving front index."
+    ],
+    "starter_code": {
+      "javascript": "function solve28(operations) {\n    // Write your solution here.\n}",
+      "python": "def solve28(operations):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve28(int[] operations) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve28(vector<int> operations) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-28-1",
+        "input": {
+          "operations": [
+            5,
+            8,
+            -1,
+            3,
+            -1,
+            -1
+          ]
+        },
+        "expected_output": [
+          5,
+          8,
+          3
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-28-2",
+        "input": {
+          "operations": [
+            -1
+          ]
+        },
+        "expected_output": [
+          -1
+        ],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-28-3",
+        "input": {
+          "operations": [
+            1,
+            -1,
+            -1
+          ]
+        },
+        "expected_output": [
+          1,
+          -1
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-29",
+    "collection": "everyday-india-50",
+    "position": 29,
+    "title": "Undo the last entries",
+    "difficulty": "medium",
+    "category": "Counters, stacks, and queues",
+    "description": "A clerk enters positive amounts into a daily register. An operation of -1 cancels the most recent amount still in the register. Return the final total. It is guaranteed that a cancel operation has an amount to remove.\n\nInput: operations: number[]\nReturn: the final total.",
+    "examples": [
+      {
+        "input": "{\"operations\":[10,20,-1,7]}",
+        "output": "17"
+      }
+    ],
+    "constraints": [
+      "0–100,000 operations; the total fits in a signed 32-bit integer."
+    ],
+    "hints": [
+      "Keep entered amounts on a stack so the newest one is easy to remove."
+    ],
+    "starter_code": {
+      "javascript": "function solve29(operations) {\n    // Write your solution here.\n}",
+      "python": "def solve29(operations):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve29(int[] operations) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve29(vector<int> operations) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-29-1",
+        "input": {
+          "operations": [
+            10,
+            20,
+            -1,
+            7
+          ]
+        },
+        "expected_output": 17,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-29-2",
+        "input": {
+          "operations": []
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-29-3",
+        "input": {
+          "operations": [
+            3,
+            4,
+            -1,
+            -1
+          ]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-30",
+    "collection": "everyday-india-50",
+    "position": 30,
+    "title": "Lowest balance after each entry",
+    "difficulty": "medium",
+    "category": "Counters, stacks, and queues",
+    "description": "A ledger receives operations in order. A positive number adds a balance entry, while -1 removes the newest entry. After each operation, report the smallest entry still present, or -1 when there are none. A removal is guaranteed to have an entry to remove.\n\nInput: operations: number[]\nReturn: an array with one minimum per operation.",
+    "examples": [
+      {
+        "input": "{\"operations\":[8,3,5,-1,-1]}",
+        "output": "[8,3,3,3,8]"
+      }
+    ],
+    "constraints": [
+      "0–100,000 operations; added values are positive."
+    ],
+    "hints": [
+      "Store the smallest value so far alongside each stacked entry."
+    ],
+    "starter_code": {
+      "javascript": "function solve30(operations) {\n    // Write your solution here.\n}",
+      "python": "def solve30(operations):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve30(int[] operations) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve30(vector<int> operations) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-30-1",
+        "input": {
+          "operations": [
+            8,
+            3,
+            5,
+            -1,
+            -1
+          ]
+        },
+        "expected_output": [
+          8,
+          3,
+          3,
+          3,
+          8
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-30-2",
+        "input": {
+          "operations": []
+        },
+        "expected_output": [],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-30-3",
+        "input": {
+          "operations": [
+            4,
+            -1
+          ]
+        },
+        "expected_output": [
+          4,
+          -1
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-31",
+    "collection": "everyday-india-50",
+    "position": 31,
+    "title": "Count available seats by row",
+    "difficulty": "easy",
+    "category": "Rows, seats, and maps",
+    "description": "A classroom chart uses 0 for an empty seat and 1 for an occupied seat. Return the number of empty seats in each row.\n\nInput: seats: number[][]\nReturn: one count per row.",
+    "examples": [
+      {
+        "input": "{\"seats\":[[1,0,0],[0,1,0]]}",
+        "output": "[2,2]"
+      }
+    ],
+    "constraints": [
+      "0–500 rows, each with 0–500 seats; entries are 0 or 1."
+    ],
+    "hints": [
+      "Count zeros independently in each row."
+    ],
+    "starter_code": {
+      "javascript": "function solve31(seats) {\n    // Write your solution here.\n}",
+      "python": "def solve31(seats):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve31(int[][] seats) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve31(vector<vector<int>> seats) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-31-1",
+        "input": {
+          "seats": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        },
+        "expected_output": [
+          2,
+          2
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-31-2",
+        "input": {
+          "seats": []
+        },
+        "expected_output": [],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-31-3",
+        "input": {
+          "seats": [
+            [],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "expected_output": [
+          0,
+          0
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-32",
+    "collection": "everyday-india-50",
+    "position": 32,
+    "title": "Largest open seating area",
+    "difficulty": "medium",
+    "category": "Rows, seats, and maps",
+    "description": "In a seating chart, 1 marks an available seat and 0 marks a blocked seat. Seats belong to the same open area when connected up, down, left, or right. Find the size of the largest open area.\n\nInput: seats: number[][]\nReturn: the largest area size, or 0 if there is none.",
+    "examples": [
+      {
+        "input": "{\"seats\":[[1,1,0],[0,1,0],[1,0,1]]}",
+        "output": "3"
+      }
+    ],
+    "constraints": [
+      "At most 40,000 cells in a rectangular grid; entries are 0 or 1."
+    ],
+    "hints": [
+      "Visit each unvisited open seat and count its whole connected component."
+    ],
+    "starter_code": {
+      "javascript": "function solve32(seats) {\n    // Write your solution here.\n}",
+      "python": "def solve32(seats):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve32(int[][] seats) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve32(vector<vector<int>> seats) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-32-1",
+        "input": {
+          "seats": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ]
+        },
+        "expected_output": 3,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-32-2",
+        "input": {
+          "seats": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-32-3",
+        "input": {
+          "seats": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-33",
+    "collection": "everyday-india-50",
+    "position": 33,
+    "title": "Shortest path through a hall",
+    "difficulty": "medium",
+    "category": "Rows, seats, and maps",
+    "description": "A hall is a grid with 0 for an open square and 1 for a blocked square. Starting at the top-left square, find the fewest up, down, left, or right moves needed to reach the bottom-right square. Return -1 if either end is blocked or no route exists.\n\nInput: hall: number[][]\nReturn: the minimum move count or -1.",
+    "examples": [
+      {
+        "input": "{\"hall\":[[0,0,1],[1,0,0],[1,1,0]]}",
+        "output": "4"
+      }
+    ],
+    "constraints": [
+      "1–200 rows and columns; at most 40,000 cells."
+    ],
+    "hints": [
+      "Breadth-first search finds the shortest path in an unweighted grid."
+    ],
+    "starter_code": {
+      "javascript": "function solve33(hall) {\n    // Write your solution here.\n}",
+      "python": "def solve33(hall):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve33(int[][] hall) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve33(vector<vector<int>> hall) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-33-1",
+        "input": {
+          "hall": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ]
+        },
+        "expected_output": 4,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-33-2",
+        "input": {
+          "hall": [
+            [
+              1
+            ]
+          ]
+        },
+        "expected_output": -1,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-33-3",
+        "input": {
+          "hall": [
+            [
+              0
+            ]
+          ]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-34",
+    "collection": "everyday-india-50",
+    "position": 34,
+    "title": "Recolour a festival chart",
+    "difficulty": "easy",
+    "category": "Rows, seats, and maps",
+    "description": "A chart uses a number for each coloured square. Starting at (row, col), recolour that square and all four-directionally connected squares of its original colour. Return the updated chart.\n\nInput: chart: number[][], row: number, col: number, newColour: number\nReturn: the recoloured grid.",
+    "examples": [
+      {
+        "input": "{\"chart\":[[1,1,2],[1,2,2]],\"row\":0,\"col\":0,\"newColour\":3}",
+        "output": "[[3,3,2],[3,2,2]]"
+      }
+    ],
+    "constraints": [
+      "At most 40,000 cells; (row, col) is valid; colours fit in a signed 32-bit integer."
+    ],
+    "hints": [
+      "Remember the starting colour and stop at squares with a different colour."
+    ],
+    "starter_code": {
+      "javascript": "function solve34(chart, row, col, newColour) {\n    // Write your solution here.\n}",
+      "python": "def solve34(chart, row, col, newColour):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[][] solve34(int[][] chart, int row, int col, int newColour) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<vector<int>> solve34(vector<vector<int>> chart, int row, int col, int newColour) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-34-1",
+        "input": {
+          "chart": [
+            [
+              1,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              2
+            ]
+          ],
+          "row": 0,
+          "col": 0,
+          "newColour": 3
+        },
+        "expected_output": [
+          [
+            3,
+            3,
+            2
+          ],
+          [
+            3,
+            2,
+            2
+          ]
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-34-2",
+        "input": {
+          "chart": [
+            [
+              5
+            ]
+          ],
+          "row": 0,
+          "col": 0,
+          "newColour": 5
+        },
+        "expected_output": [
+          [
+            5
+          ]
+        ],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-34-3",
+        "input": {
+          "chart": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "row": 1,
+          "col": 1,
+          "newColour": 9
+        },
+        "expected_output": [
+          [
+            1,
+            9
+          ],
+          [
+            9,
+            9
+          ]
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-35",
+    "collection": "everyday-india-50",
+    "position": 35,
+    "title": "Rotate a square seating chart",
+    "difficulty": "medium",
+    "category": "Rows, seats, and maps",
+    "description": "The teacher wants to rotate an n × n seating chart 90 degrees clockwise. Return the rotated chart.\n\nInput: chart: number[][] with n rows of length n\nReturn: the rotated grid.",
+    "examples": [
+      {
+        "input": "{\"chart\":[[1,2],[3,4]]}",
+        "output": "[[3,1],[4,2]]"
+      }
+    ],
+    "constraints": [
+      "0 ≤ n ≤ 200; seat numbers fit in a signed 32-bit integer."
+    ],
+    "hints": [
+      "A value at (r, c) moves to (c, n-1-r)."
+    ],
+    "starter_code": {
+      "javascript": "function solve35(chart) {\n    // Write your solution here.\n}",
+      "python": "def solve35(chart):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[][] solve35(int[][] chart) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<vector<int>> solve35(vector<vector<int>> chart) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-35-1",
+        "input": {
+          "chart": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        "expected_output": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-35-2",
+        "input": {
+          "chart": []
+        },
+        "expected_output": [],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-35-3",
+        "input": {
+          "chart": [
+            [
+              7
+            ]
+          ]
+        },
+        "expected_output": [
+          [
+            7
+          ]
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-36",
+    "collection": "everyday-india-50",
+    "position": 36,
+    "title": "Count study circles",
+    "difficulty": "medium",
+    "category": "Groups and routes",
+    "description": "Students form study circles through direct or indirect friendships. A square matrix has 1 at [i][j] when students i and j know each other. Count the groups of connected students. Every student knows themselves, and friendships are mutual.\n\nInput: knows: number[][]\nReturn: the number of groups.",
+    "examples": [
+      {
+        "input": "{\"knows\":[[1,1,0],[1,1,0],[0,0,1]]}",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "1–300 students; the matrix is square and symmetric."
+    ],
+    "hints": [
+      "Start a graph search from each student who has not joined a known group."
+    ],
+    "starter_code": {
+      "javascript": "function solve36(knows) {\n    // Write your solution here.\n}",
+      "python": "def solve36(knows):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve36(int[][] knows) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve36(vector<vector<int>> knows) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-36-1",
+        "input": {
+          "knows": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-36-2",
+        "input": {
+          "knows": [
+            [
+              1
+            ]
+          ]
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-36-3",
+        "input": {
+          "knows": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "expected_output": 2,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-37",
+    "collection": "everyday-india-50",
+    "position": 37,
+    "title": "Fewest stops to the library",
+    "difficulty": "medium",
+    "category": "Groups and routes",
+    "description": "A bus map is an undirected graph. An edge [a,b] means a direct bus connects stops a and b. Find the fewest rides needed from start to end, or -1 if there is no route.\n\nInput: n: number, edges: number[][], start: number, end: number\nReturn: a ride count or -1.",
+    "examples": [
+      {
+        "input": "{\"n\":4,\"edges\":[[0,1],[1,2],[0,3],[3,2]],\"start\":0,\"end\":2}",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "1–100,000 stops; 0–200,000 valid edges; stop IDs are 0 through n-1."
+    ],
+    "hints": [
+      "Breadth-first search explores all one-ride destinations before two-ride destinations."
+    ],
+    "starter_code": {
+      "javascript": "function solve37(n, edges, start, end) {\n    // Write your solution here.\n}",
+      "python": "def solve37(n, edges, start, end):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve37(int n, int[][] edges, int start, int end) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve37(int n, vector<vector<int>> edges, int start, int end) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-37-1",
+        "input": {
+          "n": 4,
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "start": 0,
+          "end": 2
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-37-2",
+        "input": {
+          "n": 2,
+          "edges": [],
+          "start": 0,
+          "end": 1
+        },
+        "expected_output": -1,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-37-3",
+        "input": {
+          "n": 1,
+          "edges": [],
+          "start": 0,
+          "end": 0
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-38",
+    "collection": "everyday-india-50",
+    "position": 38,
+    "title": "Students without a partner",
+    "difficulty": "easy",
+    "category": "Groups and routes",
+    "description": "Each pair [a,b] means students a and b agreed to study together. Count students who appear in no pair. Duplicate pairs do not change the answer.\n\nInput: n: number, pairs: number[][]\nReturn: the number without a partner.",
+    "examples": [
+      {
+        "input": "{\"n\":5,\"pairs\":[[0,1],[1,2],[0,1]]}",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "0–100,000 students; 0–200,000 valid pairs; IDs are 0 through n-1."
+    ],
+    "hints": [
+      "Mark every ID found in a pair, then count unmarked IDs."
+    ],
+    "starter_code": {
+      "javascript": "function solve38(n, pairs) {\n    // Write your solution here.\n}",
+      "python": "def solve38(n, pairs):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve38(int n, int[][] pairs) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve38(int n, vector<vector<int>> pairs) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-38-1",
+        "input": {
+          "n": 5,
+          "pairs": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-38-2",
+        "input": {
+          "n": 0,
+          "pairs": []
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-38-3",
+        "input": {
+          "n": 3,
+          "pairs": []
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-39",
+    "collection": "everyday-india-50",
+    "position": 39,
+    "title": "Order the training sessions",
+    "difficulty": "medium",
+    "category": "Groups and routes",
+    "description": "Some training sessions must happen before others. An edge [a,b] means session a must finish before session b. Return a valid order of all session IDs. When several sessions are ready, always choose the smallest ID. Return an empty array if the requirements contain a cycle.\n\nInput: n: number, requirements: number[][]\nReturn: a deterministic ordering or [].",
+    "examples": [
+      {
+        "input": "{\"n\":4,\"requirements\":[[0,2],[1,2],[2,3]]}",
+        "output": "[0,1,2,3]"
+      }
+    ],
+    "constraints": [
+      "0–100,000 sessions; 0–200,000 valid, distinct requirements."
+    ],
+    "hints": [
+      "Use indegrees and a min-priority queue of ready sessions."
+    ],
+    "starter_code": {
+      "javascript": "function solve39(n, requirements) {\n    // Write your solution here.\n}",
+      "python": "def solve39(n, requirements):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve39(int n, int[][] requirements) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve39(int n, vector<vector<int>> requirements) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-39-1",
+        "input": {
+          "n": 4,
+          "requirements": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        "expected_output": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-39-2",
+        "input": {
+          "n": 2,
+          "requirements": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "expected_output": [],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-39-3",
+        "input": {
+          "n": 3,
+          "requirements": []
+        },
+        "expected_output": [
+          0,
+          1,
+          2
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-40",
+    "collection": "everyday-india-50",
+    "position": 40,
+    "title": "Detect a circular bus route",
+    "difficulty": "medium",
+    "category": "Groups and routes",
+    "description": "An undirected bus network has stops numbered from 0 to n-1. Decide whether its direct connections contain a cycle of at least three distinct stops. No edge connects a stop to itself, and no pair appears twice.\n\nInput: n: number, edges: number[][]\nReturn: true if a cycle exists, else false.",
+    "examples": [
+      {
+        "input": "{\"n\":3,\"edges\":[[0,1],[1,2],[2,0]]}",
+        "output": "true"
+      }
+    ],
+    "constraints": [
+      "0–100,000 stops; 0–200,000 valid edges."
+    ],
+    "hints": [
+      "When exploring a neighbour that was already visited, check whether it is the parent stop."
+    ],
+    "starter_code": {
+      "javascript": "function solve40(n, edges) {\n    // Write your solution here.\n}",
+      "python": "def solve40(n, edges):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public boolean solve40(int n, int[][] edges) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    bool solve40(int n, vector<vector<int>> edges) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-40-1",
+        "input": {
+          "n": 3,
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-40-2",
+        "input": {
+          "n": 3,
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-40-3",
+        "input": {
+          "n": 0,
+          "edges": []
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-41",
+    "collection": "everyday-india-50",
+    "position": 41,
+    "title": "Ways to reach the classroom",
+    "difficulty": "easy",
+    "category": "Planning with earlier answers",
+    "description": "A staircase has n steps. A student may climb one or two steps at a time. Count the different sequences of moves that land exactly on step n.\n\nInput: n: number\nReturn: the number of ways.",
+    "examples": [
+      {
+        "input": "{\"n\":4}",
+        "output": "5"
+      }
+    ],
+    "constraints": [
+      "0 ≤ n ≤ 44; there is one way to climb zero steps."
+    ],
+    "hints": [
+      "The last move came from either step n-1 or step n-2."
+    ],
+    "starter_code": {
+      "javascript": "function solve41(n) {\n    // Write your solution here.\n}",
+      "python": "def solve41(n):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve41(int n) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve41(int n) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-41-1",
+        "input": {
+          "n": 4
+        },
+        "expected_output": 5,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-41-2",
+        "input": {
+          "n": 0
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-41-3",
+        "input": {
+          "n": 1
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-42",
+    "collection": "everyday-india-50",
+    "position": 42,
+    "title": "Least tiring path across platforms",
+    "difficulty": "easy",
+    "category": "Planning with earlier answers",
+    "description": "Platforms are in a line with given heights. A student starts at index 0 and can jump forward by one or two platforms. Each jump costs the absolute height difference. Find the minimum total cost to reach the last platform.\n\nInput: heights: number[]\nReturn: the minimum cost; return 0 for an empty list.",
+    "examples": [
+      {
+        "input": "{\"heights\":[10,30,40,20]}",
+        "output": "30"
+      }
+    ],
+    "constraints": [
+      "0–100,000 heights; values and final cost fit in a signed 32-bit integer."
+    ],
+    "hints": [
+      "At each platform, compare arriving from one step back and two steps back."
+    ],
+    "starter_code": {
+      "javascript": "function solve42(heights) {\n    // Write your solution here.\n}",
+      "python": "def solve42(heights):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve42(int[] heights) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve42(vector<int> heights) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-42-1",
+        "input": {
+          "heights": [
+            10,
+            30,
+            40,
+            20
+          ]
+        },
+        "expected_output": 30,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-42-2",
+        "input": {
+          "heights": []
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-42-3",
+        "input": {
+          "heights": [
+            5,
+            9
+          ]
+        },
+        "expected_output": 4,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-43",
+    "collection": "everyday-india-50",
+    "position": 43,
+    "title": "Choose non-adjacent sale days",
+    "difficulty": "medium",
+    "category": "Planning with earlier answers",
+    "description": "A shop owner can run a promotion on selected days, but never on two consecutive days. Each day has a predicted extra sale value. Find the largest total obtainable; choosing no days is allowed.\n\nInput: values: number[]\nReturn: the maximum total.",
+    "examples": [
+      {
+        "input": "{\"values\":[2,7,9,3,1]}",
+        "output": "12"
+      }
+    ],
+    "constraints": [
+      "0–100,000 non-negative values; total fits in a signed 32-bit integer."
+    ],
+    "hints": [
+      "For each day, compare skipping it with taking it after skipping the previous day."
+    ],
+    "starter_code": {
+      "javascript": "function solve43(values) {\n    // Write your solution here.\n}",
+      "python": "def solve43(values):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve43(int[] values) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve43(vector<int> values) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-43-1",
+        "input": {
+          "values": [
+            2,
+            7,
+            9,
+            3,
+            1
+          ]
+        },
+        "expected_output": 12,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-43-2",
+        "input": {
+          "values": []
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-43-3",
+        "input": {
+          "values": [
+            4,
+            10,
+            4
+          ]
+        },
+        "expected_output": 10,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-44",
+    "collection": "everyday-india-50",
+    "position": 44,
+    "title": "Fewest coins for change",
+    "difficulty": "medium",
+    "category": "Planning with earlier answers",
+    "description": "A cashier has unlimited coins of each listed positive denomination. Find the fewest coins needed to make an exact amount. Return -1 when it is impossible.\n\nInput: coins: number[], amount: number\nReturn: the minimum count or -1.",
+    "examples": [
+      {
+        "input": "{\"coins\":[1,3,4],\"amount\":6}",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "1–100 denominations; 0 ≤ amount ≤ 10,000."
+    ],
+    "hints": [
+      "For each amount, try one last coin after solving the smaller amount."
+    ],
+    "starter_code": {
+      "javascript": "function solve44(coins, amount) {\n    // Write your solution here.\n}",
+      "python": "def solve44(coins, amount):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve44(int[] coins, int amount) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve44(vector<int> coins, int amount) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-44-1",
+        "input": {
+          "coins": [
+            1,
+            3,
+            4
+          ],
+          "amount": 6
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-44-2",
+        "input": {
+          "coins": [
+            2
+          ],
+          "amount": 3
+        },
+        "expected_output": -1,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-44-3",
+        "input": {
+          "coins": [
+            5
+          ],
+          "amount": 0
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-45",
+    "collection": "everyday-india-50",
+    "position": 45,
+    "title": "Cheapest walk across a grid",
+    "difficulty": "medium",
+    "category": "Planning with earlier answers",
+    "description": "Every square of a rectangular grid has a non-negative walking cost. Start at the top-left square and reach the bottom-right square by moving only right or down. Include the costs of both the start and finish squares.\n\nInput: costs: number[][]\nReturn: the minimum total cost.",
+    "examples": [
+      {
+        "input": "{\"costs\":[[1,3,1],[1,5,1],[4,2,1]]}",
+        "output": "7"
+      }
+    ],
+    "constraints": [
+      "1–200 rows and columns; totals fit in a signed 32-bit integer."
+    ],
+    "hints": [
+      "A square can only be reached from the square above or to its left."
+    ],
+    "starter_code": {
+      "javascript": "function solve45(costs) {\n    // Write your solution here.\n}",
+      "python": "def solve45(costs):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve45(int[][] costs) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve45(vector<vector<int>> costs) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-45-1",
+        "input": {
+          "costs": [
+            [
+              1,
+              3,
+              1
+            ],
+            [
+              1,
+              5,
+              1
+            ],
+            [
+              4,
+              2,
+              1
+            ]
+          ]
+        },
+        "expected_output": 7,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-45-2",
+        "input": {
+          "costs": [
+            [
+              9
+            ]
+          ]
+        },
+        "expected_output": 9,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-45-3",
+        "input": {
+          "costs": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        "expected_output": 7,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-46",
+    "collection": "everyday-india-50",
+    "position": 46,
+    "title": "Merge overlapping clinic slots",
+    "difficulty": "medium",
+    "category": "Schedules and useful checks",
+    "description": "A clinic has appointment blocks [start,end] with start ≤ end. Merge blocks that overlap or touch and return the disjoint blocks sorted by start time.\n\nInput: slots: number[][]\nReturn: merged [start,end] pairs.",
+    "examples": [
+      {
+        "input": "{\"slots\":[[1,3],[2,6],[8,10],[10,12]]}",
+        "output": "[[1,6],[8,12]]"
+      }
+    ],
+    "constraints": [
+      "0–100,000 blocks; times fit in a signed 32-bit integer."
+    ],
+    "hints": [
+      "Sort by start time, then grow the latest merged block while the next one touches it."
+    ],
+    "starter_code": {
+      "javascript": "function solve46(slots) {\n    // Write your solution here.\n}",
+      "python": "def solve46(slots):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[][] solve46(int[][] slots) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<vector<int>> solve46(vector<vector<int>> slots) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-46-1",
+        "input": {
+          "slots": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              10,
+              12
+            ]
+          ]
+        },
+        "expected_output": [
+          [
+            1,
+            6
+          ],
+          [
+            8,
+            12
+          ]
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-46-2",
+        "input": {
+          "slots": []
+        },
+        "expected_output": [],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-46-3",
+        "input": {
+          "slots": [
+            [
+              5,
+              5
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        "expected_output": [
+          [
+            1,
+            4
+          ],
+          [
+            5,
+            5
+          ]
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-47",
+    "collection": "everyday-india-50",
+    "position": 47,
+    "title": "Minimum rooms for classes",
+    "difficulty": "medium",
+    "category": "Schedules and useful checks",
+    "description": "Each class occupies a half-open interval [start,end), so a class ending at time t frees its room for a class starting at t. Find the minimum number of rooms needed for all classes.\n\nInput: classes: number[][]\nReturn: the minimum room count.",
+    "examples": [
+      {
+        "input": "{\"classes\":[[1,4],[2,5],[4,6]]}",
+        "output": "2"
+      }
+    ],
+    "constraints": [
+      "0–100,000 classes; every start is strictly before its end."
+    ],
+    "hints": [
+      "Sort starts and ends separately, and reuse a room when an end is no later than a start."
+    ],
+    "starter_code": {
+      "javascript": "function solve47(classes) {\n    // Write your solution here.\n}",
+      "python": "def solve47(classes):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve47(int[][] classes) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve47(vector<vector<int>> classes) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-47-1",
+        "input": {
+          "classes": [
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              4,
+              6
+            ]
+          ]
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-47-2",
+        "input": {
+          "classes": []
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-47-3",
+        "input": {
+          "classes": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-48",
+    "collection": "everyday-india-50",
+    "position": 48,
+    "title": "First unique letter while typing",
+    "difficulty": "medium",
+    "category": "Schedules and useful checks",
+    "description": "A student types lowercase English letters one by one. After each letter, show the first letter in the text so far that has appeared exactly once. Use # if there is none. Return all answers joined into one string.\n\nInput: text: string\nReturn: a string of equal length.",
+    "examples": [
+      {
+        "input": "{\"text\":\"aabc\"}",
+        "output": "\"a#bb\""
+      }
+    ],
+    "constraints": [
+      "0–100,000 lowercase letters."
+    ],
+    "hints": [
+      "Count letters and keep candidates in their arrival order in a queue."
+    ],
+    "starter_code": {
+      "javascript": "function solve48(text) {\n    // Write your solution here.\n}",
+      "python": "def solve48(text):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public String solve48(String text) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    string solve48(string text) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-48-1",
+        "input": {
+          "text": "aabc"
+        },
+        "expected_output": "a#bb",
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-48-2",
+        "input": {
+          "text": ""
+        },
+        "expected_output": "",
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-48-3",
+        "input": {
+          "text": "zz"
+        },
+        "expected_output": "z#",
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-49",
+    "collection": "everyday-india-50",
+    "position": 49,
+    "title": "Kth highest score",
+    "difficulty": "medium",
+    "category": "Schedules and useful checks",
+    "description": "A teacher has test scores and wants the kth highest score when duplicate scores count as separate positions. For example, the second highest in [8,8,5] is 8.\n\nInput: scores: number[], k: number\nReturn: the kth highest score.",
+    "examples": [
+      {
+        "input": "{\"scores\":[5,1,8,3],\"k\":2}",
+        "output": "5"
+      }
+    ],
+    "constraints": [
+      "1 ≤ k ≤ number of scores ≤ 100,000."
+    ],
+    "hints": [
+      "Sort descending or keep a min-heap of the best k scores."
+    ],
+    "starter_code": {
+      "javascript": "function solve49(scores, k) {\n    // Write your solution here.\n}",
+      "python": "def solve49(scores, k):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int solve49(int[] scores, int k) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    int solve49(vector<int> scores, int k) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-49-1",
+        "input": {
+          "scores": [
+            5,
+            1,
+            8,
+            3
+          ],
+          "k": 2
+        },
+        "expected_output": 5,
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-49-2",
+        "input": {
+          "scores": [
+            8,
+            8,
+            5
+          ],
+          "k": 2
+        },
+        "expected_output": 8,
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-49-3",
+        "input": {
+          "scores": [
+            7
+          ],
+          "k": 1
+        },
+        "expected_output": 7,
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": "EIC-50",
+    "collection": "everyday-india-50",
+    "position": 50,
+    "title": "Prime numbers for a classroom chart",
+    "difficulty": "medium",
+    "category": "Schedules and useful checks",
+    "description": "A maths teacher wants every prime number no greater than n, in increasing order. Return the full list. Zero and one are not prime.\n\nInput: n: number\nReturn: an array of primes at most n.",
+    "examples": [
+      {
+        "input": "{\"n\":10}",
+        "output": "[2,3,5,7]"
+      }
+    ],
+    "constraints": [
+      "0 ≤ n ≤ 1,000,000."
+    ],
+    "hints": [
+      "Mark multiples starting at p × p for each still-unmarked prime p."
+    ],
+    "starter_code": {
+      "javascript": "function solve50(n) {\n    // Write your solution here.\n}",
+      "python": "def solve50(n):\n    # Write your solution here.\n    pass",
+      "java": "class Solution {\n    public int[] solve50(int n) {\n        // Write your solution here.\n        throw new UnsupportedOperationException(\"Not implemented\");\n    }\n}",
+      "cpp": "class Solution {\npublic:\n    vector<int> solve50(int n) {\n        // Write your solution here.\n        throw runtime_error(\"Not implemented\");\n    }\n};"
+    },
+    "tests": [
+      {
+        "id": "EIC-50-1",
+        "input": {
+          "n": 10
+        },
+        "expected_output": [
+          2,
+          3,
+          5,
+          7
+        ],
+        "is_hidden": false,
+        "position": 1
+      },
+      {
+        "id": "EIC-50-2",
+        "input": {
+          "n": 1
+        },
+        "expected_output": [],
+        "is_hidden": true,
+        "position": 2
+      },
+      {
+        "id": "EIC-50-3",
+        "input": {
+          "n": 2
+        },
+        "expected_output": [
+          2
+        ],
+        "is_hidden": true,
+        "position": 3
+      }
+    ]
+  }
+]

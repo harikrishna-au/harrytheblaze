@@ -90,6 +90,7 @@ export default function ProblemsPage() {
         <p className="ws-sub">
           Practice problems for the Infosys SP and DSE coding rounds, grouped by topic. Each one links to a public problem page.
         </p>
+        <p className="ws-sub"><Link to="/everyday-india-coding" className="ws-link">Try Everyday India Coding 50 →</Link> — a separate set with an in-site editor.</p>
 
         <div className="ws-bar-top">
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 16px" }}>
