@@ -64,7 +64,6 @@ const STEPS: Step[] = [
 ];
 
 const CARD_W = 440;
-const CARD_H = 430;
 const PAD = 10;
 const GAP = 18;
 
@@ -119,13 +118,11 @@ export default function GuidedTour() {
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
-  const [cardHeight, setCardHeight] = useState(0);
   const { isSignedIn } = useAuth();
   const nav = useNavigate();
   const { pathname } = useLocation();
   const narrow = useNarrow();
   const dialogRef = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
@@ -146,16 +143,6 @@ export default function GuidedTour() {
     document.body.classList.toggle("htb-tour-open", open);
     return () => document.body.classList.remove("htb-tour-open");
   }, [open]);
-
-  useEffect(() => {
-    if (!open || !cardRef.current) return;
-    const card = cardRef.current;
-    const measure = () => setCardHeight(card.getBoundingClientRect().height);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, [open, step]);
 
   // A link like /today?tour=1 opens the tour on load (`&tourStep=4` starts partway), handy for sharing and for checking a step.
   useEffect(() => {
@@ -235,17 +222,18 @@ export default function GuidedTour() {
   if (centered || vp.w < 640) {
     cardStyle = vp.w < 640
       ? step.speaker
-        ? { left: 12, right: 12, top: 12, maxHeight: "calc(100dvh - 150px)" }
+        ? { left: 12, right: 12, top: 12, maxHeight: "calc(100dvh - 168px)" }
         : { left: 12, right: 12, bottom: 12 }
       : { left: "50%", top: "50%", width: Math.min(step.kind ? 460 : CARD_W, vp.w - 32), transform: "translate(-50%, -50%)" };
   } else {
     const w = Math.min(CARD_W, vp.w - 32);
+    const cardH = step.speaker ? 340 : 500;
     const s = spot!;
     const fits: Record<Placement, React.CSSProperties | null> = {
-      below: s.top + s.height + GAP + CARD_H < vp.h ? { top: s.top + s.height + GAP, left: Math.min(Math.max(16, s.left), vp.w - w - 16) } : null,
-      above: s.top - GAP - CARD_H > 8 ? { top: s.top - GAP - CARD_H, left: Math.min(Math.max(16, s.left), vp.w - w - 16) } : null,
-      right: s.left + s.width + GAP + w < vp.w ? { left: s.left + s.width + GAP, top: Math.min(Math.max(16, s.top), vp.h - CARD_H - 16) } : null,
-      left: s.left - GAP - w > 8 ? { left: s.left - GAP - w, top: Math.min(Math.max(16, s.top + s.height - CARD_H), vp.h - CARD_H - 16) } : null,
+      below: s.top + s.height + GAP + cardH < vp.h ? { top: s.top + s.height + GAP, left: Math.min(Math.max(16, s.left), vp.w - w - 16) } : null,
+      above: s.top - GAP - cardH > 8 ? { top: s.top - GAP - cardH, left: Math.min(Math.max(16, s.left), vp.w - w - 16) } : null,
+      right: s.left + s.width + GAP + w < vp.w ? { left: s.left + s.width + GAP, top: Math.min(Math.max(16, s.top), vp.h - cardH - 16) } : null,
+      left: s.left - GAP - w > 8 ? { left: s.left - GAP - w, top: Math.min(Math.max(16, s.top + s.height - cardH), vp.h - cardH - 16) } : null,
     };
     const order: Placement[] = [step.placement ?? "below", "below", "above", "right", "left"];
     const pick = order.map((p) => fits[p]).find(Boolean);
@@ -272,12 +260,13 @@ export default function GuidedTour() {
 
       {step.kind === "finale" && <Confetti />}
 
-      <div className="htb-tour-character-stage" style={vp.w < 640 ? { bottom: step.speaker ? 14 : Math.max(12, Math.min(vp.h - 112, cardHeight + 24)) } : undefined}>
-        <TourCharacter key={step.speaker ?? "bunty"} step={step} />
-      </div>
+      {step.speaker && (
+        <div className="htb-tour-character-stage">
+          <TourCharacter key={step.speaker} step={step} />
+        </div>
+      )}
 
       <div
-        ref={cardRef}
         key={step.id}
         className="htb-card fixed max-h-[calc(100dvh-24px)] overflow-y-auto border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-5 text-[var(--color-ink)] shadow-[6px_6px_0_var(--color-ink)] sm:p-6"
         style={cardStyle}
@@ -294,15 +283,24 @@ export default function GuidedTour() {
           </button>
         </div>
 
-        <div ref={headingRef} id="gt-title" role="heading" aria-level={2} tabIndex={-1} className={`relative mt-4 font-display font-normal uppercase leading-[1.02] focus:outline-none ${step.kind ? "text-[2.2rem]" : "text-[1.75rem]"}`}>
-          {step.title}
+        <div className={step.speaker ? "" : "htb-tour-story"}>
+          {!step.speaker && (
+            <div className="htb-tour-bunty">
+              <TourCharacter step={step} />
+            </div>
+          )}
+          <div className="htb-tour-copy">
+            <div ref={headingRef} id="gt-title" role="heading" aria-level={2} tabIndex={-1} className={`relative mt-4 font-display font-normal uppercase leading-[1.02] focus:outline-none ${step.kind ? "text-[2.2rem]" : "text-[1.75rem]"}`}>
+              {step.title}
+            </div>
+            <p className="relative mt-3 text-[15px] leading-relaxed text-[var(--color-ink)]">{step.body}</p>
+            {step.keys && (
+              <p className="relative mt-3 text-[13px] text-[var(--color-muted)]">
+                Shortcut <kbd className="ml-1 inline-flex h-6 min-w-6 items-center justify-center border-2 border-[var(--color-ink)] bg-[var(--color-paper-2)] px-1.5 font-mono text-xs font-bold text-[var(--color-ink)]">{step.keys}</kbd>
+              </p>
+            )}
+          </div>
         </div>
-        <p className="relative mt-3 text-[15px] leading-relaxed text-[var(--color-ink)]">{step.body}</p>
-        {step.keys && (
-          <p className="relative mt-3 text-[13px] text-[var(--color-muted)]">
-            Shortcut <kbd className="ml-1 inline-flex h-6 min-w-6 items-center justify-center border-2 border-[var(--color-ink)] bg-[var(--color-paper-2)] px-1.5 font-mono text-xs font-bold text-[var(--color-ink)]">{step.keys}</kbd>
-          </p>
-        )}
 
         {/* One segment per chapter, filling as you move through the tour. */}
         <div className="relative mt-5 flex gap-1.5" aria-hidden>
