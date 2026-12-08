@@ -23,6 +23,7 @@ import roomsRouter from '@/routes/rooms.js';
 import executeRouter from '@/routes/execute.js';
 import leaderboardRouter from '@/routes/leaderboard.js';
 import inviteRouter from '@/routes/invite.js';
+import practiceRouter from '@/routes/practice.js';
 
 // Import services
 import { SocketService } from '@/services/SocketService.js';
@@ -84,6 +85,7 @@ app.use('/api/rooms', roomsRouter);
 app.use('/api/execute', executeRouter);
 app.use('/api/leaderboard', leaderboardRouter);
 app.use('/api/invite', inviteRouter);
+app.use('/api/practice', practiceRouter);
 
 // Basic API routes
 app.get('/api/status', (_req, res) => {

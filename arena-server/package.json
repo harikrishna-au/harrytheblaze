@@ -11,6 +11,7 @@
     "start": "node dist/server.js",
     "seed": "tsx src/scripts/seedDatabase.ts",
     "seed:problems": "tsx src/scripts/seedProblems.ts",
+    "seed:everyday-india": "node --import tsx src/scripts/everyday-india/seed.ts",
     "test": "jest",
     "test:watch": "jest --watch",
     "lint": "eslint src/**/*.ts",

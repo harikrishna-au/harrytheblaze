@@ -548,14 +548,14 @@ ${testBlocks}
         if (type === 'float') return `${value}f`;
         if (type === 'boolean') return String(value);
         if (type === 'char') return `'${value}'`;
-        if (type === 'String') return `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+        if (type === 'String') return JSON.stringify(String(value));
 
         if (type === 'int[]' && Array.isArray(value))
             return `new int[]{${value.join(', ')}}`;
         if (type === 'char[]' && Array.isArray(value))
             return `new char[]{${value.map((c: string) => `'${c}'`).join(', ')}}`;
         if (type === 'String[]' && Array.isArray(value))
-            return `new String[]{${value.map((s: string) => `"${String(s).replace(/"/g, '\\"')}"`).join(', ')}}`;
+            return `new String[]{${value.map((s: string) => JSON.stringify(String(s))).join(', ')}}`;
         if (type === 'int[][]' && Array.isArray(value))
             return `new int[][]{${value.map((row: number[]) => `{${row.join(', ')}}`).join(', ')}}`;
         if (type === 'boolean[]' && Array.isArray(value))
@@ -773,14 +773,14 @@ ${testBlocks}
         if (type === 'float') return `${value}f`;
         if (type === 'bool') return value ? 'true' : 'false';
         if (type === 'char') return `'${value}'`;
-        if (type === 'string') return `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+        if (type === 'string') return JSON.stringify(String(value));
 
         if (type === 'vector<int>' && Array.isArray(value))
             return `{${value.join(', ')}}`;
         if (type === 'vector<char>' && Array.isArray(value))
             return `{${value.map((c: string) => `'${c}'`).join(', ')}}`;
         if (type === 'vector<string>' && Array.isArray(value))
-            return `{${value.map((s: string) => `"${String(s).replace(/"/g, '\\"')}"`).join(', ')}}`;
+            return `{${value.map((s: string) => JSON.stringify(String(s))).join(', ')}}`;
         if (type === 'vector<bool>' && Array.isArray(value))
             return `{${value.map((b: boolean) => b ? 'true' : 'false').join(', ')}}`;
         if (type === 'vector<double>' && Array.isArray(value))
