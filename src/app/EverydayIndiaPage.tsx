@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@clerk/clerk-react';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, History, Loader2 } from 'lucide-react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import SEO from '@/components/SEO';
+import BuntyClip from '@/components/BuntyClip';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import ProblemPanel from '@/arena/components/session/ProblemPanel';
 import EditorPanel, { type SupportedLanguage } from '@/arena/components/session/EditorPanel';
 import ResultsPanel, { type ExecuteResult } from '@/arena/components/session/ResultsPanel';
 import { API_ENDPOINTS } from '@/arena/lib/api';
-import { gurujiReact } from '@/lib/guruji';
 import type { Difficulty } from '@/pages/coding-questions/data';
 import AppShell from './AppShell';
 import { ProblemFilters, ProblemTable, type CatalogRow } from './ProblemCatalog';
@@ -23,6 +24,11 @@ type Question = Summary & {
   examples: { input: string; output: string }[];
   starter_code: Record<Language, string>;
 };
+type Progress = { question_id: string; attempts: number; solved: boolean; last_submitted_at: string };
+type Submission = {
+  id: string; language: Language; passed: number; total_tests: number;
+  source_code: string | null; submitted_at: string;
+};
 
 const storageKey = (id: string, lang: Language) => `everyday-india:${id}:${lang}`;
 
@@ -32,6 +38,7 @@ export default function EverydayIndiaPage() {
   const [params, setParams] = useSearchParams();
   const { getToken } = useAuth();
   const [questions, setQuestions] = useState<Summary[]>([]);
+  const [progressById, setProgressById] = useState<Record<string, Progress>>({});
   const [loadingList, setLoadingList] = useState(true);
   const [question, setQuestion] = useState<Question | null>(null);
   const [language, setLanguage] = useState<Language>('javascript');
@@ -39,6 +46,11 @@ export default function EverydayIndiaPage() {
   const [result, setResult] = useState<ExecuteResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [celebrating, setCelebrating] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [history, setHistory] = useState<Submission[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
   const [isWide, setIsWide] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth >= 900));
 
   useEffect(() => {
@@ -57,7 +69,7 @@ export default function EverydayIndiaPage() {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options?.headers },
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || 'Could not reach practice server');
+    if (!response.ok) throw new Error(payload.error || payload.message || 'Could not reach practice server');
     return payload;
   }, [getToken]);
 
@@ -66,7 +78,10 @@ export default function EverydayIndiaPage() {
     let live = true;
     setError('');
     getJson(API_ENDPOINTS.PRACTICE).then((payload) => {
-      if (live) setQuestions(payload.questions);
+      if (live) {
+        setQuestions(payload.questions);
+        setProgressById(Object.fromEntries(((payload.progress ?? []) as Progress[]).map((item) => [item.question_id, item])));
+      }
     }).catch((err) => { if (live) setError(err.message); })
       .finally(() => { if (live) setLoadingList(false); });
     return () => { live = false; };
@@ -78,8 +93,13 @@ export default function EverydayIndiaPage() {
     setQuestion(null);
     setError('');
     setResult(null);
+    setCelebrating(false);
+    setHistoryOpen(false);
     getJson(`${API_ENDPOINTS.PRACTICE}/${encodeURIComponent(id)}`).then((payload) => {
-      if (live) setQuestion(payload.question);
+      if (live) {
+        setQuestion(payload.question);
+        if (payload.progress) setProgressById((current) => ({ ...current, [id]: payload.progress }));
+      }
     }).catch((err) => { if (live) setError(err.message); });
     return () => { live = false; };
   }, [getJson, id]);
@@ -101,6 +121,21 @@ export default function EverydayIndiaPage() {
     }
   }, [question, language]);
 
+  const openHistory = async () => {
+    if (!question) return;
+    setHistoryOpen(true);
+    setHistoryLoading(true);
+    setHistoryError('');
+    try {
+      const payload = await getJson(`${API_ENDPOINTS.PRACTICE}/${question.id}/submissions`);
+      setHistory(payload.submissions);
+    } catch (err) {
+      setHistoryError(err instanceof Error ? err.message : 'Could not load submissions');
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
   const execute = async (visibleOnly: boolean) => {
     if (!question || busy) return;
     setBusy(true);
@@ -113,12 +148,15 @@ export default function EverydayIndiaPage() {
       });
       const execResult: ExecuteResult = payload.results;
       setResult(execResult);
+      if (!visibleOnly && payload.progress) {
+        setProgressById((current) => ({ ...current, [question.id]: payload.progress }));
+      }
       if (execResult.compilationError) {
         toast.error('Compilation error');
-      } else if (execResult.passed === execResult.totalTests) {
+      } else if (execResult.totalTests > 0 && execResult.passed === execResult.totalTests) {
         toast.success(`${visibleOnly ? 'Run' : 'Submit'}: ${execResult.passed}/${execResult.totalTests} passed!`);
         if (!visibleOnly) {
-          gurujiReact('happy', 'All tests passed! Clean work.');
+          setCelebrating(true);
         }
       } else {
         toast.error(`${execResult.passed}/${execResult.totalTests} test cases passed`);
@@ -160,15 +198,20 @@ export default function EverydayIndiaPage() {
         (difficulty === 'All' || item.difficulty.toLowerCase() === difficulty.toLowerCase()) &&
         (!needle || item.title.toLowerCase().includes(needle) || item.category.toLowerCase().includes(needle)))
       .map((item) => ({
+        done: progressById[item.id]?.solved ?? false,
         id: item.id,
         title: item.title,
         topic: item.category,
-        source: 'In-site editor',
+        source: progressById[item.id]?.attempts
+          ? `${progressById[item.id].attempts} submission${progressById[item.id].attempts === 1 ? '' : 's'}`
+          : 'In-site editor',
         difficulty: (item.difficulty[0].toUpperCase() + item.difficulty.slice(1)) as Difficulty,
         href: `/everyday-india-coding/${item.id}`,
-        status: <span className="ws-faint" aria-label={`Problem ${item.position}`}>{String(item.position).padStart(2, '0')}</span>,
+        status: progressById[item.id]?.solved
+          ? <span className="ws-tick" data-on="true" role="img" aria-label={`Problem ${item.position} solved`}><Check strokeWidth={3} aria-hidden /></span>
+          : <span className="ws-faint" aria-label={`Problem ${item.position}`}>{String(item.position).padStart(2, '0')}</span>,
       }));
-  }, [questions, topic, difficulty, search]);
+  }, [questions, progressById, topic, difficulty, search]);
 
   if (!id) {
     return (
@@ -179,7 +222,7 @@ export default function EverydayIndiaPage() {
           <h1 className="ws-h1">Everyday India Coding 50</h1>
           <p className="ws-sub">A separate set of 50 coding challenges. Run the visible example, then submit to check all test cases.</p>
           {error && <p role="alert" className="ws-empty">{error}</p>}
-          <div className="ws-bar-top"><span><b>{questions.length}</b> questions in this set</span></div>
+          <div className="ws-bar-top"><span><b>{Object.values(progressById).filter((item) => item.solved).length}</b> solved of {questions.length} questions</span></div>
           <ProblemFilters
             query={search}
             onQueryChange={(value) => setFilter('q', value, '')}
@@ -227,6 +270,8 @@ export default function EverydayIndiaPage() {
   }
 
   const diffLabel = question.difficulty[0].toUpperCase() + question.difficulty.slice(1);
+  const progress = progressById[question.id];
+  const nextId = question.position < 50 ? `EIC-${String(question.position + 1).padStart(2, '0')}` : null;
 
   return (
     <AppShell>
@@ -254,6 +299,12 @@ export default function EverydayIndiaPage() {
           <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-[var(--ink)] truncate max-w-[38vw]">
             <span className="font-mono text-[var(--agni-text)]">#{question.position}</span>
             <span className="truncate">{question.title}</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 text-xs font-semibold">
+            {progress?.solved && <span className="inline-flex items-center gap-1 text-[var(--agni-text)]"><Check className="h-3.5 w-3.5" /> Solved</span>}
+            <button type="button" className="ws-link inline-flex items-center gap-1.5" onClick={openHistory}>
+              <History className="h-3.5 w-3.5" /> Submissions{progress?.attempts ? ` (${progress.attempts})` : ''}
+            </button>
           </div>
         </div>
 
@@ -303,6 +354,45 @@ export default function EverydayIndiaPage() {
           </ResizablePanelGroup>
         </div>
       </div>
+      <Dialog open={celebrating} onOpenChange={setCelebrating}>
+        <DialogContent className="max-w-md border-2 border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-widget)]">
+          <BuntyClip mood="trophy" label="Bunty celebrates your solved question" className="mx-auto w-40 sm:w-48" />
+          <DialogTitle className="text-center text-2xl">You solved it!</DialogTitle>
+          <DialogDescription className="text-center text-[var(--ink-2)]">
+            All tests passed. Your code is saved with this question, and it is checked off in your 50-question list.
+          </DialogDescription>
+          <div className="flex flex-col justify-center gap-2 pt-2 sm:flex-row">
+            {nextId && (
+              <button type="button" className="ws-btn primary" onClick={() => { setCelebrating(false); navigate(`/everyday-india-coding/${nextId}`); }}>
+                Next question <ArrowRight aria-hidden />
+              </button>
+            )}
+            <button type="button" className="ws-btn" onClick={() => { setCelebrating(false); navigate('/everyday-india-coding'); }}>
+              Back to all 50
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
+        <DialogContent className="max-h-[85dvh] max-w-2xl overflow-y-auto border-2 border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)]">
+          <DialogTitle>Your submissions</DialogTitle>
+          <DialogDescription className="text-[var(--ink-2)]">Your 20 most recent full submissions for this question. Runs of the visible example are not saved.</DialogDescription>
+          {historyLoading ? <p>Loading submissions…</p> : historyError ? <p role="alert">{historyError}</p>
+            : history.length === 0 ? <p>No submissions yet.</p> : (
+              <div className="space-y-3">
+                {history.map((item) => (
+                  <details key={item.id} className="border border-[var(--line)] p-3">
+                    <summary className="cursor-pointer font-semibold">
+                      {item.passed === item.total_tests && item.total_tests > 0 ? 'Solved' : 'Attempted'} · {item.passed}/{item.total_tests} tests · {item.language} · {new Date(item.submitted_at).toLocaleString()}
+                    </summary>
+                    {item.source_code ? <pre className="mt-3 max-h-64 overflow-auto bg-[var(--ground)] p-3 text-xs whitespace-pre-wrap break-words">{item.source_code}</pre>
+                      : <p className="mt-2 text-sm text-[var(--ink-3)]">Code was not saved for this older submission.</p>}
+                  </details>
+                ))}
+              </div>
+            )}
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }
