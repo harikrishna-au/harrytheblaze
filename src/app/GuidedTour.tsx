@@ -14,6 +14,7 @@ import type { BuntyMood } from "@/lib/bunty";
  */
 export const START_TOUR_EVENT = "htb-start-tour";
 export const TOUR_CLOSED_EVENT = "htb-tour-closed";
+export const TOUR_NAV_EVENT = "htb-tour-nav";
 const SEEN_KEY = "has_seen_tour_v1";
 
 type Placement = "below" | "above" | "right" | "left";
@@ -38,28 +39,35 @@ interface Step {
   mood?: BuntyMood;
 }
 
+const navSpot = (to: string): Pick<Step, "target" | "targetNarrow" | "placement"> => ({
+  target: `.ws-nav a[href="${to}"]`,
+  targetNarrow: `.ws-sheet a[href="${to}"]`,
+  placement: "right",
+});
+
 const STEPS: Step[] = [
-  { id: "welcome", kind: "welcome", chapter: "Welcome", title: "Come on, I'll show you around", body: "I'm Bunty. We'll visit the real screens, meet your crew, and find the right place to start. Take it at your pace.", mood: "wave" },
+  { id: "welcome", kind: "welcome", chapter: "Welcome", title: "Come on, I'll show you around", body: "I'm Bunty. This menu is your field guide. I'll show you where each part of your preparation lives, then introduce the crew. Take it at your pace.", mood: "wave" },
   { id: "search", chapter: "Find your way", title: "Need something? Search here", body: "Look for a company, problem, game or tool from one place. Press slash on your keyboard to jump into search.", keys: "/", target: ".ws-search", placement: "below", mood: "point-up" },
-  { id: "nav", chapter: "Find your way", title: "Here's your map", body: "Use these sections to move between practice, company prep and interviews. The highlighted item tells you where you are.", target: ".ws-nav", targetNarrow: ".ws-tabs", placement: "right", mood: "point-left" },
-  { id: "today", chapter: "Practice", title: "Start small, keep going", body: "Today gives you a daily problem. Finish it, mark it done and watch your streak grow. A little practice often adds up.", route: "/today", target: ".ws-streak", placement: "below", mood: "fire" },
-  { id: "problems", chapter: "Practice", title: "Practise by topic", body: "Here's the coding question library. Filter by difficulty, work through a topic and mark the problems you've solved.", route: "/coding-questions", target: "#main h1", placement: "below", mood: "think" },
-  { id: "games", chapter: "Practice", title: "Try the timed games", body: "These games help you get used to the pace of cognitive rounds. Repeat a game to improve your own best score.", route: "/games", private: true, target: "#onboarding-tr-group", placement: "above", mood: "stopwatch" },
-  { id: "arena", chapter: "Practice", title: "Solve with someone else", body: "In Arena, choose a friendly collaboration or a ranked duel, then pick a difficulty. You can also invite a friend to a private room.", route: "/arena", private: true, target: "#arena-setup-title", placement: "below", mood: "high-five" },
-  { id: "companies", chapter: "Prepare", title: "Choose the company", body: "Start with the company you're facing. You'll see its rounds and the kind of practice to focus on before your drive.", route: "/companies", target: "#main h1", placement: "below", mood: "point-up" },
-  { id: "plan", chapter: "Prepare", title: "Make a plan for your date", body: "Tell us the company, your drive date and how ready you feel. Your daily list then has a clear starting point.", route: "/plan", target: "#main h1", placement: "below", mood: "write" },
+  { id: "nav", chapter: "Find your way", title: "Here's your map", body: "The numbered sections take you from a daily plan to practice, applications and interviews. Your current place glows orange. On a phone, open All to see the same map.", target: ".ws-nav", targetNarrow: ".ws-sheet", placement: "right", mood: "point-left" },
+  { id: "today", chapter: "Start here", title: "Start small, keep going", body: "Today gives you a daily problem and a streak. Open it when you want one clear thing to do now.", ...navSpot("/today"), mood: "fire" },
+  { id: "path", chapter: "Start here", title: "Follow your own path", body: "My path turns your current goal into a short sequence. Use it when you are unsure what to do after today's practice.", private: true, ...navSpot("/path"), mood: "point-left" },
+  { id: "problems", chapter: "Practice", title: "Practise by topic", body: "Coding problems has the topic library and the separate Everyday India 50 set with an in-site editor. Your solved work stays checked on the 50-question list.", ...navSpot("/coding-questions"), mood: "think" },
+  { id: "games", chapter: "Practice", title: "Try the timed games", body: "Cognitive games help you practise at assessment pace. Repeat one and compare with your own best result.", private: true, ...navSpot("/games"), mood: "stopwatch" },
+  { id: "arena", chapter: "Practice", title: "Solve with someone else", body: "Code arena lets you collaborate, compete in a ranked duel, or invite a friend into a private room.", private: true, ...navSpot("/arena"), mood: "high-five" },
+  { id: "companies", chapter: "Prepare", title: "Choose the company", body: "Start with the company you're facing. See its rounds, then pick the practice that fits your drive.", ...navSpot("/companies"), mood: "point-up" },
+  { id: "plan", chapter: "Prepare", title: "Make a plan for your date", body: "Study plan uses your company and drive date to shape a daily list you can actually follow.", private: true, ...navSpot("/plan"), mood: "write" },
+  { id: "resume", chapter: "Prepare", title: "Build your resume", body: "Resume builder helps you import a draft, review its details and export a cleaner version. Always check the final copy yourself.", private: true, ...navSpot("/forge"), mood: "write" },
+  { id: "radar", chapter: "Prepare", title: "See where you fit", body: "Job match compares your skills with openings and shows gaps to work on. Read each job's details before applying.", private: true, ...navSpot("/radar"), mood: "look-up" },
+  { id: "ai", chapter: "Interview", title: "Rehearse the interview", body: "AI interview gives you a mock HR or technical conversation and feedback on how clearly you answered.", private: true, ...navSpot("/ai-interview"), mood: "talk" },
+  { id: "connect", chapter: "Interview", title: "Talk to someone who's been there", body: "Talk to a senior lets you book a short conversation with someone who recently cleared a similar process. Bring your questions.", private: true, ...navSpot("/connect"), mood: "listen" },
+  { id: "coaches-link", chapter: "Meet your crew", title: "Now meet your crew", body: "AI coaches introduces Guruji, Buddy and Captain. They help you plan, recover and decide where to aim.", ...navSpot("/coaches"), mood: "wave" },
   { id: "call-guruji", chapter: "Meet your crew", title: "Guruji, you're up!", body: "I have a teacher for the days when you don't know what to practise. Let me introduce you to Guruji.", route: "/coaches", target: ".coach-card:nth-child(1)", placement: "right", mood: "wave" },
   { id: "guruji", chapter: "Meet your crew", title: "Namaste, I'm Guruji", body: "I read your plan and suggest one to three things to practise today, usually in 20 minutes or less. My note sits above your daily list. I can't know the questions a company will ask.", route: "/coaches", target: ".coach-card:nth-child(1)", placement: "right", speaker: "guruji" },
   { id: "call-buddy", chapter: "Meet your crew", title: "Buddy, come meet them!", body: "A drive can be tough. Buddy helps you look at what happened and decide what to work on next.", route: "/coaches", target: ".coach-card:nth-child(2)", placement: "right", mood: "heart" },
   { id: "buddy", chapter: "Meet your crew", title: "Hey, I'm Buddy", body: "Log a drive with a few simple choices. I'll show patterns across your own logs and one thing to fix first. You can delete your logs whenever you want.", route: "/coaches", target: ".coach-card:nth-child(2)", placement: "right", speaker: "buddy" },
   { id: "call-captain", chapter: "Meet your crew", title: "Captain, take it from here!", body: "Once you've practised, you'll want to know where to aim. Captain helps you compare your options.", route: "/coaches", target: ".coach-card:nth-child(3)", placement: "right", mood: "point-up" },
   { id: "captain", chapter: "Meet your crew", title: "Captain here", body: "Give me your skill ratings and I'll rank the three closest company fits, with a reason for each. It's a guide from your ratings, not a prediction of who will hire you.", route: "/coaches", target: ".coach-card:nth-child(3)", placement: "right", speaker: "captain" },
-  { id: "tools", chapter: "More tools", title: "Your tools live here", body: "The dashboard brings practice and prep tools together. Come back here when you want to pick up another part of your preparation.", route: "/dashboard", private: true, target: '.ws-nav a[href="/dashboard"]', placement: "right", desktopOnly: true, mood: "point-left" },
-  { id: "resume", chapter: "More tools", title: "Build your resume", body: "Forge helps you bring in a resume, review what it found and export a cleaner version. Check every detail before you use it.", route: "/dashboard", private: true, target: "#onboarding-premium-card", placement: "above", mood: "write" },
-  { id: "radar", chapter: "More tools", title: "See where you fit", body: "Radar compares your skills with openings and shows matching roles and gaps. Treat its score as a guide, then read the job details yourself.", route: "/dashboard", private: true, target: "#onboarding-radar-card", placement: "above", mood: "look-up" },
-  { id: "ai", chapter: "More tools", title: "Rehearse the interview", body: "Try a mock HR or technical interview, answer aloud and review feedback on clarity and confidence.", route: "/dashboard", private: true, target: "#onboarding-ai-card", placement: "above", mood: "talk" },
-  { id: "connect", chapter: "More tools", title: "Talk to someone who's been there", body: "Book a conversation with someone who recently cleared a similar process. Bring the questions you want a human to answer.", route: "/dashboard", private: true, target: "#onboarding-connect-card", placement: "above", mood: "listen" },
-  { id: "support", chapter: "Help", title: "And I'm here too", body: "Tap me in the corner whenever you need help with the site, a problem or a payment. You can replay this tour from the top bar.", target: "[data-support-bunty]", placement: "left", mood: "thumbs" },
+  { id: "support", chapter: "Help", title: "And I'm here too", body: "Tap me in the corner when you need help, or use the Tour button to replay this guide.", target: ".ws-tourbtn", placement: "below", mood: "thumbs" },
   { id: "finale", kind: "finale", chapter: "You're ready", title: "Let's get started", body: "You know the route and you've met the crew. Start with today's problem, or use the menu to go where you need.", mood: "jump" },
 ];
 
@@ -162,6 +170,11 @@ export default function GuidedTour() {
     if (pathname !== step.route) nav(step.route);
   }, [open, step, pathname, nav]);
 
+  useEffect(() => {
+    if (!open) return;
+    window.dispatchEvent(new CustomEvent(TOUR_NAV_EVENT, { detail: { open: narrow && Boolean(step?.targetNarrow?.startsWith(".ws-sheet")) } }));
+  }, [open, narrow, step, pathname]);
+
   // Follow the target every frame: it may not exist yet (page loading), it moves with scroll and animation.
   useEffect(() => {
     if (!open || !step) return;
@@ -175,9 +188,16 @@ export default function GuidedTour() {
       if (el && onRoute) {
         const r = el.getBoundingClientRect();
         if (r.width > 0 && r.height > 0) {
-          if (scrolled !== sel && !el.closest("header, aside, nav") && getComputedStyle(el).position !== "fixed") {
-            scrolled = sel!;
-            el.scrollIntoView({ block: "center", behavior: "smooth" });
+          if (scrolled !== sel) {
+            const menu = el.closest<HTMLElement>(".ws-nav, .ws-sheet");
+            if (menu) {
+              const view = menu.getBoundingClientRect();
+              if (r.top < view.top + 8 || r.bottom > view.bottom - 8) el.scrollIntoView({ block: "center", behavior: "smooth" });
+              scrolled = sel!;
+            } else if (!el.closest("header, aside, nav") && getComputedStyle(el).position !== "fixed") {
+              scrolled = sel!;
+              el.scrollIntoView({ block: "center", behavior: "smooth" });
+            }
           }
           setBox((b) => (b && b.top === r.top && b.left === r.left && b.width === r.width && b.height === r.height ? b : { top: r.top, left: r.left, width: r.width, height: r.height }));
         } else setBox(null);
