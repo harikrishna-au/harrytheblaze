@@ -15,12 +15,10 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22"
-      # Render cannot run Docker containers inside a service, and running players' code in the server process
-      # would expose its secrets. So code running is OFF here: matches, chat and the shared editor work, but
-      # "Run" and "Submit" answer that code running is switched off. After provisioning a Judge0
-      # service, set JUDGE0_API_KEY in Render, verify language IDs, then set this to judge0.
+      # Render cannot run Docker containers. Submitted code runs in Judge0 CE through RapidAPI;
+      # the server refuses execution if the server-side API key is missing.
       - key: EXECUTION_MODE
-        value: disabled
+        value: judge0
       - key: JUDGE0_PROVIDER
         value: rapidapi
       - key: JUDGE0_URL
