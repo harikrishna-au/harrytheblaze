@@ -538,21 +538,16 @@ a.ws-card:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--li
 .htb-tour-story { display: grid; grid-template-columns: minmax(0, 1fr) 136px; align-items: center; gap: 16px; }
 .htb-tour-copy { min-width: 0; }
 .htb-tour-bunty { grid-column: 2; grid-row: 1; width: 136px; height: 136px; overflow: hidden; border: 2px solid var(--color-ink); background: #fff; box-shadow: 3px 3px 0 var(--color-ink); }
-.htb-tour-character-stage { position: fixed; isolation: isolate; z-index: 2; right: clamp(24px, 5vw, 96px); bottom: 20px; width: 180px; height: 180px; pointer-events: none; }
-.htb-tour-character-stage::before { content: ""; position: absolute; z-index: 0; left: 50%; bottom: -70px; width: 360px; height: 360px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 50% 68%, rgba(255,255,255,.98) 0 18%, rgba(255,255,255,.86) 31%, rgba(255,255,255,.54) 49%, rgba(255,255,255,.16) 65%, rgba(255,255,255,0) 78%); animation: htb-tour-glow-in 0.7s ease-out both; }
-.htb-tour-character-stage::after { content: ""; position: absolute; z-index: 0; left: 50%; bottom: -18px; width: 260px; height: 66px; transform: translateX(-50%); background: radial-gradient(ellipse, rgba(255,255,255,.82), rgba(255,255,255,0) 72%); animation: htb-tour-glow-in 0.7s ease-out both; }
-.htb-tour-actor { position: relative; z-index: 1; width: 100%; height: 100%; animation: htb-actor-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.htb-tour-character-stage { position: fixed; z-index: 2; right: 20px; bottom: 20px; width: 180px; height: 180px; pointer-events: none; }
+.htb-tour-actor { position: relative; width: 100%; height: 100%; animation: htb-actor-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (max-width: 639px) {
   .htb-tour-story { display: flex; flex-direction: column; align-items: stretch; }
   .htb-tour-bunty { width: 116px; height: 116px; margin: 12px auto 0; }
-  .htb-tour-character-stage { right: 40px; bottom: 14px; width: 140px; height: 140px; }
-  .htb-tour-character-stage::before { width: 270px; height: 270px; bottom: -54px; }
-  .htb-tour-character-stage::after { width: 190px; height: 52px; }
+  .htb-tour-character-stage { right: 14px; bottom: 14px; width: 140px; height: 140px; }
 }
 @keyframes htb-actor-in { from { opacity: 0; transform: translateY(calc(100% + 24px)); } to { opacity: 1; transform: translateY(0); } }
-@keyframes htb-tour-glow-in { from { opacity: 0; } to { opacity: 1; } }
 body.htb-tour-open .bunty-companion, body.htb-tour-open .coach-dock { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .htb-card, .htb-tour-actor, .htb-tour-character-stage::before, .htb-tour-character-stage::after, .htb-pulse, .htb-burst, .htb-confetti { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .htb-card, .htb-tour-actor, .htb-pulse, .htb-burst, .htb-confetti { animation: none !important; } }
 @keyframes htb-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
 .htb-card[style*="translate(-50%"] { animation-name: htb-in-c; }
 @keyframes htb-in-c { from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)) scale(0.97); } to { opacity: 1; transform: translate(-50%, -50%); } }
