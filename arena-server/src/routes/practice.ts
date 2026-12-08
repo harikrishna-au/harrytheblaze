@@ -13,21 +13,42 @@ const ID_PATTERN = /^EIC-(0[1-9]|[1-4][0-9]|50)$/;
 
 router.use(authenticateToken);
 
-router.get('/', asyncHandler(async (_req, res) => {
-    const { data, error } = await supabase.from('practice_questions')
-        .select('id, position, title, difficulty, category')
-        .eq('collection', COLLECTION).order('position');
-    if (error) throw new AppError('Could not load practice questions', 500);
-    res.json({ success: true, collection: COLLECTION, questions: data });
+router.get('/', asyncHandler(async (req: any, res) => {
+    const [questions, progress] = await Promise.all([
+        supabase.from('practice_questions')
+            .select('id, position, title, difficulty, category')
+            .eq('collection', COLLECTION).order('position'),
+        supabase.from('practice_progress')
+            .select('question_id, attempts, solved, last_submitted_at')
+            .eq('user_id', req.user.userId),
+    ]);
+    if (questions.error || progress.error) throw new AppError('Could not load practice questions', 500);
+    res.json({ success: true, collection: COLLECTION, questions: questions.data, progress: progress.data });
 }));
 
-router.get('/:id', asyncHandler(async (req, res) => {
+router.get('/:id', asyncHandler(async (req: any, res) => {
     if (!ID_PATTERN.test(req.params.id)) throw new AppError('Question not found', 404);
-    const { data, error } = await supabase.from('practice_questions')
-        .select('id, position, title, difficulty, category, description, examples, constraints, hints, starter_code')
-        .eq('id', req.params.id).eq('collection', COLLECTION).single();
-    if (error || !data) throw new AppError('Question not found', 404);
-    res.json({ success: true, question: data });
+    const [question, progress] = await Promise.all([
+        supabase.from('practice_questions')
+            .select('id, position, title, difficulty, category, description, examples, constraints, hints, starter_code')
+            .eq('id', req.params.id).eq('collection', COLLECTION).single(),
+        supabase.from('practice_progress')
+            .select('question_id, attempts, solved, last_submitted_at')
+            .eq('user_id', req.user.userId).eq('question_id', req.params.id).maybeSingle(),
+    ]);
+    if (question.error || !question.data) throw new AppError('Question not found', 404);
+    if (progress.error) throw new AppError('Could not load practice progress', 500);
+    res.json({ success: true, question: question.data, progress: progress.data });
+}));
+
+router.get('/:id/submissions', asyncHandler(async (req: any, res) => {
+    if (!ID_PATTERN.test(req.params.id)) throw new AppError('Question not found', 404);
+    const { data, error } = await supabase.from('practice_submissions')
+        .select('id, language, passed, total_tests, source_code, submitted_at')
+        .eq('user_id', req.user.userId).eq('question_id', req.params.id)
+        .order('submitted_at', { ascending: false }).limit(20);
+    if (error) throw new AppError('Could not load submissions', 500);
+    res.json({ success: true, submissions: data });
 }));
 
 router.post('/:id/execute', executeRateLimiter, asyncHandler(async (req: any, res: any) => {
@@ -56,9 +77,14 @@ router.post('/:id/execute', executeRateLimiter, asyncHandler(async (req: any, re
     if (!visibleOnly) {
         const { error: saveErr } = await supabase.from('practice_submissions').insert({
             user_id: req.user.userId, question_id: req.params.id, language,
-            passed: results.passed, total_tests: results.totalTests,
+            passed: results.passed, total_tests: results.totalTests, source_code: code,
         });
         if (saveErr) throw new AppError('Could not save submission', 500);
+        const { data: progress, error: progressErr } = await supabase.from('practice_progress')
+            .select('question_id, attempts, solved, last_submitted_at')
+            .eq('user_id', req.user.userId).eq('question_id', req.params.id).single();
+        if (progressErr) throw new AppError('Could not load practice progress', 500);
+        return res.json({ success: true, results, progress });
     }
     res.json({ success: true, results });
 }));
