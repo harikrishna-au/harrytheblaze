@@ -18,7 +18,7 @@ const MAX_OUTPUT_CHARS = 512_000;
 
 export class Judge0Runner {
     async run(language: Judge0Language, sourceCode: string, stdin = ''): Promise<Submission> {
-        if (!env.JUDGE0_URL) {
+        if (!env.JUDGE0_URL && env.JUDGE0_PROVIDER !== 'rapidapi') {
             throw new AppError('Judge0 is not configured on this server.', 503);
         }
 
@@ -28,17 +28,30 @@ export class Judge0Runner {
             java: env.JUDGE0_LANGUAGE_ID_JAVA,
             cpp: env.JUDGE0_LANGUAGE_ID_CPP,
         };
-        const base = env.JUDGE0_URL.replace(/\/+$/, '');
+        const base = (env.JUDGE0_URL || 'https://judge0-ce.p.rapidapi.com').replace(/\/+$/, '');
+        const endpoint = new URL(base);
         const deadline = Date.now() + DEADLINE_MS;
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-        if (env.JUDGE0_API_KEY) headers[env.JUDGE0_AUTH_HEADER] = env.JUDGE0_API_KEY;
+        if (env.JUDGE0_PROVIDER === 'rapidapi') {
+            if (endpoint.protocol !== 'https:' || !endpoint.hostname.endsWith('.p.rapidapi.com')) {
+                throw new AppError('Judge0 RapidAPI URL must use a RapidAPI HTTPS host.', 503);
+            }
+            if (!env.JUDGE0_API_KEY) {
+                throw new AppError('Judge0 RapidAPI key is not configured on this server.', 503);
+            }
+            headers['X-RapidAPI-Key'] = env.JUDGE0_API_KEY;
+            headers['X-RapidAPI-Host'] = endpoint.hostname;
+        } else if (env.JUDGE0_API_KEY) {
+            headers[env.JUDGE0_AUTH_HEADER] = env.JUDGE0_API_KEY;
+        }
 
         const request = async (url: string, init: RequestInit): Promise<Submission> => {
             try {
                 const remaining = deadline - Date.now();
                 if (remaining <= 0) throw new Error('deadline exceeded');
                 const response = await fetch(url, {
-                    ...init, headers, signal: AbortSignal.timeout(Math.min(remaining, 10_000)),
+                    ...init, headers, redirect: 'error',
+                    signal: AbortSignal.timeout(Math.min(remaining, 10_000)),
                 });
                 if (!response.ok) {
                     throw new AppError(`Judge0 returned HTTP ${response.status}. Check its URL, key and capacity.`, 503);

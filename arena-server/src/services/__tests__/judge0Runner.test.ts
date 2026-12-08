@@ -1,6 +1,6 @@
 jest.mock('../../config/env.js', () => ({
     env: {
-        EXECUTION_MODE: 'judge0', NODE_ENV: 'test',
+        EXECUTION_MODE: 'judge0', NODE_ENV: 'test', JUDGE0_PROVIDER: 'direct',
         JUDGE0_URL: 'https://judge.example', JUDGE0_API_KEY: 'test-key',
         JUDGE0_AUTH_HEADER: 'X-Auth-Token',
         JUDGE0_LANGUAGE_ID_JAVASCRIPT: 63, JUDGE0_LANGUAGE_ID_PYTHON: 71,
@@ -10,9 +10,42 @@ jest.mock('../../config/env.js', () => ({
 
 import { Judge0Runner } from '../judge0Runner.js';
 import { CodeRunner } from '../codeRunner.js';
+import { env } from '../../config/env.js';
 
 describe('Judge0 execution', () => {
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => {
+        jest.restoreAllMocks();
+        env.JUDGE0_PROVIDER = 'direct';
+        env.JUDGE0_URL = 'https://judge.example';
+        env.JUDGE0_API_KEY = 'test-key';
+    });
+
+    it('sends RapidAPI key and host on create and poll requests', async () => {
+        env.JUDGE0_PROVIDER = 'rapidapi';
+        env.JUDGE0_URL = 'https://judge0-ce.p.rapidapi.com';
+        const fetchMock = jest.spyOn(global, 'fetch')
+            .mockResolvedValueOnce({ ok: true, json: async () => ({ token: 'abc-123' }) } as Response)
+            .mockResolvedValueOnce({ ok: true, json: async () => ({ status: { id: 3, description: 'Accepted' }, stdout: '[]' }) } as Response);
+        await new Judge0Runner().run('javascript', 'console.log(1)');
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        for (const [, options] of fetchMock.mock.calls) {
+            expect(options?.redirect).toBe('error');
+            expect(options?.headers).toMatchObject({
+                'X-RapidAPI-Key': 'test-key',
+                'X-RapidAPI-Host': 'judge0-ce.p.rapidapi.com',
+            });
+        }
+    });
+
+    it('refuses RapidAPI mode without a key or with a non-RapidAPI URL', async () => {
+        env.JUDGE0_PROVIDER = 'rapidapi';
+        env.JUDGE0_URL = 'https://judge0-ce.p.rapidapi.com';
+        env.JUDGE0_API_KEY = undefined;
+        await expect(new Judge0Runner().run('python', 'print(1)')).rejects.toMatchObject({ statusCode: 503 });
+        env.JUDGE0_API_KEY = 'test-key';
+        env.JUDGE0_URL = 'https://judge.example';
+        await expect(new Judge0Runner().run('python', 'print(1)')).rejects.toMatchObject({ statusCode: 503 });
+    });
 
     it('submits code and stdin, polls the token, and returns output', async () => {
         const fetchMock = jest.spyOn(global, 'fetch')

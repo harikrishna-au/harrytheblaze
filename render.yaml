@@ -18,9 +18,17 @@ services:
       # Render cannot run Docker containers inside a service, and running players' code in the server process
       # would expose its secrets. So code running is OFF here: matches, chat and the shared editor work, but
       # "Run" and "Submit" answer that code running is switched off. After provisioning a Judge0
-      # service, set JUDGE0_URL and JUDGE0_API_KEY in Render, verify language IDs, then set this to judge0.
+      # service, set JUDGE0_API_KEY in Render, verify language IDs, then set this to judge0.
       - key: EXECUTION_MODE
         value: disabled
+      - key: JUDGE0_PROVIDER
+        value: rapidapi
+      - key: JUDGE0_URL
+        value: https://judge0-ce.p.rapidapi.com
+      # On an existing Render service, add this secret manually in the Dashboard;
+      # Blueprint updates do not prompt for new sync:false values.
+      - key: JUDGE0_API_KEY
+        sync: false
       - key: CORS_ORIGIN
         value: https://www.youreselected.in,https://youreselected.in
       # Secrets: Render asks for these when the Blueprint is created. Never put real values in this file.

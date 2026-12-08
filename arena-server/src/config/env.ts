@@ -49,6 +49,7 @@ const envSchema = z.object({
   // and must ONLY be used for development machines without Docker.
   // 'disabled' refuses to run any submitted code (use it on hosts with no sandbox, such as Render).
   EXECUTION_MODE: z.enum(['docker', 'local', 'judge0', 'disabled']).default('docker'),
+  JUDGE0_PROVIDER: z.enum(['direct', 'rapidapi']).default('direct'),
   JUDGE0_URL: z.string().url().optional(),
   JUDGE0_API_KEY: z.string().optional(),
   JUDGE0_AUTH_HEADER: z.string().regex(/^[A-Za-z0-9-]+$/).default('X-Auth-Token'),
