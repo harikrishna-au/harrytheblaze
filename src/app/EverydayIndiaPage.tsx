@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@clerk/clerk-react';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import SEO from '@/components/SEO';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
@@ -10,7 +10,9 @@ import EditorPanel, { type SupportedLanguage } from '@/arena/components/session/
 import ResultsPanel, { type ExecuteResult } from '@/arena/components/session/ResultsPanel';
 import { API_ENDPOINTS } from '@/arena/lib/api';
 import { gurujiReact } from '@/lib/guruji';
+import type { Difficulty } from '@/pages/coding-questions/data';
 import AppShell from './AppShell';
+import { ProblemFilters, ProblemTable, type CatalogRow } from './ProblemCatalog';
 
 type Language = SupportedLanguage;
 type Summary = { id: string; position: number; title: string; difficulty: string; category: string };
@@ -27,8 +29,10 @@ const storageKey = (id: string, lang: Language) => `everyday-india:${id}:${lang}
 export default function EverydayIndiaPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const { getToken } = useAuth();
   const [questions, setQuestions] = useState<Summary[]>([]);
+  const [loadingList, setLoadingList] = useState(true);
   const [question, setQuestion] = useState<Question | null>(null);
   const [language, setLanguage] = useState<Language>('javascript');
   const [code, setCode] = useState('');
@@ -63,7 +67,8 @@ export default function EverydayIndiaPage() {
     setError('');
     getJson(API_ENDPOINTS.PRACTICE).then((payload) => {
       if (live) setQuestions(payload.questions);
-    }).catch((err) => { if (live) setError(err.message); });
+    }).catch((err) => { if (live) setError(err.message); })
+      .finally(() => { if (live) setLoadingList(false); });
     return () => { live = false; };
   }, [getJson, id]);
 
@@ -135,6 +140,36 @@ export default function EverydayIndiaPage() {
     }
   };
 
+  const search = params.get('q') ?? '';
+  const topics = useMemo(() => [...new Set(questions.map((item) => item.category))]
+    .map((title) => ({ id: title, title })), [questions]);
+  const rawTopic = params.get('topic') ?? 'all';
+  const topic = topics.some((item) => item.id === rawTopic) ? rawTopic : 'all';
+  const rawDifficulty = params.get('d') ?? 'All';
+  const difficulty = (['Easy', 'Medium', 'Hard'].includes(rawDifficulty) ? rawDifficulty : 'All') as 'All' | Difficulty;
+  const setFilter = (key: string, value: string, defaultValue: string) => {
+    const next = new URLSearchParams(params);
+    if (!value || value === defaultValue) next.delete(key);
+    else next.set(key, value);
+    setParams(next, { replace: true });
+  };
+  const filteredRows: CatalogRow[] = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return questions
+      .filter((item) => (topic === 'all' || item.category === topic) &&
+        (difficulty === 'All' || item.difficulty.toLowerCase() === difficulty.toLowerCase()) &&
+        (!needle || item.title.toLowerCase().includes(needle) || item.category.toLowerCase().includes(needle)))
+      .map((item) => ({
+        id: item.id,
+        title: item.title,
+        topic: item.category,
+        source: 'In-site editor',
+        difficulty: (item.difficulty[0].toUpperCase() + item.difficulty.slice(1)) as Difficulty,
+        href: `/everyday-india-coding/${item.id}`,
+        status: <span className="ws-faint" aria-label={`Problem ${item.position}`}>{String(item.position).padStart(2, '0')}</span>,
+      }));
+  }, [questions, topic, difficulty, search]);
+
   if (!id) {
     return (
       <AppShell>
@@ -144,15 +179,25 @@ export default function EverydayIndiaPage() {
           <h1 className="ws-h1">Everyday India Coding 50</h1>
           <p className="ws-sub">A separate set of 50 coding challenges. Run the visible example, then submit to check all test cases.</p>
           {error && <p role="alert" className="ws-empty">{error}</p>}
-          <div className="ws-list" style={{ marginTop: 24 }}>
-            {questions.length === 0 && !error && <p className="ws-empty">No practice questions are available yet.</p>}
-            {questions.map((item) => (
-              <Link key={item.id} to={`/everyday-india-coding/${item.id}`} className="ws-row" style={{ display: 'flex', justifyContent: 'space-between', gap: 16, textDecoration: 'none' }}>
-                <span><b>{item.position}. {item.title}</b><small style={{ display: 'block' }}>{item.category}</small></span>
-                <span className={`ws-diff ${item.difficulty[0].toUpperCase() + item.difficulty.slice(1)}`}>{item.difficulty}</span>
-              </Link>
-            ))}
-          </div>
+          <div className="ws-bar-top"><span><b>{questions.length}</b> questions in this set</span></div>
+          <ProblemFilters
+            query={search}
+            onQueryChange={(value) => setFilter('q', value, '')}
+            topic={topic}
+            onTopicChange={(value) => setFilter('topic', value, 'all')}
+            topics={topics}
+            difficulty={difficulty}
+            onDifficultyChange={(value) => setFilter('d', value, 'All')}
+          />
+          <ProblemTable
+            label="Everyday India coding problems"
+            firstColumnLabel="Number"
+            rows={filteredRows}
+            emptyMessage={loadingList ? 'Loading questions…'
+              : error ? 'Questions could not be loaded.'
+                : questions.length === 0 ? 'No practice questions are available yet.'
+                  : 'No questions match these filters. Clear a filter or change the search.'}
+          />
         </div>
       </AppShell>
     );
