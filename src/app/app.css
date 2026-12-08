@@ -567,23 +567,30 @@ body.htb-tour-open .bunty-companion, body.htb-tour-open .coach-dock { visibility
 @media (max-width: 639px) { .ws-tourbtn span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .htb-card, .htb-pulse, .htb-burst, .htb-confetti { animation: none !important; } }
 
-/* Sidebar never scrolls: spacing scales with the window height, and on short windows the group labels step aside. */
+/* A field guide with a clear route through the product. Keep every entry reachable on short screens. */
 @media (min-width: 1024px) {
-  .ws-side { overflow: hidden; padding: 8px 0; }
-  .ws-nav a { min-height: clamp(28px, 4vh, 38px); margin: 1px 0; }
-  .ws-nav .ws-group { padding-bottom: 0; }
-  .ws-group p { padding-bottom: clamp(2px, 0.6vh, 6px); }
-  .ws-group + .ws-group { margin-top: clamp(4px, 1vh, 8px); padding-top: clamp(6px, 1.2vh, 12px); }
-  .ws-collapse { min-height: clamp(32px, 4.4vh, 40px); }
-  .ws[data-side="min"] .ws-nav a { min-height: clamp(34px, 4.8vh, 44px); }
-}
-@media (min-width: 1024px) and (max-height: 860px) {
-  .ws[data-side="full"] .ws-group p { display: none; }
-}
-@media (min-width: 1024px) and (max-height: 600px) {
-  .ws-nav a { min-height: 24px; margin: 0; font-size: 13px; }
-  .ws-group + .ws-group { margin-top: 2px; padding-top: 2px; }
-  .ws-collapse { min-height: 28px; margin-top: 2px; }
+  .ws-side { width: 248px; padding: 0; overflow: hidden; background: linear-gradient(155deg, color-mix(in srgb, var(--agni) 6%, var(--surface)) 0, var(--surface) 32%); }
+  .ws-main { margin-left: 248px; }
+  .ws-side-intro { display: grid; gap: 4px; margin: 0 12px 8px; padding: 19px 11px 15px; border-bottom: 1px solid var(--line-strong); }
+  .ws-side-intro > span { color: var(--agni-text); font: 700 10px var(--mono); letter-spacing: 0.14em; }
+  .ws-side-intro strong { display: flex; align-items: center; justify-content: space-between; color: var(--ink); font: 600 20px var(--display); letter-spacing: -0.02em; }
+  .ws-side-intro small { color: var(--ink-3); font-size: 12px; line-height: 1.35; }
+  .ws-side-spark { color: var(--agni); font: 700 23px var(--display); }
+  .ws-nav { min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 12px 10px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .ws-nav a { min-height: 43px; margin: 2px 0; padding: 0 11px; gap: 10px; font-size: 13px; }
+  .ws-nav a svg { display: block; width: 17px; height: 17px; color: currentColor; opacity: 0.78; }
+  .ws-nav a:hover { background: color-mix(in srgb, var(--agni) 7%, transparent); }
+  .ws-nav a[aria-current="page"]:hover { background: transparent; }
+  .ws-group { padding-bottom: 5px; }
+  .ws-group + .ws-group { margin-top: 8px; padding-top: 11px; }
+  .ws-group p { display: flex; align-items: center; gap: 9px; padding: 0 6px 7px; font-size: 10px; letter-spacing: 0.075em; }
+  .ws-group-num { color: var(--agni-text); font-family: var(--mono); font-size: 11px; letter-spacing: 0; }
+  .ws-collapse { flex: none; margin: 0; padding: 0 20px; min-height: 49px; border-top: 1px solid var(--line); }
+  .ws[data-side="min"] .ws-side-intro { margin: 0 10px 8px; padding: 14px 0 13px; justify-items: center; }
+  .ws[data-side="min"] .ws-side-intro > span, .ws[data-side="min"] .ws-side-intro small, .ws[data-side="min"] .ws-side-intro strong { display: none; }
+  .ws[data-side="min"] .ws-side-intro::after { content: "✳"; color: var(--agni); font-size: 23px; line-height: 1; }
+  .ws[data-side="min"] .ws-group-num { display: none; }
+  .ws[data-side="min"] .ws-collapse { margin: 0; padding: 0; }
 }
 
 /* ── First-run questions ── */
