@@ -12,6 +12,9 @@ if (!url || !key) throw new Error('Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KE
 const db = createClient(url, key, { auth: { persistSession: false } });
 const data = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'seed.json'), 'utf8'));
 if (!Array.isArray(data) || data.length !== 50) throw new Error('Expected exactly 50 practice problems');
+if (data.some((problem: { tests?: unknown[] }) => problem.tests?.length !== 50)) {
+    throw new Error('Expected 50 test cases for each practice problem');
+}
 
 for (const problem of data) {
     const { tests, ...question } = problem;
@@ -23,4 +26,4 @@ for (const problem of data) {
     );
     if (testError) throw new Error(`Could not seed tests for ${problem.id}: ${testError.message}`);
 }
-console.log('Seeded Everyday India Coding 50: 50 questions, 150 test cases');
+console.log('Seeded Everyday India Coding 50: 50 questions, 2,500 test cases');

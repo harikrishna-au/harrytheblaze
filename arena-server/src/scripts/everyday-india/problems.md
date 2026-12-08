@@ -65,7 +65,7 @@ Students vote for a snack using its name. Return the name with the most votes. I
 A tea stall has a list of coin values. Count every pair of positions `i < j` whose values add up to the requested change. Equal-valued coins at different positions are different coins.
 
 - **Input:** `coins: number[]`, `change: number`. **Return:** the number of pairs.
-- **Example:** `coins=[5, 5, 2, 8], change=10` → `1`.
+- **Example:** `coins=[5, 5, 2, 8], change=10` → `2`.
 - **Limits:** 0–100,000 coins; the answer fits in a signed 32-bit integer.
 - **Hint:** For each coin, count how many matching earlier coins have been seen.
 
@@ -386,7 +386,7 @@ A staircase has `n` steps. A student may climb one or two steps at a time. Count
 
 - **Input:** `n: number`. **Return:** the number of ways.
 - **Example:** `n=4` → `5`.
-- **Limits:** 0 ≤ `n` ≤ 44; there is one way to climb zero steps.
+- **Limits:** 0 ≤ `n` ≤ 49; there is one way to climb zero steps. The answer fits in a signed 64-bit integer.
 - **Hint:** The last move came from either step `n-1` or step `n-2`.
 
 ### EIC-42 · Least tiring path across platforms · Easy

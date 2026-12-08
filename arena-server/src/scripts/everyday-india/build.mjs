@@ -8,13 +8,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, 'problems.md'), 'utf8');
 const fixtures = JSON.parse(readFileSync(join(here, 'fixtures.json'), 'utf8'));
 const blocks = [...source.matchAll(/^### (EIC-\d{2}) · (.*?) · (Easy|Medium|Hard)\n\n([\s\S]*?)(?=^### EIC-|^## |$(?![\s\S]))/gm)];
-const types = { number: { java: 'int', cpp: 'int' }, string: { java: 'String', cpp: 'string' }, 'number[]': { java: 'int[]', cpp: 'vector<int>' }, 'string[]': { java: 'String[]', cpp: 'vector<string>' }, 'number[][]': { java: 'int[][]', cpp: 'vector<vector<int>>' } };
+const types = { number: { java: 'int', cpp: 'int' }, long: { java: 'long', cpp: 'long long' }, string: { java: 'String', cpp: 'string' }, 'number[]': { java: 'int[]', cpp: 'vector<int>' }, 'string[]': { java: 'String[]', cpp: 'vector<string>' }, 'number[][]': { java: 'int[][]', cpp: 'vector<vector<int>>' } };
 const returnTypes = [
   'number[]','number[]','number','number','number[]','string','number','number','number[]','number[]',
   'number','number','number','number','string[]','string','string','boolean','number','number',
   'number','number','number','number[]','number','boolean','number[]','number[]','number','number[]',
   'number[]','number','number','number[][]','number[][]','number','number','number','number[]','boolean',
-  'number','number','number','number','number','number[][]','number','string','number','number[]'
+  'long','number','number','number','number','number[][]','number','string','number','number[]'
 ];
 function mapped(type, language) {
   if (type === 'boolean') return language === 'java' ? 'boolean' : 'bool';
@@ -45,7 +45,8 @@ const rows = blocks.map((m, i) => {
   const hint = body.match(/- \*\*Hint:\*\* (.*)/)?.[1];
   const example = body.match(/- \*\*Example:\*\* (.*)/)?.[1];
   const cases = fixtures[id];
-  if (!params.length || !limits || !hint || !example || !cases || cases.length < 3) throw new Error('Incomplete ' + id);
+  if (!params.length || !limits || !hint || !example || !cases || cases.length !== 50) throw new Error('Expected 50 cases for ' + id);
+  if (new Set(cases.map(([value]) => JSON.stringify(value))).size !== 50) throw new Error('Duplicate cases in ' + id);
   const funcName = 'solve' + id.slice(-2);
   const tests = cases.map(([input, expectedOutput], j) => {
     if (Object.keys(input).join(',') !== params.map(([name]) => name).join(',')) throw new Error('Wrong input keys in ' + id + ' test ' + j);
@@ -57,5 +58,5 @@ const rows = blocks.map((m, i) => {
     constraints: [limits.replaceAll('`', '')], hints: [hint.replaceAll('`', '')], starter_code: starter(funcName, params, returnTypes[i]), tests };
 });
 if (rows.length !== 50 || rows.some((row, i) => row.id !== `EIC-${String(i + 1).padStart(2, '0')}`)) throw new Error('Expected EIC-01 through EIC-50');
-writeFileSync(join(here, 'seed.json'), JSON.stringify(rows, null, 2) + '\n');
+writeFileSync(join(here, 'seed.json'), '[\n' + rows.map((row) => '  ' + JSON.stringify(row)).join(',\n') + '\n]\n');
 console.log('Built', rows.length, 'problems and', rows.reduce((n, row) => n + row.tests.length, 0), 'tests');

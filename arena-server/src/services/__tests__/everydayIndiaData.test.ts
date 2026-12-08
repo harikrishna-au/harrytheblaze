@@ -22,41 +22,43 @@ describe('Everyday India Coding 50 seed', () => {
         env.EXECUTION_MODE = 'judge0';
     });
 
-    it('has 50 independent IDs and three valid tests per problem', () => {
+    it('has 50 independent IDs and 50 valid tests per problem', () => {
         expect(problems).toHaveLength(50);
         expect(new Set(problems.map((p: any) => p.id)).size).toBe(50);
         for (const [index, problem] of problems.entries()) {
             expect(problem.id).toBe(`EIC-${String(index + 1).padStart(2, '0')}`);
             expect(problem.collection).toBe('everyday-india-50');
-            expect(problem.tests).toHaveLength(3);
-            expect(problem.tests.map((tc: any) => tc.is_hidden)).toEqual([false, true, true]);
+            expect(problem.tests).toHaveLength(50);
+            expect(problem.tests.filter((tc: any) => !tc.is_hidden)).toHaveLength(1);
+            expect(problem.tests.filter((tc: any) => tc.is_hidden)).toHaveLength(49);
+            expect(new Set(problem.tests.map((tc: any) => JSON.stringify(tc.input))).size).toBe(50);
             expect(problem.description).toContain('Input:');
             expect(problem.hints).toHaveLength(1);
             expect(Object.keys(problem.starter_code).sort()).toEqual(['cpp', 'java', 'javascript', 'python']);
         }
     });
 
-    it('builds a runnable harness for every problem in all four languages', async () => {
+    it('builds a 50-case Judge0 harness for every problem in all four languages', async () => {
         const run = jest.spyOn(Judge0Runner.prototype, 'run').mockImplementation(async (lang, source, stdin) => {
             if (lang === 'javascript' || lang === 'python') {
-                expect(JSON.parse(stdin ?? '')).toEqual([{ input: expect.any(Object) }]);
+                expect(JSON.parse(stdin ?? '')).toHaveLength(50);
             } else {
-                expect(source).toContain('Test 0');
+                expect(source).toContain('Test 49');
             }
-            return { status: { id: 3, description: 'Accepted' }, stdout: JSON.stringify([{ actual: currentExpected, error: null, runtime: 1 }]) };
+            expect(source.length).toBeLessThan(250_000);
+            return { status: { id: 3, description: 'Accepted' }, stdout: JSON.stringify(currentExpected.map((actual) => ({ actual, error: null, runtime: 1 }))) };
         });
-        let currentExpected: unknown;
+        let currentExpected: unknown[] = [];
         for (const problem of problems) {
-            const sample = problem.tests[0];
-            currentExpected = sample.expected_output;
+            currentExpected = problem.tests.map((tc: any) => tc.expected_output);
             for (const language of ['javascript', 'python', 'java', 'cpp'] as const) {
                 const result = await new CodeRunner().execute({
                     language, code: problem.starter_code[language], starterCode: problem.starter_code[language],
-                    testCases: [{
-                        id: sample.id, input: sample.input, expectedOutput: sample.expected_output, isHidden: false,
-                    }],
+                    testCases: problem.tests.map((tc: any) => ({
+                        id: tc.id, input: tc.input, expectedOutput: tc.expected_output, isHidden: tc.is_hidden,
+                    })),
                 });
-                expect(result.passed).toBe(1);
+                expect(result.passed).toBe(50);
                 expect(run).toHaveBeenCalledWith(language, expect.stringContaining('solve' + problem.id.slice(-2)), expect.any(String));
             }
         }
@@ -80,7 +82,7 @@ describe('Everyday India Coding 50 seed', () => {
                 })),
             });
             expect(result.compilationError).toBeNull();
-            expect(result.passed).toBe(3);
+            expect(result.passed).toBe(50);
         }
     }, 30_000);
 
@@ -95,7 +97,28 @@ describe('Everyday India Coding 50 seed', () => {
                 })),
             });
             expect(result.compilationError).toBeNull();
-            expect(result.totalTests).toBe(3);
+            expect(result.totalTests).toBe(50);
+        }
+    }, 30_000);
+
+    it('handles 50 staircase cases and 64-bit answers in all four languages', async () => {
+        env.EXECUTION_MODE = 'local';
+        const question = problems[40];
+        const solutions = {
+            javascript: 'function solve41(n) { let a=1,b=1; for(let i=0;i<n;i++){let c=a+b;a=b;b=c;} return a; }',
+            python: 'def solve41(n):\n    a,b=1,1\n    for _ in range(n): a,b=b,a+b\n    return a',
+            java: 'class Solution { public long solve41(int n) { long a=1,b=1; for(int i=0;i<n;i++){long c=a+b;a=b;b=c;} return a; } }',
+            cpp: 'class Solution { public: long long solve41(int n) { long long a=1,b=1; for(int i=0;i<n;i++){long long c=a+b;a=b;b=c;} return a; } };',
+        };
+        for (const language of ['javascript', 'python', 'java', 'cpp'] as const) {
+            const result = await new CodeRunner().execute({
+                language, code: solutions[language], starterCode: question.starter_code[language],
+                testCases: question.tests.map((tc: any) => ({
+                    id: tc.id, input: tc.input, expectedOutput: tc.expected_output, isHidden: tc.is_hidden,
+                })),
+            });
+            expect(result.compilationError).toBeNull();
+            expect(result.passed).toBe(50);
         }
     }, 30_000);
 });
