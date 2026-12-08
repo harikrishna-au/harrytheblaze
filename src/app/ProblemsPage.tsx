@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
-import { Check, ExternalLink, Lock } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import SEO from "@/components/SEO";
 import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
@@ -10,6 +10,7 @@ import { PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE } from "@/lib/promo";
 import { takeSeUnlock } from "@/lib/sePremium";
 import { CODING_TOPICS, FREE_COUNT, FREE_IDS, TOTAL_PROBLEMS, type Difficulty } from "@/pages/coding-questions/data";
 import AppShell from "./AppShell";
+import { ProblemFilters, ProblemTable, type CatalogRow } from "./ProblemCatalog";
 import { sourceName, usePractice } from "./practice";
 
 type Status = "all" | "todo" | "done";
@@ -79,6 +80,25 @@ export default function ProblemsPage() {
     if (window.confirm(`Reset all ${ids.length} ticked problems?`)) reset(ids);
   };
 
+  const catalogRows: CatalogRow[] = rows.map(({ p, t }) => {
+    const on = done.has(p.id);
+    return {
+      id: p.id,
+      title: p.title,
+      topic: t.title,
+      source: p.link ? sourceName(p.link) : "",
+      difficulty: p.difficulty,
+      href: p.link,
+      external: Boolean(p.link),
+      done: on,
+      status: (
+        <button type="button" onClick={() => tick(p.id)} aria-pressed={on} aria-label={`${on ? "Unmark" : "Mark"} ${p.title} as done`}>
+          <span className="ws-tick" data-on={on}>{on && <Check strokeWidth={3} aria-hidden />}</span>
+        </button>
+      ),
+    };
+  });
+
   return (
     <AppShell>
       <SEO
@@ -103,67 +123,29 @@ export default function ProblemsPage() {
           </div>
         </div>
 
-        <div className="ws-filters">
-          <input
-            data-page-search
-            className="ws-input"
-            type="search"
-            value={q}
-            onChange={(e) => set("q", e.target.value, "")}
-            placeholder="Search by title or topic"
-            aria-label="Search problems"
-          />
-          <select className="ws-select" aria-label="Topic" value={topicId} onChange={(e) => set("topic", e.target.value, "all")}>
-            <option value="all">All topics</option>
-            {CODING_TOPICS.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
-          </select>
-          <div className="ws-seg" role="group" aria-label="Difficulty">
-            {DIFFS.map((d) => <button key={d} type="button" aria-pressed={diff === d} onClick={() => set("d", d, "All")}>{d}</button>)}
-          </div>
+        <ProblemFilters
+          query={q}
+          onQueryChange={(value) => set("q", value, "")}
+          topic={topicId}
+          onTopicChange={(value) => set("topic", value, "all")}
+          topics={CODING_TOPICS.map((topic) => ({ id: topic.id, title: topic.title }))}
+          difficulty={diff}
+          onDifficultyChange={(value) => set("d", value, "All")}
+        >
           <div className="ws-seg" role="group" aria-label="Status">
             {(["all", "todo", "done"] as Status[]).map((s) => (
               <button key={s} type="button" aria-pressed={status === s} onClick={() => set("s", s, "all")}>{s === "all" ? "All" : s === "todo" ? "To do" : "Done"}</button>
             ))}
           </div>
-        </div>
+        </ProblemFilters>
 
-        <div className="ws-list" role="table" aria-label="Problems" style={{ marginTop: 16 }}>
-          <div className="ws-list-h" role="row">
-            <span role="columnheader"><span className="sr">Status</span></span>
-            <span role="columnheader">Title</span>
-            <span role="columnheader">Topic</span>
-            <span role="columnheader">Source</span>
-            <span role="columnheader">Difficulty</span>
-          </div>
-          {rows.length === 0 ? (
-            <p className="ws-empty">
-              {lockedMatching > 0
-                ? "No free problems match these filters."
-                : filtered ? "No problems match these filters. Clear a filter or change the search." : "Nothing here yet."}
-            </p>
-          ) : (
-            rows.map(({ p, t }) => {
-              const on = done.has(p.id);
-              return (
-                <div key={p.id} className="ws-row" role="row" data-done={on}>
-                  <span className="st" role="cell">
-                    <button type="button" onClick={() => tick(p.id)} aria-pressed={on} aria-label={`${on ? "Unmark" : "Mark"} ${p.title} as done`}>
-                      <span className="ws-tick" data-on={on}>{on && <Check strokeWidth={3} aria-hidden />}</span>
-                    </button>
-                  </span>
-                  <span className="ti" role="cell">
-                    {p.link ? (
-                      <a href={p.link} target="_blank" rel="noopener noreferrer">{p.title}<ExternalLink size={12} style={{ display: "inline", marginLeft: 6, opacity: 0.6 }} aria-hidden /></a>
-                    ) : <span style={{ fontWeight: 500 }}>{p.title}</span>}
-                    <small>{t.title}{p.link ? ` · ${sourceName(p.link)}` : ""}</small>
-                  </span>
-                  <span className="tp" role="cell">{t.title}</span>
-                  <span className="so" role="cell">{sourceName(p.link)}</span>
-                  <span className="df" role="cell"><span className={`ws-diff ${p.difficulty}`}>{p.difficulty}</span></span>
-                </div>
-              );
-            })
-          )}
+        <ProblemTable
+          label="Problems"
+          rows={catalogRows}
+          emptyMessage={lockedMatching > 0
+            ? "No free problems match these filters."
+            : filtered ? "No problems match these filters. Clear a filter or change the search." : "Nothing here yet."}
+        >
           {lockedMatching > 0 && !premiumLoading && (
             <div className="ws-lock">
               <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
@@ -174,7 +156,7 @@ export default function ProblemsPage() {
               </button>
             </div>
           )}
-        </div>
+        </ProblemTable>
       </div>
       <PaymentPopup isOpen={showPayment} onClose={() => setShowPayment(false)} />
     </AppShell>
