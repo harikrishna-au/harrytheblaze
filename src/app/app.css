@@ -619,7 +619,7 @@ body.htb-tour-open .bunty-companion, body.htb-tour-open .coach-dock { visibility
   .ws-collapse { min-height: 34px; }
 }
 @media (min-width: 1024px) and (max-height: 580px) {
-  .ws-side { --side-row: clamp(19px, calc((100dvh - 115px) / 17), 23px); }
+  .ws-side { --side-row: clamp(16px, calc((100dvh - 115px) / 17), 23px); }
   .ws-group p { display: none; }
   .ws-group + .ws-group { margin-top: 2px; padding-top: 2px; }
   .ws-nav a { font-size: 12px; }
