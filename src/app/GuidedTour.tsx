@@ -307,7 +307,7 @@ export default function GuidedTour() {
 
       <div
         key={step.id}
-        className={`htb-card fixed max-h-[calc(100dvh-24px)] overflow-y-auto border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-5 text-[var(--color-ink)] shadow-[6px_6px_0_var(--color-ink)] sm:p-6${interactive ? " htb-tour-visit pointer-events-auto" : ""}${compact ? " htb-tour-compact" : ""}`}
+        className={`htb-card fixed z-10 max-h-[calc(100dvh-24px)] overflow-y-auto border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-5 text-[var(--color-ink)] shadow-[6px_6px_0_var(--color-ink)] sm:p-6${interactive ? " htb-tour-visit pointer-events-auto" : ""}${compact ? " htb-tour-compact" : ""}`}
         style={cardStyle}
       >
         {interactive && compact ? (
