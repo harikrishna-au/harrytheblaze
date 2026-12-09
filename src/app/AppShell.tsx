@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
-import { Compass, Flame, HelpCircle, Maximize, Menu, Minimize, PanelLeftClose, PanelLeftOpen, Search, UserRound, X } from "lucide-react";
+import { ChevronDown, Compass, Flame, HelpCircle, Maximize, Menu, Minimize, PanelLeftClose, PanelLeftOpen, Search, UserRound, X } from "lucide-react";
 import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
@@ -46,8 +46,10 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [min, setMin] = useState<boolean>(() => { try { return localStorage.getItem(SIDE_KEY) === "min"; } catch { return false; } });
   const beforeTourMin = useRef<boolean | null>(null);
-  const navRef = useRef<HTMLElement>(null);
-  const ind = useRef<HTMLSpanElement>(null);
+  const [expandedSection, setExpandedSection] = useState<string | null>(() => {
+    const destination = currentDest(window.location.pathname);
+    return SECTIONS.find((sec) => destination && sec.items.includes(destination))?.id ?? "start";
+  });
   const [active, setActive] = useState(0);
   const { streak, dates, today } = usePractice();
   const lit = dates.includes(today);
@@ -67,10 +69,20 @@ function ShellFrame({ children }: { children: ReactNode }) {
   useEffect(() => { setSheet(false); }, [pathname]);
 
   useEffect(() => {
+    const destination = currentDest(pathname);
+    const section = SECTIONS.find((sec) => destination && sec.items.includes(destination));
+    if (section) setExpandedSection(section.id);
+  }, [pathname]);
+
+  useEffect(() => {
     const showStep = (event: Event) => {
       if (beforeTourMin.current === null) beforeTourMin.current = min;
       setMin(false);
-      if (window.innerWidth < 1024) setSheet(Boolean((event as CustomEvent<{ open: boolean }>).detail?.open));
+      const detail = (event as CustomEvent<{ open: boolean; target?: string }>).detail;
+      const targetPath = detail?.target?.match(/^\.ws-nav a\[href="([^"]+)"\]$/)?.[1];
+      const section = SECTIONS.find((sec) => sec.items.some((item) => item.to === targetPath));
+      if (section) setExpandedSection(section.id);
+      if (window.innerWidth < 1024) setSheet(Boolean(detail?.open));
     };
     const endTour = () => {
       if (beforeTourMin.current !== null) setMin(beforeTourMin.current);
@@ -140,27 +152,6 @@ function ShellFrame({ children }: { children: ReactNode }) {
     return !v;
   });
 
-  // The flame block slides to whichever item is current, instead of each item lighting up on its own.
-  useLayoutEffect(() => {
-    const nav = navRef.current, el = ind.current;
-    if (!nav || !el) return;
-    const place = () => {
-      const cur = nav.querySelector<HTMLElement>('a[aria-current="page"]');
-      if (!cur) { el.style.opacity = "0"; return; }
-      el.style.opacity = "1";
-      el.style.height = `${cur.offsetHeight}px`;
-      el.style.width = `${cur.offsetWidth}px`;
-      el.style.transform = `translate(${cur.offsetLeft}px, ${cur.offsetTop}px)`;
-    };
-    place();
-    // After the width animation settles, and whenever the sidebar changes size (fonts loading, window height), measure again.
-    const t = window.setTimeout(place, 300);
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
-    ro?.observe(nav);
-    window.addEventListener("resize", place);
-    return () => { window.clearTimeout(t); ro?.disconnect(); window.removeEventListener("resize", place); };
-  }, [pathname, min]);
-
   return (
     <ShellContext.Provider value={ctx}>
       <div className="ws" data-theme="light" data-side={min ? "min" : "full"}>
@@ -217,18 +208,28 @@ function ShellFrame({ children }: { children: ReactNode }) {
         </header>
 
         <aside className="ws-side" aria-label="Sections">
-          <nav className="ws-nav" aria-label="Main" ref={navRef}>
-            <span className="ws-ind" ref={ind} aria-hidden />
-            {SECTIONS.map((sec, index) => (
-              <div key={sec.id} className="ws-group">
-                <p><span className="ws-group-num">{String(index + 1).padStart(2, "0")}</span>{sec.label}</p>
-                {sec.items.map((d) => (
-                  <Link key={d.to} to={d.to} aria-current={here === d ? "page" : undefined} title={min ? d.label : d.hint}>
-                    <d.icon aria-hidden /><span className="lbl">{d.label}</span>
-                  </Link>
-                ))}
-              </div>
-            ))}
+          <nav className="ws-nav" aria-label="Main">
+            {SECTIONS.map((sec) => {
+              const GroupIcon = sec.items[0].icon;
+              return (
+                <div key={sec.id} className="ws-group" data-expanded={expandedSection === sec.id}>
+                  <button type="button" className="ws-group-toggle" aria-expanded={expandedSection === sec.id}
+                    aria-controls={`ws-group-${sec.id}`} title={min ? sec.label : undefined}
+                    onClick={() => setExpandedSection((current) => current === sec.id ? null : sec.id)}>
+                    <GroupIcon aria-hidden className="ws-group-icon" />
+                    <span className="ws-group-label">{sec.label}</span>
+                    <ChevronDown aria-hidden className="ws-group-chevron" />
+                  </button>
+                  <div id={`ws-group-${sec.id}`} hidden={expandedSection !== sec.id}>
+                    {sec.items.map((d) => (
+                      <Link key={d.to} to={d.to} aria-current={here === d ? "page" : undefined} title={min ? d.label : d.hint}>
+                        <d.icon aria-hidden /><span className="lbl">{d.label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </nav>
           <button type="button" className="ws-collapse" onClick={toggleSide} aria-pressed={min}
             aria-label={min ? "Expand sidebar" : "Collapse sidebar"} title={`${min ? "Expand" : "Collapse"} sidebar ( [ )`}>
