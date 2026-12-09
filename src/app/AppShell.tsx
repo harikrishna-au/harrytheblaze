@@ -217,7 +217,6 @@ function ShellFrame({ children }: { children: ReactNode }) {
         </header>
 
         <aside className="ws-side" aria-label="Sections">
-          <div className="ws-side-intro" aria-hidden="true"><span>YOUR FIELD GUIDE</span><strong>Make your move<span className="ws-side-spark">✳</span></strong><small>Pick the next step that fits today.</small></div>
           <nav className="ws-nav" aria-label="Main" ref={navRef}>
             <span className="ws-ind" ref={ind} aria-hidden />
             {SECTIONS.map((sec, index) => (
