@@ -52,7 +52,7 @@ const navSpot = (to: string): Pick<Step, "route" | "target" | "targetNarrow" | "
 const STEPS: Step[] = [
   { id: "welcome", kind: "welcome", chapter: "Welcome", title: "Come on, I'll show you around", body: "I'm Bunty. This menu is your field guide. I'll show you where each part of your preparation lives, then introduce the crew. Take it at your pace.", mood: "wave" },
   { id: "search", chapter: "Find your way", title: "Need something? Search here", body: "Look for a company, problem, game or tool from one place. Press slash on your keyboard to jump into search.", keys: "/", target: ".ws-search", placement: "below", mood: "point-up" },
-  { id: "nav", chapter: "Find your way", title: "Here's your map", body: "The numbered sections take you from a daily plan to practice, applications and interviews. Your current place glows orange. On a phone, open All to see the same map.", target: ".ws-nav", targetNarrow: ".ws-sheet", placement: "right", mood: "point-left" },
+  { id: "nav", chapter: "Find your way", title: "Here's your map", body: "Open a section to see its tools. The one you're using stays open, and you can switch sections whenever you need. On a phone, open All to see the same map.", target: ".ws-nav", targetNarrow: ".ws-sheet", placement: "right", mood: "point-left" },
   { id: "today", chapter: "Start here", title: "Start small, keep going", body: "Today gives you a daily problem and a streak. Open it when you want one clear thing to do now.", ...navSpot("/today"), mood: "fire" },
   { id: "path", chapter: "Start here", title: "Follow your own path", body: "My path turns your current goal into a short sequence. Use it when you are unsure what to do after today's practice.", private: true, ...navSpot("/path"), mood: "point-left" },
   { id: "problems", chapter: "Practice", title: "Practise by topic", body: "Coding problems has the topic library and the separate Everyday India 50 set with an in-site editor. Your solved work stays checked on the 50-question list.", ...navSpot("/coding-questions"), mood: "think" },
@@ -185,7 +185,7 @@ export default function GuidedTour() {
 
   useEffect(() => {
     if (!open) return;
-    window.dispatchEvent(new CustomEvent(TOUR_NAV_EVENT, { detail: { open: narrow && Boolean(step?.targetNarrow?.startsWith(".ws-sheet")) && (!step?.route || pathname === step.route) } }));
+    window.dispatchEvent(new CustomEvent(TOUR_NAV_EVENT, { detail: { open: narrow && Boolean(step?.targetNarrow?.startsWith(".ws-sheet")) && (!step?.route || pathname === step.route), target: step?.target } }));
   }, [open, narrow, step, pathname]);
 
   // Follow the target every frame: it may not exist yet (page loading), it moves with scroll and animation.
