@@ -213,11 +213,11 @@ function ShellFrame({ children }: { children: ReactNode }) {
               const GroupIcon = sec.items[0].icon;
               return (
                 <div key={sec.id} className="ws-group" data-expanded={expandedSection === sec.id}>
-                  <button type="button" className="ws-group-toggle" aria-expanded={expandedSection === sec.id}
+                  <button type="button" className="ws-group-toggle" aria-label={sec.label} aria-expanded={expandedSection === sec.id}
                     aria-controls={`ws-group-${sec.id}`} title={min ? sec.label : undefined}
                     onClick={() => setExpandedSection((current) => current === sec.id ? null : sec.id)}>
                     <GroupIcon aria-hidden className="ws-group-icon" />
-                    <span className="ws-group-label">{sec.label}</span>
+                    <span className="ws-group-label">{sec.id === "prepare" ? "Prepare" : sec.label}</span>
                     <ChevronDown aria-hidden className="ws-group-chevron" />
                   </button>
                   <div id={`ws-group-${sec.id}`} hidden={expandedSection !== sec.id}>
