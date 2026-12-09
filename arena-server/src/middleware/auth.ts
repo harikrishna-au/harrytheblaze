@@ -3,13 +3,13 @@ import { createClerkClient } from '@clerk/clerk-sdk-node';
 import { logger } from '@/utils/logger.js';
 import { AuthenticationError, sendErrorResponse } from '@/utils/errors.js';
 import type { AuthenticatedRequest } from '@/types/index.js';
-import { env } from '@/config/env.js';
+import { allowedOrigins, env } from '@/config/env.js';
 import { AuthService } from '@/services/AuthService.js';
 import { createHash } from 'crypto';
 import rateLimit from 'express-rate-limit';
 
 const clerkClient = createClerkClient({ secretKey: env.CLERK_SECRET_KEY });
-const authorizedParties = env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean);
+const authorizedParties = allowedOrigins;
 const verifySessionToken = async (token: string) => {
   const payload = await clerkClient.verifyToken(token, { authorizedParties, issuer: env.CLERK_ISSUER });
   if (typeof payload.sub !== 'string' || !payload.sub.startsWith('user_') ||
