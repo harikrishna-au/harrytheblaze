@@ -114,12 +114,12 @@ const App = () => {
   const [showSplash, setShowSplash] = useState(() => {
     // Only on the home page, and only once per session. Visitors who arrive on a landing page
     // (the Infosys page, login, a blog post) go straight to what they came for.
-    return window.location.pathname === "/" && !sessionStorage.getItem('hasShownSplash');
+    return window.location.pathname === "/" && !sessionStorage.getItem("hasShownSplash");
   });
 
   const handleSplashFinish = () => {
     setShowSplash(false);
-    sessionStorage.setItem('hasShownSplash', 'true');
+    sessionStorage.setItem("hasShownSplash", "true");
   };
 
   return (
@@ -130,7 +130,7 @@ const App = () => {
       localization={clerkLocalization}
       appearance={{
         baseTheme: undefined,
-        variables: { colorPrimary: '#000000' }
+        variables: { colorPrimary: "#000000" },
       }}
     >
       <QueryClientProvider client={queryClient}>
@@ -142,7 +142,7 @@ const App = () => {
           <BrowserRouter
             future={{
               v7_startTransition: true,
-              v7_relativeSplatPath: true
+              v7_relativeSplatPath: true,
             }}
           >
             <MetaPixelTracker />
@@ -162,9 +162,23 @@ const App = () => {
               <Route path="/admin" element={<BlogAdmin />} />
               <Route path="/admin/blog" element={<BlogAdmin />} />
               <Route path="/admin/connect" element={<Navigate to="/admin?tab=connect" replace />} />
-              <Route path="/welcome" element={<PrivateRoute><WelcomePage /></PrivateRoute>} />
+              <Route
+                path="/welcome"
+                element={
+                  <PrivateRoute>
+                    <WelcomePage />
+                  </PrivateRoute>
+                }
+              />
               {/* The code arena: live 1v1 and pair coding. Signed-in only, loaded on demand. */}
-              <Route path="/arena" element={<PrivateRoute><ArenaLayout /></PrivateRoute>}>
+              <Route
+                path="/arena"
+                element={
+                  <PrivateRoute>
+                    <ArenaLayout />
+                  </PrivateRoute>
+                }
+              >
                 {/* Lobby screens keep the site's sidebar and top bar. */}
                 <Route element={<ArenaStage />}>
                   <Route index element={<ArenaHome />} />
@@ -182,125 +196,391 @@ const App = () => {
               </Route>
               {/* Every other screen shares one frame: the app shell (sidebar, top bar, tab bar). */}
               <Route element={<ShellLayout />}>
-              <Route path="/profile" element={<PrivateRoute><MyProfile /></PrivateRoute>} />
-              <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
-              <Route path="/games" element={<PrivateRoute><Dashboard forceGames /></PrivateRoute>} />
-              <Route path="/dashboard/accenture" element={<Navigate to="/games" replace />} />
-              <Route path="/dashboard/cognizant" element={<Navigate to="/games" replace />} />
-              <Route path="/dashboard/:companyId" element={<Navigate to="/games" replace />} />
-              <Route path="/terms" element={<TermsOfService />} />
-              <Route path="/privacy" element={<PrivacyPolicy />} />
-              <Route path="/refund" element={<RefundPolicy />} />
-              <Route path="/about" element={<AboutUs />} />
-              <Route path="/coupon-stats" element={<Navigate to="/admin?tab=payments" replace />} />
-              <Route path="/ai-interview" element={<PremiumRoute><AIInterviewSelection /></PremiumRoute>} />
-              <Route
-                path="/ai-interview/:type"
-                element={
-                  <PremiumRoute>
-                    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[var(--color-paper)]"><BuntyClip mood="think" loop label="Loading" className="w-[min(16rem,60vw)]" /></div>}>
-                      <AIInterview />
-                    </Suspense>
-                  </PremiumRoute>
-                }
-              />
-              <Route path="/forge" element={<PremiumRoute><ForgePage /></PremiumRoute>} />
-              <Route path="/forge/profile" element={<PremiumRoute><ForgeProfilePage /></PremiumRoute>} />
-              <Route path="/radar" element={<PremiumRoute><RadarPage /></PremiumRoute>} />
-              {/* Every company is data: the index, each company page and the plan are built from lib/companies.ts */}
-              <Route path="/companies" element={<CompaniesIndex />} />
-              <Route path="/companies/:company" element={<CompanyPage />} />
-              <Route path="/plan" element={<PrivateRoute><PlanPage /></PrivateRoute>} />
-              <Route path="/coaches" element={<CoachesPage />} />
-              <Route path="/coaches/guruji" element={<CoachPage who="guruji" />} />
-              <Route path="/coaches/buddy" element={<CoachPage who="buddy" />} />
-              <Route path="/coaches/captain" element={<CoachPage who="captain" />} />
-              <Route path="/placement" element={<PlacementPage />} />
-              <Route path="/placement/:code" element={<PlacementPage />} />
-              <Route path="/share" element={<Campaign />} />
-              <Route path="/campaign" element={<Navigate to="/share" replace />} />
-              <Route path="/connect" element={<PrivateRoute><ConnectPage /></PrivateRoute>} />
-              <Route path="/connect/:expertId" element={<PrivateRoute><ConnectPage /></PrivateRoute>} />
-              <Route path="/placed-guru" element={<PrivateRoute><PlacedGuruPage /></PrivateRoute>} />
-
-              {/* Matrix Flow Game */}
-              <Route path="/game/matrix" element={<PrivateRoute><Guidelines /></PrivateRoute>} />
-              <Route path="/game/matrix/play" element={<PrivateRoute><FindMin /></PrivateRoute>} />
-
-              {/* Balloon Math Game */}
-              <Route path="/game/balloon" element={<PrivateRoute><BalloonMathGame /></PrivateRoute>} />
-
-              {/* Hidden Maze Game */}
-              <Route path="/game/hidden-maze" element={<PrivateRoute><HiddenMaze /></PrivateRoute>} />
-
-              {/* Assessment Games */}
-              <Route path="/game/geo-sudo" element={<PrivateRoute><GeoSudo /></PrivateRoute>} />
-              <Route path="/game/grid-challenge" element={<PrivateRoute><GridChallenge /></PrivateRoute>} />
-              <Route path="/game/motion" element={<PrivateRoute><MotionChallenge /></PrivateRoute>} />
-              <Route path="/game/switch" element={<PrivateRoute><SwitchChallenge /></PrivateRoute>} />
-              <Route path="/game/digit" element={<PrivateRoute><DigitChallenge /></PrivateRoute>} />
-              <Route path="/game/bart" element={<PrivateRoute><BARTGame /></PrivateRoute>} />
-              <Route path="/game/swith" element={<PrivateRoute><SwithChallenge /></PrivateRoute>} />
-              <Route path="/game/inductive" element={<PrivateRoute><InductiveChallenge /></PrivateRoute>} />
-              <Route path="/game/dual-task" element={<PrivateRoute><DualTaskChallenge /></PrivateRoute>} />
-
-              {/* Communication Pattern Selector */}
-              <Route
-                path="/game/communication-patterns"
-                element={<PrivateRoute><CommunicationPatternsPage /></PrivateRoute>}
-              />
-
-              {/* Communication Game - Pattern 1 */}
-              <Route
-                path="/game/communication"
-                element={
-                  <ErrorBoundary>
+                <Route
+                  path="/profile"
+                  element={
+                    <PrivateRoute>
+                      <MyProfile />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/dashboard"
+                  element={
+                    <PrivateRoute>
+                      <Dashboard />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/games"
+                  element={
+                    <PrivateRoute>
+                      <Dashboard forceGames />
+                    </PrivateRoute>
+                  }
+                />
+                <Route path="/dashboard/accenture" element={<Navigate to="/games" replace />} />
+                <Route path="/dashboard/cognizant" element={<Navigate to="/games" replace />} />
+                <Route path="/dashboard/:companyId" element={<Navigate to="/games" replace />} />
+                <Route path="/terms" element={<TermsOfService />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/refund" element={<RefundPolicy />} />
+                <Route path="/about" element={<AboutUs />} />
+                <Route
+                  path="/coupon-stats"
+                  element={<Navigate to="/admin?tab=payments" replace />}
+                />
+                <Route
+                  path="/ai-interview"
+                  element={
                     <PremiumRoute>
-                      <CommunicationRounds />
+                      <AIInterviewSelection />
                     </PremiumRoute>
-                  </ErrorBoundary>
-                }
-              />
-
-              {/* Communication Game - Pattern 2 */}
-              <Route
-                path="/game/communication-p2"
-                element={
-                  <ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/ai-interview/:type"
+                  element={
                     <PremiumRoute>
-                      <CommunicationRoundsP2 />
+                      <Suspense
+                        fallback={
+                          <div className="flex min-h-screen items-center justify-center bg-[var(--color-paper)]">
+                            <BuntyClip
+                              mood="think"
+                              loop
+                              label="Loading"
+                              className="w-[min(16rem,60vw)]"
+                            />
+                          </div>
+                        }
+                      >
+                        <AIInterview />
+                      </Suspense>
                     </PremiumRoute>
-                  </ErrorBoundary>
-                }
-              />
+                  }
+                />
+                <Route
+                  path="/forge"
+                  element={
+                    <PremiumRoute>
+                      <ForgePage />
+                    </PremiumRoute>
+                  }
+                />
+                <Route
+                  path="/forge/profile"
+                  element={
+                    <PremiumRoute>
+                      <ForgeProfilePage />
+                    </PremiumRoute>
+                  }
+                />
+                <Route
+                  path="/radar"
+                  element={
+                    <PremiumRoute>
+                      <RadarPage />
+                    </PremiumRoute>
+                  }
+                />
+                {/* Every company is data: the index, each company page and the plan are built from lib/companies.ts */}
+                <Route path="/companies" element={<CompaniesIndex />} />
+                <Route path="/companies/:company" element={<CompanyPage />} />
+                <Route
+                  path="/plan"
+                  element={
+                    <PrivateRoute>
+                      <PlanPage />
+                    </PrivateRoute>
+                  }
+                />
+                <Route path="/coaches" element={<CoachesPage />} />
+                <Route path="/coaches/guruji" element={<CoachPage who="guruji" />} />
+                <Route path="/coaches/buddy" element={<CoachPage who="buddy" />} />
+                <Route path="/coaches/captain" element={<CoachPage who="captain" />} />
+                <Route path="/placement" element={<PlacementPage />} />
+                <Route path="/placement/:code" element={<PlacementPage />} />
+                <Route path="/share" element={<Campaign />} />
+                <Route path="/campaign" element={<Navigate to="/share" replace />} />
+                <Route
+                  path="/connect"
+                  element={
+                    <PrivateRoute>
+                      <ConnectPage />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/connect/:expertId"
+                  element={
+                    <PrivateRoute>
+                      <ConnectPage />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/placed-guru"
+                  element={
+                    <PrivateRoute>
+                      <PlacedGuruPage />
+                    </PrivateRoute>
+                  }
+                />
 
-              {/* Blog */}
-              <Route path="/blog" element={<Blog />} />
-              <Route path="/blog/write" element={<PrivateRoute><BlogWrite /></PrivateRoute>} />
-              <Route path="/blog/my" element={<PrivateRoute><BlogMyPosts /></PrivateRoute>} />
-              <Route path="/blog/:slug" element={<BlogPost />} />
+                {/* Matrix Flow Game */}
+                <Route
+                  path="/game/matrix"
+                  element={
+                    <PrivateRoute>
+                      <Guidelines />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/matrix/play"
+                  element={
+                    <PrivateRoute>
+                      <FindMin />
+                    </PrivateRoute>
+                  }
+                />
 
-              {/* HackWithInfy — landing is public (teaser), resources are premium */}
-              <Route path="/hackwithinfy" element={<HackWithInfyLanding />} />
-              <Route path="/hackwithinfy/syllabus" element={<PremiumRoute><HackWithInfySyllabus /></PremiumRoute>} />
-              <Route path="/hackwithinfy/resources" element={<PremiumRoute><HackWithInfyResources /></PremiumRoute>} />
-              <Route path="/hackwithinfy/tips" element={<PremiumRoute><HackWithInfyTips /></PremiumRoute>} />
-              <Route path="/hackwithinfy/previous-years" element={<PremiumRoute><HackWithInfyPreviousYears /></PremiumRoute>} />
+                {/* Balloon Math Game */}
+                <Route
+                  path="/game/balloon"
+                  element={
+                    <PrivateRoute>
+                      <BalloonMathGame />
+                    </PrivateRoute>
+                  }
+                />
 
-              {/* Infosys System Engineer: public sales page, guide gated inside the page */}
-              <Route path="/infosys-se" element={<InfosysSEPage />} />
-              <Route path="/infosys-se/mock" element={<PrivateRoute><InfosysSEMock /></PrivateRoute>} />
-              <Route path="/infosys-sp-dse" element={<InfosysSPDSEPage />} />
+                {/* Hidden Maze Game */}
+                <Route
+                  path="/game/hidden-maze"
+                  element={
+                    <PrivateRoute>
+                      <HiddenMaze />
+                    </PrivateRoute>
+                  }
+                />
 
-              {/* Coding Questions — Premium */}
-              <Route path="/coding-questions" element={<ProblemsPage />} />
-              <Route path="/everyday-india-coding" element={<PrivateRoute><Suspense fallback={null}><EverydayIndiaPage /></Suspense></PrivateRoute>} />
-              <Route path="/everyday-india-coding/:id" element={<PrivateRoute><Suspense fallback={null}><EverydayIndiaPage /></Suspense></PrivateRoute>} />
-              <Route path="/today" element={<PrivateRoute><TodayPage /></PrivateRoute>} />
-              <Route path="/path" element={<PrivateRoute><PathPage /></PrivateRoute>} />
+                {/* Assessment Games */}
+                <Route
+                  path="/game/geo-sudo"
+                  element={
+                    <PrivateRoute>
+                      <GeoSudo />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/grid-challenge"
+                  element={
+                    <PrivateRoute>
+                      <GridChallenge />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/motion"
+                  element={
+                    <PrivateRoute>
+                      <MotionChallenge />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/switch"
+                  element={
+                    <PrivateRoute>
+                      <SwitchChallenge />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/digit"
+                  element={
+                    <PrivateRoute>
+                      <DigitChallenge />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/bart"
+                  element={
+                    <PrivateRoute>
+                      <BARTGame />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/swith"
+                  element={
+                    <PrivateRoute>
+                      <SwithChallenge />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/inductive"
+                  element={
+                    <PrivateRoute>
+                      <InductiveChallenge />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/dual-task"
+                  element={
+                    <PrivateRoute>
+                      <DualTaskChallenge />
+                    </PrivateRoute>
+                  }
+                />
 
+                {/* Communication Pattern Selector */}
+                <Route
+                  path="/game/communication-patterns"
+                  element={
+                    <PrivateRoute>
+                      <CommunicationPatternsPage />
+                    </PrivateRoute>
+                  }
+                />
 
-              <Route path="*" element={<NotFound />} />
+                {/* Communication Game - Pattern 1 */}
+                <Route
+                  path="/game/communication"
+                  element={
+                    <ErrorBoundary>
+                      <PremiumRoute>
+                        <CommunicationRounds />
+                      </PremiumRoute>
+                    </ErrorBoundary>
+                  }
+                />
+
+                {/* Communication Game - Pattern 2 */}
+                <Route
+                  path="/game/communication-p2"
+                  element={
+                    <ErrorBoundary>
+                      <PremiumRoute>
+                        <CommunicationRoundsP2 />
+                      </PremiumRoute>
+                    </ErrorBoundary>
+                  }
+                />
+
+                {/* Blog */}
+                <Route path="/blog" element={<Blog />} />
+                <Route
+                  path="/blog/write"
+                  element={
+                    <PrivateRoute>
+                      <BlogWrite />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/blog/my"
+                  element={
+                    <PrivateRoute>
+                      <BlogMyPosts />
+                    </PrivateRoute>
+                  }
+                />
+                <Route path="/blog/:slug" element={<BlogPost />} />
+
+                {/* HackWithInfy — landing is public (teaser), resources are premium */}
+                <Route path="/hackwithinfy" element={<HackWithInfyLanding />} />
+                <Route
+                  path="/hackwithinfy/syllabus"
+                  element={
+                    <PremiumRoute>
+                      <HackWithInfySyllabus />
+                    </PremiumRoute>
+                  }
+                />
+                <Route
+                  path="/hackwithinfy/resources"
+                  element={
+                    <PremiumRoute>
+                      <HackWithInfyResources />
+                    </PremiumRoute>
+                  }
+                />
+                <Route
+                  path="/hackwithinfy/tips"
+                  element={
+                    <PremiumRoute>
+                      <HackWithInfyTips />
+                    </PremiumRoute>
+                  }
+                />
+                <Route
+                  path="/hackwithinfy/previous-years"
+                  element={
+                    <PremiumRoute>
+                      <HackWithInfyPreviousYears />
+                    </PremiumRoute>
+                  }
+                />
+
+                {/* Infosys System Engineer: public sales page, guide gated inside the page */}
+                <Route path="/infosys-se" element={<InfosysSEPage />} />
+                <Route
+                  path="/infosys-se/mock"
+                  element={
+                    <PrivateRoute>
+                      <InfosysSEMock />
+                    </PrivateRoute>
+                  }
+                />
+                <Route path="/infosys-sp-dse" element={<InfosysSPDSEPage />} />
+
+                {/* Coding Questions — Premium */}
+                <Route path="/coding-questions" element={<ProblemsPage />} />
+                <Route
+                  path="/everyday-india-coding"
+                  element={
+                    <PrivateRoute>
+                      <Suspense fallback={null}>
+                        <EverydayIndiaPage />
+                      </Suspense>
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/everyday-india-coding/:id"
+                  element={
+                    <PrivateRoute>
+                      <Suspense fallback={null}>
+                        <EverydayIndiaPage />
+                      </Suspense>
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/today"
+                  element={
+                    <PrivateRoute>
+                      <TodayPage />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/path"
+                  element={
+                    <PrivateRoute>
+                      <PathPage />
+                    </PrivateRoute>
+                  }
+                />
+
+                <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
           </BrowserRouter>

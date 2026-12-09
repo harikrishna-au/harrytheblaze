@@ -32,7 +32,7 @@ export class CrossShape extends MatrixShape {
     // So we just need to define the "base" flow for each shape.
 
     const allPorts: Direction[] = ["up", "down", "left", "right"];
-    const activePorts = allPorts.filter(p => !this.disabledPorts.includes(p));
+    const activePorts = allPorts.filter((p) => !this.disabledPorts.includes(p));
 
     // If not exactly 2 active ports, fallback (shouldn't happen with correct cycle logic)
     if (activePorts.length !== 2) {
@@ -67,17 +67,35 @@ export class CrossShape extends MatrixShape {
     const has = (d: Direction) => activePorts.includes(d);
 
     if (has("left") && has("right")) {
-      connectors = [{ side: "left", flow: "in" }, { side: "right", flow: "out" }];
+      connectors = [
+        { side: "left", flow: "in" },
+        { side: "right", flow: "out" },
+      ];
     } else if (has("up") && has("down")) {
-      connectors = [{ side: "up", flow: "in" }, { side: "down", flow: "out" }];
+      connectors = [
+        { side: "up", flow: "in" },
+        { side: "down", flow: "out" },
+      ];
     } else if (has("left") && has("up")) {
-      connectors = [{ side: "left", flow: "in" }, { side: "up", flow: "out" }];
+      connectors = [
+        { side: "left", flow: "in" },
+        { side: "up", flow: "out" },
+      ];
     } else if (has("right") && has("up")) {
-      connectors = [{ side: "right", flow: "in" }, { side: "up", flow: "out" }];
+      connectors = [
+        { side: "right", flow: "in" },
+        { side: "up", flow: "out" },
+      ];
     } else if (has("left") && has("down")) {
-      connectors = [{ side: "left", flow: "in" }, { side: "down", flow: "out" }];
+      connectors = [
+        { side: "left", flow: "in" },
+        { side: "down", flow: "out" },
+      ];
     } else if (has("right") && has("down")) {
-      connectors = [{ side: "right", flow: "in" }, { side: "down", flow: "out" }];
+      connectors = [
+        { side: "right", flow: "in" },
+        { side: "down", flow: "out" },
+      ];
     }
 
     return connectors.map(({ side, flow }) => ({
@@ -124,4 +142,3 @@ export class CrossShape extends MatrixShape {
     return this.spawn(this.rotation, this.flipped, nextDisabled);
   }
 }
-

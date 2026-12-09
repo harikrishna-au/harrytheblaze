@@ -12,7 +12,10 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen relative overflow-hidden" style={{ background: "var(--color-paper)" }}>
+    <div
+      className="min-h-screen relative overflow-hidden"
+      style={{ background: "var(--color-paper)" }}
+    >
       <Header />
 
       {/* Background */}
@@ -26,11 +29,15 @@ const NotFound = () => {
         />
         <div
           className="absolute -top-32 -right-32 w-[500px] h-[500px] blur-[120px] opacity-40"
-          style={{ background: "radial-gradient(ellipse, rgba(201,164,110,0.16) 0%, transparent 70%)" }}
+          style={{
+            background: "radial-gradient(ellipse, rgba(201,164,110,0.16) 0%, transparent 70%)",
+          }}
         />
         <div
           className="absolute -bottom-24 -left-24 w-[400px] h-[400px] blur-[100px] opacity-30"
-          style={{ background: "radial-gradient(ellipse, rgba(168,162,158,0.12) 0%, transparent 70%)" }}
+          style={{
+            background: "radial-gradient(ellipse, rgba(168,162,158,0.12) 0%, transparent 70%)",
+          }}
         />
       </div>
 
@@ -49,7 +56,8 @@ const NotFound = () => {
         </h1>
 
         <p className="font-['Inter'] text-[15px] text-stone-500 max-w-xs leading-relaxed mb-9">
-          We couldn't find <span className="text-stone-700 font-medium">{location.pathname}</span>. It may have moved or the URL might be wrong.
+          We couldn't find <span className="text-stone-700 font-medium">{location.pathname}</span>.
+          It may have moved or the URL might be wrong.
         </p>
 
         <Link

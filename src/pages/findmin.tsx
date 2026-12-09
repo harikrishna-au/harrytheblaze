@@ -15,7 +15,7 @@ import {
   Lock,
   Gamepad2,
   Crosshair,
-  Grid3X3
+  Grid3X3,
 } from "lucide-react";
 import { createShape } from "@/puzzle/matrix/createShape";
 import { generateLevel } from "@/puzzle/matrix/utils";
@@ -41,7 +41,7 @@ const buildBoard = (level: number) =>
     ports: config.ports,
   }));
 
-type MatrixScreen = 'modeSelect' | 'levelSelect' | 'playing' | 'locked' | 'finished';
+type MatrixScreen = "modeSelect" | "levelSelect" | "playing" | "locked" | "finished";
 
 export default function FindMin() {
   const [level, setLevel] = useState(1);
@@ -53,15 +53,15 @@ export default function FindMin() {
   // Which screen is showing (one value instead of four flags; the timer only runs while playing).
   //   arcade:   playing → finished   (or → locked when the free levels run out)
   //   practice: modeSelect → levelSelect → playing → levelSelect …
-  const [screen, setScreen] = useState<MatrixScreen>('playing');
+  const [screen, setScreen] = useState<MatrixScreen>("playing");
   const [showPaymentPopup, setShowPaymentPopup] = useState(false);
 
   const { isPremium } = usePremiumStatus();
 
   // Premium Modes State
-  const [gameMode, setGameMode] = useState<'arcade' | 'practice'>('arcade');
+  const [gameMode, setGameMode] = useState<"arcade" | "practice">("arcade");
 
-  useRecordOnFinish("/game/matrix", screen === 'finished', () => ({
+  useRecordOnFinish("/game/matrix", screen === "finished", () => ({
     score: levelsWon,
     total: 6,
     label: "levels",
@@ -69,10 +69,10 @@ export default function FindMin() {
 
   // Premium users go straight into arcade mode — no blocking popup
 
-  const handleModeSelect = (mode: 'arcade' | 'practice') => {
+  const handleModeSelect = (mode: "arcade" | "practice") => {
     setGameMode(mode);
     // Arcade goes straight to the board; practice picks a level first.
-    setScreen(mode === 'practice' ? 'levelSelect' : 'playing');
+    setScreen(mode === "practice" ? "levelSelect" : "playing");
   };
 
   const handleLevelSelect = (levelIdx: number) => {
@@ -81,7 +81,7 @@ export default function FindMin() {
       return;
     }
     setLevel(levelIdx + 1);
-    setScreen('playing');
+    setScreen("playing");
     setValidation(null);
     setSelectedIndex(null);
     setTimeLeft(240);
@@ -93,7 +93,7 @@ export default function FindMin() {
 
   // Timer logic
   useEffect(() => {
-    if (screen !== 'playing') return;
+    if (screen !== "playing") return;
 
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
@@ -109,7 +109,7 @@ export default function FindMin() {
 
   // Handle Timeout
   useEffect(() => {
-    if (timeLeft === 0 && screen === 'playing') {
+    if (timeLeft === 0 && screen === "playing") {
       handleLevelComplete(false);
     }
   }, [timeLeft, screen]);
@@ -165,42 +165,45 @@ export default function FindMin() {
 
   const handleLevelComplete = (won: boolean) => {
     if (won) {
-      setLevelsWon(prev => prev + 1);
+      setLevelsWon((prev) => prev + 1);
     }
 
     // CHECK PREMIUM STATUS (Arcade Gate Only)
-    if (gameMode === 'arcade' && won && level === FREE_LEVELS && !isPremium) {
+    if (gameMode === "arcade" && won && level === FREE_LEVELS && !isPremium) {
       setTimeout(() => {
-        setScreen(s => (s === 'playing' ? 'locked' : s)); // only if still on this level
+        setScreen((s) => (s === "playing" ? "locked" : s)); // only if still on this level
       }, 1000);
       return;
     }
 
     // Practice Mode Logic
-    if (gameMode === 'practice') {
+    if (gameMode === "practice") {
       if (won) {
         // Show validation success for a moment then go back
         setTimeout(() => {
-          setScreen(s => (s === 'playing' ? 'levelSelect' : s));
+          setScreen((s) => (s === "playing" ? "levelSelect" : s));
         }, 1000);
       } else {
         // Time up
-        setScreen('levelSelect');
+        setScreen("levelSelect");
       }
       return;
     }
 
     if (level < 6) {
-      setTimeout(() => {
-        setLevel(l => l + 1);
-        setValidation(null);
-        setSelectedIndex(null);
-        setTimeLeft(240);
-      }, won ? 1000 : 0); // Delay if won to show success message
+      setTimeout(
+        () => {
+          setLevel((l) => l + 1);
+          setValidation(null);
+          setSelectedIndex(null);
+          setTimeLeft(240);
+        },
+        won ? 1000 : 0,
+      ); // Delay if won to show success message
     } else {
-      setScreen('finished');
-      localStorage.setItem('score_matrix', timeLeft.toString());
-      localStorage.setItem('completed_matrix', 'true');
+      setScreen("finished");
+      localStorage.setItem("score_matrix", timeLeft.toString());
+      localStorage.setItem("completed_matrix", "true");
     }
   };
 
@@ -215,7 +218,7 @@ export default function FindMin() {
   const handleNextLevel = () => {
     // Deprecated in favor of auto-advance, but kept for safety if needed
     if (level < 6) {
-      setLevel(l => l + 1);
+      setLevel((l) => l + 1);
       setValidation(null);
       setSelectedIndex(null);
       setTimeLeft(240);
@@ -231,19 +234,26 @@ export default function FindMin() {
 
   const selectedTile = selectedIndex !== null ? tiles[selectedIndex] : null;
 
-  if (screen === 'finished') {
+  if (screen === "finished") {
     return (
       <div className="min-h-screen w-full flex flex-col items-center justify-center bg-neutral-50 p-4 font-sans text-neutral-900 text-center overflow-y-auto">
         <div className="bg-white p-12 rounded-3xl shadow-2xl space-y-6 max-w-lg">
           <Trophy className="h-24 w-24 text-yellow-500 mx-auto animate-bounce" />
           <h1 className="text-4xl font-extrabold text-neutral-900">Assessment Complete!</h1>
           <p className="text-xl text-neutral-600">
-            {levelsWon >= 3 && "Outstanding! Your spatial reasoning is top-notch. You can visualize complex patterns easily."}
-            {levelsWon === 2 && "Great job! You have a solid grasp of logic. Practice rotating shapes mentally to improve speed."}
-            {levelsWon === 1 && "Good start! Focus on tracing the path from Start to End before moving tiles."}
-            {levelsWon === 0 && "Keep practicing! Try breaking the path down into smaller segments and solving them one by one."}
+            {levelsWon >= 3 &&
+              "Outstanding! Your spatial reasoning is top-notch. You can visualize complex patterns easily."}
+            {levelsWon === 2 &&
+              "Great job! You have a solid grasp of logic. Practice rotating shapes mentally to improve speed."}
+            {levelsWon === 1 &&
+              "Good start! Focus on tracing the path from Start to End before moving tiles."}
+            {levelsWon === 0 &&
+              "Keep practicing! Try breaking the path down into smaller segments and solving them one by one."}
           </p>
-          <Button onClick={() => window.location.href = "/"} className="w-full h-14 text-lg bg-neutral-900 text-white">
+          <Button
+            onClick={() => (window.location.href = "/")}
+            className="w-full h-14 text-lg bg-neutral-900 text-white"
+          >
             Back to Home
           </Button>
         </div>
@@ -252,20 +262,22 @@ export default function FindMin() {
   }
 
   // Mode Selection Screen
-  if (screen === 'modeSelect') {
+  if (screen === "modeSelect") {
     return (
       <div className="min-h-screen w-full flex flex-col items-center justify-center bg-neutral-50 text-neutral-900 overflow-auto pt-24 pb-10">
         <Header />
         <div className="max-w-4xl w-full p-4 space-y-8 animate-in fade-in zoom-in-95 duration-500">
           <div className="text-center space-y-2">
-            <h1 className="text-4xl font-black text-neutral-900 tracking-tight">Select Game Mode</h1>
+            <h1 className="text-4xl font-black text-neutral-900 tracking-tight">
+              Select Game Mode
+            </h1>
             <p className="text-xl text-neutral-500">Choose how you want to challenge yourself.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Arcade Mode */}
             <div
-              onClick={() => handleModeSelect('arcade')}
+              onClick={() => handleModeSelect("arcade")}
               className="bg-white hover:bg-neutral-100 border-2 border-neutral-200 hover:border-black rounded-3xl p-8 cursor-pointer transition-all duration-300 group relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
@@ -277,7 +289,10 @@ export default function FindMin() {
                 </div>
                 <div>
                   <h3 className="text-2xl font-bold text-neutral-900">Arcade Mode</h3>
-                  <p className="text-neutral-500 mt-2">The classic experience. Play through all levels sequentially. Prove your consistency.</p>
+                  <p className="text-neutral-500 mt-2">
+                    The classic experience. Play through all levels sequentially. Prove your
+                    consistency.
+                  </p>
                 </div>
                 <div className="pt-4 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-neutral-400 group-hover:text-neutral-900 transition-colors">
                   Start Game <ArrowRight className="w-4 h-4" />
@@ -287,7 +302,7 @@ export default function FindMin() {
 
             {/* Practice Mode */}
             <div
-              onClick={() => handleModeSelect('practice')}
+              onClick={() => handleModeSelect("practice")}
               className="bg-[var(--color-paper-3)] border-2 border-stone-200 hover:border-stone-500 rounded-3xl p-8 cursor-pointer transition-all duration-300 group relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity text-stone-900">
@@ -300,9 +315,14 @@ export default function FindMin() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-2xl font-bold text-neutral-900">Practice Mode</h3>
-                    <span className="bg-stone-100 text-stone-900 text-xs font-bold px-2 py-1 rounded-full border border-stone-200">PREMIUM</span>
+                    <span className="bg-stone-100 text-stone-900 text-xs font-bold px-2 py-1 rounded-full border border-stone-200">
+                      PREMIUM
+                    </span>
                   </div>
-                  <p className="text-neutral-600 mt-2">Target specific levels. Master difficult patterns without restarting from the beginning.</p>
+                  <p className="text-neutral-600 mt-2">
+                    Target specific levels. Master difficult patterns without restarting from the
+                    beginning.
+                  </p>
                 </div>
                 <div className="pt-4 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-stone-900 group-hover:text-stone-800 transition-colors">
                   Select Level <ArrowRight className="w-4 h-4" />
@@ -316,7 +336,7 @@ export default function FindMin() {
   }
 
   // Level Selection Screen
-  if (screen === 'levelSelect') {
+  if (screen === "levelSelect") {
     return (
       <div className="min-h-screen w-full flex flex-col items-center justify-center bg-neutral-50 text-neutral-900 overflow-auto pt-24 pb-10">
         <Header />
@@ -326,7 +346,9 @@ export default function FindMin() {
               <h1 className="text-3xl font-black text-neutral-900 tracking-tight">Select Level</h1>
               <p className="text-neutral-500">Pick a challenge to master.</p>
             </div>
-            <Button variant="outline" onClick={() => setScreen('modeSelect')}>Back to Modes</Button>
+            <Button variant="outline" onClick={() => setScreen("modeSelect")}>
+              Back to Modes
+            </Button>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -342,7 +364,7 @@ export default function FindMin() {
                 <div className="text-center">
                   <div className="font-bold text-lg">Level {idx + 1}</div>
                   <div className="text-xs text-neutral-400 font-medium uppercase tracking-wider mt-1">
-                    {idx < FREE_LEVELS ? 'Free' : 'Premium'}
+                    {idx < FREE_LEVELS ? "Free" : "Premium"}
                   </div>
                 </div>
               </div>
@@ -376,7 +398,7 @@ export default function FindMin() {
         <div
           className="grid gap-px bg-white border-4 border-white rounded-xl overflow-hidden shadow-2xl"
           style={{
-            gridTemplateColumns: `repeat(${Math.sqrt(tiles.length) || 3}, minmax(0, 1fr))`
+            gridTemplateColumns: `repeat(${Math.sqrt(tiles.length) || 3}, minmax(0, 1fr))`,
           }}
         >
           {tiles.map((tile, index) => (
@@ -393,11 +415,15 @@ export default function FindMin() {
         {/* Start/End Icons (Decorative based on image) */}
         <div className="absolute top-8 -left-12 text-neutral-800">
           {/* Start Icon Placeholder */}
-          <div className="h-8 w-8 bg-neutral-800 rounded-full flex items-center justify-center text-white font-bold text-xs">S</div>
+          <div className="h-8 w-8 bg-neutral-800 rounded-full flex items-center justify-center text-white font-bold text-xs">
+            S
+          </div>
         </div>
         <div className="absolute bottom-8 -right-12 text-neutral-800">
           {/* End Icon Placeholder */}
-          <div className="h-8 w-8 bg-neutral-800 rounded-full flex items-center justify-center text-white font-bold text-xs">E</div>
+          <div className="h-8 w-8 bg-neutral-800 rounded-full flex items-center justify-center text-white font-bold text-xs">
+            E
+          </div>
         </div>
       </div>
 
@@ -446,10 +472,10 @@ export default function FindMin() {
         </Button>
 
         {/* Back to Levels (Practice Mode Only) */}
-        {gameMode === 'practice' && (
+        {gameMode === "practice" && (
           <Button
             onClick={() => {
-              setScreen('levelSelect');
+              setScreen("levelSelect");
             }}
             className="h-12 w-12 rounded-lg bg-stone-500 p-0 text-white hover:bg-stone-900"
             title="Back to Levels"
@@ -460,7 +486,7 @@ export default function FindMin() {
 
         {/* Exit Button */}
         <Button
-          onClick={() => window.location.href = "/dashboard"}
+          onClick={() => (window.location.href = "/dashboard")}
           className="h-12 w-12 rounded-lg bg-red-500 p-0 text-white hover:bg-red-600"
         >
           <LogOut className="h-6 w-6" />
@@ -469,7 +495,9 @@ export default function FindMin() {
 
       {/* Validation Message (Overlay or Toast) */}
       {validation && (
-        <div className="mt-6 text-center h-8"> {/* Fixed height to prevent layout shift */}
+        <div className="mt-6 text-center h-8">
+          {" "}
+          {/* Fixed height to prevent layout shift */}
           {validation.solved ? (
             <div className="flex flex-col items-center gap-4">
               <div className="text-emerald-600 font-bold text-lg flex items-center gap-2">
@@ -479,9 +507,7 @@ export default function FindMin() {
               {/* Auto-advancing, no button needed */}
             </div>
           ) : (
-            <div className="text-rose-600 font-bold text-sm">
-              {validation.errors[0]}
-            </div>
+            <div className="text-rose-600 font-bold text-sm">{validation.errors[0]}</div>
           )}
           {!validation.solved && (
             <Button onClick={handleReset} variant="link" className="mt-2 text-neutral-500">
@@ -492,20 +518,21 @@ export default function FindMin() {
       )}
 
       {/* PREMIUM LOCK MODAL */}
-      {screen === 'locked' && (
+      {screen === "locked" && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full relative animate-in zoom-in-95 duration-200 text-center space-y-6">
             <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto">
               <Lock className="w-8 h-8 text-amber-500" />
             </div>
             <div>
-              <h2 className="text-2xl font-black text-neutral-900">Level {FREE_LEVELS + 1} Locked</h2>
+              <h2 className="text-2xl font-black text-neutral-900">
+                Level {FREE_LEVELS + 1} Locked
+              </h2>
               <p className="text-neutral-600 mt-2">
-                You've cleared the {FREE_LEVELS} free levels. Go <strong>Premium</strong> to unlock Levels {FREE_LEVELS + 1}-6, the ones that decide your placement.
+                You've cleared the {FREE_LEVELS} free levels. Go <strong>Premium</strong> to unlock
+                Levels {FREE_LEVELS + 1}-6, the ones that decide your placement.
               </p>
-              <p className="text-neutral-500 text-sm italic mt-3">
-                “{PREMIUM_LEVELS_QUOTE}”
-              </p>
+              <p className="text-neutral-500 text-sm italic mt-3">“{PREMIUM_LEVELS_QUOTE}”</p>
             </div>
             <Button
               onClick={() => setShowPaymentPopup(true)} // Changed to use ShowPopup
@@ -515,7 +542,7 @@ export default function FindMin() {
             </Button>
             <Button
               variant="ghost"
-              onClick={() => window.location.href = "/dashboard"}
+              onClick={() => (window.location.href = "/dashboard")}
               className="text-neutral-400 hover:text-neutral-600"
             >
               Maybe Later
@@ -524,7 +551,6 @@ export default function FindMin() {
         </div>
       )}
       <PaymentPopup isOpen={showPaymentPopup} onClose={() => setShowPaymentPopup(false)} />
-
     </div>
   );
 }

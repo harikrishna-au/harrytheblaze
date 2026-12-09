@@ -18,7 +18,11 @@ interface FeaturedExpert {
 }
 
 // Matches the real Connect flow: pay first, the team confirms, one link goes to both sides.
-const STEPS = ["Pick a senior and a slot.", "Pay to hold it.", "We email one meeting link to both of you."];
+const STEPS = [
+  "Pick a senior and a slot.",
+  "Pay to hold it.",
+  "We email one meeting link to both of you.",
+];
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
@@ -88,28 +92,41 @@ export const ConnectFeature = () => {
           </h2>
 
           <p className="mt-4 max-w-lg text-base leading-relaxed">
-            A live call with a senior who cleared the round you are facing. People usually ask what was actually
-            asked, how the rounds ran, for resume feedback, and what to prep first.
+            A live call with a senior who cleared the round you are facing. People usually ask what
+            was actually asked, how the rounds ran, for resume feedback, and what to prep first.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Button asChild size="lg" className="group h-12 gap-2 rounded-full border-0 bg-foreground px-6 text-[15px] font-semibold text-background transition-[transform,box-shadow] duration-[120ms] hover:bg-foreground active:scale-[0.97] motion-reduce:transition-none">
+            <Button
+              asChild
+              size="lg"
+              className="group h-12 gap-2 rounded-full border-0 bg-foreground px-6 text-[15px] font-semibold text-background transition-[transform,box-shadow] duration-[120ms] hover:bg-foreground active:scale-[0.97] motion-reduce:transition-none"
+            >
               <Link to="/connect">
                 Book a call
-                <ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
+                <ArrowRight
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden
+                />
               </Link>
             </Button>
             {fromPrice !== null && (
               <span className="text-sm">
-                from <span className="font-semibold tabular-nums text-foreground">{inr(fromPrice)}</span>
+                from{" "}
+                <span className="font-semibold tabular-nums text-foreground">{inr(fromPrice)}</span>
               </span>
             )}
           </div>
 
           <ol className="mt-8 border-t border-[var(--color-ink)]">
             {STEPS.map((label, i) => (
-              <li key={label} className="flex items-baseline gap-4 border-b border-[var(--color-ink)] py-3">
-                <span className="w-6 shrink-0 font-display text-2xl font-normal tabular-nums">{i + 1}</span>
+              <li
+                key={label}
+                className="flex items-baseline gap-4 border-b border-[var(--color-ink)] py-3"
+              >
+                <span className="w-6 shrink-0 font-display text-2xl font-normal tabular-nums">
+                  {i + 1}
+                </span>
                 <span className="text-[15px] font-medium">{label}</span>
               </li>
             ))}
@@ -118,9 +135,7 @@ export const ConnectFeature = () => {
 
         {/* Right: roster of real seniors */}
         <div className="min-w-0 bg-[var(--color-paper-3)] p-5 sm:p-8 lg:p-10">
-          <h3 className="mb-3 text-xl font-semibold">
-            Seniors you can book
-          </h3>
+          <h3 className="mb-3 text-xl font-semibold">Seniors you can book</h3>
 
           <div>
             {loading && [0, 1, 2].map((i) => <RowSkeleton key={i} />)}
@@ -133,7 +148,9 @@ export const ConnectFeature = () => {
                   className="-mx-2 flex items-center gap-4 border-t border-border px-2 py-3 transition-colors duration-150 hover:bg-muted active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-focus)]"
                 >
                   <Avatar className="h-14 w-14 rounded-2xl border-2 border-foreground">
-                    {e.photo_url && <AvatarImage src={e.photo_url} alt="" className="object-cover" />}
+                    {e.photo_url && (
+                      <AvatarImage src={e.photo_url} alt="" className="object-cover" />
+                    )}
                     <AvatarFallback className="rounded-2xl bg-flame font-display text-2xl text-foreground">
                       {e.name.charAt(0)}
                     </AvatarFallback>
@@ -142,7 +159,10 @@ export const ConnectFeature = () => {
                     <span className="flex items-center gap-1.5 text-base font-semibold text-foreground">
                       <span className="truncate">{e.name}</span>
                       {e.proof_url && (
-                        <BadgeCheck className="h-4 w-4 flex-shrink-0 text-primary" aria-label="Placement proof on file" />
+                        <BadgeCheck
+                          className="h-4 w-4 flex-shrink-0 text-primary"
+                          aria-label="Placement proof on file"
+                        />
                       )}
                     </span>
                     <span className="block truncate text-sm text-muted-foreground">
@@ -165,7 +185,11 @@ export const ConnectFeature = () => {
           </div>
 
           {!loading && extra > 0 && (
-            <Button asChild variant="link" className="mt-1 h-11 gap-1.5 px-0 font-semibold text-foreground">
+            <Button
+              asChild
+              variant="link"
+              className="mt-1 h-11 gap-1.5 px-0 font-semibold text-foreground"
+            >
               <Link to="/connect">
                 See all {experts.length} seniors
                 <ArrowRight aria-hidden />

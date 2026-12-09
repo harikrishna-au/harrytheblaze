@@ -16,4 +16,3 @@ export class StraightShape extends MatrixShape {
     return new StraightShape(rotation, flipped, disabledPorts);
   }
 }
-

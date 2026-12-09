@@ -19,7 +19,10 @@ const sections = [
 
 const AboutUs = () => (
   <PageWrapper>
-    <div className="min-h-screen w-full relative overflow-hidden" style={{ background: "var(--color-paper)" }}>
+    <div
+      className="min-h-screen w-full relative overflow-hidden"
+      style={{ background: "var(--color-paper)" }}
+    >
       <Header />
 
       {/* Background */}
@@ -33,11 +36,15 @@ const AboutUs = () => (
         />
         <div
           className="absolute -top-32 -right-32 w-[500px] h-[500px] blur-[120px] opacity-40"
-          style={{ background: "radial-gradient(ellipse, rgba(201,164,110,0.16) 0%, transparent 70%)" }}
+          style={{
+            background: "radial-gradient(ellipse, rgba(201,164,110,0.16) 0%, transparent 70%)",
+          }}
         />
         <div
           className="absolute -bottom-24 -left-24 w-[400px] h-[400px] blur-[100px] opacity-30"
-          style={{ background: "radial-gradient(ellipse, rgba(168,162,158,0.12) 0%, transparent 70%)" }}
+          style={{
+            background: "radial-gradient(ellipse, rgba(168,162,158,0.12) 0%, transparent 70%)",
+          }}
         />
       </div>
 
@@ -57,7 +64,8 @@ const AboutUs = () => (
             <span className="text-stone-400 font-light italic">campus placements.</span>
           </h1>
           <p className="font-['Inter'] text-[15px] text-stone-500 leading-relaxed max-w-xl">
-            you’re selected is a campus placement accelerator built for students who want to stop guessing and start preparing with a real plan.
+            you’re selected is a campus placement accelerator built for students who want to stop
+            guessing and start preparing with a real plan.
           </p>
         </div>
 
@@ -74,7 +82,9 @@ const AboutUs = () => (
                 </span>
                 <h2 className="font-head font-bold text-stone-800 text-[1.05rem]">{title}</h2>
               </div>
-              <p className="font-['Inter'] text-[14px] text-stone-500 leading-relaxed pl-[2.6rem]">{body}</p>
+              <p className="font-['Inter'] text-[14px] text-stone-500 leading-relaxed pl-[2.6rem]">
+                {body}
+              </p>
             </div>
           ))}
         </div>

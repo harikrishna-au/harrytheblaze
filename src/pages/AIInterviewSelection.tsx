@@ -15,7 +15,12 @@ const ACTIVE = [
     name: "HR Interview",
     path: "/ai-interview/hr",
     desc: "Behavioral and situational questions focused on your personality, communication, and cultural fit. Real-time feedback on confidence and articulation.",
-    points: ["Tell me about yourself", "Strengths & weaknesses", "Situation-based scenarios", "Career goals & motivation"],
+    points: [
+      "Tell me about yourself",
+      "Strengths & weaknesses",
+      "Situation-based scenarios",
+      "Career goals & motivation",
+    ],
     tag: "Behavioral · Soft Skills",
     color: "#e11d48",
     bg: "rgba(225,29,72,0.06)",
@@ -28,7 +33,12 @@ const ACTIVE = [
     name: "Technical Interview",
     path: "/ai-interview/technical",
     desc: "CS fundamentals, data structures, algorithms, and role-specific technical questions. Assessed on accuracy, depth, and problem-solving clarity.",
-    points: ["Data structures & algorithms", "OOP & system concepts", "Role-specific questions", "Code walkthrough & logic"],
+    points: [
+      "Data structures & algorithms",
+      "OOP & system concepts",
+      "Role-specific questions",
+      "Code walkthrough & logic",
+    ],
     tag: "DSA · CS Fundamentals",
     color: "#059669",
     bg: "rgba(5,150,105,0.06)",
@@ -63,9 +73,13 @@ const AIInterviewSelection = () => {
 
   useGSAP(
     () => {
-      gsap.fromTo(containerRef.current, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" });
+      gsap.fromTo(
+        containerRef.current,
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      );
     },
-    { scope: containerRef }
+    { scope: containerRef },
   );
 
   return (
@@ -76,8 +90,10 @@ const AIInterviewSelection = () => {
         <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-b from-stone-50 to-transparent opacity-60" />
       </div>
 
-      <div ref={containerRef} className="w-full max-w-4xl mx-auto px-4 sm:px-6 pb-12 pt-24 opacity-0 min-h-screen">
-
+      <div
+        ref={containerRef}
+        className="w-full max-w-4xl mx-auto px-4 sm:px-6 pb-12 pt-24 opacity-0 min-h-screen"
+      >
         {/* Back */}
         <Button
           variant="ghost"
@@ -103,11 +119,28 @@ const AIInterviewSelection = () => {
           <p className="text-stone-400 text-[0.88rem] font-['Inter'] font-light">
             Choose your interview type. The AI adapts its questions and feedback style to match.
           </p>
-          <MascotVideo name="interview" mode="loop" label="A friendly AI interviewer talks with a student across a desk"
+          <MascotVideo
+            name="interview"
+            mode="loop"
+            label="A friendly AI interviewer talks with a student across a desk"
             className="mt-6 w-full max-w-2xl"
             hotspots={[
-              { label: "Start an HR interview", to: "/ai-interview/hr", cx: 285, cy: 320, rx: 125, ry: 150 },
-              { label: "Start a technical interview", to: "/ai-interview/technical", cx: 675, cy: 300, rx: 140, ry: 190 },
+              {
+                label: "Start an HR interview",
+                to: "/ai-interview/hr",
+                cx: 285,
+                cy: 320,
+                rx: 125,
+                ry: 150,
+              },
+              {
+                label: "Start a technical interview",
+                to: "/ai-interview/technical",
+                cx: 675,
+                cy: 300,
+                rx: 140,
+                ry: 190,
+              },
             ]}
           />
         </div>
@@ -126,7 +159,8 @@ const AIInterviewSelection = () => {
                 transition: "box-shadow 0.22s ease, transform 0.22s ease",
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.boxShadow = `0 16px 48px ${item.glow}, 0 0 0 1.5px ${item.border}`;
+                (e.currentTarget as HTMLElement).style.boxShadow =
+                  `0 16px 48px ${item.glow}, 0 0 0 1.5px ${item.border}`;
                 (e.currentTarget as HTMLElement).style.transform = "translateY(-5px)";
               }}
               onMouseLeave={(e) => {
@@ -205,7 +239,10 @@ const AIInterviewSelection = () => {
                     {item.tag}
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className="text-[12px] font-semibold font-['Inter']" style={{ color: item.color }}>
+                    <span
+                      className="text-[12px] font-semibold font-['Inter']"
+                      style={{ color: item.color }}
+                    >
                       Start now
                     </span>
                     <ArrowUpRight
@@ -263,7 +300,6 @@ const AIInterviewSelection = () => {
             </div>
           ))}
         </div>
-
       </div>
     </>
   );

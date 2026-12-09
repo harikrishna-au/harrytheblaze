@@ -21,7 +21,12 @@ const FooterBar = () => (
       </p>
       <nav aria-label="Footer" className="flex flex-wrap items-center justify-center">
         {LINKS.map(({ label, to }) => (
-          <Button key={to} asChild variant="link" className="h-11 px-3 text-xs text-muted-foreground hover:text-foreground">
+          <Button
+            key={to}
+            asChild
+            variant="link"
+            className="h-11 px-3 text-xs text-muted-foreground hover:text-foreground"
+          >
             <Link to={to}>{label}</Link>
           </Button>
         ))}

@@ -1,5 +1,5 @@
-import { BadgeCheck, ArrowRight, CalendarOff } from 'lucide-react';
-import { formatDistanceToNow, parseISO } from 'date-fns';
+import { BadgeCheck, ArrowRight, CalendarOff } from "lucide-react";
+import { formatDistanceToNow, parseISO } from "date-fns";
 
 export interface Expert {
   id: string;
@@ -24,17 +24,17 @@ interface ExpertCardProps {
 }
 
 interface ExpertAvatarProps {
-  expert: Pick<Expert, 'name' | 'photo_url' | 'proof_url'>;
-  size?: 'sm' | 'md' | 'lg';
+  expert: Pick<Expert, "name" | "photo_url" | "proof_url">;
+  size?: "sm" | "md" | "lg";
 }
 
 const AVATAR_SIZE = {
-  sm: 'w-7 h-7 text-xs',
-  md: 'w-16 h-16 text-3xl',
-  lg: 'w-28 h-28 text-5xl',
+  sm: "w-7 h-7 text-xs",
+  md: "w-16 h-16 text-3xl",
+  lg: "w-28 h-28 text-5xl",
 };
 
-export const ExpertAvatar = ({ expert, size = 'md' }: ExpertAvatarProps) => (
+export const ExpertAvatar = ({ expert, size = "md" }: ExpertAvatarProps) => (
   <div className="relative flex-shrink-0">
     {expert.photo_url ? (
       <img
@@ -51,7 +51,7 @@ export const ExpertAvatar = ({ expert, size = 'md' }: ExpertAvatarProps) => (
         {expert.name.charAt(0)}
       </div>
     )}
-    {expert.proof_url && size !== 'sm' && (
+    {expert.proof_url && size !== "sm" && (
       <span
         title="Placement proof on file"
         className="absolute -bottom-1 -right-1 w-5 h-5 bg-[var(--color-ink)] flex items-center justify-center"
@@ -75,18 +75,22 @@ const ExpertCard = ({ expert, onBook }: ExpertCardProps) => {
   const extraSkills = (expert.skills?.length ?? 0) - skills.length;
 
   return (
-    <article
-      className="group relative flex h-full flex-col border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[var(--color-focus)]"
-    >
+    <article className="group relative flex h-full flex-col border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[var(--color-focus)]">
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="flex items-center gap-4">
           <ExpertAvatar expert={expert} size="md" />
           <div className="min-w-0">
-            <div role="heading" aria-level={3} className="font-sans text-[19px] font-bold normal-case leading-tight tracking-[-0.015em] text-[var(--color-ink)]">
+            <div
+              role="heading"
+              aria-level={3}
+              className="font-sans text-[19px] font-bold normal-case leading-tight tracking-[-0.015em] text-[var(--color-ink)]"
+            >
               {expert.name}
             </div>
             {expert.title && (
-              <p className="mt-0.5 line-clamp-2 font-['Inter'] text-[13px] leading-snug text-[var(--color-muted)]">{expert.title}</p>
+              <p className="mt-0.5 line-clamp-2 font-['Inter'] text-[13px] leading-snug text-[var(--color-muted)]">
+                {expert.title}
+              </p>
             )}
           </div>
         </div>
@@ -94,12 +98,18 @@ const ExpertCard = ({ expert, onBook }: ExpertCardProps) => {
         {expert.company && (
           <div className="flex items-center justify-between gap-3 border-l-4 border-[var(--color-accent)] bg-[var(--color-paper-2)] px-3.5 py-2.5">
             <div className="min-w-0">
-              <p className="font-['Inter'] text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">Placed at</p>
-              <p className="truncate font-['Inter'] text-[17px] font-extrabold leading-tight text-[var(--color-ink)]">{expert.company}</p>
+              <p className="font-['Inter'] text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">
+                Placed at
+              </p>
+              <p className="truncate font-['Inter'] text-[17px] font-extrabold leading-tight text-[var(--color-ink)]">
+                {expert.company}
+              </p>
             </div>
             <div className="flex-shrink-0 text-right font-['Inter']">
               {expert.package_lpa ? (
-                <p className="text-sm font-bold tabular-nums text-[var(--color-ink)]">₹{expert.package_lpa} LPA</p>
+                <p className="text-sm font-bold tabular-nums text-[var(--color-ink)]">
+                  ₹{expert.package_lpa} LPA
+                </p>
               ) : null}
               {placedAgo && <p className="mt-0.5 text-xs text-[var(--color-muted)]">{placedAgo}</p>}
             </div>
@@ -107,18 +117,25 @@ const ExpertCard = ({ expert, onBook }: ExpertCardProps) => {
         )}
 
         {expert.bio && (
-          <p className="line-clamp-3 font-['Inter'] text-[14px] leading-relaxed text-[var(--color-muted)]">{expert.bio}</p>
+          <p className="line-clamp-3 font-['Inter'] text-[14px] leading-relaxed text-[var(--color-muted)]">
+            {expert.bio}
+          </p>
         )}
 
         {skills.length > 0 && (
           <ul className="flex flex-wrap gap-1.5" aria-label="Ask about">
             {skills.map((skill) => (
-              <li key={skill} className="border border-[var(--color-ink)] px-2 py-0.5 font-['Inter'] text-xs font-medium text-[var(--color-ink)]">
+              <li
+                key={skill}
+                className="border border-[var(--color-ink)] px-2 py-0.5 font-['Inter'] text-xs font-medium text-[var(--color-ink)]"
+              >
                 {skill}
               </li>
             ))}
             {extraSkills > 0 && (
-              <li className="px-1 py-0.5 font-['Inter'] text-xs text-[var(--color-muted)]">+{extraSkills}</li>
+              <li className="px-1 py-0.5 font-['Inter'] text-xs text-[var(--color-muted)]">
+                +{extraSkills}
+              </li>
             )}
           </ul>
         )}
@@ -133,7 +150,9 @@ const ExpertCard = ({ expert, onBook }: ExpertCardProps) => {
 
       <div className="flex items-center justify-between gap-3 border-t-2 border-[var(--color-ink)] px-5 py-3.5">
         <div className="font-['Inter']">
-          <p className="text-[22px] font-extrabold leading-none tabular-nums text-[var(--color-ink)]">₹{expert.price_inr}</p>
+          <p className="text-[22px] font-extrabold leading-none tabular-nums text-[var(--color-ink)]">
+            ₹{expert.price_inr}
+          </p>
           <p className="mt-1 text-xs text-[var(--color-muted)]">20-min live call</p>
         </div>
         <button

@@ -17,56 +17,86 @@ type Props = { who: CoachId; snap: Snapshot; brief: Brief; onClose: () => void }
  * A drawer on desktop, a sheet on phones. Everything on it comes from plain rules and the student's own activity.
  */
 const CoachPanel = ({ who, snap, brief, onClose }: Props) => {
-    const root = useRef<HTMLElement>(null);
-    const c = COACHES[who];
+  const root = useRef<HTMLElement>(null);
+  const c = COACHES[who];
 
-    useEffect(() => { root.current?.focus(); }, []);
+  useEffect(() => {
+    root.current?.focus();
+  }, []);
 
-    return (
-        <section
-            ref={root}
-            role="dialog"
-            aria-modal="false"
-            aria-labelledby={`cp-title-${who}`}
-            tabIndex={-1}
-            data-coach-panel
-            data-theme="light"
-            className="ws cp-panel"
-            onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}
+  return (
+    <section
+      ref={root}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={`cp-title-${who}`}
+      tabIndex={-1}
+      data-coach-panel
+      data-theme="light"
+      className="ws cp-panel"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          onClose();
+        }
+      }}
+    >
+      <header className="cp-head">
+        <CoachFace who={who} size={64} />
+        <div>
+          <p className="ws-kicker">{c.role}</p>
+          <h2 id={`cp-title-${who}`} className="ws-h2">
+            {c.name}
+          </h2>
+        </div>
+        <button
+          type="button"
+          className="cp-close"
+          onClick={onClose}
+          aria-label={`Close ${c.name}'s panel`}
         >
-            <header className="cp-head">
-                <CoachFace who={who} size={64} />
-                <div>
-                    <p className="ws-kicker">{c.role}</p>
-                    <h2 id={`cp-title-${who}`} className="ws-h2">{c.name}</h2>
-                </div>
-                <button type="button" className="cp-close" onClick={onClose} aria-label={`Close ${c.name}'s panel`}><X aria-hidden size={18} /></button>
-            </header>
+          <X aria-hidden size={18} />
+        </button>
+      </header>
 
-            <div className="cp-body">
-                <section className="cp-now" aria-label="Right now">
-                    <h3>{brief.headline}</h3>
-                    {brief.lines.map((l) => <p key={l}>{l}</p>)}
-                </section>
-
-                {who === "guruji" && <GurujiTools snap={snap} />}
-                {who === "captain" && <CaptainTools snap={snap} />}
-                {who === "buddy" && <BuddyTools snap={snap} />}
-
-                <section className="cp-block" aria-labelledby="cp-next">
-                    <h3 id="cp-next" className="cp-h">Next</h3>
-                    <ul className="cp-actions">
-                        {brief.actions.map((a) => <li key={a.to + a.label}><Link to={a.to} onClick={onClose} className="ws-link">{a.label}</Link></li>)}
-                    </ul>
-                </section>
-            </div>
-
-            <footer className="cp-foot">
-                <Link to={`/coaches/${c.slug}`} onClick={onClose} className="ws-link">Open {c.name}'s page for an AI note</Link>
-                <p className="ws-faint">Plain rules wrote this panel, from your own activity on this device.</p>
-            </footer>
+      <div className="cp-body">
+        <section className="cp-now" aria-label="Right now">
+          <h3>{brief.headline}</h3>
+          {brief.lines.map((l) => (
+            <p key={l}>{l}</p>
+          ))}
         </section>
-    );
+
+        {who === "guruji" && <GurujiTools snap={snap} />}
+        {who === "captain" && <CaptainTools snap={snap} />}
+        {who === "buddy" && <BuddyTools snap={snap} />}
+
+        <section className="cp-block" aria-labelledby="cp-next">
+          <h3 id="cp-next" className="cp-h">
+            Next
+          </h3>
+          <ul className="cp-actions">
+            {brief.actions.map((a) => (
+              <li key={a.to + a.label}>
+                <Link to={a.to} onClick={onClose} className="ws-link">
+                  {a.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <footer className="cp-foot">
+        <Link to={`/coaches/${c.slug}`} onClick={onClose} className="ws-link">
+          Open {c.name}'s page for an AI note
+        </Link>
+        <p className="ws-faint">
+          Plain rules wrote this panel, from your own activity on this device.
+        </p>
+      </footer>
+    </section>
+  );
 };
 
 export default CoachPanel;

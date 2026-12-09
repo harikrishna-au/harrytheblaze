@@ -33,8 +33,7 @@ export type ActivityResultInput = {
 const STORE_PREFIX = "hb_activity_results_v1";
 const ANON_KEY = `${STORE_PREFIX}::anon`;
 
-const storeKey = (userId?: string | null) =>
-  userId ? `${STORE_PREFIX}::${userId}` : ANON_KEY;
+const storeKey = (userId?: string | null) => (userId ? `${STORE_PREFIX}::${userId}` : ANON_KEY);
 
 // The three original games write their own keys and CompletionPopup still reads
 // them, so those writes stay. Their score units differ from what is recorded now
@@ -119,7 +118,7 @@ export function loadActivityResults(userId?: string | null): ActivityResults {
 export function recordActivityResult(
   userId: string | null | undefined,
   activityId: string,
-  input: ActivityResultInput
+  input: ActivityResultInput,
 ): ActivityResults {
   const key = storeKey(userId);
   const all = loadActivityResults(userId);
@@ -127,8 +126,7 @@ export function recordActivityResult(
 
   const score = input.score ?? null;
   const total = input.total ?? null;
-  const keepsPrevBest =
-    prev?.bestScore != null && (score == null || prev.bestScore >= score);
+  const keepsPrevBest = prev?.bestScore != null && (score == null || prev.bestScore >= score);
 
   all[activityId] = {
     attempts: (prev?.attempts ?? 0) + 1,
@@ -143,7 +141,11 @@ export function recordActivityResult(
 
   write(key, all);
   // Lets the app react to "someone just finished something" without every game knowing about it.
-  try { window.dispatchEvent(new CustomEvent("hb:activity-recorded", { detail: { activityId } })); } catch { /* not in a browser */ }
+  try {
+    window.dispatchEvent(new CustomEvent("hb:activity-recorded", { detail: { activityId } }));
+  } catch {
+    /* not in a browser */
+  }
   return all;
 }
 

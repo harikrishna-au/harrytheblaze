@@ -36,7 +36,10 @@ export function useSePurchase(onUnlocked: () => void | Promise<void>) {
       const token = await getToken().catch(() => null);
       const res = await fetch(seFunctionUrl("create-se-premium-order"), {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
         body: "{}",
       });
       const order = await res.json();
@@ -52,14 +55,21 @@ export function useSePurchase(onUnlocked: () => void | Promise<void>) {
         name: "you’re selected",
         description: "Infosys SE Playbook",
         order_id: order.id,
-        handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
           // The buyer has already been charged, so never give up quietly: retry the
           // verification, then poll for the webhook, which unlocks the account on its own.
           const verifyOnce = async () => {
             const clerkToken = await getToken({ skipCache: true });
             const r = await fetch(seFunctionUrl("verify-se-premium-payment"), {
               method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${clerkToken}` },
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${clerkToken}`,
+              },
               body: JSON.stringify({
                 order_id: response.razorpay_order_id,
                 payment_id: response.razorpay_payment_id,
@@ -70,24 +80,43 @@ export function useSePurchase(onUnlocked: () => void | Promise<void>) {
           };
           let verified = false;
           for (let attempt = 0; attempt < 4 && !verified; attempt++) {
-            try { verified = await verifyOnce(); } catch (e) { console.error("Verification error", e); }
+            try {
+              verified = await verifyOnce();
+            } catch (e) {
+              console.error("Verification error", e);
+            }
             if (!verified) await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
           }
           if (!verified) {
             toast.loading("Confirming your payment…", { id: "se-confirm" });
             for (let i = 0; i < 10 && !verified; i++) {
               await new Promise((r) => setTimeout(r, 2000));
-              try { verified = (await seCall<{ access?: boolean }>("status", getToken)).data.access === true; } catch { /* keep polling */ }
+              try {
+                verified =
+                  (await seCall<{ access?: boolean }>("status", getToken)).data.access === true;
+              } catch {
+                /* keep polling */
+              }
             }
             toast.dismiss("se-confirm");
           }
           track(verified ? "se_payment_success" : "se_payment_delayed", { amount: SE_PRICE });
           if (verified) {
-            trackMetaPurchase({ value: SE_PRICE, contentName: "Infosys SE Playbook", contentIds: ["se-premium"], eventID: response.razorpay_payment_id });
-            toast.success("Payment verified. Your SE Playbook is on its way to your email.", { duration: 9000 });
+            trackMetaPurchase({
+              value: SE_PRICE,
+              contentName: "Infosys SE Playbook",
+              contentIds: ["se-premium"],
+              eventID: response.razorpay_payment_id,
+            });
+            toast.success("Payment verified. Your SE Playbook is on its way to your email.", {
+              duration: 9000,
+            });
             await onUnlocked();
           } else {
-            toast.error(`Payment received but activation is delayed. Your payment ID is ${response.razorpay_payment_id}. Contact support and we'll unlock it right away.`, { duration: 15000 });
+            toast.error(
+              `Payment received but activation is delayed. Your payment ID is ${response.razorpay_payment_id}. Contact support and we'll unlock it right away.`,
+              { duration: 15000 },
+            );
           }
         },
         prefill: { name: user.fullName || "", email: user.primaryEmailAddress?.emailAddress || "" },
@@ -96,7 +125,10 @@ export function useSePurchase(onUnlocked: () => void | Promise<void>) {
       // deno-lint-ignore no-explicit-any
       const rzp = new (window as any).Razorpay(options);
       rzp.on("payment.failed", (resp: { error?: { code?: string; description?: string } }) => {
-        track("se_payment_failed", { amount: SE_PRICE, reason: String(resp.error?.code ?? "unknown").slice(0, 40) });
+        track("se_payment_failed", {
+          amount: SE_PRICE,
+          reason: String(resp.error?.code ?? "unknown").slice(0, 40),
+        });
         toast.error(`Payment failed: ${resp.error?.description}`);
       });
       rzp.open();

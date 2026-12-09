@@ -16,8 +16,10 @@ describe("summariseExperts", () => {
   });
   it("ignores zero, negative and non-numeric prices and caps companies at three", () => {
     const f = summariseExperts([
-      { company: "A", price_inr: 0 }, { company: "B", price_inr: -5 },
-      { company: "C", price_inr: Number("x") }, { company: "D", price_inr: 99 },
+      { company: "A", price_inr: 0 },
+      { company: "B", price_inr: -5 },
+      { company: "C", price_inr: Number("x") },
+      { company: "D", price_inr: 99 },
     ]);
     expect(f.minPrice).toBe(99);
     expect(f.companies).toHaveLength(3);

@@ -19,7 +19,11 @@ export function getConsent(): Choice | null {
 }
 
 export function setConsent(choice: Choice) {
-  try { localStorage.setItem(KEY, choice); } catch { /* private mode: applies to this visit only */ }
+  try {
+    localStorage.setItem(KEY, choice);
+  } catch {
+    /* private mode: applies to this visit only */
+  }
   if (choice === "granted") loadAdTrackers();
   else revokeAdTrackers();
   window.dispatchEvent(new Event(CHANGE_EVENT));

@@ -16,4 +16,3 @@ export class CornerShape extends MatrixShape {
     return new CornerShape(rotation, flipped, disabledPorts);
   }
 }
-

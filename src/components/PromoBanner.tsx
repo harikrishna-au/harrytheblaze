@@ -4,7 +4,19 @@ import { PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE, useLiveFor } from "@/lib/prom
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-const TICKER = ["OFFER", "OFFER", "OFFER", "₹99 ONLY", "OFFER", "OFFER", "OFFER", "LIVE NOW", "OFFER", "OFFER", "OFFER"];
+const TICKER = [
+  "OFFER",
+  "OFFER",
+  "OFFER",
+  "₹99 ONLY",
+  "OFFER",
+  "OFFER",
+  "OFFER",
+  "LIVE NOW",
+  "OFFER",
+  "OFFER",
+  "OFFER",
+];
 
 interface PromoBannerProps {
   onClaim: () => void;
@@ -16,7 +28,11 @@ export function PromoBanner({ onClaim }: PromoBannerProps) {
   if (!PROMO_ACTIVE) return null;
 
   return (
-    <div className="relative z-20 bg-stone-900 text-white font-['Inter']" role="region" aria-label="Limited offer">
+    <div
+      className="relative z-20 bg-stone-900 text-white font-['Inter']"
+      role="region"
+      aria-label="Limited offer"
+    >
       <style>{`
         @keyframes promo-marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
         @media (prefers-reduced-motion: reduce) { .promo-marquee { animation: none !important } }
@@ -47,12 +63,19 @@ export function PromoBanner({ onClaim }: PromoBannerProps) {
             </span>{" "}
             until I change my mind.
           </span>{" "}
-          <span className="hidden text-stone-300 sm:inline">Happiest I've been all year. Could end any minute, so grab it.</span>
+          <span className="hidden text-stone-300 sm:inline">
+            Happiest I've been all year. Could end any minute, so grab it.
+          </span>
         </p>
 
         <div className="flex shrink-0 items-center gap-3">
-          <span className="text-xs font-semibold uppercase tracking-widest text-stone-400">Live for</span>
-          <div className="flex items-center gap-1 font-mono text-[15px] font-bold tabular-nums" aria-label={`Offer live for ${h} hours ${m} minutes`}>
+          <span className="text-xs font-semibold uppercase tracking-widest text-stone-400">
+            Live for
+          </span>
+          <div
+            className="flex items-center gap-1 font-mono text-[15px] font-bold tabular-nums"
+            aria-label={`Offer live for ${h} hours ${m} minutes`}
+          >
             {[pad(h), pad(m), pad(s)].map((v, i) => (
               <span key={i} className="flex items-center gap-1">
                 <span className="rounded-md bg-white/10 px-2 py-1">{v}</span>
@@ -60,7 +83,11 @@ export function PromoBanner({ onClaim }: PromoBannerProps) {
               </span>
             ))}
           </div>
-          <Button type="button" onClick={onClaim} className="h-10 gap-1.5 rounded-xl px-4 text-[14px] font-semibold">
+          <Button
+            type="button"
+            onClick={onClaim}
+            className="h-10 gap-1.5 rounded-xl px-4 text-[14px] font-semibold"
+          >
             Grab ₹{PROMO_PRICE}
             <ArrowRight aria-hidden />
           </Button>

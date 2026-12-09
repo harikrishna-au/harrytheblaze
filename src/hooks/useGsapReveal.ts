@@ -26,29 +26,57 @@ export function useGsapReveal(scope: RefObject<HTMLElement>, deps: unknown[] = [
       // Re-runs (new deps, e.g. data finished loading) must not replay the entrance.
       if (intro.length && !root.dataset.introDone) {
         root.dataset.introDone = "1";
-        gsap.from(intro, { y: 36, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.1, clearProps: "transform,opacity" });
+        gsap.from(intro, {
+          y: 36,
+          opacity: 0,
+          duration: 0.8,
+          ease: "power3.out",
+          stagger: 0.1,
+          clearProps: "transform,opacity",
+        });
       }
 
       const at = { start: "top 88%", once: true } as const;
 
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-        gsap.from(el, { y: 44, opacity: 0, duration: 0.8, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: el, ...at } });
+        gsap.from(el, {
+          y: 44,
+          opacity: 0,
+          duration: 0.8,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: el, ...at },
+        });
       });
 
       gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach((el) => {
         gsap.from(Array.from(el.children), {
-          y: 36, opacity: 0, duration: 0.7, ease: "power3.out", stagger: 0.09, clearProps: "transform,opacity",
+          y: 36,
+          opacity: 0,
+          duration: 0.7,
+          ease: "power3.out",
+          stagger: 0.09,
+          clearProps: "transform,opacity",
           scrollTrigger: { trigger: el, ...at },
         });
       });
 
       gsap.utils.toArray<HTMLElement>("[data-drop]").forEach((el) => {
-        gsap.from(el, { y: 54, scale: 0.96, opacity: 0, duration: 1.1, ease: "expo.out", clearProps: "transform,opacity", scrollTrigger: { trigger: el, ...at } });
+        gsap.from(el, {
+          y: 54,
+          scale: 0.96,
+          opacity: 0,
+          duration: 1.1,
+          ease: "expo.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: el, ...at },
+        });
       });
 
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
         gsap.to(el, {
-          y: Number(el.dataset.parallax) || 40, ease: "none",
+          y: Number(el.dataset.parallax) || 40,
+          ease: "none",
           scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
         });
       });

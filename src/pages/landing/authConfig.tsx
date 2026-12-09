@@ -15,7 +15,13 @@ export const clerkAppearance = {
   },
   elements: {
     rootBox: { width: "100%" },
-    card: { boxShadow: "none", border: "none", padding: "0", backgroundColor: "transparent", width: "100%" },
+    card: {
+      boxShadow: "none",
+      border: "none",
+      padding: "0",
+      backgroundColor: "transparent",
+      width: "100%",
+    },
     // Clerk's cardBox ships with overflow-x: hidden for its own card transitions.
     // Once the card border and padding are removed above, the form content sits a
     // pixel to the left of that clip edge, which shaved the vertical stem off the
@@ -80,7 +86,11 @@ export const clerkAppearance = {
     dividerText: { color: "#a8a29e", fontSize: "12px" },
 
     // Verification / OTP step
-    identityPreview: { backgroundColor: "#faf9f7", border: "1px solid #e7e5e0", borderRadius: "10px" },
+    identityPreview: {
+      backgroundColor: "#faf9f7",
+      border: "1px solid #e7e5e0",
+      borderRadius: "10px",
+    },
     otpCodeFieldInput: { border: "1px solid #e7e5e0", borderRadius: "10px", fontSize: "16px" },
     formResendCodeLink: { color: "#1c1c1e", fontWeight: "600" },
 

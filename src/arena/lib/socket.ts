@@ -1,9 +1,10 @@
 // src/lib/socket.ts
-import { io, Socket } from 'socket.io-client';
+import { io, Socket } from "socket.io-client";
 
 // Dev: connect directly to local backend
 // Production: VITE_API_URL is the Railway backend URL (e.g. https://xxx.up.railway.app)
-const SOCKET_URL = import.meta.env.VITE_ARENA_URL ?? (import.meta.env.PROD ? '' : 'http://localhost:4000');
+const SOCKET_URL =
+  import.meta.env.VITE_ARENA_URL ?? (import.meta.env.PROD ? "" : "http://localhost:4000");
 
 let socket: Socket | null = null;
 let lastToken: string | null = null;
@@ -32,7 +33,7 @@ export function getSocket(token: string): Socket {
 
   socket = io(SOCKET_URL, {
     auth: { token },
-    transports: ['websocket', 'polling'],
+    transports: ["websocket", "polling"],
     withCredentials: true,
     autoConnect: true,
     reconnection: true,
@@ -43,7 +44,7 @@ export function getSocket(token: string): Socket {
 
   // Keep the auth token current across reconnect attempts.
   // socket.io uses socket.auth at reconnect time, so we expose a way to update it.
-  socket.on('reconnect_attempt', () => {
+  socket.on("reconnect_attempt", () => {
     if (lastToken) {
       (socket as any).auth = { token: lastToken };
     }

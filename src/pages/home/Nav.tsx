@@ -10,8 +10,24 @@ const LINKS: Array<[string, string]> = [
   ["#pricing", "Pricing"],
   ["/blog", "Blog"],
 ];
-const NavLink = ({ to, children, onClick }: { to: string; children: string; onClick?: () => void }) =>
-  to.startsWith("#") ? <a href={to} onClick={onClick}>{children}</a> : <Link to={to} onClick={onClick}>{children}</Link>;
+const NavLink = ({
+  to,
+  children,
+  onClick,
+}: {
+  to: string;
+  children: string;
+  onClick?: () => void;
+}) =>
+  to.startsWith("#") ? (
+    <a href={to} onClick={onClick}>
+      {children}
+    </a>
+  ) : (
+    <Link to={to} onClick={onClick}>
+      {children}
+    </Link>
+  );
 
 /** Floating pill. Slips away while scrolling down and comes back on the way up. */
 export default function Nav({ isSignedIn, primaryTo }: { isSignedIn: boolean; primaryTo: string }) {
@@ -38,28 +54,61 @@ export default function Nav({ isSignedIn, primaryTo }: { isSignedIn: boolean; pr
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", key);
     mq.addEventListener("change", close);
-    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", key); mq.removeEventListener("change", close); };
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", key);
+      mq.removeEventListener("change", close);
+    };
   }, [open]);
 
   const shut = () => setOpen(false);
   return (
     <>
       <header className={`nav${off && !open ? " off" : ""}`} onFocusCapture={() => setOff(false)}>
-        <Link to="/" className="brand" onClick={shut}><img src="/favicon.svg" alt="" />you’re selected</Link>
-        <nav className="nav-links" aria-label="Main">{LINKS.map(([to, t]) => <NavLink key={to} to={to}>{t}</NavLink>)}</nav>
+        <Link to="/" className="brand" onClick={shut}>
+          <img src="/favicon.svg" alt="" />
+          you’re selected
+        </Link>
+        <nav className="nav-links" aria-label="Main">
+          {LINKS.map(([to, t]) => (
+            <NavLink key={to} to={to}>
+              {t}
+            </NavLink>
+          ))}
+        </nav>
         <div className="nav-end">
           {!isSignedIn && <Link to="/login">Sign in</Link>}
           <Btn to={primaryTo}>{isSignedIn ? "Dashboard" : "Get started"}</Btn>
         </div>
-        <button type="button" className="burger" aria-expanded={open} aria-controls="hx-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
-          <span /><span />
+        <button
+          type="button"
+          className="burger"
+          aria-expanded={open}
+          aria-controls="hx-menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span />
+          <span />
         </button>
       </header>
       <div id="hx-menu" className={`sheet${open ? " on" : ""}`}>
-        <nav aria-label="Menu">{LINKS.map(([to, t]) => <NavLink key={to} to={to} onClick={shut}>{t}</NavLink>)}</nav>
+        <nav aria-label="Menu">
+          {LINKS.map(([to, t]) => (
+            <NavLink key={to} to={to} onClick={shut}>
+              {t}
+            </NavLink>
+          ))}
+        </nav>
         <div style={{ display: "grid", gap: 10 }}>
-          <Btn to={primaryTo} wide>{isSignedIn ? "Dashboard" : "Get started"}</Btn>
-          {!isSignedIn && <Btn to="/login" kind="s" wide>Sign in</Btn>}
+          <Btn to={primaryTo} wide>
+            {isSignedIn ? "Dashboard" : "Get started"}
+          </Btn>
+          {!isSignedIn && (
+            <Btn to="/login" kind="s" wide>
+              Sign in
+            </Btn>
+          )}
         </div>
       </div>
     </>

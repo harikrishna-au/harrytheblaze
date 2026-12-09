@@ -7,7 +7,12 @@ const CONFIGURED = Boolean(import.meta.env.VITE_ARENA_URL) || !import.meta.env.P
 
 /** The code-arena part of the global profile: rating, win rate, solved by level, recent matches. */
 export default function ArenaProfileSection() {
-  if (!CONFIGURED) return <p className="text-sm text-[var(--ink-3)]">Arena stats appear here once live duels are switched on.</p>;
+  if (!CONFIGURED)
+    return (
+      <p className="text-sm text-[var(--ink-3)]">
+        Arena stats appear here once live duels are switched on.
+      </p>
+    );
   return (
     <AuthProvider>
       <SessionAuthProvider>

@@ -41,7 +41,9 @@ interface Step {
   mood?: BuntyMood;
 }
 
-const navSpot = (to: string): Pick<Step, "route" | "target" | "targetNarrow" | "placement" | "interactive"> => ({
+const navSpot = (
+  to: string,
+): Pick<Step, "route" | "target" | "targetNarrow" | "placement" | "interactive"> => ({
   route: to,
   target: `.ws-nav a[href="${to}"]`,
   targetNarrow: `.ws-sheet a[href="${to}"]`,
@@ -50,36 +52,227 @@ const navSpot = (to: string): Pick<Step, "route" | "target" | "targetNarrow" | "
 });
 
 const STEPS: Step[] = [
-  { id: "welcome", kind: "welcome", chapter: "Welcome", title: "Come on, I'll show you around", body: "I'm Bunty. This menu is your field guide. I'll show you where each part of your preparation lives, then introduce the crew. Take it at your pace.", mood: "wave" },
-  { id: "search", chapter: "Find your way", title: "Need something? Search here", body: "Look for a company, problem, game or tool from one place. Press slash on your keyboard to jump into search.", keys: "/", target: ".ws-search", placement: "below", mood: "point-up" },
-  { id: "nav", chapter: "Find your way", title: "Here's your map", body: "Open a section to see its tools. The one you're using stays open, and you can switch sections whenever you need. On a phone, open All to see the same map.", target: ".ws-nav", targetNarrow: ".ws-sheet", placement: "right", mood: "point-left" },
-  { id: "today", chapter: "Start here", title: "Start small, keep going", body: "Today gives you a daily problem and a streak. Open it when you want one clear thing to do now.", ...navSpot("/today"), mood: "fire" },
-  { id: "path", chapter: "Start here", title: "Follow your own path", body: "My path turns your current goal into a short sequence. Use it when you are unsure what to do after today's practice.", private: true, ...navSpot("/path"), mood: "point-left" },
-  { id: "problems", chapter: "Practice", title: "Practise by topic", body: "Coding problems has the topic library and the separate Everyday India 50 set with an in-site editor. Your solved work stays checked on the 50-question list.", ...navSpot("/coding-questions"), mood: "think" },
-  { id: "games", chapter: "Practice", title: "Try the timed games", body: "Cognitive games help you practise at assessment pace. Repeat one and compare with your own best result.", private: true, ...navSpot("/games"), mood: "stopwatch" },
-  { id: "arena", chapter: "Practice", title: "Solve with someone else", body: "Code arena lets you collaborate, compete in a ranked duel, or invite a friend into a private room.", private: true, ...navSpot("/arena"), mood: "high-five" },
-  { id: "companies", chapter: "Prepare", title: "Choose the company", body: "Start with the company you're facing. See its rounds, then pick the practice that fits your drive.", ...navSpot("/companies"), mood: "point-up" },
-  { id: "plan", chapter: "Prepare", title: "Make a plan for your date", body: "Study plan uses your company and drive date to shape a daily list you can actually follow.", private: true, ...navSpot("/plan"), mood: "write" },
-  { id: "resume", chapter: "Prepare", title: "Build your resume", body: "Resume builder helps you import a draft, review its details and export a cleaner version. Always check the final copy yourself.", private: true, ...navSpot("/forge"), mood: "write" },
-  { id: "radar", chapter: "Prepare", title: "See where you fit", body: "Job match compares your skills with openings and shows gaps to work on. Read each job's details before applying.", private: true, ...navSpot("/radar"), mood: "look-up" },
-  { id: "ai", chapter: "Interview", title: "Rehearse the interview", body: "AI interview gives you a mock HR or technical conversation and feedback on how clearly you answered.", private: true, ...navSpot("/ai-interview"), mood: "talk" },
-  { id: "connect", chapter: "Interview", title: "Talk to someone who's been there", body: "Talk to a senior lets you book a short conversation with someone who recently cleared a similar process. Bring your questions.", private: true, ...navSpot("/connect"), mood: "listen" },
-  { id: "coaches-link", chapter: "Meet your crew", title: "Now meet your crew", body: "AI coaches introduces Guruji, Buddy and Captain. They help you plan, recover and decide where to aim.", ...navSpot("/coaches"), mood: "wave" },
-  { id: "call-guruji", chapter: "Meet your crew", title: "Guruji, you're up!", body: "I have a teacher for the days when you don't know what to practise. Let me introduce you to Guruji.", route: "/coaches", target: ".coach-card:nth-child(1)", placement: "right", mood: "wave" },
-  { id: "guruji", chapter: "Meet your crew", title: "Namaste, I'm Guruji", body: "I read your plan and suggest one to three things to practise today, usually in 20 minutes or less. My note sits above your daily list. I can't know the questions a company will ask.", route: "/coaches", target: ".coach-card:nth-child(1)", placement: "right", speaker: "guruji" },
-  { id: "call-buddy", chapter: "Meet your crew", title: "Buddy, come meet them!", body: "A drive can be tough. Buddy helps you look at what happened and decide what to work on next.", route: "/coaches", target: ".coach-card:nth-child(2)", placement: "right", mood: "heart" },
-  { id: "buddy", chapter: "Meet your crew", title: "Hey, I'm Buddy", body: "Log a drive with a few simple choices. I'll show patterns across your own logs and one thing to fix first. You can delete your logs whenever you want.", route: "/coaches", target: ".coach-card:nth-child(2)", placement: "right", speaker: "buddy" },
-  { id: "call-captain", chapter: "Meet your crew", title: "Captain, take it from here!", body: "Once you've practised, you'll want to know where to aim. Captain helps you compare your options.", route: "/coaches", target: ".coach-card:nth-child(3)", placement: "right", mood: "point-up" },
-  { id: "captain", chapter: "Meet your crew", title: "Captain here", body: "Give me your skill ratings and I'll rank the three closest company fits, with a reason for each. It's a guide from your ratings, not a prediction of who will hire you.", route: "/coaches", target: ".coach-card:nth-child(3)", placement: "right", speaker: "captain" },
-  { id: "support", chapter: "Help", title: "And I'm here too", body: "Tap me in the corner when you need help, or use the Tour button to replay this guide.", target: ".ws-tourbtn", placement: "below", mood: "thumbs" },
-  { id: "finale", kind: "finale", chapter: "You're ready", title: "Let's get started", body: "You know the route and you've met the crew. Start with today's problem, or use the menu to go where you need.", mood: "jump" },
+  {
+    id: "welcome",
+    kind: "welcome",
+    chapter: "Welcome",
+    title: "Come on, I'll show you around",
+    body: "I'm Bunty. This menu is your field guide. I'll show you where each part of your preparation lives, then introduce the crew. Take it at your pace.",
+    mood: "wave",
+  },
+  {
+    id: "search",
+    chapter: "Find your way",
+    title: "Need something? Search here",
+    body: "Look for a company, problem, game or tool from one place. Press slash on your keyboard to jump into search.",
+    keys: "/",
+    target: ".ws-search",
+    placement: "below",
+    mood: "point-up",
+  },
+  {
+    id: "nav",
+    chapter: "Find your way",
+    title: "Here's your map",
+    body: "Open a section to see its tools. The one you're using stays open, and you can switch sections whenever you need. On a phone, open All to see the same map.",
+    target: ".ws-nav",
+    targetNarrow: ".ws-sheet",
+    placement: "right",
+    mood: "point-left",
+  },
+  {
+    id: "today",
+    chapter: "Start here",
+    title: "Start small, keep going",
+    body: "Today gives you a daily problem and a streak. Open it when you want one clear thing to do now.",
+    ...navSpot("/today"),
+    mood: "fire",
+  },
+  {
+    id: "path",
+    chapter: "Start here",
+    title: "Follow your own path",
+    body: "My path turns your current goal into a short sequence. Use it when you are unsure what to do after today's practice.",
+    private: true,
+    ...navSpot("/path"),
+    mood: "point-left",
+  },
+  {
+    id: "problems",
+    chapter: "Practice",
+    title: "Practise by topic",
+    body: "Coding problems has the topic library and the separate Everyday India 50 set with an in-site editor. Your solved work stays checked on the 50-question list.",
+    ...navSpot("/coding-questions"),
+    mood: "think",
+  },
+  {
+    id: "games",
+    chapter: "Practice",
+    title: "Try the timed games",
+    body: "Cognitive games help you practise at assessment pace. Repeat one and compare with your own best result.",
+    private: true,
+    ...navSpot("/games"),
+    mood: "stopwatch",
+  },
+  {
+    id: "arena",
+    chapter: "Practice",
+    title: "Solve with someone else",
+    body: "Code arena lets you collaborate, compete in a ranked duel, or invite a friend into a private room.",
+    private: true,
+    ...navSpot("/arena"),
+    mood: "high-five",
+  },
+  {
+    id: "companies",
+    chapter: "Prepare",
+    title: "Choose the company",
+    body: "Start with the company you're facing. See its rounds, then pick the practice that fits your drive.",
+    ...navSpot("/companies"),
+    mood: "point-up",
+  },
+  {
+    id: "plan",
+    chapter: "Prepare",
+    title: "Make a plan for your date",
+    body: "Study plan uses your company and drive date to shape a daily list you can actually follow.",
+    private: true,
+    ...navSpot("/plan"),
+    mood: "write",
+  },
+  {
+    id: "resume",
+    chapter: "Prepare",
+    title: "Build your resume",
+    body: "Resume builder helps you import a draft, review its details and export a cleaner version. Always check the final copy yourself.",
+    private: true,
+    ...navSpot("/forge"),
+    mood: "write",
+  },
+  {
+    id: "radar",
+    chapter: "Prepare",
+    title: "See where you fit",
+    body: "Job match compares your skills with openings and shows gaps to work on. Read each job's details before applying.",
+    private: true,
+    ...navSpot("/radar"),
+    mood: "look-up",
+  },
+  {
+    id: "ai",
+    chapter: "Interview",
+    title: "Rehearse the interview",
+    body: "AI interview gives you a mock HR or technical conversation and feedback on how clearly you answered.",
+    private: true,
+    ...navSpot("/ai-interview"),
+    mood: "talk",
+  },
+  {
+    id: "connect",
+    chapter: "Interview",
+    title: "Talk to someone who's been there",
+    body: "Talk to a senior lets you book a short conversation with someone who recently cleared a similar process. Bring your questions.",
+    private: true,
+    ...navSpot("/connect"),
+    mood: "listen",
+  },
+  {
+    id: "coaches-link",
+    chapter: "Meet your crew",
+    title: "Now meet your crew",
+    body: "AI coaches introduces Guruji, Buddy and Captain. They help you plan, recover and decide where to aim.",
+    ...navSpot("/coaches"),
+    mood: "wave",
+  },
+  {
+    id: "call-guruji",
+    chapter: "Meet your crew",
+    title: "Guruji, you're up!",
+    body: "I have a teacher for the days when you don't know what to practise. Let me introduce you to Guruji.",
+    route: "/coaches",
+    target: ".coach-card:nth-child(1)",
+    placement: "right",
+    mood: "wave",
+  },
+  {
+    id: "guruji",
+    chapter: "Meet your crew",
+    title: "Namaste, I'm Guruji",
+    body: "I read your plan and suggest one to three things to practise today, usually in 20 minutes or less. My note sits above your daily list. I can't know the questions a company will ask.",
+    route: "/coaches",
+    target: ".coach-card:nth-child(1)",
+    placement: "right",
+    speaker: "guruji",
+  },
+  {
+    id: "call-buddy",
+    chapter: "Meet your crew",
+    title: "Buddy, come meet them!",
+    body: "A drive can be tough. Buddy helps you look at what happened and decide what to work on next.",
+    route: "/coaches",
+    target: ".coach-card:nth-child(2)",
+    placement: "right",
+    mood: "heart",
+  },
+  {
+    id: "buddy",
+    chapter: "Meet your crew",
+    title: "Hey, I'm Buddy",
+    body: "Log a drive with a few simple choices. I'll show patterns across your own logs and one thing to fix first. You can delete your logs whenever you want.",
+    route: "/coaches",
+    target: ".coach-card:nth-child(2)",
+    placement: "right",
+    speaker: "buddy",
+  },
+  {
+    id: "call-captain",
+    chapter: "Meet your crew",
+    title: "Captain, take it from here!",
+    body: "Once you've practised, you'll want to know where to aim. Captain helps you compare your options.",
+    route: "/coaches",
+    target: ".coach-card:nth-child(3)",
+    placement: "right",
+    mood: "point-up",
+  },
+  {
+    id: "captain",
+    chapter: "Meet your crew",
+    title: "Captain here",
+    body: "Give me your skill ratings and I'll rank the three closest company fits, with a reason for each. It's a guide from your ratings, not a prediction of who will hire you.",
+    route: "/coaches",
+    target: ".coach-card:nth-child(3)",
+    placement: "right",
+    speaker: "captain",
+  },
+  {
+    id: "support",
+    chapter: "Help",
+    title: "And I'm here too",
+    body: "Tap me in the corner when you need help, or use the Tour button to replay this guide.",
+    target: ".ws-tourbtn",
+    placement: "below",
+    mood: "thumbs",
+  },
+  {
+    id: "finale",
+    kind: "finale",
+    chapter: "You're ready",
+    title: "Let's get started",
+    body: "You know the route and you've met the crew. Start with today's problem, or use the menu to go where you need.",
+    mood: "jump",
+  },
 ];
 
 const CARD_W = 440;
 const PAD = 10;
 const GAP = 18;
 
-interface Box { top: number; left: number; width: number; height: number }
+interface Box {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
 
 const useNarrow = () => {
   const [narrow, set] = useState(() => window.innerWidth < 1024);
@@ -93,20 +286,38 @@ const useNarrow = () => {
 
 const Confetti = () => {
   const bits = useMemo(
-    () => Array.from({ length: 44 }, (_, i) => ({
-      left: Math.random() * 100,
-      delay: Math.random() * 0.5,
-      dur: 1.6 + Math.random() * 1.4,
-      size: 6 + Math.random() * 8,
-      rot: Math.random() * 360,
-      color: ["var(--color-accent)", "var(--color-ink)", "var(--color-agni-text)", "var(--color-paper-2)"][i % 4],
-    })),
+    () =>
+      Array.from({ length: 44 }, (_, i) => ({
+        left: Math.random() * 100,
+        delay: Math.random() * 0.5,
+        dur: 1.6 + Math.random() * 1.4,
+        size: 6 + Math.random() * 8,
+        rot: Math.random() * 360,
+        color: [
+          "var(--color-accent)",
+          "var(--color-ink)",
+          "var(--color-agni-text)",
+          "var(--color-paper-2)",
+        ][i % 4],
+      })),
     [],
   );
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
       {bits.map((b, i) => (
-        <span key={i} className="htb-confetti" style={{ left: `${b.left}%`, width: b.size, height: b.size * 1.6, background: b.color, animationDelay: `${b.delay}s`, animationDuration: `${b.dur}s`, ["--r" as string]: `${b.rot}deg` }} />
+        <span
+          key={i}
+          className="htb-confetti"
+          style={{
+            left: `${b.left}%`,
+            width: b.size,
+            height: b.size * 1.6,
+            background: b.color,
+            animationDelay: `${b.delay}s`,
+            animationDuration: `${b.dur}s`,
+            ["--r" as string]: `${b.rot}deg`,
+          }}
+        />
       ))}
     </div>
   );
@@ -114,13 +325,26 @@ const Confetti = () => {
 
 const TourCharacter = ({ step }: { step: Step }) => {
   const [coachMood, setCoachMood] = useState<GurujiMood>("slide-in");
-  const onCoachEnd = () => setCoachMood((m) => m === "slide-in" ? greeting(step.speaker!) : "idle");
+  const onCoachEnd = () =>
+    setCoachMood((m) => (m === "slide-in" ? greeting(step.speaker!) : "idle"));
 
   return (
     <div className="htb-tour-actor" aria-hidden="true">
-      {step.speaker
-        ? <GurujiClip who={step.speaker} mood={coachMood} loop={coachMood === "idle"} onEnd={onCoachEnd} className="h-full w-full" />
-        : <BuntyClip mood={step.mood ?? "talk"} loop={step.mood === "talk"} className="h-full w-full" />}
+      {step.speaker ? (
+        <GurujiClip
+          who={step.speaker}
+          mood={coachMood}
+          loop={coachMood === "idle"}
+          onEnd={onCoachEnd}
+          className="h-full w-full"
+        />
+      ) : (
+        <BuntyClip
+          mood={step.mood ?? "talk"}
+          loop={step.mood === "talk"}
+          className="h-full w-full"
+        />
+      )}
     </div>
   );
 };
@@ -150,7 +374,11 @@ export default function GuidedTour() {
 
   const close = useCallback((finished: boolean) => {
     setOpen(false);
-    try { localStorage.setItem(SEEN_KEY, "true"); } catch { /* storage unavailable */ }
+    try {
+      localStorage.setItem(SEEN_KEY, "true");
+    } catch {
+      /* storage unavailable */
+    }
     window.dispatchEvent(new CustomEvent(TOUR_CLOSED_EVENT, { detail: { finished } }));
   }, []);
 
@@ -162,18 +390,29 @@ export default function GuidedTour() {
   // A link like /today?tour=1 opens the tour on load (`&tourStep=4` starts partway), handy for sharing and for checking a step.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    if (q.get("tour") === "1") { setI(Math.max(0, Number(q.get("tourStep")) || 0)); setOpen(true); }
+    if (q.get("tour") === "1") {
+      setI(Math.max(0, Number(q.get("tourStep")) || 0));
+      setOpen(true);
+    }
   }, []);
 
   useEffect(() => {
-    const start = () => { setI(0); setCompact(false); setBox(null); setOpen(true); };
+    const start = () => {
+      setI(0);
+      setCompact(false);
+      setBox(null);
+      setOpen(true);
+    };
     window.addEventListener(START_TOUR_EVENT, start);
     return () => window.removeEventListener(START_TOUR_EVENT, start);
   }, []);
 
   // Change page when the step lives on another one.
   useEffect(() => {
-    if (!open) { navigatedStep.current = null; return; }
+    if (!open) {
+      navigatedStep.current = null;
+      return;
+    }
     if (!step || navigatedStep.current === step.id) return;
     navigatedStep.current = step.id;
     if (!step.route) return;
@@ -185,7 +424,17 @@ export default function GuidedTour() {
 
   useEffect(() => {
     if (!open) return;
-    window.dispatchEvent(new CustomEvent(TOUR_NAV_EVENT, { detail: { open: narrow && Boolean(step?.targetNarrow?.startsWith(".ws-sheet")) && (!step?.route || pathname === step.route), target: step?.target } }));
+    window.dispatchEvent(
+      new CustomEvent(TOUR_NAV_EVENT, {
+        detail: {
+          open:
+            narrow &&
+            Boolean(step?.targetNarrow?.startsWith(".ws-sheet")) &&
+            (!step?.route || pathname === step.route),
+          target: step?.target,
+        },
+      }),
+    );
   }, [open, narrow, step, pathname]);
 
   // Follow the target every frame: it may not exist yet (page loading), it moves with scroll and animation.
@@ -195,7 +444,11 @@ export default function GuidedTour() {
     let raf = 0;
     let scrolled = "";
     const loop = () => {
-      setVp((v) => (v.w === window.innerWidth && v.h === window.innerHeight ? v : { w: window.innerWidth, h: window.innerHeight }));
+      setVp((v) =>
+        v.w === window.innerWidth && v.h === window.innerHeight
+          ? v
+          : { w: window.innerWidth, h: window.innerHeight },
+      );
       const el = sel ? document.querySelector<HTMLElement>(sel) : null;
       const onRoute = step.interactive || !step.route || window.location.pathname === step.route;
       if (el && onRoute) {
@@ -205,14 +458,26 @@ export default function GuidedTour() {
             const menu = el.closest<HTMLElement>(".ws-nav, .ws-sheet");
             if (menu) {
               const view = menu.getBoundingClientRect();
-              if (r.top < view.top + 8 || r.bottom > view.bottom - 8) el.scrollIntoView({ block: "center", behavior: "smooth" });
+              if (r.top < view.top + 8 || r.bottom > view.bottom - 8)
+                el.scrollIntoView({ block: "center", behavior: "smooth" });
               scrolled = sel!;
-            } else if (!el.closest("header, aside, nav") && getComputedStyle(el).position !== "fixed") {
+            } else if (
+              !el.closest("header, aside, nav") &&
+              getComputedStyle(el).position !== "fixed"
+            ) {
               scrolled = sel!;
               el.scrollIntoView({ block: "center", behavior: "smooth" });
             }
           }
-          setBox((b) => (b && b.top === r.top && b.left === r.left && b.width === r.width && b.height === r.height ? b : { top: r.top, left: r.left, width: r.width, height: r.height }));
+          setBox((b) =>
+            b &&
+            b.top === r.top &&
+            b.left === r.left &&
+            b.width === r.width &&
+            b.height === r.height
+              ? b
+              : { top: r.top, left: r.left, width: r.width, height: r.height },
+          );
         } else setBox(null);
       } else setBox(null);
       raf = requestAnimationFrame(loop);
@@ -226,7 +491,10 @@ export default function GuidedTour() {
     if (i >= steps.length - 1) close(true);
     else setI(i + 1);
   }, [i, steps.length, close]);
-  const back = useCallback(() => { setCompact(false); setI((n) => Math.max(0, n - 1)); }, []);
+  const back = useCallback(() => {
+    setCompact(false);
+    setI((n) => Math.max(0, n - 1));
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -234,15 +502,28 @@ export default function GuidedTour() {
     const onKey = (e: KeyboardEvent) => {
       if (interactive && !dialogRef.current?.contains(document.activeElement)) return;
       if (e.key === "Tab" && !interactive) {
-        const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]') ?? []);
+        const focusable = Array.from(
+          dialogRef.current?.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], [tabindex="0"]',
+          ) ?? [],
+        );
         if (!focusable.length) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
-        if (e.shiftKey && (document.activeElement === first || document.activeElement === headingRef.current)) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        if (
+          e.shiftKey &&
+          (document.activeElement === first || document.activeElement === headingRef.current)
+        ) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       } else if (e.key === "Escape") close(false);
-      else if (e.key === "ArrowRight" || e.key === "Enter") { if (document.activeElement?.tagName !== "BUTTON") next(); }
-      else if (e.key === "ArrowLeft") back();
+      else if (e.key === "ArrowRight" || e.key === "Enter") {
+        if (document.activeElement?.tagName !== "BUTTON") next();
+      } else if (e.key === "ArrowLeft") back();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -251,28 +532,93 @@ export default function GuidedTour() {
   if (!open || !step) return null;
 
   const centered = step.kind === "welcome" || step.kind === "finale" || !box;
-  const spot = !centered && box ? { top: box.top - PAD, left: box.left - PAD, width: box.width + PAD * 2, height: box.height + PAD * 2 } : null;
+  const spot =
+    !centered && box
+      ? {
+          top: box.top - PAD,
+          left: box.left - PAD,
+          width: box.width + PAD * 2,
+          height: box.height + PAD * 2,
+        }
+      : null;
 
   let cardStyle: React.CSSProperties;
   if (interactive) {
-    cardStyle = vp.w < 640
-      ? { left: 12, right: 12, bottom: "calc(68px + env(safe-area-inset-bottom))", maxHeight: "min(55dvh, 410px)" }
-      : { right: 20, bottom: 20, width: Math.min(compact ? 360 : 410, vp.w - 32), maxHeight: "calc(100dvh - 80px)" };
+    cardStyle =
+      vp.w < 640
+        ? {
+            left: 12,
+            right: 12,
+            bottom: "calc(68px + env(safe-area-inset-bottom))",
+            maxHeight: "min(52dvh, 380px)",
+          }
+        : {
+            right: 20,
+            bottom: narrow ? "calc(68px + env(safe-area-inset-bottom))" : 20,
+            width: Math.min(compact ? 360 : 410, vp.w - 32),
+            maxHeight: narrow
+              ? "calc(100dvh - 140px - env(safe-area-inset-bottom))"
+              : "calc(100dvh - 80px)",
+          };
   } else if (centered || vp.w < 640) {
-    cardStyle = vp.w < 640
-      ? step.speaker
-        ? { left: 12, right: 12, top: 12, maxHeight: "calc(100dvh - 168px)" }
-        : { left: 12, right: 12, bottom: 12 }
-      : { left: "50%", top: "50%", width: Math.min(step.kind ? 460 : CARD_W, vp.w - 32), transform: "translate(-50%, -50%)" };
+    if (vp.w < 640) {
+      const spotInLowerHalf = Boolean(spot && spot.top + spot.height / 2 > vp.h * 0.45);
+      cardStyle = step.speaker
+        ? {
+            left: 12,
+            right: 12,
+            top: 12,
+            maxHeight: "calc(100dvh - 156px - env(safe-area-inset-bottom))",
+          }
+        : spotInLowerHalf
+          ? {
+              left: 12,
+              right: 12,
+              top: 12,
+              maxHeight: "calc(100dvh - 24px - env(safe-area-inset-bottom))",
+            }
+          : {
+              left: 12,
+              right: 12,
+              bottom: "calc(12px + env(safe-area-inset-bottom))",
+              maxHeight: "calc(100dvh - 24px - env(safe-area-inset-bottom))",
+            };
+    } else {
+      cardStyle = {
+        left: "50%",
+        top: "50%",
+        width: Math.min(step.kind ? 460 : CARD_W, vp.w - 32),
+        transform: "translate(-50%, -50%)",
+      };
+    }
   } else {
     const w = Math.min(CARD_W, vp.w - 32);
     const cardH = step.speaker ? 340 : 500;
+    const usableH = narrow ? vp.h - 68 : vp.h;
     const s = spot!;
     const fits: Record<Placement, React.CSSProperties | null> = {
-      below: s.top + s.height + GAP + cardH < vp.h ? { top: s.top + s.height + GAP, left: Math.min(Math.max(16, s.left), vp.w - w - 16) } : null,
-      above: s.top - GAP - cardH > 8 ? { top: s.top - GAP - cardH, left: Math.min(Math.max(16, s.left), vp.w - w - 16) } : null,
-      right: s.left + s.width + GAP + w < vp.w ? { left: s.left + s.width + GAP, top: Math.min(Math.max(16, s.top), vp.h - cardH - 16) } : null,
-      left: s.left - GAP - w > 8 ? { left: s.left - GAP - w, top: Math.min(Math.max(16, s.top + s.height - cardH), vp.h - cardH - 16) } : null,
+      below:
+        s.top + s.height + GAP + cardH < usableH
+          ? { top: s.top + s.height + GAP, left: Math.min(Math.max(16, s.left), vp.w - w - 16) }
+          : null,
+      above:
+        s.top - GAP - cardH > 8
+          ? { top: s.top - GAP - cardH, left: Math.min(Math.max(16, s.left), vp.w - w - 16) }
+          : null,
+      right:
+        s.left + s.width + GAP + w < vp.w
+          ? {
+              left: s.left + s.width + GAP,
+              top: Math.min(Math.max(16, s.top), usableH - cardH - 16),
+            }
+          : null,
+      left:
+        s.left - GAP - w > 8
+          ? {
+              left: s.left - GAP - w,
+              top: Math.min(Math.max(16, s.top + s.height - cardH), usableH - cardH - 16),
+            }
+          : null,
     };
     const order: Placement[] = [step.placement ?? "below", "below", "above", "right", "left"];
     const pick = order.map((p) => fits[p]).find(Boolean);
@@ -283,18 +629,39 @@ export default function GuidedTour() {
   const last = i === steps.length - 1;
 
   return (
-    <div ref={dialogRef} role="dialog" aria-modal={!interactive} aria-labelledby="gt-title" className={`fixed inset-0 z-[300]${interactive ? " pointer-events-none" : ""}`}>
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal={!interactive}
+      aria-labelledby="gt-title"
+      className={`fixed inset-0 z-[300]${interactive ? " pointer-events-none" : ""}`}
+    >
       {spot ? (
         <>
           <div
             aria-hidden
             className="pointer-events-none fixed transition-[top,left,width,height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-            style={{ ...spot, boxShadow: interactive ? "0 0 0 5px color-mix(in oklab, var(--color-accent) 16%, transparent)" : "0 0 0 9999px color-mix(in oklab, var(--color-ink) 68%, transparent)", outline: "3px solid var(--color-accent)", outlineOffset: 2 }}
+            style={{
+              ...spot,
+              boxShadow: interactive
+                ? "0 0 0 5px color-mix(in oklab, var(--color-accent) 16%, transparent)"
+                : "0 0 0 9999px color-mix(in oklab, var(--color-ink) 68%, transparent)",
+              outline: "3px solid var(--color-accent)",
+              outlineOffset: 2,
+            }}
           />
-          <div aria-hidden className="htb-pulse pointer-events-none fixed transition-[top,left,width,height] duration-500 motion-reduce:transition-none" style={spot} />
+          <div
+            aria-hidden
+            className="htb-pulse pointer-events-none fixed transition-[top,left,width,height] duration-500 motion-reduce:transition-none"
+            style={spot}
+          />
         </>
       ) : !interactive ? (
-        <div aria-hidden className="fixed inset-0" style={{ background: "color-mix(in oklab, var(--color-ink) 68%, transparent)" }} />
+        <div
+          aria-hidden
+          className="fixed inset-0"
+          style={{ background: "color-mix(in oklab, var(--color-ink) 68%, transparent)" }}
+        />
       ) : null}
 
       {step.kind === "finale" && <Confetti />}
@@ -307,87 +674,158 @@ export default function GuidedTour() {
 
       <div
         key={step.id}
-        className={`htb-card fixed z-10 max-h-[calc(100dvh-24px)] overflow-y-auto border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-5 text-[var(--color-ink)] shadow-[6px_6px_0_var(--color-ink)] sm:p-6${interactive ? " htb-tour-visit pointer-events-auto" : ""}${compact ? " htb-tour-compact" : ""}`}
+        className={`htb-card fixed z-10 max-h-[calc(100dvh-24px)] overflow-y-auto border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-4 text-[var(--color-ink)] shadow-[6px_6px_0_var(--color-ink)] sm:p-6${interactive ? " htb-tour-visit pointer-events-auto" : ""}${compact ? " htb-tour-compact" : ""}`}
         style={cardStyle}
       >
         {interactive && compact ? (
           <div className="htb-tour-dock">
-            <div className="htb-tour-dock-actor" aria-hidden><TourCharacter step={step} /></div>
-            <div className="htb-tour-dock-label"><small>{String(i + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}</small><strong id="gt-title">{step.title}</strong></div>
-            <button type="button" onClick={() => { setCompact(false); if (narrow && pathname === step.route) window.dispatchEvent(new CustomEvent(TOUR_NAV_EVENT, { detail: { open: true } })); }} aria-label="Show Bunty's guide">Guide</button>
-            <button type="button" onClick={next} className="htb-tour-dock-next">Next <ArrowRight className="h-4 w-4" aria-hidden /></button>
-          </div>
-        ) : <>
-        {step.kind === "welcome" && <div aria-hidden className="htb-burst" />}
-
-        <div className="relative flex items-center justify-between gap-4">
-          <p className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em]">
-            <span className="bg-[var(--color-accent)] px-2 py-0.5">{step.chapter}</span>
-            <span className="tabular-nums text-[var(--color-muted)]">{String(i + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}</span>
-          </p>
-          <button onClick={() => close(false)} aria-label="Close tour" className="-m-1 p-1 hover:bg-[var(--color-paper-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
-            <X className="h-5 w-5" aria-hidden />
-          </button>
-        </div>
-
-        <div className={step.speaker ? "" : "htb-tour-story"}>
-          {!step.speaker && (
-            <div className="htb-tour-bunty">
+            <div className="htb-tour-dock-actor" aria-hidden>
               <TourCharacter step={step} />
             </div>
-          )}
-          <div className="htb-tour-copy">
-            <div ref={headingRef} id="gt-title" role="heading" aria-level={2} tabIndex={-1} className={`relative mt-4 font-display font-normal uppercase leading-[1.02] focus:outline-none ${step.kind ? "text-[2.2rem]" : "text-[1.75rem]"}`}>
-              {step.title}
+            <div className="htb-tour-dock-label">
+              <small>
+                {String(i + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}
+              </small>
+              <strong id="gt-title">{step.title}</strong>
             </div>
-            <p className="relative mt-3 text-[15px] leading-relaxed text-[var(--color-ink)]">{step.body}</p>
-            {interactive && <p className="relative mt-3 text-[13px] font-medium text-[var(--color-muted)]">This page is open. Try it, then click Next on Bunty to continue.</p>}
-            {step.keys && (
-              <p className="relative mt-3 text-[13px] text-[var(--color-muted)]">
-                Shortcut <kbd className="ml-1 inline-flex h-6 min-w-6 items-center justify-center border-2 border-[var(--color-ink)] bg-[var(--color-paper-2)] px-1.5 font-mono text-xs font-bold text-[var(--color-ink)]">{step.keys}</kbd>
+            <button
+              type="button"
+              onClick={() => {
+                setCompact(false);
+                if (narrow && pathname === step.route)
+                  window.dispatchEvent(new CustomEvent(TOUR_NAV_EVENT, { detail: { open: true } }));
+              }}
+              aria-label="Show Bunty's guide"
+            >
+              Guide
+            </button>
+            <button type="button" onClick={next} className="htb-tour-dock-next">
+              Next <ArrowRight className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
+        ) : (
+          <>
+            {step.kind === "welcome" && <div aria-hidden className="htb-burst" />}
+
+            <div className="relative flex items-center justify-between gap-4">
+              <p className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em]">
+                <span className="bg-[var(--color-accent)] px-2 py-0.5">{step.chapter}</span>
+                <span className="tabular-nums text-[var(--color-muted)]">
+                  {String(i + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}
+                </span>
               </p>
-            )}
-          </div>
-        </div>
-
-        {/* One segment per chapter, filling as you move through the tour. */}
-        <div className="relative mt-5 flex gap-1.5" aria-hidden>
-          {chapters.map((c, n) => (
-            <span key={c} className="h-1.5 flex-1 bg-[var(--color-rule)]">
-              <span className="block h-full bg-[var(--color-accent)] transition-[width] duration-500" style={{ width: n < chapterIdx ? "100%" : n === chapterIdx ? "55%" : "0%" }} />
-            </span>
-          ))}
-        </div>
-
-        <div className="relative mt-5 flex flex-wrap items-center justify-between gap-3">
-          {interactive && <button type="button" onClick={() => { setCompact(true); window.dispatchEvent(new CustomEvent(TOUR_NAV_EVENT, { detail: { open: false } })); }} className="text-[14px] font-semibold underline decoration-[var(--color-rule)] underline-offset-4 hover:text-[var(--color-accent)]">Explore page</button>}
-          <button onClick={() => close(false)} className="text-[14px] font-medium text-[var(--color-muted)] underline decoration-[var(--color-rule)] underline-offset-4 hover:text-[var(--color-ink)]">
-            {step.kind === "finale" ? "Close" : "Skip tour"}
-          </button>
-          <div className="ml-auto flex items-center gap-2">
-            {i > 0 && step.kind !== "finale" && (
-              <button onClick={back} className="px-3 py-2 text-[15px] font-medium underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]">Back</button>
-            )}
-            {step.kind === "finale" ? (
               <button
-                ref={nextRef}
-                onClick={() => { close(true); nav("/today"); }}
-                className="inline-flex items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-5 py-2.5 text-[15px] font-semibold shadow-[3px_3px_0_var(--color-ink)] transition-transform hover:translate-x-px hover:translate-y-px active:translate-x-0.5 active:translate-y-0.5"
+                onClick={() => close(false)}
+                aria-label="Close tour"
+                className="-m-1 p-1 hover:bg-[var(--color-paper-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
               >
-                Start with today's problem <ArrowRight className="h-4 w-4" aria-hidden />
+                <X className="h-5 w-5" aria-hidden />
               </button>
-            ) : (
+            </div>
+
+            <div className={step.speaker ? "" : "htb-tour-story"}>
+              {!step.speaker && (
+                <div className="htb-tour-bunty">
+                  <TourCharacter step={step} />
+                </div>
+              )}
+              <div className="htb-tour-copy">
+                <div
+                  ref={headingRef}
+                  id="gt-title"
+                  role="heading"
+                  aria-level={2}
+                  tabIndex={-1}
+                  className={`relative mt-2.5 font-display font-normal uppercase leading-[1.04] focus:outline-none sm:mt-4 ${step.kind ? "text-[clamp(1.45rem,6.5vw,2.2rem)]" : "text-[clamp(1.25rem,5.2vw,1.75rem)]"}`}
+                >
+                  {step.title}
+                </div>
+                <p className="relative mt-2.5 text-[14px] leading-relaxed text-[var(--color-ink)] sm:mt-3 sm:text-[15px]">
+                  {step.body}
+                </p>
+                {interactive && (
+                  <p className="relative mt-2.5 text-[12.5px] font-medium text-[var(--color-muted)] sm:mt-3 sm:text-[13px]">
+                    This page is open. Try it, then click Next on Bunty to continue.
+                  </p>
+                )}
+                {step.keys && (
+                  <p className="relative mt-2.5 text-[12.5px] text-[var(--color-muted)] sm:mt-3 sm:text-[13px]">
+                    Shortcut{" "}
+                    <kbd className="ml-1 inline-flex h-6 min-w-6 items-center justify-center border-2 border-[var(--color-ink)] bg-[var(--color-paper-2)] px-1.5 font-mono text-xs font-bold text-[var(--color-ink)]">
+                      {step.keys}
+                    </kbd>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* One segment per chapter, filling as you move through the tour. */}
+            <div className="relative mt-4 flex gap-1.5 sm:mt-5" aria-hidden>
+              {chapters.map((c, n) => (
+                <span key={c} className="h-1.5 flex-1 bg-[var(--color-rule)]">
+                  <span
+                    className="block h-full bg-[var(--color-accent)] transition-[width] duration-500"
+                    style={{ width: n < chapterIdx ? "100%" : n === chapterIdx ? "55%" : "0%" }}
+                  />
+                </span>
+              ))}
+            </div>
+
+            <div className="relative mt-4 flex flex-wrap items-center justify-between gap-2.5 sm:mt-5 sm:gap-3">
+              {interactive && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCompact(true);
+                    window.dispatchEvent(
+                      new CustomEvent(TOUR_NAV_EVENT, { detail: { open: false } }),
+                    );
+                  }}
+                  className="text-[14px] font-semibold underline decoration-[var(--color-rule)] underline-offset-4 hover:text-[var(--color-accent)]"
+                >
+                  Explore page
+                </button>
+              )}
               <button
-                ref={nextRef}
-                onClick={next}
-                className="inline-flex items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-5 py-2.5 text-[15px] font-semibold shadow-[3px_3px_0_var(--color-ink)] transition-transform hover:translate-x-px hover:translate-y-px active:translate-x-0.5 active:translate-y-0.5"
+                onClick={() => close(false)}
+                className="text-[14px] font-medium text-[var(--color-muted)] underline decoration-[var(--color-rule)] underline-offset-4 hover:text-[var(--color-ink)]"
               >
-                {step.kind === "welcome" ? "Start the tour" : last ? "Done" : "Next"} <ArrowRight className="h-4 w-4" aria-hidden />
+                {step.kind === "finale" ? "Close" : "Skip tour"}
               </button>
-            )}
-          </div>
-        </div>
-        </>}
+              <div className="ml-auto flex items-center gap-2">
+                {i > 0 && step.kind !== "finale" && (
+                  <button
+                    onClick={back}
+                    className="px-3 py-2 text-[15px] font-medium underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]"
+                  >
+                    Back
+                  </button>
+                )}
+                {step.kind === "finale" ? (
+                  <button
+                    ref={nextRef}
+                    onClick={() => {
+                      close(true);
+                      nav("/today");
+                    }}
+                    className="inline-flex items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold shadow-[3px_3px_0_var(--color-ink)] transition-transform hover:translate-x-px hover:translate-y-px active:translate-x-0.5 active:translate-y-0.5 sm:px-5 sm:py-2.5 sm:text-[15px]"
+                  >
+                    Start with today's problem <ArrowRight className="h-4 w-4" aria-hidden />
+                  </button>
+                ) : (
+                  <button
+                    ref={nextRef}
+                    onClick={next}
+                    className="inline-flex items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-4 py-2 text-[14px] font-semibold shadow-[3px_3px_0_var(--color-ink)] transition-transform hover:translate-x-px hover:translate-y-px active:translate-x-0.5 active:translate-y-0.5 sm:px-5 sm:py-2.5 sm:text-[15px]"
+                  >
+                    {step.kind === "welcome" ? "Start the tour" : last ? "Done" : "Next"}{" "}
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </button>
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

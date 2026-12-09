@@ -107,9 +107,21 @@ export const COMPANIES: Company[] = [
     line: "Coding-heavy for the specialist routes, aptitude and pseudocode for the system engineer route.",
     roles: ["System Engineer", "Digital Specialist Engineer", "Specialist Programmer"],
     rounds: [
-      { name: "Online test", what: "Reasoning, quantitative and verbal sections for the system engineer route. Timed coding questions for the specialist routes.", skills: ["aptitude", "reasoning", "english", "coding"] },
-      { name: "Technical interview", what: "Your projects, core CS subjects and a problem or two explained out loud.", skills: ["interview", "coding"] },
-      { name: "HR interview", what: "Background, relocation and shift flexibility, and why this company.", skills: ["interview", "english"] },
+      {
+        name: "Online test",
+        what: "Reasoning, quantitative and verbal sections for the system engineer route. Timed coding questions for the specialist routes.",
+        skills: ["aptitude", "reasoning", "english", "coding"],
+      },
+      {
+        name: "Technical interview",
+        what: "Your projects, core CS subjects and a problem or two explained out loud.",
+        skills: ["interview", "coding"],
+      },
+      {
+        name: "HR interview",
+        what: "Background, relocation and shift flexibility, and why this company.",
+        skills: ["interview", "english"],
+      },
     ],
     weight: { aptitude: 3, reasoning: 3, english: 3, coding: 5, interview: 4, cognitive: 1 },
     tips: [
@@ -118,7 +130,11 @@ export const COMPANIES: Company[] = [
       "Practise explaining a solution aloud. The interview is mostly you talking through your own work.",
     ],
     faq: [WHAT_CHANGES, NOT_AFFILIATED],
-    hub: { label: "Infosys prep hub", to: "/hackwithinfy", note: "Syllabus, tips, previous problems and the SE Playbook." },
+    hub: {
+      label: "Infosys prep hub",
+      to: "/hackwithinfy",
+      note: "Syllabus, tips, previous problems and the SE Playbook.",
+    },
     depth: "deep",
   },
   {
@@ -127,10 +143,26 @@ export const COMPANIES: Company[] = [
     line: "Cognitive games, a technical MCQ section, coding and a communication round.",
     roles: ["Associate Software Engineer", "Advanced Associate Software Engineer"],
     rounds: [
-      { name: "Cognitive assessment", what: "Short timed games that test memory, pattern spotting and decision speed.", skills: ["cognitive", "reasoning"] },
-      { name: "Technical assessment", what: "Multiple-choice questions on pseudocode, networking, cloud and security basics, plus coding.", skills: ["coding", "aptitude"] },
-      { name: "Communication assessment", what: "A spoken and written English check, usually recorded.", skills: ["english"] },
-      { name: "Interview", what: "Projects, fundamentals and a short HR conversation.", skills: ["interview"] },
+      {
+        name: "Cognitive assessment",
+        what: "Short timed games that test memory, pattern spotting and decision speed.",
+        skills: ["cognitive", "reasoning"],
+      },
+      {
+        name: "Technical assessment",
+        what: "Multiple-choice questions on pseudocode, networking, cloud and security basics, plus coding.",
+        skills: ["coding", "aptitude"],
+      },
+      {
+        name: "Communication assessment",
+        what: "A spoken and written English check, usually recorded.",
+        skills: ["english"],
+      },
+      {
+        name: "Interview",
+        what: "Projects, fundamentals and a short HR conversation.",
+        skills: ["interview"],
+      },
     ],
     weight: { cognitive: 5, english: 4, coding: 3, reasoning: 3, aptitude: 2, interview: 3 },
     tips: [
@@ -139,7 +171,11 @@ export const COMPANIES: Company[] = [
       "Do not skip the technical MCQs. They are quick marks if you have seen the pseudocode patterns.",
     ],
     faq: [WHAT_CHANGES, NOT_AFFILIATED],
-    hub: { label: "Accenture games", to: "/games", note: "Matrix Flow, Balloon Math, Hidden Maze and a communication round." },
+    hub: {
+      label: "Accenture games",
+      to: "/games",
+      note: "Matrix Flow, Balloon Math, Hidden Maze and a communication round.",
+    },
     depth: "deep",
   },
   {
@@ -148,10 +184,22 @@ export const COMPANIES: Company[] = [
     line: "A set of cognitive games, aptitude, and a communication round, with coding for some roles.",
     roles: ["GenC", "GenC Next", "GenC Pro"],
     rounds: [
-      { name: "Cognitive and aptitude", what: "Timed games and aptitude questions that test speed, memory and pattern recognition.", skills: ["cognitive", "aptitude", "reasoning"] },
+      {
+        name: "Cognitive and aptitude",
+        what: "Timed games and aptitude questions that test speed, memory and pattern recognition.",
+        skills: ["cognitive", "aptitude", "reasoning"],
+      },
       { name: "Communication", what: "A spoken and written English check.", skills: ["english"] },
-      { name: "Coding", what: "Reported for the higher-tier roles. Basic problems on arrays, strings and logic.", skills: ["coding"] },
-      { name: "Interview", what: "Technical and HR conversation, usually on your resume and fundamentals.", skills: ["interview"] },
+      {
+        name: "Coding",
+        what: "Reported for the higher-tier roles. Basic problems on arrays, strings and logic.",
+        skills: ["coding"],
+      },
+      {
+        name: "Interview",
+        what: "Technical and HR conversation, usually on your resume and fundamentals.",
+        skills: ["interview"],
+      },
     ],
     weight: { cognitive: 5, aptitude: 3, reasoning: 3, english: 4, coding: 3, interview: 3 },
     tips: [
@@ -160,7 +208,11 @@ export const COMPANIES: Company[] = [
       "Keep your resume honest and short. Interviewers go straight to what you list.",
     ],
     faq: [WHAT_CHANGES, NOT_AFFILIATED],
-    hub: { label: "Cognizant games", to: "/games", note: "Nine cognitive games and a communication set." },
+    hub: {
+      label: "Cognizant games",
+      to: "/games",
+      note: "Nine cognitive games and a communication set.",
+    },
     depth: "deep",
   },
   {
@@ -169,9 +221,21 @@ export const COMPANIES: Company[] = [
     line: "A national qualifier test with a foundation section and an optional advanced section.",
     roles: ["Ninja", "Digital", "Prime"],
     rounds: [
-      { name: "National qualifier test", what: "A foundation section with numerical, verbal and reasoning questions. An advanced section adds harder aptitude and coding for the higher roles.", skills: ["aptitude", "reasoning", "english", "coding"] },
-      { name: "Technical interview", what: "Projects, core subjects and a coding question or two.", skills: ["interview", "coding"] },
-      { name: "Managerial and HR rounds", what: "Situational questions, your goals and basic HR checks.", skills: ["interview", "english"] },
+      {
+        name: "National qualifier test",
+        what: "A foundation section with numerical, verbal and reasoning questions. An advanced section adds harder aptitude and coding for the higher roles.",
+        skills: ["aptitude", "reasoning", "english", "coding"],
+      },
+      {
+        name: "Technical interview",
+        what: "Projects, core subjects and a coding question or two.",
+        skills: ["interview", "coding"],
+      },
+      {
+        name: "Managerial and HR rounds",
+        what: "Situational questions, your goals and basic HR checks.",
+        skills: ["interview", "english"],
+      },
     ],
     weight: { aptitude: 5, reasoning: 4, english: 4, coding: 3, interview: 3, cognitive: 1 },
     tips: [
@@ -188,9 +252,21 @@ export const COMPANIES: Company[] = [
     line: "An online assessment with aptitude, written English and coding, then interviews.",
     roles: ["Project Engineer", "Turbo", "Elite"],
     rounds: [
-      { name: "Online assessment", what: "Aptitude, a written communication task and a coding section.", skills: ["aptitude", "reasoning", "english", "coding"] },
-      { name: "Technical interview", what: "Projects, fundamentals and a problem explained out loud.", skills: ["interview", "coding"] },
-      { name: "HR interview", what: "Background, flexibility and motivation.", skills: ["interview", "english"] },
+      {
+        name: "Online assessment",
+        what: "Aptitude, a written communication task and a coding section.",
+        skills: ["aptitude", "reasoning", "english", "coding"],
+      },
+      {
+        name: "Technical interview",
+        what: "Projects, fundamentals and a problem explained out loud.",
+        skills: ["interview", "coding"],
+      },
+      {
+        name: "HR interview",
+        what: "Background, flexibility and motivation.",
+        skills: ["interview", "english"],
+      },
     ],
     weight: { aptitude: 4, reasoning: 4, english: 5, coding: 4, interview: 3, cognitive: 1 },
     tips: [
@@ -207,8 +283,16 @@ export const COMPANIES: Company[] = [
     line: "A game-based or aptitude screen, a pseudocode and English test, and coding for some roles.",
     roles: ["Analyst", "Senior Analyst"],
     rounds: [
-      { name: "Aptitude or game-based screen", what: "Short timed games or aptitude questions, depending on the drive.", skills: ["cognitive", "aptitude", "reasoning"] },
-      { name: "Technical and English test", what: "Pseudocode and fundamentals, plus an English check.", skills: ["coding", "english"] },
+      {
+        name: "Aptitude or game-based screen",
+        what: "Short timed games or aptitude questions, depending on the drive.",
+        skills: ["cognitive", "aptitude", "reasoning"],
+      },
+      {
+        name: "Technical and English test",
+        what: "Pseudocode and fundamentals, plus an English check.",
+        skills: ["coding", "english"],
+      },
       { name: "Interview", what: "Technical and HR conversation.", skills: ["interview"] },
     ],
     weight: { cognitive: 3, aptitude: 3, reasoning: 3, english: 4, coding: 4, interview: 3 },
@@ -226,9 +310,21 @@ export const COMPANIES: Company[] = [
     line: "An online test of aptitude, verbal and technical questions, followed by interviews.",
     roles: ["Graduate Engineer Trainee"],
     rounds: [
-      { name: "Online test", what: "Aptitude, verbal and technical multiple-choice sections.", skills: ["aptitude", "reasoning", "english", "coding"] },
-      { name: "Technical interview", what: "Fundamentals, projects and basic coding logic.", skills: ["interview", "coding"] },
-      { name: "HR interview", what: "Background, goals and relocation.", skills: ["interview", "english"] },
+      {
+        name: "Online test",
+        what: "Aptitude, verbal and technical multiple-choice sections.",
+        skills: ["aptitude", "reasoning", "english", "coding"],
+      },
+      {
+        name: "Technical interview",
+        what: "Fundamentals, projects and basic coding logic.",
+        skills: ["interview", "coding"],
+      },
+      {
+        name: "HR interview",
+        what: "Background, goals and relocation.",
+        skills: ["interview", "english"],
+      },
     ],
     weight: { aptitude: 4, reasoning: 3, english: 4, coding: 3, interview: 3, cognitive: 1 },
     tips: [
@@ -310,7 +406,13 @@ export function gaps(company: Company, ratings: Ratings): Array<{ skill: SkillId
  * another is available, and the last two days before the drive are revision and rest.
  * Capped at `maxDays` so a drive months away still gets a plan you can look at.
  */
-export function buildPlan(company: Company, ratings: Ratings, start: string, drive: string, maxDays = 21): PlanDay[] {
+export function buildPlan(
+  company: Company,
+  ratings: Ratings,
+  start: string,
+  drive: string,
+  maxDays = 21,
+): PlanDay[] {
   const total = Math.max(0, daysBetween(start, drive));
   const n = Math.min(total, maxDays);
   if (n === 0) return [];
@@ -347,7 +449,12 @@ export function buildPlan(company: Company, ratings: Ratings, start: string, dri
   for (let i = 0; i < practiceDays; i++) {
     const pick = [...counts.entries()]
       .filter(([, c]) => c > 0)
-      .sort((a, b) => (a[0] === last ? 1 : 0) - (b[0] === last ? 1 : 0) || b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+      .sort(
+        (a, b) =>
+          (a[0] === last ? 1 : 0) - (b[0] === last ? 1 : 0) ||
+          b[1] - a[1] ||
+          a[0].localeCompare(b[0]),
+      )[0];
     if (!pick) break;
     counts.set(pick[0], pick[1] - 1);
     order.push(pick[0]);
@@ -359,14 +466,30 @@ export function buildPlan(company: Company, ratings: Ratings, start: string, dri
   });
   // If there is nothing to improve (every skill rated 5), fill with revision.
   for (let i = days.length; i < practiceDays; i++) {
-    days.push({ date: addDays(start, i), kind: "revision", title: "Revise your notes and redo one set you got wrong." });
+    days.push({
+      date: addDays(start, i),
+      kind: "revision",
+      title: "Revise your notes and redo one set you got wrong.",
+    });
   }
 
   if (tail === 2) {
-    days.push({ date: addDays(start, n - 2), kind: "revision", title: "Light revision: redo your two weakest sets and read your notes. No new topics." });
-    days.push({ date: addDays(start, n - 1), kind: "rest", title: "Rest. Check your ID, login and internet. Sleep early." });
+    days.push({
+      date: addDays(start, n - 2),
+      kind: "revision",
+      title: "Light revision: redo your two weakest sets and read your notes. No new topics.",
+    });
+    days.push({
+      date: addDays(start, n - 1),
+      kind: "rest",
+      title: "Rest. Check your ID, login and internet. Sleep early.",
+    });
   } else if (tail === 1) {
-    days.push({ date: addDays(start, n - 1), kind: "rest", title: "Rest. Check your ID, login and internet. Sleep early." });
+    days.push({
+      date: addDays(start, n - 1),
+      kind: "rest",
+      title: "Rest. Check your ID, login and internet. Sleep early.",
+    });
   }
   return days;
 }

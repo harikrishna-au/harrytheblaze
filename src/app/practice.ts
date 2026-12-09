@@ -1,7 +1,12 @@
 // Practice activity: what the register and the streak are built from. Kept on this device so it works
 // signed out too. Nothing here leaves the browser.
 import { useCallback, useEffect, useState } from "react";
-import { CODING_TOPICS, type Difficulty, type Problem, type TopicSection } from "@/pages/coding-questions/data";
+import {
+  CODING_TOPICS,
+  type Difficulty,
+  type Problem,
+  type TopicSection,
+} from "@/pages/coding-questions/data";
 import { addDays, streak as streakOf, todayISO } from "@/lib/companies";
 
 const KEY = "htb_activity_v1";
@@ -67,7 +72,11 @@ export function usePractice() {
     const next = Math.max(0, (a[d] ?? 0) + delta);
     if (next === 0) delete a[d];
     else a[d] = next;
-    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch { /* private mode: this visit only */ }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(a));
+    } catch {
+      /* private mode: this visit only */
+    }
     setActivity(a);
     window.dispatchEvent(new Event(EVENT));
   }, []);
@@ -106,7 +115,9 @@ export interface Daily {
 }
 
 export function dailyProblem(iso: string, canSee: (id: string) => boolean): Daily | null {
-  const all = CODING_TOPICS.flatMap((t) => t.problems.filter((p) => canSee(p.id)).map((p) => ({ problem: p, topic: t })));
+  const all = CODING_TOPICS.flatMap((t) =>
+    t.problems.filter((p) => canSee(p.id)).map((p) => ({ problem: p, topic: t })),
+  );
   if (!all.length) return null;
   const target = WEEKDAY[weekday(iso)];
   const pool = all.filter((x) => x.problem.difficulty === target);
@@ -141,5 +152,9 @@ export function sourceName(link?: string): string {
   if (!link) return "";
   if (link.includes("leetcode.com")) return "LeetCode";
   if (link.includes("geeksforgeeks.org")) return "GeeksforGeeks";
-  try { return new URL(link).hostname.replace(/^www\./, ""); } catch { return ""; }
+  try {
+    return new URL(link).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
 }

@@ -6,8 +6,17 @@ const ANON = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 
 export type TokenFn = () => Promise<string | null>;
 
-export interface CoachTask { skill: string | null; minutes: number; text: string }
-export interface Coach { headline: string; why: string; tasks: CoachTask[]; tip: string }
+export interface CoachTask {
+  skill: string | null;
+  minutes: number;
+  text: string;
+}
+export interface Coach {
+  headline: string;
+  why: string;
+  tasks: CoachTask[];
+  tip: string;
+}
 export interface CoachResult {
   coach: Coach;
   /** "ai" = fresh model answer, "cache" = shared answer for the same situation, "rules" = no model used. */
@@ -32,11 +41,18 @@ const headers = (token: string | null) => ({
 });
 
 /** Returns null when the student is signed out, offline or the call fails. The page then just shows the plan. */
-export async function fetchPrepareCoach(facts: PrepareFacts, getToken: TokenFn): Promise<CoachResult | null> {
+export async function fetchPrepareCoach(
+  facts: PrepareFacts,
+  getToken: TokenFn,
+): Promise<CoachResult | null> {
   try {
     const token = await getToken();
     if (!token) return null;
-    const res = await fetch(FN("agent-prepare"), { method: "POST", headers: headers(token), body: JSON.stringify(facts) });
+    const res = await fetch(FN("agent-prepare"), {
+      method: "POST",
+      headers: headers(token),
+      body: JSON.stringify(facts),
+    });
     if (!res.ok) return null;
     const data = await res.json();
     return data?.coach ? (data as CoachResult) : null;
@@ -46,7 +62,13 @@ export async function fetchPrepareCoach(facts: PrepareFacts, getToken: TokenFn):
 }
 
 export interface StudentEvent {
-  kind: "plan_day_done" | "game_done" | "practice_done" | "mock_done" | "drive_attended" | "drive_result";
+  kind:
+    | "plan_day_done"
+    | "game_done"
+    | "practice_done"
+    | "mock_done"
+    | "drive_attended"
+    | "drive_result";
   company?: string;
   topic?: string;
   score?: number;
@@ -60,8 +82,14 @@ export function trackStudentEvent(event: StudentEvent, getToken: TokenFn): void 
     try {
       const token = await getToken();
       if (!token) return;
-      await fetch(FN("student-events"), { method: "POST", headers: headers(token), body: JSON.stringify({ events: [event] }) });
-    } catch { /* ignore */ }
+      await fetch(FN("student-events"), {
+        method: "POST",
+        headers: headers(token),
+        body: JSON.stringify({ events: [event] }),
+      });
+    } catch {
+      /* ignore */
+    }
   })();
 }
 
@@ -73,13 +101,24 @@ export interface DriveLogInput {
   outcome: string;
   blockers: string[];
 }
-export interface SavedDrive extends DriveLogInput { id: string; created_at: string }
+export interface SavedDrive extends DriveLogInput {
+  id: string;
+  created_at: string;
+}
 
-const post = async <T>(fn: string, body: unknown, getToken: TokenFn): Promise<{ ok: boolean; data: T & { error?: string } } | null> => {
+const post = async <T>(
+  fn: string,
+  body: unknown,
+  getToken: TokenFn,
+): Promise<{ ok: boolean; data: T & { error?: string } } | null> => {
   try {
     const token = await getToken();
     if (!token) return null;
-    const res = await fetch(FN(fn), { method: "POST", headers: headers(token), body: JSON.stringify(body) });
+    const res = await fetch(FN(fn), {
+      method: "POST",
+      headers: headers(token),
+      body: JSON.stringify(body),
+    });
     const data = await res.json().catch(() => ({}));
     return { ok: res.ok, data };
   } catch {
@@ -89,18 +128,38 @@ const post = async <T>(fn: string, body: unknown, getToken: TokenFn): Promise<{ 
 
 /** Saves one drive log. Returns an error message to show, or null on success. */
 export async function saveDrive(d: DriveLogInput, getToken: TokenFn): Promise<string | null> {
-  const r = await post<{ saved?: number }>("student-events", { events: [{ kind: "drive_result", company: d.company, meta: { round: d.round, outcome: d.outcome, blockers: d.blockers } }] }, getToken);
+  const r = await post<{ saved?: number }>(
+    "student-events",
+    {
+      events: [
+        {
+          kind: "drive_result",
+          company: d.company,
+          meta: { round: d.round, outcome: d.outcome, blockers: d.blockers },
+        },
+      ],
+    },
+    getToken,
+  );
   if (!r) return "Could not reach the server. Check your connection and try again.";
-  return r.ok ? null : r.data.error ?? "Could not save this drive.";
+  return r.ok ? null : (r.data.error ?? "Could not save this drive.");
 }
 
 export async function listDrives(getToken: TokenFn): Promise<SavedDrive[] | null> {
-  const r = await post<{ drives?: SavedDrive[] }>("student-events", { action: "list_drives" }, getToken);
-  return r?.ok ? r.data.drives ?? [] : null;
+  const r = await post<{ drives?: SavedDrive[] }>(
+    "student-events",
+    { action: "list_drives" },
+    getToken,
+  );
+  return r?.ok ? (r.data.drives ?? []) : null;
 }
 
 export async function deleteDrives(getToken: TokenFn): Promise<boolean> {
-  const r = await post<{ deleted?: boolean }>("student-events", { action: "delete_drives" }, getToken);
+  const r = await post<{ deleted?: boolean }>(
+    "student-events",
+    { action: "delete_drives" },
+    getToken,
+  );
   return !!r?.ok;
 }
 
@@ -128,7 +187,10 @@ export interface OpportunityResult {
   reason?: "user_cap" | "global_cap" | "error";
 }
 
-export async function fetchOpportunity(ratings: Record<string, number>, getToken: TokenFn): Promise<OpportunityResult | null> {
+export async function fetchOpportunity(
+  ratings: Record<string, number>,
+  getToken: TokenFn,
+): Promise<OpportunityResult | null> {
   const r = await post<OpportunityResult>("agent-opportunity", { ratings }, getToken);
   return r?.ok && r.data.picks ? r.data : null;
 }

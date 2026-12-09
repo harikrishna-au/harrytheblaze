@@ -49,9 +49,18 @@ const PAGES: Record<string, Page> = {
       [`₹${PREMIUM_PRICE}`, "Premium, paid once"],
     ],
     points: [
-      ["Games on the clock", `${accenture.map((g) => g.name).join(", ")}. Each one runs against a timer so the pace stops being a surprise.`],
-      ["Speak your answers", "Practice the communication round out loud, on a timer, so speaking under the clock feels familiar."],
-      ["Talk to someone who sat it", "Book a 20-minute call with a recently placed senior. Our team confirms the slot by hand."],
+      [
+        "Games on the clock",
+        `${accenture.map((g) => g.name).join(", ")}. Each one runs against a timer so the pace stops being a surprise.`,
+      ],
+      [
+        "Speak your answers",
+        "Practice the communication round out loud, on a timer, so speaking under the clock feels familiar.",
+      ],
+      [
+        "Talk to someone who sat it",
+        "Book a 20-minute call with a recently placed senior. Our team confirms the slot by hand.",
+      ],
     ],
     free: "The first levels and a free account.",
     paid: `All levels and the full communication sets for ₹${PREMIUM_PRICE}, once.`,
@@ -69,8 +78,14 @@ const PAGES: Record<string, Page> = {
     ],
     points: [
       ["Every game, one place", `${cognizant.map((g) => g.name).join(", ")}.`],
-      ["Switch fast", "Several games change the task mid-round. Practice the switch, not just the rule."],
-      ["Talk to someone who sat it", "Book a 20-minute call with a recently placed senior. Our team confirms the slot by hand."],
+      [
+        "Switch fast",
+        "Several games change the task mid-round. Practice the switch, not just the rule.",
+      ],
+      [
+        "Talk to someone who sat it",
+        "Book a 20-minute call with a recently placed senior. Our team confirms the slot by hand.",
+      ],
     ],
     free: "The games with a free account.",
     paid: `The full communication set and everything else for ₹${PREMIUM_PRICE}, once.`,
@@ -87,9 +102,18 @@ const PAGES: Record<string, Page> = {
       [String(FREE_COUNT), "free, no sign-up"],
     ],
     points: [
-      ["SP and DSE coding questions", `${TOTAL_PROBLEMS} questions in ${CQ.topics} topics, linked to public problem pages, with a progress checklist.`],
-      ["SE Playbook", `A PDF with formula cards and solved questions, plus a 54-question timed mock, for ₹${SE_PRICE} once.`],
-      ["Talk to someone who sat it", "Book a 20-minute call with a recently placed senior. Our team confirms the slot by hand."],
+      [
+        "SP and DSE coding questions",
+        `${TOTAL_PROBLEMS} questions in ${CQ.topics} topics, linked to public problem pages, with a progress checklist.`,
+      ],
+      [
+        "SE Playbook",
+        `A PDF with formula cards and solved questions, plus a 54-question timed mock, for ₹${SE_PRICE} once.`,
+      ],
+      [
+        "Talk to someone who sat it",
+        "Book a 20-minute call with a recently placed senior. Our team confirms the slot by hand.",
+      ],
     ],
     free: `${FREE_COUNT} coding questions with no sign-up.`,
     paid: `All ${TOTAL_PROBLEMS} questions for ₹${PREMIUM_PRICE}, once. The SE Playbook is a separate ₹${SE_PRICE}.`,
@@ -115,11 +139,19 @@ export default function StartPage() {
 
   return (
     <div className="hx start">
-      <SEO title={page.seoTitle} description={page.seoDescription} canonical={`https://youreselected.in/start/${key}`} />
+      <SEO
+        title={page.seoTitle}
+        description={page.seoDescription}
+        canonical={`https://youreselected.in/start/${key}`}
+      />
 
       <header className="start-top wrap">
-        <Link to="/" className="start-brand">you’re selected</Link>
-        <Link to={primaryTo} className="start-signin">{isSignedIn ? "Open my dashboard" : "Sign in"}</Link>
+        <Link to="/" className="start-brand">
+          you’re selected
+        </Link>
+        <Link to={primaryTo} className="start-signin">
+          {isSignedIn ? "Open my dashboard" : "Sign in"}
+        </Link>
       </header>
 
       <main>
@@ -130,12 +162,19 @@ export default function StartPage() {
           </h1>
           <p className="lead">{page.lead}</p>
           <div className="cta">
-            <Btn to="#try" down>Play a free round</Btn>
-            <Btn to={primaryTo} kind="s">Make a free account</Btn>
+            <Btn to="#try" down>
+              Play a free round
+            </Btn>
+            <Btn to={primaryTo} kind="s">
+              Make a free account
+            </Btn>
           </div>
           <ul className="start-stats" aria-label="What is inside">
             {page.stats.map(([n, label]) => (
-              <li key={label}><b>{n}</b><span>{label}</span></li>
+              <li key={label}>
+                <b>{n}</b>
+                <span>{label}</span>
+              </li>
             ))}
           </ul>
         </section>
@@ -143,7 +182,9 @@ export default function StartPage() {
         <TryRound startTo={primaryTo} />
 
         <section className="wrap start-points" aria-labelledby="start-what">
-          <h2 id="start-what" className="h2">What you <em>get</em></h2>
+          <h2 id="start-what" className="h2">
+            What you <em>get</em>
+          </h2>
           <ul>
             {page.points.map(([t, b]) => (
               <li key={t}>
@@ -152,11 +193,17 @@ export default function StartPage() {
               </li>
             ))}
           </ul>
-          {page.deepLink && <Btn to={page.deepLink.to} kind="s">{page.deepLink.label}</Btn>}
+          {page.deepLink && (
+            <Btn to={page.deepLink.to} kind="s">
+              {page.deepLink.label}
+            </Btn>
+          )}
         </section>
 
         <section className="wrap start-price" aria-labelledby="start-price-h">
-          <h2 id="start-price-h" className="h2">Free to <em>start</em></h2>
+          <h2 id="start-price-h" className="h2">
+            Free to <em>start</em>
+          </h2>
           <div className="start-plans">
             <div>
               <p className="mono">Free</p>
@@ -174,17 +221,25 @@ export default function StartPage() {
         <Faq />
 
         <section className="wrap start-end" aria-labelledby="start-end-h">
-          <h2 id="start-end-h" className="h2">Ready for the <em>real one?</em></h2>
+          <h2 id="start-end-h" className="h2">
+            Ready for the <em>real one?</em>
+          </h2>
           <div className="cta">
-            <Btn to="#try" down>Play a free round</Btn>
-            <Btn to={primaryTo} kind="s">Make a free account</Btn>
+            <Btn to="#try" down>
+              Play a free round
+            </Btn>
+            <Btn to={primaryTo} kind="s">
+              Make a free account
+            </Btn>
           </div>
           <LegalNote className="start-legal" />
         </section>
       </main>
 
       <div className="start-bar" role="region" aria-label="Quick start">
-        <Btn to="#try" down wide>Play a free round</Btn>
+        <Btn to="#try" down wide>
+          Play a free round
+        </Btn>
       </div>
     </div>
   );

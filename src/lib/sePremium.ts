@@ -17,7 +17,10 @@ export async function seCall<T = Record<string, unknown>>(
   const token = await getToken().catch(() => null);
   const res = await fetch(FN("se-premium-content"), {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
     body: JSON.stringify({ action }),
   });
   const data = await res.json().catch(() => ({}));
@@ -34,15 +37,23 @@ const RETURN_KEY = "se_unlock_return";
 const RETURN_OK = ["/infosys-se", "/infosys-sp-dse", "/coding-questions"];
 
 export function rememberSeUnlock(path: string): void {
-  try { localStorage.setItem(RETURN_KEY, path); } catch { /* storage blocked: they just land on the dashboard */ }
+  try {
+    localStorage.setItem(RETURN_KEY, path);
+  } catch {
+    /* storage blocked: they just land on the dashboard */
+  }
 }
 
 /** Where the login screen should send the user, if they came from the SE or SP/DSE pages. */
 export function seReturnPath(): string | null {
   try {
     const v = localStorage.getItem(RETURN_KEY);
-    return v && RETURN_OK.some((p) => v === p || v.startsWith(`${p}#`) || v.startsWith(`${p}/`)) ? v : null;
-  } catch { return null; }
+    return v && RETURN_OK.some((p) => v === p || v.startsWith(`${p}#`) || v.startsWith(`${p}/`))
+      ? v
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 /** True once, on the page the user asked to unlock from. */
@@ -52,5 +63,7 @@ export function takeSeUnlock(path: string): boolean {
     if ((localStorage.getItem(RETURN_KEY) ?? "").split("#")[0] !== path) return false;
     localStorage.removeItem(RETURN_KEY);
     return true;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }

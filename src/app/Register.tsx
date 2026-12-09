@@ -3,7 +3,11 @@ import { registerCells } from "./practice";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const fmt = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
 
 /**
  * The register: a ruled attendance sheet of the last 12 weeks. One column per week, Monday at the top.
@@ -24,12 +28,25 @@ export default function Register({ dates, today }: { dates: string[]; today: str
   return (
     <div className="ws-reg">
       <p className="sr">
-        Practice register for the last {weeks} weeks: {days} {days === 1 ? "day" : "days"} practised.
+        Practice register for the last {weeks} weeks: {days} {days === 1 ? "day" : "days"}{" "}
+        practised.
       </p>
       <div className="ws-reg-wrap" aria-hidden="true">
-        <div className="ws-reg-days"><span>M</span><span /><span>W</span><span /><span>F</span><span /><span /></div>
+        <div className="ws-reg-days">
+          <span>M</span>
+          <span />
+          <span>W</span>
+          <span />
+          <span>F</span>
+          <span />
+          <span />
+        </div>
         <div>
-          <div className="ws-reg-months">{labels.map((l, i) => <span key={i}>{l}</span>)}</div>
+          <div className="ws-reg-months">
+            {labels.map((l, i) => (
+              <span key={i}>{l}</span>
+            ))}
+          </div>
           <div className="ws-reg-grid">
             {cells.map((c) => (
               <span

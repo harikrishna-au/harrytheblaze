@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { X, Send, Loader2, CheckCircle2 } from 'lucide-react';
-import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
-import { Expert } from './ExpertCard';
+import { useState } from "react";
+import { X, Send, Loader2, CheckCircle2 } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Expert } from "./ExpertCard";
 
 interface DMModalProps {
   expert: Expert;
@@ -14,20 +14,25 @@ const MAX = { name: 100, email: 254, subject: 200, body: 1000 };
 
 /** Strip HTML/script tags and trim to max length */
 const sanitize = (s: string, max: number) =>
-  s.replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim().slice(0, max);
+  s
+    .replace(/<[^>]*>/g, "")
+    .replace(/[<>]/g, "")
+    .trim()
+    .slice(0, max);
 
-const RATE_LIMIT_KEY = 'dm_last_sent';
+const RATE_LIMIT_KEY = "dm_last_sent";
 const COOLDOWN_MS = 30_000;
 
 const DMModal = ({ expert, onClose }: DMModalProps) => {
-  const [name, setName]       = useState('');
-  const [email, setEmail]     = useState('');
-  const [subject, setSubject] = useState('');
-  const [body, setBody]       = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
   const [loading, setLoading] = useState(false);
-  const [sent, setSent]       = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const inputCls = "w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-300 focus:border-transparent transition-all font-['Inter']";
+  const inputCls =
+    "w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-300 focus:border-transparent transition-all font-['Inter']";
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,34 +45,34 @@ const DMModal = ({ expert, onClose }: DMModalProps) => {
       return;
     }
 
-    const cleanName    = sanitize(name, MAX.name);
-    const cleanEmail   = sanitize(email, MAX.email);
+    const cleanName = sanitize(name, MAX.name);
+    const cleanEmail = sanitize(email, MAX.email);
     const cleanSubject = sanitize(subject, MAX.subject);
-    const cleanBody    = sanitize(body, MAX.body);
+    const cleanBody = sanitize(body, MAX.body);
 
     if (!cleanName || !cleanEmail || !cleanBody) {
-      toast.error('Please fill in all required fields');
+      toast.error("Please fill in all required fields");
       return;
     }
     if (!EMAIL_RE.test(cleanEmail)) {
-      toast.error('Please enter a valid email address');
+      toast.error("Please enter a valid email address");
       return;
     }
 
     setLoading(true);
     try {
-      const { error } = await supabase.from('messages').insert({
-        expert_id:    expert.id,
-        sender_name:  cleanName,
+      const { error } = await supabase.from("messages").insert({
+        expert_id: expert.id,
+        sender_name: cleanName,
         sender_email: cleanEmail,
-        subject:      cleanSubject || null,
-        body:         cleanBody,
+        subject: cleanSubject || null,
+        body: cleanBody,
       });
       if (error) throw error;
       sessionStorage.setItem(RATE_LIMIT_KEY, String(Date.now()));
       setSent(true);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to send message. Try again.');
+      toast.error(err.message || "Failed to send message. Try again.");
     } finally {
       setLoading(false);
     }
@@ -76,7 +81,9 @@ const DMModal = ({ expert, onClose }: DMModalProps) => {
   return (
     <div
       className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="bg-[#fcfcf9] w-full sm:max-w-[420px] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
         {/* Header */}
@@ -103,7 +110,8 @@ const DMModal = ({ expert, onClose }: DMModalProps) => {
               <div>
                 <h3 className="text-lg font-head text-stone-900 mb-1">Message Sent!</h3>
                 <p className="text-stone-500 text-sm font-['Inter']">
-                  {expert.name} will get back to you at <span className="font-medium text-stone-700">{email}</span>.
+                  {expert.name} will get back to you at{" "}
+                  <span className="font-medium text-stone-700">{email}</span>.
                 </p>
               </div>
               <button
@@ -117,7 +125,11 @@ const DMModal = ({ expert, onClose }: DMModalProps) => {
             <form onSubmit={handleSend} className="space-y-4">
               <div className="flex gap-3">
                 {expert.photo_url ? (
-                  <img src={expert.photo_url} alt={expert.name} className="w-10 h-10 rounded-xl object-cover flex-shrink-0" />
+                  <img
+                    src={expert.photo_url}
+                    alt={expert.name}
+                    className="w-10 h-10 rounded-xl object-cover flex-shrink-0"
+                  />
                 ) : (
                   <div className="w-10 h-10 rounded-xl bg-stone-100 flex items-center justify-center text-stone-500 text-sm font-head flex-shrink-0">
                     {expert.name.charAt(0)}
@@ -157,7 +169,9 @@ const DMModal = ({ expert, onClose }: DMModalProps) => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1.5 font-['Inter']">Subject</label>
+                <label className="block text-xs font-medium text-stone-600 mb-1.5 font-['Inter']">
+                  Subject
+                </label>
                 <input
                   type="text"
                   value={subject}
@@ -190,8 +204,12 @@ const DMModal = ({ expert, onClose }: DMModalProps) => {
                 disabled={loading || !name.trim() || !email.trim() || !body.trim()}
                 className="w-full py-3 bg-stone-900 text-white rounded-xl text-sm font-medium font-['Inter'] hover:bg-stone-700 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                {loading ? 'Sending...' : 'Send Message'}
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Send className="w-4 h-4" />
+                )}
+                {loading ? "Sending..." : "Send Message"}
               </button>
             </form>
           )}

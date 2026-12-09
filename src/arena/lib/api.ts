@@ -4,7 +4,9 @@
 // In dev: Vite proxies /api → localhost:4000
 // In production: VITE_API_URL must be set to the Railway backend URL
 // The arena server's address. Set VITE_ARENA_URL in Vercel; locally it defaults to the arena server on port 4000.
-const ARENA_ORIGIN: string = (import.meta.env.VITE_ARENA_URL ?? (import.meta.env.PROD ? '' : 'http://localhost:4000')).replace(/\/$/, '');
+const ARENA_ORIGIN: string = (
+  import.meta.env.VITE_ARENA_URL ?? (import.meta.env.PROD ? "" : "http://localhost:4000")
+).replace(/\/$/, "");
 const API_BASE_URL = `${ARENA_ORIGIN}/api`;
 
 export const API_ENDPOINTS = {

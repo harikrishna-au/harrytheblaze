@@ -1,22 +1,28 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAuth } from '@clerk/clerk-react';
-import { ArrowLeft, ArrowRight, Check, History, Loader2 } from 'lucide-react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { toast } from 'sonner';
-import SEO from '@/components/SEO';
-import BuntyClip from '@/components/BuntyClip';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import ProblemPanel from '@/arena/components/session/ProblemPanel';
-import EditorPanel, { type SupportedLanguage } from '@/arena/components/session/EditorPanel';
-import ResultsPanel, { type ExecuteResult } from '@/arena/components/session/ResultsPanel';
-import { API_ENDPOINTS } from '@/arena/lib/api';
-import type { Difficulty } from '@/pages/coding-questions/data';
-import AppShell from './AppShell';
-import { ProblemFilters, ProblemTable, type CatalogRow } from './ProblemCatalog';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAuth } from "@clerk/clerk-react";
+import { ArrowLeft, ArrowRight, Check, History, Loader2 } from "lucide-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
+import SEO from "@/components/SEO";
+import BuntyClip from "@/components/BuntyClip";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import ProblemPanel from "@/arena/components/session/ProblemPanel";
+import EditorPanel, { type SupportedLanguage } from "@/arena/components/session/EditorPanel";
+import ResultsPanel, { type ExecuteResult } from "@/arena/components/session/ResultsPanel";
+import { API_ENDPOINTS } from "@/arena/lib/api";
+import type { Difficulty } from "@/pages/coding-questions/data";
+import AppShell from "./AppShell";
+import { ProblemFilters, ProblemTable, type CatalogRow } from "./ProblemCatalog";
 
 type Language = SupportedLanguage;
-type Summary = { id: string; position: number; title: string; difficulty: string; category: string };
+type Summary = {
+  id: string;
+  position: number;
+  title: string;
+  difficulty: string;
+  category: string;
+};
 type Question = Summary & {
   description: string;
   constraints: string[];
@@ -24,10 +30,19 @@ type Question = Summary & {
   examples: { input: string; output: string }[];
   starter_code: Record<Language, string>;
 };
-type Progress = { question_id: string; attempts: number; solved: boolean; last_submitted_at: string };
+type Progress = {
+  question_id: string;
+  attempts: number;
+  solved: boolean;
+  last_submitted_at: string;
+};
 type Submission = {
-  id: string; language: Language; passed: number; total_tests: number;
-  source_code: string | null; submitted_at: string;
+  id: string;
+  language: Language;
+  passed: number;
+  total_tests: number;
+  source_code: string | null;
+  submitted_at: string;
 };
 
 const storageKey = (id: string, lang: Language) => `everyday-india:${id}:${lang}`;
@@ -41,96 +56,137 @@ export default function EverydayIndiaPage() {
   const [progressById, setProgressById] = useState<Record<string, Progress>>({});
   const [loadingList, setLoadingList] = useState(true);
   const [question, setQuestion] = useState<Question | null>(null);
-  const [language, setLanguage] = useState<Language>('javascript');
-  const [code, setCode] = useState('');
+  const [language, setLanguage] = useState<Language>("javascript");
+  const [code, setCode] = useState("");
   const [result, setResult] = useState<ExecuteResult | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [celebrating, setCelebrating] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [history, setHistory] = useState<Submission[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState('');
-  const [isWide, setIsWide] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth >= 900));
+  const [historyError, setHistoryError] = useState("");
+  const [isWide, setIsWide] = useState(() =>
+    typeof window === "undefined" ? true : window.innerWidth >= 900,
+  );
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 900px)');
+    const mq = window.matchMedia("(min-width: 900px)");
     const onChange = () => setIsWide(mq.matches);
     onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const getJson = useCallback(async (url: string, options?: RequestInit) => {
-    const token = await getToken({ skipCache: true });
-    if (!token) throw new Error('Please sign in again.');
-    const response = await fetch(url, {
-      ...options,
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options?.headers },
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || payload.message || 'Could not reach practice server');
-    return payload;
-  }, [getToken]);
+  const getJson = useCallback(
+    async (url: string, options?: RequestInit) => {
+      const token = await getToken({ skipCache: true });
+      if (!token) throw new Error("Please sign in again.");
+      const response = await fetch(url, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+          ...options?.headers,
+        },
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok)
+        throw new Error(payload.error || payload.message || "Could not reach practice server");
+      return payload;
+    },
+    [getToken],
+  );
 
   useEffect(() => {
     if (id) return;
     let live = true;
-    setError('');
-    getJson(API_ENDPOINTS.PRACTICE).then((payload) => {
-      if (live) {
-        setQuestions(payload.questions);
-        setProgressById(Object.fromEntries(((payload.progress ?? []) as Progress[]).map((item) => [item.question_id, item])));
-      }
-    }).catch((err) => { if (live) setError(err.message); })
-      .finally(() => { if (live) setLoadingList(false); });
-    return () => { live = false; };
+    setError("");
+    getJson(API_ENDPOINTS.PRACTICE)
+      .then((payload) => {
+        if (live) {
+          setQuestions(payload.questions);
+          setProgressById(
+            Object.fromEntries(
+              ((payload.progress ?? []) as Progress[]).map((item) => [item.question_id, item]),
+            ),
+          );
+        }
+      })
+      .catch((err) => {
+        if (live) setError(err.message);
+      })
+      .finally(() => {
+        if (live) setLoadingList(false);
+      });
+    return () => {
+      live = false;
+    };
   }, [getJson, id]);
 
   useEffect(() => {
-    if (!id) { setQuestion(null); return; }
+    if (!id) {
+      setQuestion(null);
+      return;
+    }
     let live = true;
     setQuestion(null);
-    setError('');
+    setError("");
     setResult(null);
     setCelebrating(false);
     setHistoryOpen(false);
-    getJson(`${API_ENDPOINTS.PRACTICE}/${encodeURIComponent(id)}`).then((payload) => {
-      if (live) {
-        setQuestion(payload.question);
-        if (payload.progress) setProgressById((current) => ({ ...current, [id]: payload.progress }));
-      }
-    }).catch((err) => { if (live) setError(err.message); });
-    return () => { live = false; };
+    getJson(`${API_ENDPOINTS.PRACTICE}/${encodeURIComponent(id)}`)
+      .then((payload) => {
+        if (live) {
+          setQuestion(payload.question);
+          if (payload.progress)
+            setProgressById((current) => ({ ...current, [id]: payload.progress }));
+        }
+      })
+      .catch((err) => {
+        if (live) setError(err.message);
+      });
+    return () => {
+      live = false;
+    };
   }, [getJson, id]);
 
   useEffect(() => {
     if (!question) return;
     try {
-      setCode(localStorage.getItem(storageKey(question.id, language)) ?? question.starter_code[language]);
+      setCode(
+        localStorage.getItem(storageKey(question.id, language)) ?? question.starter_code[language],
+      );
     } catch {
       setCode(question.starter_code[language]);
     }
     setResult(null);
   }, [question, language]);
 
-  const updateCode = useCallback((value: string) => {
-    setCode(value);
-    if (question) {
-      try { localStorage.setItem(storageKey(question.id, language), value); } catch { /* storage can be unavailable */ }
-    }
-  }, [question, language]);
+  const updateCode = useCallback(
+    (value: string) => {
+      setCode(value);
+      if (question) {
+        try {
+          localStorage.setItem(storageKey(question.id, language), value);
+        } catch {
+          /* storage can be unavailable */
+        }
+      }
+    },
+    [question, language],
+  );
 
   const openHistory = async () => {
     if (!question) return;
     setHistoryOpen(true);
     setHistoryLoading(true);
-    setHistoryError('');
+    setHistoryError("");
     try {
       const payload = await getJson(`${API_ENDPOINTS.PRACTICE}/${question.id}/submissions`);
       setHistory(payload.submissions);
     } catch (err) {
-      setHistoryError(err instanceof Error ? err.message : 'Could not load submissions');
+      setHistoryError(err instanceof Error ? err.message : "Could not load submissions");
     } finally {
       setHistoryLoading(false);
     }
@@ -139,11 +195,11 @@ export default function EverydayIndiaPage() {
   const execute = async (visibleOnly: boolean) => {
     if (!question || busy) return;
     setBusy(true);
-    setError('');
+    setError("");
     setResult(null);
     try {
       const payload = await getJson(`${API_ENDPOINTS.PRACTICE}/${question.id}/execute`, {
-        method: 'POST',
+        method: "POST",
         body: JSON.stringify({ code, language, visibleOnly }),
       });
       const execResult: ExecuteResult = payload.results;
@@ -152,9 +208,11 @@ export default function EverydayIndiaPage() {
         setProgressById((current) => ({ ...current, [question.id]: payload.progress }));
       }
       if (execResult.compilationError) {
-        toast.error('Compilation error');
+        toast.error("Compilation error");
       } else if (execResult.totalTests > 0 && execResult.passed === execResult.totalTests) {
-        toast.success(`${visibleOnly ? 'Run' : 'Submit'}: ${execResult.passed}/${execResult.totalTests} passed!`);
+        toast.success(
+          `${visibleOnly ? "Run" : "Submit"}: ${execResult.passed}/${execResult.totalTests} passed!`,
+        );
         if (!visibleOnly) {
           setCelebrating(true);
         }
@@ -162,7 +220,7 @@ export default function EverydayIndiaPage() {
         toast.error(`${execResult.passed}/${execResult.totalTests} test cases passed`);
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Execution failed';
+      const message = err instanceof Error ? err.message : "Execution failed";
       setResult({
         totalTests: 0,
         passed: 0,
@@ -178,13 +236,18 @@ export default function EverydayIndiaPage() {
     }
   };
 
-  const search = params.get('q') ?? '';
-  const topics = useMemo(() => [...new Set(questions.map((item) => item.category))]
-    .map((title) => ({ id: title, title })), [questions]);
-  const rawTopic = params.get('topic') ?? 'all';
-  const topic = topics.some((item) => item.id === rawTopic) ? rawTopic : 'all';
-  const rawDifficulty = params.get('d') ?? 'All';
-  const difficulty = (['Easy', 'Medium', 'Hard'].includes(rawDifficulty) ? rawDifficulty : 'All') as 'All' | Difficulty;
+  const search = params.get("q") ?? "";
+  const topics = useMemo(
+    () =>
+      [...new Set(questions.map((item) => item.category))].map((title) => ({ id: title, title })),
+    [questions],
+  );
+  const rawTopic = params.get("topic") ?? "all";
+  const topic = topics.some((item) => item.id === rawTopic) ? rawTopic : "all";
+  const rawDifficulty = params.get("d") ?? "All";
+  const difficulty = (
+    ["Easy", "Medium", "Hard"].includes(rawDifficulty) ? rawDifficulty : "All"
+  ) as "All" | Difficulty;
   const setFilter = (key: string, value: string, defaultValue: string) => {
     const next = new URLSearchParams(params);
     if (!value || value === defaultValue) next.delete(key);
@@ -194,52 +257,93 @@ export default function EverydayIndiaPage() {
   const filteredRows: CatalogRow[] = useMemo(() => {
     const needle = search.trim().toLowerCase();
     return questions
-      .filter((item) => (topic === 'all' || item.category === topic) &&
-        (difficulty === 'All' || item.difficulty.toLowerCase() === difficulty.toLowerCase()) &&
-        (!needle || item.title.toLowerCase().includes(needle) || item.category.toLowerCase().includes(needle)))
+      .filter(
+        (item) =>
+          (topic === "all" || item.category === topic) &&
+          (difficulty === "All" || item.difficulty.toLowerCase() === difficulty.toLowerCase()) &&
+          (!needle ||
+            item.title.toLowerCase().includes(needle) ||
+            item.category.toLowerCase().includes(needle)),
+      )
       .map((item) => ({
         done: progressById[item.id]?.solved ?? false,
         id: item.id,
         title: item.title,
         topic: item.category,
         source: progressById[item.id]?.attempts
-          ? `${progressById[item.id].attempts} submission${progressById[item.id].attempts === 1 ? '' : 's'}`
-          : 'In-site editor',
+          ? `${progressById[item.id].attempts} submission${progressById[item.id].attempts === 1 ? "" : "s"}`
+          : "In-site editor",
         difficulty: (item.difficulty[0].toUpperCase() + item.difficulty.slice(1)) as Difficulty,
         href: `/everyday-india-coding/${item.id}`,
-        status: progressById[item.id]?.solved
-          ? <span className="ws-tick" data-on="true" role="img" aria-label={`Problem ${item.position} solved`}><Check strokeWidth={3} aria-hidden /></span>
-          : <span className="ws-faint" aria-label={`Problem ${item.position}`}>{String(item.position).padStart(2, '0')}</span>,
+        status: progressById[item.id]?.solved ? (
+          <span
+            className="ws-tick"
+            data-on="true"
+            role="img"
+            aria-label={`Problem ${item.position} solved`}
+          >
+            <Check strokeWidth={3} aria-hidden />
+          </span>
+        ) : (
+          <span className="ws-faint" aria-label={`Problem ${item.position}`}>
+            {String(item.position).padStart(2, "0")}
+          </span>
+        ),
       }));
   }, [questions, progressById, topic, difficulty, search]);
 
   if (!id) {
     return (
       <AppShell>
-        <SEO title="Everyday India Coding 50 | you’re selected" description="Fifty coding challenges based on familiar daily situations." />
+        <SEO
+          title="Everyday India Coding 50 | you’re selected"
+          description="Fifty coding challenges based on familiar daily situations."
+        />
         <div className="ws-page">
-          <p className="ws-sub"><Link className="ws-link" to="/coding-questions">Problems</Link> / Everyday India Coding 50</p>
+          <p className="ws-sub">
+            <Link className="ws-link" to="/coding-questions">
+              Problems
+            </Link>{" "}
+            / Everyday India Coding 50
+          </p>
           <h1 className="ws-h1">Everyday India Coding 50</h1>
-          <p className="ws-sub">A separate set of 50 coding challenges. Run the visible example, then submit to check all test cases.</p>
-          {error && <p role="alert" className="ws-empty">{error}</p>}
-          <div className="ws-bar-top"><span><b>{Object.values(progressById).filter((item) => item.solved).length}</b> solved of {questions.length} questions</span></div>
+          <p className="ws-sub">
+            A separate set of 50 coding challenges. Run the visible example, then submit to check
+            all test cases.
+          </p>
+          {error && (
+            <p role="alert" className="ws-empty">
+              {error}
+            </p>
+          )}
+          <div className="ws-bar-top">
+            <span>
+              <b>{Object.values(progressById).filter((item) => item.solved).length}</b> solved of{" "}
+              {questions.length} questions
+            </span>
+          </div>
           <ProblemFilters
             query={search}
-            onQueryChange={(value) => setFilter('q', value, '')}
+            onQueryChange={(value) => setFilter("q", value, "")}
             topic={topic}
-            onTopicChange={(value) => setFilter('topic', value, 'all')}
+            onTopicChange={(value) => setFilter("topic", value, "all")}
             topics={topics}
             difficulty={difficulty}
-            onDifficultyChange={(value) => setFilter('d', value, 'All')}
+            onDifficultyChange={(value) => setFilter("d", value, "All")}
           />
           <ProblemTable
             label="Everyday India coding problems"
             firstColumnLabel="Number"
             rows={filteredRows}
-            emptyMessage={loadingList ? 'Loading questions…'
-              : error ? 'Questions could not be loaded.'
-                : questions.length === 0 ? 'No practice questions are available yet.'
-                  : 'No questions match these filters. Clear a filter or change the search.'}
+            emptyMessage={
+              loadingList
+                ? "Loading questions…"
+                : error
+                  ? "Questions could not be loaded."
+                  : questions.length === 0
+                    ? "No practice questions are available yet."
+                    : "No questions match these filters. Clear a filter or change the search."
+            }
           />
         </div>
       </AppShell>
@@ -249,11 +353,16 @@ export default function EverydayIndiaPage() {
   if (!question) {
     return (
       <AppShell>
-        <SEO title="Everyday India Coding 50 | you’re selected" description="Fifty coding challenges based on familiar daily situations." />
+        <SEO
+          title="Everyday India Coding 50 | you’re selected"
+          description="Fifty coding challenges based on familiar daily situations."
+        />
         <div className="flex min-h-[calc(100dvh-112px)] flex-col items-center justify-center px-4 text-center">
           {error ? (
             <div className="space-y-4">
-              <p role="alert" className="text-sm font-medium text-[var(--sindoor)]">{error}</p>
+              <p role="alert" className="text-sm font-medium text-[var(--sindoor)]">
+                {error}
+              </p>
               <Link to="/everyday-india-coding" className="ws-btn">
                 <ArrowLeft className="h-3.5 w-3.5" /> Back to Everyday India 50
               </Link>
@@ -271,11 +380,15 @@ export default function EverydayIndiaPage() {
 
   const diffLabel = question.difficulty[0].toUpperCase() + question.difficulty.slice(1);
   const progress = progressById[question.id];
-  const nextId = question.position < 50 ? `EIC-${String(question.position + 1).padStart(2, '0')}` : null;
+  const nextId =
+    question.position < 50 ? `EIC-${String(question.position + 1).padStart(2, "0")}` : null;
 
   return (
     <AppShell>
-      <SEO title={`${question.title} | Everyday India Coding 50`} description="Fifty coding challenges based on familiar daily situations." />
+      <SEO
+        title={`${question.title} | Everyday India Coding 50`}
+        description="Fifty coding challenges based on familiar daily situations."
+      />
       <div className="flex flex-col bg-[var(--surface)] border-b border-[var(--line)]">
         {/* ── Sub-header inside the global shell ── */}
         <div className="flex items-center justify-between gap-3 px-4 h-12 border-b border-[var(--line)] bg-[var(--surface)] shrink-0">
@@ -292,7 +405,9 @@ export default function EverydayIndiaPage() {
                 Everyday India 50
               </span>
               <span className={`ws-diff ${diffLabel}`}>{question.difficulty}</span>
-              <span className="text-[var(--ink-3)] truncate max-w-[200px]">{question.category}</span>
+              <span className="text-[var(--ink-3)] truncate max-w-[200px]">
+                {question.category}
+              </span>
             </span>
           </div>
 
@@ -301,16 +416,29 @@ export default function EverydayIndiaPage() {
             <span className="truncate">{question.title}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0 text-xs font-semibold">
-            {progress?.solved && <span className="inline-flex items-center gap-1 text-[var(--agni-text)]"><Check className="h-3.5 w-3.5" /> Solved</span>}
-            <button type="button" className="ws-link inline-flex items-center gap-1.5" onClick={openHistory}>
-              <History className="h-3.5 w-3.5" /> Submissions{progress?.attempts ? ` (${progress.attempts})` : ''}
+            {progress?.solved && (
+              <span className="inline-flex items-center gap-1 text-[var(--agni-text)]">
+                <Check className="h-3.5 w-3.5" /> Solved
+              </span>
+            )}
+            <button
+              type="button"
+              className="ws-link inline-flex items-center gap-1.5"
+              onClick={openHistory}
+            >
+              <History className="h-3.5 w-3.5" /> Submissions
+              {progress?.attempts ? ` (${progress.attempts})` : ""}
             </button>
           </div>
         </div>
 
         {/* ── Split-pane IDE in the global Gurukul paper theme ── */}
-        <div className={isWide ? 'h-[calc(100dvh-105px)] min-h-[540px] flex min-w-0' : 'h-[920px] flex min-w-0'}>
-          <ResizablePanelGroup direction={isWide ? 'horizontal' : 'vertical'} className="flex-1">
+        <div
+          className={
+            isWide ? "h-[calc(100dvh-105px)] min-h-[540px] flex min-w-0" : "h-[920px] flex min-w-0"
+          }
+        >
+          <ResizablePanelGroup direction={isWide ? "horizontal" : "vertical"} className="flex-1">
             <ResizablePanel order={1} defaultSize={isWide ? 34 : 38} minSize={22}>
               <ProblemPanel
                 variant="global"
@@ -338,7 +466,7 @@ export default function EverydayIndiaPage() {
                         onSubmit={() => execute(false)}
                         onLanguageChange={(lang) => setLanguage(lang)}
                         language={language}
-                        handleExitSession={() => navigate('/everyday-india-coding')}
+                        handleExitSession={() => navigate("/everyday-india-coding")}
                       />
                     </ResizablePanel>
 
@@ -356,18 +484,37 @@ export default function EverydayIndiaPage() {
       </div>
       <Dialog open={celebrating} onOpenChange={setCelebrating}>
         <DialogContent className="max-w-md border-2 border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-widget)]">
-          <BuntyClip mood="trophy" label="Bunty celebrates your solved question" className="mx-auto w-40 sm:w-48" />
+          <BuntyClip
+            mood="trophy"
+            label="Bunty celebrates your solved question"
+            className="mx-auto w-40 sm:w-48"
+          />
           <DialogTitle className="text-center text-2xl">You solved it!</DialogTitle>
           <DialogDescription className="text-center text-[var(--ink-2)]">
-            All tests passed. Your code is saved with this question, and it is checked off in your 50-question list.
+            All tests passed. Your code is saved with this question, and it is checked off in your
+            50-question list.
           </DialogDescription>
           <div className="flex flex-col justify-center gap-2 pt-2 sm:flex-row">
             {nextId && (
-              <button type="button" className="ws-btn primary" onClick={() => { setCelebrating(false); navigate(`/everyday-india-coding/${nextId}`); }}>
+              <button
+                type="button"
+                className="ws-btn primary"
+                onClick={() => {
+                  setCelebrating(false);
+                  navigate(`/everyday-india-coding/${nextId}`);
+                }}
+              >
                 Next question <ArrowRight aria-hidden />
               </button>
             )}
-            <button type="button" className="ws-btn" onClick={() => { setCelebrating(false); navigate('/everyday-india-coding'); }}>
+            <button
+              type="button"
+              className="ws-btn"
+              onClick={() => {
+                setCelebrating(false);
+                navigate("/everyday-india-coding");
+              }}
+            >
               Back to all 50
             </button>
           </div>
@@ -376,21 +523,40 @@ export default function EverydayIndiaPage() {
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
         <DialogContent className="max-h-[85dvh] max-w-2xl overflow-y-auto border-2 border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)]">
           <DialogTitle>Your submissions</DialogTitle>
-          <DialogDescription className="text-[var(--ink-2)]">Your 20 most recent full submissions for this question. Runs of the visible example are not saved.</DialogDescription>
-          {historyLoading ? <p>Loading submissions…</p> : historyError ? <p role="alert">{historyError}</p>
-            : history.length === 0 ? <p>No submissions yet.</p> : (
-              <div className="space-y-3">
-                {history.map((item) => (
-                  <details key={item.id} className="border border-[var(--line)] p-3">
-                    <summary className="cursor-pointer font-semibold">
-                      {item.passed === item.total_tests && item.total_tests > 0 ? 'Solved' : 'Attempted'} · {item.passed}/{item.total_tests} tests · {item.language} · {new Date(item.submitted_at).toLocaleString()}
-                    </summary>
-                    {item.source_code ? <pre className="mt-3 max-h-64 overflow-auto bg-[var(--ground)] p-3 text-xs whitespace-pre-wrap break-words">{item.source_code}</pre>
-                      : <p className="mt-2 text-sm text-[var(--ink-3)]">Code was not saved for this older submission.</p>}
-                  </details>
-                ))}
-              </div>
-            )}
+          <DialogDescription className="text-[var(--ink-2)]">
+            Your 20 most recent full submissions for this question. Runs of the visible example are
+            not saved.
+          </DialogDescription>
+          {historyLoading ? (
+            <p>Loading submissions…</p>
+          ) : historyError ? (
+            <p role="alert">{historyError}</p>
+          ) : history.length === 0 ? (
+            <p>No submissions yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {history.map((item) => (
+                <details key={item.id} className="border border-[var(--line)] p-3">
+                  <summary className="cursor-pointer font-semibold">
+                    {item.passed === item.total_tests && item.total_tests > 0
+                      ? "Solved"
+                      : "Attempted"}{" "}
+                    · {item.passed}/{item.total_tests} tests · {item.language} ·{" "}
+                    {new Date(item.submitted_at).toLocaleString()}
+                  </summary>
+                  {item.source_code ? (
+                    <pre className="mt-3 max-h-64 overflow-auto bg-[var(--ground)] p-3 text-xs whitespace-pre-wrap break-words">
+                      {item.source_code}
+                    </pre>
+                  ) : (
+                    <p className="mt-2 text-sm text-[var(--ink-3)]">
+                      Code was not saved for this older submission.
+                    </p>
+                  )}
+                </details>
+              ))}
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </AppShell>

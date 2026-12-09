@@ -94,11 +94,19 @@ export function generateLatex(data: ResumeData): string {
 
   /* ── Header ── */
   const contactParts: string[] = [];
-  if (personal.phone)     contactParts.push(e(personal.phone));
-  if (personal.email)     contactParts.push(`\\href{mailto:${e(personal.email)}}{\\underline{${e(personal.email)}}}`);
-  if (personal.linkedin)  contactParts.push(`\\href{https://${e(personal.linkedin)}}{\\underline{${e(personal.linkedin)}}}`);
-  if (personal.github)    contactParts.push(`\\href{https://${e(personal.github)}}{\\underline{${e(personal.github)}}}`);
-  if (personal.portfolio) contactParts.push(`\\href{https://${e(personal.portfolio)}}{\\underline{${e(personal.portfolio)}}}`);
+  if (personal.phone) contactParts.push(e(personal.phone));
+  if (personal.email)
+    contactParts.push(`\\href{mailto:${e(personal.email)}}{\\underline{${e(personal.email)}}}`);
+  if (personal.linkedin)
+    contactParts.push(
+      `\\href{https://${e(personal.linkedin)}}{\\underline{${e(personal.linkedin)}}}`,
+    );
+  if (personal.github)
+    contactParts.push(`\\href{https://${e(personal.github)}}{\\underline{${e(personal.github)}}}`);
+  if (personal.portfolio)
+    contactParts.push(
+      `\\href{https://${e(personal.portfolio)}}{\\underline{${e(personal.portfolio)}}}`,
+    );
 
   const header = `
 %----------HEADING----------
@@ -108,62 +116,93 @@ export function generateLatex(data: ResumeData): string {
 \\end{center}`;
 
   /* ── Education ── */
-  const eduRows = education.filter(ed => ed.degree || ed.institution);
-  const eduSection = eduRows.length > 0 ? `
+  const eduRows = education.filter((ed) => ed.degree || ed.institution);
+  const eduSection =
+    eduRows.length > 0
+      ? `
 
 %-----------EDUCATION-----------
 \\section{Education}
   \\resumeSubHeadingListStart
-${eduRows.map(ed => `    \\resumeSubheading
+${eduRows
+  .map(
+    (ed) => `    \\resumeSubheading
       {${e(ed.institution)}}{${e(ed.year)}}
-      {${e(ed.degree)}${ed.branch ? ` -- ${e(ed.branch)}` : ""}}{${ed.cgpa ? `CGPA: ${e(ed.cgpa)}` : ""}}`).join("\n")}
-  \\resumeSubHeadingListEnd` : "";
+      {${e(ed.degree)}${ed.branch ? ` -- ${e(ed.branch)}` : ""}}{${ed.cgpa ? `CGPA: ${e(ed.cgpa)}` : ""}}`,
+  )
+  .join("\n")}
+  \\resumeSubHeadingListEnd`
+      : "";
 
   /* ── Experience ── */
-  const expRows = experience.filter(ex => ex.company || ex.role);
-  const expSection = expRows.length > 0 ? `
+  const expRows = experience.filter((ex) => ex.company || ex.role);
+  const expSection =
+    expRows.length > 0
+      ? `
 
 %-----------EXPERIENCE-----------
 \\section{Experience}
   \\resumeSubHeadingListStart
-${expRows.map(ex => {
-    const lines = ex.description.split("\n").map(l => l.trim()).filter(Boolean);
-    const items = lines.length > 0
-      ? `      \\resumeItemListStart\n${lines.map(l => `        \\resumeItem{${e(l)}}`).join("\n")}\n      \\resumeItemListEnd`
-      : "";
+${expRows
+  .map((ex) => {
+    const lines = ex.description
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const items =
+      lines.length > 0
+        ? `      \\resumeItemListStart\n${lines.map((l) => `        \\resumeItem{${e(l)}}`).join("\n")}\n      \\resumeItemListEnd`
+        : "";
     return `    \\resumeSubheading
       {${e(ex.company)}}{${e(ex.duration)}}
       {${e(ex.role)}}{}
 ${items}`;
-  }).join("\n")}
-  \\resumeSubHeadingListEnd` : "";
+  })
+  .join("\n")}
+  \\resumeSubHeadingListEnd`
+      : "";
 
   /* ── Projects ── */
-  const projRows = projects.filter(p => p.name);
-  const projSection = projRows.length > 0 ? `
+  const projRows = projects.filter((p) => p.name);
+  const projSection =
+    projRows.length > 0
+      ? `
 
 %-----------PROJECTS-----------
 \\section{Projects}
     \\resumeSubHeadingListStart
-${projRows.map(p => {
-    const lines = p.description.split("\n").map(l => l.trim()).filter(Boolean);
-    const items = lines.length > 0
-      ? `          \\resumeItemListStart\n${lines.map(l => `            \\resumeItem{${e(l)}}`).join("\n")}\n          \\resumeItemListEnd`
-      : "";
+${projRows
+  .map((p) => {
+    const lines = p.description
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const items =
+      lines.length > 0
+        ? `          \\resumeItemListStart\n${lines.map((l) => `            \\resumeItem{${e(l)}}`).join("\n")}\n          \\resumeItemListEnd`
+        : "";
     return `      \\resumeProjectHeading
           {\\textbf{${e(p.name)}}${p.tech ? ` $|$ \\emph{${e(p.tech)}}` : ""}}{${p.link ? `\\href{${e(p.link)}}{${e(p.link)}}` : ""}}
 ${items}`;
-  }).join("\n")}
-    \\resumeSubHeadingListEnd` : "";
+  })
+  .join("\n")}
+    \\resumeSubHeadingListEnd`
+      : "";
 
   /* ── Technical Skills ── */
   const skillParts: string[] = [];
-  if (skills.languages.length)  skillParts.push(`     \\textbf{Languages}{: ${skills.languages.map(e).join(", ")}}`);
-  if (skills.technical.length)  skillParts.push(`     \\textbf{Frameworks}{: ${skills.technical.map(e).join(", ")}}`);
-  if (skills.tools.length)      skillParts.push(`     \\textbf{Tools}{: ${skills.tools.map(e).join(", ")}}`);
-  if (skills.soft.length)       skillParts.push(`     \\textbf{Soft Skills}{: ${skills.soft.map(e).join(", ")}}`);
+  if (skills.languages.length)
+    skillParts.push(`     \\textbf{Languages}{: ${skills.languages.map(e).join(", ")}}`);
+  if (skills.technical.length)
+    skillParts.push(`     \\textbf{Frameworks}{: ${skills.technical.map(e).join(", ")}}`);
+  if (skills.tools.length)
+    skillParts.push(`     \\textbf{Tools}{: ${skills.tools.map(e).join(", ")}}`);
+  if (skills.soft.length)
+    skillParts.push(`     \\textbf{Soft Skills}{: ${skills.soft.map(e).join(", ")}}`);
 
-  const skillsSection = skillParts.length > 0 ? `
+  const skillsSection =
+    skillParts.length > 0
+      ? `
 
 %-----------TECHNICAL SKILLS-----------
 \\section{Technical Skills}
@@ -171,29 +210,40 @@ ${items}`;
     \\small{\\item{
 ${skillParts.join(" \\\\\\\\\n")}
     }}
- \\end{itemize}` : "";
+ \\end{itemize}`
+      : "";
 
   /* ── Certifications ── */
-  const certRows = certifications.filter(c => c.name);
-  const certSection = certRows.length > 0 ? `
+  const certRows = certifications.filter((c) => c.name);
+  const certSection =
+    certRows.length > 0
+      ? `
 
 %-----------CERTIFICATIONS-----------
 \\section{Certifications}
   \\resumeSubHeadingListStart
-${certRows.map(c => `    \\resumeSubheading
+${certRows
+  .map(
+    (c) => `    \\resumeSubheading
       {${e(c.name)}}{${e(c.date)}}
-      {${e(c.issuer)}}{}`).join("\n")}
-  \\resumeSubHeadingListEnd` : "";
+      {${e(c.issuer)}}{}`,
+  )
+  .join("\n")}
+  \\resumeSubHeadingListEnd`
+      : "";
 
   /* ── Achievements ── */
   const achRows = achievements.filter(Boolean);
-  const achSection = achRows.length > 0 ? `
+  const achSection =
+    achRows.length > 0
+      ? `
 
 %-----------ACHIEVEMENTS-----------
 \\section{Achievements}
   \\resumeItemListStart
-${achRows.map(a => `    \\resumeItem{${e(a)}}`).join("\n")}
-  \\resumeItemListEnd` : "";
+${achRows.map((a) => `    \\resumeItem{${e(a)}}`).join("\n")}
+  \\resumeItemListEnd`
+      : "";
 
   return `${PREAMBLE}\n${header}\n${eduSection}${expSection}${projSection}${skillsSection}${certSection}${achSection}
 

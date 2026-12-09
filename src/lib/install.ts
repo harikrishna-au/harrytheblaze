@@ -44,12 +44,23 @@ export function detectPlatform(): Platform {
 /** Plain-language steps for browsers that cannot show the one-tap install. */
 export function installSteps(platform: Platform): string[] {
   if (platform === "ios") {
-    return ["Open this site in Safari.", "Tap the Share button.", "Choose “Add to Home Screen”, then tap Add."];
+    return [
+      "Open this site in Safari.",
+      "Tap the Share button.",
+      "Choose “Add to Home Screen”, then tap Add.",
+    ];
   }
   if (platform === "android") {
-    return ["Open the browser menu (⋮).", "Tap “Install app” or “Add to Home screen”.", "Confirm, and the app appears on your home screen."];
+    return [
+      "Open the browser menu (⋮).",
+      "Tap “Install app” or “Add to Home screen”.",
+      "Confirm, and the app appears on your home screen.",
+    ];
   }
-  return ["Click the install icon at the right of the address bar,", "or open the browser menu and choose “Install you’re selected”."];
+  return [
+    "Click the install icon at the right of the address bar,",
+    "or open the browser menu and choose “Install you’re selected”.",
+  ];
 }
 
 export function useInstall() {
@@ -57,7 +68,9 @@ export function useInstall() {
   useEffect(() => {
     const l = () => force((n) => n + 1);
     listeners.add(l);
-    return () => { listeners.delete(l); };
+    return () => {
+      listeners.delete(l);
+    };
   }, []);
 
   const platform = detectPlatform();

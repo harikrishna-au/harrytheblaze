@@ -1,10 +1,10 @@
-import { arenaFetch } from '@/arena/lib/arenaFetch';
-import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useSessionAuth } from '@/arena/context/SessionAuthContext';
-import { API_ENDPOINTS } from '@/arena/lib/api';
-import { Button } from '@/components/ui/button';
-import { Sword, Loader2, AlertCircle } from 'lucide-react';
+import { arenaFetch } from "@/arena/lib/arenaFetch";
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useSessionAuth } from "@/arena/context/SessionAuthContext";
+import { API_ENDPOINTS } from "@/arena/lib/api";
+import { Button } from "@/components/ui/button";
+import { Sword, Loader2, AlertCircle } from "lucide-react";
 
 interface RoomInfo {
   roomId: string;
@@ -31,7 +31,7 @@ const JoinRoom = () => {
   useEffect(() => {
     if (authLoading) return;
     if (!code || !sessionToken) {
-      setError(!code ? 'This invite link is incomplete.' : 'Sign in to join this room.');
+      setError(!code ? "This invite link is incomplete." : "Sign in to join this room.");
       setLoading(false);
       return;
     }
@@ -43,12 +43,12 @@ const JoinRoom = () => {
         });
         const data = await res.json();
         if (!res.ok) {
-          setError(data.error || 'Invite not found.');
+          setError(data.error || "Invite not found.");
         } else {
           setRoomInfo(data);
         }
       } catch {
-        setError('Could not reach the server.');
+        setError("Could not reach the server.");
       } finally {
         setLoading(false);
       }
@@ -62,15 +62,15 @@ const JoinRoom = () => {
     setJoining(true);
     try {
       const res = await arenaFetch(`${API_ENDPOINTS.INVITE_BASE}/${code!.toUpperCase()}/join`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
           Authorization: `Bearer ${sessionToken}`,
         },
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Could not join room.');
+        setError(data.error || "Could not join room.");
         setJoining(false);
         return;
       }
@@ -78,7 +78,7 @@ const JoinRoom = () => {
         state: { mode: roomInfo.mode, difficulty: roomInfo.difficulty, question: data.question },
       });
     } catch {
-      setError('Failed to join room.');
+      setError("Failed to join room.");
       setJoining(false);
     }
   };
@@ -99,7 +99,9 @@ const JoinRoom = () => {
           <div className="flex flex-col items-center gap-3 py-4">
             <AlertCircle className="w-8 h-8 text-destructive" />
             <p className="text-foreground font-medium">{error}</p>
-            <Button variant="outline" size="sm" onClick={() => navigate('/arena')}>Back to Arena</Button>
+            <Button variant="outline" size="sm" onClick={() => navigate("/arena")}>
+              Back to Arena
+            </Button>
           </div>
         ) : roomInfo ? (
           <>
@@ -108,17 +110,28 @@ const JoinRoom = () => {
             </div>
             <h2 className="text-2xl font-bold text-foreground mb-1">You've been challenged!</h2>
             <p className="text-muted-foreground text-sm mb-6">
-              <span className="text-foreground/80 font-medium">{roomInfo.creatorName}</span> is waiting for you
+              <span className="text-foreground/80 font-medium">{roomInfo.creatorName}</span> is
+              waiting for you
             </p>
 
             <div className="flex items-center justify-center gap-3 mb-8 text-sm text-muted-foreground">
-              <span className="capitalize font-semibold text-foreground">{roomInfo.mode === 'friendly' ? 'Collaborative' : roomInfo.mode === 'challenge' ? 'Competitive' : roomInfo.mode}</span>
+              <span className="capitalize font-semibold text-foreground">
+                {roomInfo.mode === "friendly"
+                  ? "Collaborative"
+                  : roomInfo.mode === "challenge"
+                    ? "Competitive"
+                    : roomInfo.mode}
+              </span>
               <span className="text-border">•</span>
-              <span className="capitalize font-semibold text-foreground">{roomInfo.difficulty}</span>
+              <span className="capitalize font-semibold text-foreground">
+                {roomInfo.difficulty}
+              </span>
             </div>
 
             {roomInfo.creatorId === user?.id ? (
-              <p className="text-destructive text-sm">This is your own room — share the link with a friend.</p>
+              <p className="text-destructive text-sm">
+                This is your own room — share the link with a friend.
+              </p>
             ) : (
               <Button
                 onClick={handleJoin}
@@ -128,14 +141,23 @@ const JoinRoom = () => {
                 className="w-full min-h-12 gap-2 font-semibold"
               >
                 {joining ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" /> Joining…</>
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" /> Joining…
+                  </>
                 ) : (
-                  <><Sword className="w-4 h-4" /> Accept Challenge</>
+                  <>
+                    <Sword className="w-4 h-4" /> Accept Challenge
+                  </>
                 )}
               </Button>
             )}
 
-            <Button variant="ghost" size="sm" className="mt-3 text-muted-foreground" onClick={() => navigate('/arena')}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-3 text-muted-foreground"
+              onClick={() => navigate("/arena")}
+            >
               Decline
             </Button>
           </>

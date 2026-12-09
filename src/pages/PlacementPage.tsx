@@ -1,6 +1,22 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowRight, ExternalLink, MapPin, Share2, Check, Briefcase, IndianRupee, Clock, Link2, Linkedin, MessageCircle, FileText, Radar, Gamepad2, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  ExternalLink,
+  MapPin,
+  Share2,
+  Check,
+  Briefcase,
+  IndianRupee,
+  Clock,
+  Link2,
+  Linkedin,
+  MessageCircle,
+  FileText,
+  Radar,
+  Gamepad2,
+  Sparkles,
+} from "lucide-react";
 import SEO from "@/components/SEO";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -18,7 +34,14 @@ type Opportunity = {
   details?: Record<string, string> | null;
 };
 
-type Related = { id: string; title: string; company: string | null; location: string | null; package_lpa: number | null; code: string | null };
+type Related = {
+  id: string;
+  title: string;
+  company: string | null;
+  location: string | null;
+  package_lpa: number | null;
+  code: string | null;
+};
 
 const INK = "#15140f";
 const PAPER = "#fdfcfa";
@@ -26,7 +49,11 @@ const SHEET = "#ffffff";
 const ACCENT = "#f4581f";
 const MUTED = "#6b625a";
 
-const clean = (v: string) => v.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
+const clean = (v: string) =>
+  v
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "");
 
 /** Public, no sign-in. /placement shows a code box; /placement/:code shows that opportunity. */
 export default function PlacementPage() {
@@ -59,7 +86,9 @@ export default function PlacementPage() {
     const isId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code);
     const q = (supabase as any)
       .from("jobs")
-      .select("title,company,type,location,description,apply_url,package_lpa,skills_required,code,created_at,details")
+      .select(
+        "title,company,type,location,description,apply_url,package_lpa,skills_required,code,created_at,details",
+      )
       .eq("active", true);
     const run = () => (isId ? q.eq("id", code) : q.ilike("code", clean(code))).maybeSingle();
     (async () => {
@@ -74,7 +103,11 @@ export default function PlacementPage() {
       if (res.error) console.error("Placement lookup failed", res.error);
       const raw = res.error ? null : (res.data as Opportunity | null);
       // Only allow http(s) apply links so a stored `javascript:` URL can never reach an href.
-      const data = raw && { ...raw, apply_url: raw.apply_url && /^https?:\/\//i.test(raw.apply_url.trim()) ? raw.apply_url.trim() : null };
+      const data = raw && {
+        ...raw,
+        apply_url:
+          raw.apply_url && /^https?:\/\//i.test(raw.apply_url.trim()) ? raw.apply_url.trim() : null,
+      };
       setJob(data);
       setState(data ? "found" : res.error ? "error" : "missing");
     })();
@@ -100,11 +133,21 @@ export default function PlacementPage() {
     }
   };
 
-  const title = job ? `${job.title}${job.company ? ` at ${job.company}` : ""}` : "Placement opportunity";
+  const title = job
+    ? `${job.title}${job.company ? ` at ${job.company}` : ""}`
+    : "Placement opportunity";
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: PAPER, color: INK, fontFamily: "Inter, sans-serif" }}>
-      <SEO title={`${title} | you’re selected`} description={job?.description?.slice(0, 150) || "Placement opportunity shared by you’re selected"} />
+    <div
+      className="min-h-screen flex flex-col"
+      style={{ background: PAPER, color: INK, fontFamily: "Inter, sans-serif" }}
+    >
+      <SEO
+        title={`${title} | you’re selected`}
+        description={
+          job?.description?.slice(0, 150) || "Placement opportunity shared by you’re selected"
+        }
+      />
 
       <header style={{ background: INK }} className="px-5 py-4">
         <Link to="/" className="font-display text-white font-display tracking-wider text-xl">
@@ -113,7 +156,9 @@ export default function PlacementPage() {
       </header>
       <div style={{ background: ACCENT, height: 6 }} />
 
-      <main className={`flex-1 mx-auto w-full px-4 py-8 ${state === "found" ? "max-w-5xl pb-28 lg:pb-12" : "max-w-xl"}`}>
+      <main
+        className={`flex-1 mx-auto w-full px-4 py-8 ${state === "found" ? "max-w-5xl pb-28 lg:pb-12" : "max-w-xl"}`}
+      >
         {state === "loading" && <p style={{ color: MUTED }}>Loading…</p>}
 
         {state === "error" && (
@@ -122,7 +167,11 @@ export default function PlacementPage() {
             <p className="mt-3 text-[15px]" style={{ color: MUTED }}>
               Something went wrong while loading this opportunity. The link is probably fine.
             </p>
-            <button onClick={() => window.location.reload()} className="mt-6 px-5 py-3 font-bold rounded-full" style={{ background: ACCENT }}>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-6 px-5 py-3 font-bold rounded-full"
+              style={{ background: ACCENT }}
+            >
               Retry
             </button>
           </div>
@@ -147,24 +196,36 @@ export default function PlacementPage() {
                 className="flex-1 px-4 py-3 text-[15px] bg-white outline-none"
                 style={{ border: "1px solid var(--color-rule)", borderRadius: 18 }}
               />
-              <button type="submit" className="px-5 font-bold text-sm" style={{ background: ACCENT, borderRadius: 999 }}>
+              <button
+                type="submit"
+                className="px-5 font-bold text-sm"
+                style={{ background: ACCENT, borderRadius: 999 }}
+              >
                 Open
               </button>
             </form>
           </div>
         )}
 
-        {state === "found" && job && <JobView job={job} related={related.filter((r) => (r.code ?? r.id) !== (job.code ?? code)).slice(0, 3)} share={share} copied={copied} />}
+        {state === "found" && job && (
+          <JobView
+            job={job}
+            related={related.filter((r) => (r.code ?? r.id) !== (job.code ?? code)).slice(0, 3)}
+            share={share}
+            copied={copied}
+          />
+        )}
       </main>
 
       {/* Site ad strip */}
       <footer style={{ background: INK }} className="px-5 py-6">
         <div className="mx-auto max-w-xl flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
           <p className="text-white text-[15px] leading-snug">
-            <span className="font-display  font-display text-xl block">
-              Interview coming up?
+            <span className="font-display  font-display text-xl block">Interview coming up?</span>
+            <span style={{ color: "#bdb4a8" }}>
+              Practice the cognitive and communication rounds, then talk to someone who just got
+              placed.
             </span>
-            <span style={{ color: "#bdb4a8" }}>Practice the cognitive and communication rounds, then talk to someone who just got placed.</span>
           </p>
           <Link
             to="/"
@@ -179,7 +240,6 @@ export default function PlacementPage() {
   );
 }
 
-
 const card = { background: SHEET, borderRadius: 26, boxShadow: "var(--shadow-sheet)" } as const;
 const applyBtn = { background: ACCENT, borderRadius: 999 } as const;
 
@@ -192,7 +252,11 @@ function postedAgo(iso?: string | null) {
   return `Posted ${Math.floor(d / 30)} mo ago`;
 }
 
-const lines = (v?: string | null) => (v ?? "").split(/\n+/).map((t) => t.trim().replace(/^[-•*]\s*/, "")).filter(Boolean);
+const lines = (v?: string | null) =>
+  (v ?? "")
+    .split(/\n+/)
+    .map((t) => t.trim().replace(/^[-•*]\s*/, ""))
+    .filter(Boolean);
 
 function Bullet({ children }: { children: React.ReactNode }) {
   return (
@@ -203,16 +267,33 @@ function Bullet({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Block({ title, text, bullets }: { title: string; text?: string | null; bullets?: string[] }) {
+function Block({
+  title,
+  text,
+  bullets,
+}: {
+  title: string;
+  text?: string | null;
+  bullets?: string[];
+}) {
   const hasBullets = !!bullets?.length;
   if (!hasBullets && !text) return null;
   return (
     <section style={card} className="p-5 sm:p-6">
       <h2 className="font-display  font-display text-2xl">{title}</h2>
       {hasBullets ? (
-        <ul className="mt-3 space-y-2.5">{bullets!.map((t, i) => <Bullet key={i}>{t}</Bullet>)}</ul>
+        <ul className="mt-3 space-y-2.5">
+          {bullets!.map((t, i) => (
+            <Bullet key={i}>{t}</Bullet>
+          ))}
+        </ul>
       ) : (
-        <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-line" style={{ color: "#3d3630" }}>{text}</p>
+        <p
+          className="mt-3 text-[15px] leading-relaxed whitespace-pre-line"
+          style={{ color: "#3d3630" }}
+        >
+          {text}
+        </p>
       )}
     </section>
   );
@@ -226,31 +307,54 @@ function toPoints(text: string) {
     .filter((t) => t.length > 3);
 }
 
-function JobView({ job, related, share, copied }: { job: Opportunity; related: Related[]; share: () => void; copied: boolean }) {
+function JobView({
+  job,
+  related,
+  share,
+  copied,
+}: {
+  job: Opportunity;
+  related: Related[];
+  share: () => void;
+  copied: boolean;
+}) {
   const d = job.details ?? {};
   const points = job.description ? toPoints(job.description).slice(0, 8) : [];
-  const faqs = lines(d.faqs).map((l) => l.split("::").map((x) => x.trim())).filter((x) => x[0] && x[1]) as [string, string][];
+  const faqs = lines(d.faqs)
+    .map((l) => l.split("::").map((x) => x.trim()))
+    .filter((x) => x[0] && x[1]) as [string, string][];
   // Role/company/location/type/package are already in the hero, so only list the extras.
-  const overview = ([
-    ["Work mode", d.work_mode],
-    ["Category", d.category],
-    ["Job ID", d.job_id],
-    ["Salary", d.salary],
-  ] as [string, string | undefined][]).filter(([, v]) => !!v) as [string, string][];
+  const overview = (
+    [
+      ["Work mode", d.work_mode],
+      ["Category", d.category],
+      ["Job ID", d.job_id],
+      ["Salary", d.salary],
+    ] as [string, string | undefined][]
+  ).filter(([, v]) => !!v) as [string, string][];
   const ago = postedAgo(job.created_at);
   const url = typeof window !== "undefined" ? window.location.href : "";
-  const text = encodeURIComponent(`${job.title}${job.company ? ` at ${job.company}` : ""}, apply here: `);
+  const text = encodeURIComponent(
+    `${job.title}${job.company ? ` at ${job.company}` : ""}, apply here: `,
+  );
   const facts = [
     { icon: Briefcase, label: "Job type", value: job.type },
-    job.package_lpa ? { icon: IndianRupee, label: "Package", value: `₹${job.package_lpa} LPA` } : null,
+    job.package_lpa
+      ? { icon: IndianRupee, label: "Package", value: `₹${job.package_lpa} LPA` }
+      : null,
     job.location ? { icon: MapPin, label: "Location", value: job.location } : null,
     ago ? { icon: Clock, label: "Status", value: ago } : null,
   ].filter(Boolean) as { icon: any; label: string; value: string }[];
 
   const ApplyButton = ({ className = "" }: { className?: string }) =>
     job.apply_url ? (
-      <a href={job.apply_url} target="_blank" rel="noopener noreferrer"
-        className={`flex items-center justify-center gap-2 py-4 font-bold text-[15px] ${className}`} style={applyBtn}>
+      <a
+        href={job.apply_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`flex items-center justify-center gap-2 py-4 font-bold text-[15px] ${className}`}
+        style={applyBtn}
+      >
         Apply now <ExternalLink size={16} aria-hidden />
       </a>
     ) : null;
@@ -260,23 +364,35 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
       {/* Hero */}
       <section style={card} className="p-6 sm:p-8">
         <div className="flex items-start gap-4">
-          <div className="shrink-0 w-16 h-16 flex items-center justify-center text-3xl rounded-2xl"
-            style={{ background: INK, color: ACCENT }} aria-hidden>
+          <div
+            className="shrink-0 w-16 h-16 flex items-center justify-center text-3xl rounded-2xl"
+            style={{ background: INK, color: ACCENT }}
+            aria-hidden
+          >
             {(job.company || job.title).charAt(0)}
           </div>
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-[.16em]" style={{ color: ACCENT }}>
               Now hiring{ago ? ` · ${ago.replace("Posted ", "")}` : ""}
             </p>
-            <h1 className="font-display mt-1 font-display text-4xl sm:text-5xl leading-[1.05]">{job.title}</h1>
+            <h1 className="font-display mt-1 font-display text-4xl sm:text-5xl leading-[1.05]">
+              {job.title}
+            </h1>
             {job.company && <p className="mt-2 text-lg font-bold">{job.company}</p>}
           </div>
         </div>
 
         <dl className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
           {facts.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="p-3 bg-white" style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}>
-              <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[.14em]" style={{ color: MUTED }}>
+            <div
+              key={label}
+              className="p-3 bg-white"
+              style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
+            >
+              <dt
+                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[.14em]"
+                style={{ color: MUTED }}
+              >
                 <Icon size={12} aria-hidden /> {label}
               </dt>
               <dd className="mt-1 text-sm font-bold leading-snug">{value}</dd>
@@ -294,7 +410,12 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
               <dl className="mt-3 divide-y" style={{ borderColor: "#e5dfd2" }}>
                 {overview.map(([k, v]) => (
                   <div key={k} className="py-2 grid grid-cols-[130px_1fr] gap-3 text-sm">
-                    <dt className="font-bold uppercase text-xs tracking-[.12em] pt-0.5" style={{ color: MUTED }}>{k}</dt>
+                    <dt
+                      className="font-bold uppercase text-xs tracking-[.12em] pt-0.5"
+                      style={{ color: MUTED }}
+                    >
+                      {k}
+                    </dt>
                     <dd className="font-semibold">{v}</dd>
                   </div>
                 ))}
@@ -303,7 +424,11 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
           )}
 
           <Block title="About the company" text={d.about_company} />
-          <Block title="Role summary" text={d.role_summary || (points.length ? "" : "")} bullets={d.role_summary ? undefined : points} />
+          <Block
+            title="Role summary"
+            text={d.role_summary || (points.length ? "" : "")}
+            bullets={d.role_summary ? undefined : points}
+          />
           <Block title="Key responsibilities" bullets={lines(d.responsibilities)} />
           <Block title="Minimum qualifications" bullets={lines(d.min_qualifications)} />
           <Block title="Preferred qualifications" bullets={lines(d.preferred_qualifications)} />
@@ -314,7 +439,13 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
               <h2 className="font-display  font-display text-2xl">Skills they look for</h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {job.skills_required.map((sk) => (
-                  <span key={sk} className="px-3 py-1.5 text-sm font-semibold bg-white" style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}>{sk}</span>
+                  <span
+                    key={sk}
+                    className="px-3 py-1.5 text-sm font-semibold bg-white"
+                    style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
+                  >
+                    {sk}
+                  </span>
                 ))}
               </div>
             </section>
@@ -326,7 +457,9 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
             <section style={card} className="p-5 sm:p-6">
               <h2 className="font-display  font-display text-2xl">How to apply</h2>
               <ul className="mt-3 space-y-2.5">
-                {lines(d.how_to_apply).map((t, i) => <Bullet key={i}>{t}</Bullet>)}
+                {lines(d.how_to_apply).map((t, i) => (
+                  <Bullet key={i}>{t}</Bullet>
+                ))}
               </ul>
               <ApplyButton className="mt-5 w-full sm:w-auto sm:px-10" />
             </section>
@@ -339,9 +472,17 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
                 {faqs.map(([q, a], i) => (
                   <details key={i} className="py-3 group">
                     <summary className="cursor-pointer font-bold text-[15px] list-none flex justify-between gap-3">
-                      {q}<span style={{ color: ACCENT }} className="group-open:rotate-45 transition-transform">+</span>
+                      {q}
+                      <span
+                        style={{ color: ACCENT }}
+                        className="group-open:rotate-45 transition-transform"
+                      >
+                        +
+                      </span>
                     </summary>
-                    <p className="mt-2 text-sm leading-relaxed" style={{ color: "#3d3630" }}>{a}</p>
+                    <p className="mt-2 text-sm leading-relaxed" style={{ color: "#3d3630" }}>
+                      {a}
+                    </p>
                   </details>
                 ))}
               </div>
@@ -351,18 +492,41 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
           {/* Prep tools */}
           <section>
             <h2 className="font-display  font-display text-2xl mb-3 flex items-center gap-2">
-              <Sparkles size={20} style={{ color: ACCENT }} aria-hidden /> Get ready with you’re selected
+              <Sparkles size={20} style={{ color: ACCENT }} aria-hidden /> Get ready with you’re
+              selected
             </h2>
             <div className="grid sm:grid-cols-3 gap-3">
               {[
-                { to: "/dashboard", icon: Gamepad2, h: "Practice rounds", d: "MNC-style aptitude & communication simulations" },
-                { to: "/forge", icon: FileText, h: "Resume Forge", d: "AI-built, ATS-friendly resume in minutes" },
-                { to: "/radar", icon: Radar, h: "Job Radar", d: "More openings matched to your skills" },
+                {
+                  to: "/dashboard",
+                  icon: Gamepad2,
+                  h: "Practice rounds",
+                  d: "MNC-style aptitude & communication simulations",
+                },
+                {
+                  to: "/forge",
+                  icon: FileText,
+                  h: "Resume Forge",
+                  d: "AI-built, ATS-friendly resume in minutes",
+                },
+                {
+                  to: "/radar",
+                  icon: Radar,
+                  h: "Job Radar",
+                  d: "More openings matched to your skills",
+                },
               ].map(({ to, icon: Icon, h, d }) => (
-                <Link key={to} to={to} className="p-4 bg-white hover:-translate-y-0.5 transition-transform" style={{ border: "1px solid var(--color-rule)", borderRadius: 18 }}>
+                <Link
+                  key={to}
+                  to={to}
+                  className="p-4 bg-white hover:-translate-y-0.5 transition-transform"
+                  style={{ border: "1px solid var(--color-rule)", borderRadius: 18 }}
+                >
                   <Icon size={22} style={{ color: ACCENT }} aria-hidden />
                   <p className="mt-2 font-bold text-sm">{h}</p>
-                  <p className="mt-1 text-xs leading-snug" style={{ color: MUTED }}>{d}</p>
+                  <p className="mt-1 text-xs leading-snug" style={{ color: MUTED }}>
+                    {d}
+                  </p>
                 </Link>
               ))}
             </div>
@@ -373,18 +537,53 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
         <aside className="space-y-4 lg:sticky lg:top-6">
           <div style={card} className="p-5">
             <p className="font-bold text-sm">Interested?</p>
-            <p className="text-xs mt-1" style={{ color: MUTED }}>Applications open on the company's official page.</p>
+            <p className="text-xs mt-1" style={{ color: MUTED }}>
+              Applications open on the company's official page.
+            </p>
             <ApplyButton className="mt-4 w-full" />
-            <p className="mt-5 text-xs font-bold uppercase tracking-[.14em]" style={{ color: MUTED }}>Share with friends</p>
+            <p
+              className="mt-5 text-xs font-bold uppercase tracking-[.14em]"
+              style={{ color: MUTED }}
+            >
+              Share with friends
+            </p>
             <div className="mt-2 grid grid-cols-4 gap-2">
-              <a href={`https://wa.me/?text=${text}${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp"
-                className="py-2.5 flex justify-center bg-white" style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}><MessageCircle size={18} /></a>
-              <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn"
-                className="py-2.5 flex justify-center bg-white" style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}><Linkedin size={18} /></a>
-              <button onClick={share} aria-label="Copy link" className="py-2.5 flex justify-center bg-white" style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}>
+              <a
+                href={`https://wa.me/?text=${text}${encodeURIComponent(url)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on WhatsApp"
+                className="py-2.5 flex justify-center bg-white"
+                style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
+              >
+                <MessageCircle size={18} />
+              </a>
+              <a
+                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on LinkedIn"
+                className="py-2.5 flex justify-center bg-white"
+                style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
+              >
+                <Linkedin size={18} />
+              </a>
+              <button
+                onClick={share}
+                aria-label="Copy link"
+                className="py-2.5 flex justify-center bg-white"
+                style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
+              >
                 {copied ? <Check size={18} /> : <Link2 size={18} />}
               </button>
-              <button onClick={share} aria-label="Share" className="py-2.5 flex justify-center bg-white" style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}><Share2 size={18} /></button>
+              <button
+                onClick={share}
+                aria-label="Share"
+                className="py-2.5 flex justify-center bg-white"
+                style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
+              >
+                <Share2 size={18} />
+              </button>
             </div>
           </div>
 
@@ -395,9 +594,13 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
                 {related.map((r) => (
                   <li key={r.id}>
                     <Link to={`/placement/${r.code || r.id}`} className="block py-3 group">
-                      <p className="text-sm font-bold leading-snug group-hover:underline">{r.title}</p>
+                      <p className="text-sm font-bold leading-snug group-hover:underline">
+                        {r.title}
+                      </p>
                       <p className="text-xs mt-0.5" style={{ color: MUTED }}>
-                        {[r.company, r.location, r.package_lpa ? `₹${r.package_lpa} LPA` : null].filter(Boolean).join(" · ")}
+                        {[r.company, r.location, r.package_lpa ? `₹${r.package_lpa} LPA` : null]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </p>
                     </Link>
                   </li>
@@ -410,7 +613,10 @@ function JobView({ job, related, share, copied }: { job: Opportunity; related: R
 
       {/* Mobile sticky apply bar */}
       {job.apply_url && (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-20 p-3" style={{ background: SHEET, borderTop: "1px solid var(--color-rule)" }}>
+        <div
+          className="lg:hidden fixed bottom-0 inset-x-0 z-20 p-3"
+          style={{ background: SHEET, borderTop: "1px solid var(--color-rule)" }}
+        >
           <ApplyButton className="w-full py-3.5" />
         </div>
       )}

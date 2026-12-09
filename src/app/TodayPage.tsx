@@ -12,7 +12,13 @@ import Register from "./Register";
 import { dailyProblem, sourceName, usePractice } from "./practice";
 import { useJourney } from "./journey";
 
-interface SavedPlan { company: string; drive: string; start: string; ratings: Ratings; done: string[] }
+interface SavedPlan {
+  company: string;
+  drive: string;
+  start: string;
+  ratings: Ratings;
+  done: string[];
+}
 
 const loadPlan = (): SavedPlan | null => {
   try {
@@ -53,72 +59,120 @@ export default function TodayPage() {
         .slice(0, 5),
     [done, isPremium], // eslint-disable-line react-hooks/exhaustive-deps
   );
-  const totalDone = CODING_TOPICS.reduce((n, t) => n + t.problems.filter((p) => canSee(p.id) && done.has(p.id)).length, 0);
+  const totalDone = CODING_TOPICS.reduce(
+    (n, t) => n + t.problems.filter((p) => canSee(p.id) && done.has(p.id)).length,
+    0,
+  );
 
   const mark = (id: string) => {
     const was = done.has(id);
     toggle(id);
-    if (was) undo(); else record();
+    if (was) undo();
+    else record();
   };
 
-  const dateLabel = new Date(`${today}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  const dateLabel = new Date(`${today}T00:00:00`).toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
   const isDone = daily ? done.has(daily.problem.id) : false;
 
   return (
     <AppShell>
-      <SEO title="Today | you’re selected" description="Your daily practice problem, streak and placement plan." />
+      <SEO
+        title="Today | you’re selected"
+        description="Your daily practice problem, streak and placement plan."
+      />
       <div className="ws-page">
         <h1 className="ws-h1">Today</h1>
         <p className="ws-sub">
           {dateLabel}.{" "}
           {planInfo && planInfo.left > 0 ? (
-            <>{planInfo.c.name} drive in {planInfo.left} {planInfo.left === 1 ? "day" : "days"}. <Link to="/plan" className="ws-link">Open plan</Link></>
+            <>
+              {planInfo.c.name} drive in {planInfo.left} {planInfo.left === 1 ? "day" : "days"}.{" "}
+              <Link to="/plan" className="ws-link">
+                Open plan
+              </Link>
+            </>
           ) : (
-            <><Link to="/plan" className="ws-link">Set your drive date</Link> to get a daily plan.</>
+            <>
+              <Link to="/plan" className="ws-link">
+                Set your drive date
+              </Link>{" "}
+              to get a daily plan.
+            </>
           )}
         </p>
 
         <div className="ws-today">
           <div style={{ display: "grid", gap: 16 }}>
             {daily && (
-              <section className="ws-patra" aria-labelledby="daily-h"><div>
-                <p className="ws-faint" style={{ margin: 0 }}>Today's problem</p>
-                <h2 id="daily-h">{daily.problem.title}</h2>
-                <div className="meta">
-                  <span className={`ws-diff ${daily.problem.difficulty}`}>{daily.problem.difficulty}</span>
-                  <span>{daily.topic.title}</span>
-                  {daily.problem.link && <span>on {sourceName(daily.problem.link)}</span>}
+              <section className="ws-patra" aria-labelledby="daily-h">
+                <div>
+                  <p className="ws-faint" style={{ margin: 0 }}>
+                    Today's problem
+                  </p>
+                  <h2 id="daily-h">{daily.problem.title}</h2>
+                  <div className="meta">
+                    <span className={`ws-diff ${daily.problem.difficulty}`}>
+                      {daily.problem.difficulty}
+                    </span>
+                    <span>{daily.topic.title}</span>
+                    {daily.problem.link && <span>on {sourceName(daily.problem.link)}</span>}
+                  </div>
+                  <div className="acts">
+                    {daily.problem.link && (
+                      <a
+                        className="ws-btn primary"
+                        href={daily.problem.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Solve <ExternalLink aria-hidden />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      className="ws-btn done"
+                      aria-pressed={isDone}
+                      onClick={() => mark(daily.problem.id)}
+                    >
+                      <Check aria-hidden /> {isDone ? "Done today" : "Mark done"}
+                    </button>
+                  </div>
+                  <p className="ws-faint" style={{ marginTop: 14 }}>
+                    Opens in a new tab. Come back and mark it done to fill today's box in the
+                    register.
+                  </p>
                 </div>
-                <div className="acts">
-                  {daily.problem.link && (
-                    <a className="ws-btn primary" href={daily.problem.link} target="_blank" rel="noopener noreferrer">
-                      Solve <ExternalLink aria-hidden />
-                    </a>
-                  )}
-                  <button type="button" className="ws-btn done" aria-pressed={isDone} onClick={() => mark(daily.problem.id)}>
-                    <Check aria-hidden /> {isDone ? "Done today" : "Mark done"}
-                  </button>
-                </div>
-                <p className="ws-faint" style={{ marginTop: 14 }}>
-                  Opens in a new tab. Come back and mark it done to fill today's box in the register.
-                </p>
-              </div></section>
+              </section>
             )}
 
             {planInfo?.task && planInfo.left > 0 && (
               <section className="ws-panel" aria-labelledby="plan-h">
                 <div className="ws-panel-h">
-                  <h2 id="plan-h" className="ws-h2">Today in your plan</h2>
-                  <Link to="/plan" className="ws-link">{planInfo.doneToday ? "Done" : "Open"}</Link>
+                  <h2 id="plan-h" className="ws-h2">
+                    Today in your plan
+                  </h2>
+                  <Link to="/plan" className="ws-link">
+                    {planInfo.doneToday ? "Done" : "Open"}
+                  </Link>
                 </div>
-                <p className="ws-pad" style={{ margin: 0 }}>{planInfo.task.title}</p>
+                <p className="ws-pad" style={{ margin: 0 }}>
+                  {planInfo.task.title}
+                </p>
               </section>
             )}
 
             <section className="ws-panel" aria-labelledby="cont-h">
               <div className="ws-panel-h">
-                <h2 id="cont-h" className="ws-h2">Keep going</h2>
-                <Link to="/coding-questions" className="ws-link">All problems</Link>
+                <h2 id="cont-h" className="ws-h2">
+                  Keep going
+                </h2>
+                <Link to="/coding-questions" className="ws-link">
+                  All problems
+                </Link>
               </div>
               {topics.length ? (
                 <ul className="ws-topics">
@@ -126,47 +180,116 @@ export default function TodayPage() {
                     <li key={t.id}>
                       <Link to={`/coding-questions?topic=${t.id}`}>
                         <span>{t.title}</span>
-                        <span className="ws-bar" role="img" aria-label={`${doneCount} of ${open} done`}><i style={{ width: `${(doneCount / open) * 100}%` }} /></span>
-                        <span className="n">{doneCount}/{open}</span>
+                        <span
+                          className="ws-bar"
+                          role="img"
+                          aria-label={`${doneCount} of ${open} done`}
+                        >
+                          <i style={{ width: `${(doneCount / open) * 100}%` }} />
+                        </span>
+                        <span className="n">
+                          {doneCount}/{open}
+                        </span>
                       </Link>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="ws-empty">You have finished every open problem. Unlock the full set for more.</p>
+                <p className="ws-empty">
+                  You have finished every open problem. Unlock the full set for more.
+                </p>
               )}
             </section>
 
             <section className="ws-panel" aria-labelledby="co-h">
-              <div className="ws-panel-h"><h2 id="co-h" className="ws-h2">Prepare by company</h2><Link to="/companies" className="ws-link">See all</Link></div>
+              <div className="ws-panel-h">
+                <h2 id="co-h" className="ws-h2">
+                  Prepare by company
+                </h2>
+                <Link to="/companies" className="ws-link">
+                  See all
+                </Link>
+              </div>
               <div className="ws-companies">
-                {COMPANIES.map((c) => <Link key={c.id} to={`/companies/${c.id}`}>{c.name}</Link>)}
-                <Link to="/companies" style={{ fontWeight: 600 }}>All companies</Link>
+                {COMPANIES.map((c) => (
+                  <Link key={c.id} to={`/companies/${c.id}`}>
+                    {c.name}
+                  </Link>
+                ))}
+                <Link to="/companies" style={{ fontWeight: 600 }}>
+                  All companies
+                </Link>
               </div>
             </section>
           </div>
 
           <aside style={{ display: "grid", gap: 16 }} aria-label="Your progress">
             <section className="ws-panel" aria-labelledby="path-h">
-              <div className="ws-panel-h"><h2 id="path-h" className="ws-h2">Your path</h2><Link to="/path" className="ws-link">Open</Link></div>
+              <div className="ws-panel-h">
+                <h2 id="path-h" className="ws-h2">
+                  Your path
+                </h2>
+                <Link to="/path" className="ws-link">
+                  Open
+                </Link>
+              </div>
               <div className="ws-mini-path" aria-hidden>
-                {journey.steps.map((s, i) => <span key={s.key} data-state={journey.states[i] === "ahead" ? undefined : journey.states[i]} />)}
+                {journey.steps.map((s, i) => (
+                  <span
+                    key={s.key}
+                    data-state={journey.states[i] === "ahead" ? undefined : journey.states[i]}
+                  />
+                ))}
               </div>
               <p className="ws-pad" style={{ margin: 0, paddingTop: 4 }}>
-                {journey.chosen ? <>Step {journey.index + 1} of {journey.steps.length}: <b>{journey.steps[journey.index].name}</b></> : <><Link to="/path" className="ws-link">Tell us where you are</Link> to get a path made for you.</>}
+                {journey.chosen ? (
+                  <>
+                    Step {journey.index + 1} of {journey.steps.length}:{" "}
+                    <b>{journey.steps[journey.index].name}</b>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/path" className="ws-link">
+                      Tell us where you are
+                    </Link>{" "}
+                    to get a path made for you.
+                  </>
+                )}
               </p>
             </section>
             <section className="ws-panel" aria-labelledby="reg-h">
-              <div className="ws-panel-h"><h2 id="reg-h" className="ws-h2">Register</h2><span className="ws-faint">Last 12 weeks</span></div>
+              <div className="ws-panel-h">
+                <h2 id="reg-h" className="ws-h2">
+                  Register
+                </h2>
+                <span className="ws-faint">Last 12 weeks</span>
+              </div>
               <div className="ws-stats">
-                <div><b>{streak}</b><span>day streak</span></div>
-                <div><b>{longest}</b><span>longest</span></div>
-                <div><b>{totalDone}</b><span>solved</span></div>
+                <div>
+                  <b>{streak}</b>
+                  <span>day streak</span>
+                </div>
+                <div>
+                  <b>{longest}</b>
+                  <span>longest</span>
+                </div>
+                <div>
+                  <b>{totalDone}</b>
+                  <span>solved</span>
+                </div>
               </div>
               <Register dates={dates} today={today} />
               <p className="ws-faint ws-pad" style={{ paddingTop: 0 }}>
                 A tick for every day you solve a problem or finish a plan day.
-                {!isSignedIn && <> <Link to="/login" className="ws-link">Sign in</Link> to keep ticked problems across devices.</>}
+                {!isSignedIn && (
+                  <>
+                    {" "}
+                    <Link to="/login" className="ws-link">
+                      Sign in
+                    </Link>{" "}
+                    to keep ticked problems across devices.
+                  </>
+                )}
               </p>
             </section>
           </aside>

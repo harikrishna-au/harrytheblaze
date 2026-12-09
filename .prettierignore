@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+build
+coverage
+package-lock.json
+bun.lockb
+arena-server/dist
+arena-server/node_modules
+arena-server/package-lock.json
+arena-server/src/scripts/everyday-india/seed.json
+arena-server/src/scripts/everyday-india/fixtures.json
+.claude
+.impeccable
+public
+supabase/.temp

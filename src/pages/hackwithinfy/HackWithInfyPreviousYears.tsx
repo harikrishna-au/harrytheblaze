@@ -4,7 +4,16 @@ import { ArrowLeft, ChevronDown, ExternalLink, Clock } from "lucide-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
-import { INFY_BLUE, INFY_DARK, INFY_BG, INFY_BDR, DIFF_STYLES, NEUTRAL, NEUTRAL_BG, NEUTRAL_BDR } from "./theme";
+import {
+  INFY_BLUE,
+  INFY_DARK,
+  INFY_BG,
+  INFY_BDR,
+  DIFF_STYLES,
+  NEUTRAL,
+  NEUTRAL_BG,
+  NEUTRAL_BDR,
+} from "./theme";
 
 // ─── Question data ─────────────────────────────────────────────────────────────
 
@@ -321,7 +330,11 @@ const QuestionCard = ({ q }: { q: Question }) => {
   return (
     <div
       className="rounded-2xl overflow-hidden transition-all duration-200"
-      style={{ background: "#fff", border: `1px solid ${INFY_BDR}`, boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }}
+      style={{
+        background: "#fff",
+        border: `1px solid ${INFY_BDR}`,
+        boxShadow: "0 2px 12px rgba(0,0,0,0.04)",
+      }}
     >
       <button
         onClick={() => setExpanded((e) => !e)}
@@ -346,11 +359,15 @@ const QuestionCard = ({ q }: { q: Question }) => {
               {q.round}
             </span>
           </div>
-          <h3 className="text-[13.5px] font-bold font-['Inter'] text-stone-800 leading-tight">{q.title}</h3>
+          <h3 className="text-[13.5px] font-bold font-['Inter'] text-stone-800 leading-tight">
+            {q.title}
+          </h3>
           {/* Topics */}
           <div className="flex items-center gap-1.5 flex-wrap mt-2">
             {q.topics.map((t) => (
-              <span key={t} className="text-xs font-['Inter'] text-stone-400">#{t}</span>
+              <span key={t} className="text-xs font-['Inter'] text-stone-400">
+                #{t}
+              </span>
             ))}
           </div>
         </div>
@@ -401,9 +418,13 @@ const HackWithInfyPreviousYears = () => {
 
   useGSAP(
     () => {
-      gsap.fromTo(containerRef.current, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" });
+      gsap.fromTo(
+        containerRef.current,
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      );
     },
-    { scope: containerRef }
+    { scope: containerRef },
   );
 
   const filtered = QUESTIONS.filter((q) => {
@@ -417,8 +438,10 @@ const HackWithInfyPreviousYears = () => {
     <>
       <div className="fixed inset-0 -z-10 bg-[#fcfcf9]" />
 
-      <div ref={containerRef} className="w-full max-w-4xl mx-auto px-6 py-12 opacity-0 min-h-screen">
-
+      <div
+        ref={containerRef}
+        className="w-full max-w-4xl mx-auto px-6 py-12 opacity-0 min-h-screen"
+      >
         {/* Back */}
         <button
           onClick={() => navigate("/hackwithinfy")}
@@ -441,10 +464,12 @@ const HackWithInfyPreviousYears = () => {
             Past HackWithInfy Problems
           </h1>
           <p className="text-stone-500 text-[0.88rem] font-['Inter'] font-light">
-            {QUESTIONS.length} questions from 2019–2025, compiled from public discussions and candidate reports. Click any card to see the problem and solution link.
+            {QUESTIONS.length} questions from 2019–2025, compiled from public discussions and
+            candidate reports. Click any card to see the problem and solution link.
           </p>
           <p className="text-stone-400 text-[0.75rem] font-['Inter'] mt-1">
-            Unofficial practice material. Not affiliated with or endorsed by Infosys. Problem rights belong to their original owners.
+            Unofficial practice material. Not affiliated with or endorsed by Infosys. Problem rights
+            belong to their original owners.
           </p>
         </div>
 
@@ -514,7 +539,11 @@ const HackWithInfyPreviousYears = () => {
           {/* Clear */}
           {(selectedYear || selectedRound || selectedDiff) && (
             <button
-              onClick={() => { setSelectedYear(null); setSelectedRound(null); setSelectedDiff(null); }}
+              onClick={() => {
+                setSelectedYear(null);
+                setSelectedRound(null);
+                setSelectedDiff(null);
+              }}
               className="px-3 py-1.5 rounded-xl text-[11.5px] font-semibold font-['Inter'] text-stone-400 border border-stone-200 transition-colors hover:text-stone-600"
             >
               Clear filters
@@ -524,7 +553,8 @@ const HackWithInfyPreviousYears = () => {
 
         {/* Results count */}
         <p className="text-[12px] text-stone-400 font-['Inter'] mb-5">
-          Showing <span className="font-semibold text-stone-600">{filtered.length}</span> of {QUESTIONS.length} questions
+          Showing <span className="font-semibold text-stone-600">{filtered.length}</span> of{" "}
+          {QUESTIONS.length} questions
         </p>
 
         {/* Questions */}

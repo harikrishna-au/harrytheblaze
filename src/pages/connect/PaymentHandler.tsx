@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import { Shield, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
-import { format } from 'date-fns';
-import { useAuth } from '@clerk/clerk-react';
-import { Expert } from './ExpertCard';
-import { TimeSlot } from './TimeSlotPicker';
-import { BookingFormData } from './BookingForm';
-import { trackMetaInitiateCheckout, trackMetaPurchase } from '@/lib/meta-pixel';
+import React, { useState } from "react";
+import { Shield, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { format } from "date-fns";
+import { useAuth } from "@clerk/clerk-react";
+import { Expert } from "./ExpertCard";
+import { TimeSlot } from "./TimeSlotPicker";
+import { BookingFormData } from "./BookingForm";
+import { trackMetaInitiateCheckout, trackMetaPurchase } from "@/lib/meta-pixel";
 import { track } from "@/lib/analytics";
 
 interface PaymentHandlerProps {
@@ -20,15 +20,25 @@ interface PaymentHandlerProps {
 
 const loadRazorpay = (): Promise<boolean> =>
   new Promise((resolve) => {
-    if ((window as any).Razorpay) { resolve(true); return; }
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    if ((window as any).Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
     script.onload = () => resolve(true);
     script.onerror = () => resolve(false);
     document.body.appendChild(script);
   });
 
-const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: PaymentHandlerProps) => {
+const PaymentHandler = ({
+  expert,
+  date,
+  slot,
+  formData,
+  onSuccess,
+  onError,
+}: PaymentHandlerProps) => {
   const { getToken } = useAuth();
   const [loading, setLoading] = useState(false);
 
@@ -37,23 +47,23 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
 
   const handlePayment = async () => {
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      toast.error('Please fill in all fields before proceeding');
+      toast.error("Please fill in all fields before proceeding");
       return;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
-      toast.error('Please enter a valid email address');
+      toast.error("Please enter a valid email address");
       return;
     }
 
     setLoading(true);
     try {
       const clerkToken = await getToken();
-      if (!clerkToken) throw new Error('Please sign in again before booking');
+      if (!clerkToken) throw new Error("Please sign in again before booking");
 
       const loaded = await loadRazorpay();
       if (!loaded) {
-        toast.error('Payment SDK failed to load. Check your internet connection.');
+        toast.error("Payment SDK failed to load. Check your internet connection.");
         setLoading(false);
         return;
       }
@@ -61,9 +71,9 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
       const res = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-booking-order`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
             Authorization: `Bearer ${clerkToken}`,
           },
           body: JSON.stringify({
@@ -72,21 +82,21 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
               user_name: formData.name,
               user_email: formData.email,
               message: formData.message,
-              date: format(date, 'yyyy-MM-dd'),
+              date: format(date, "yyyy-MM-dd"),
               start_time: `${slot.start}:00`,
               end_time: `${slot.end}:00`,
             },
           }),
-        }
+        },
       );
 
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.error || 'Failed to create order');
+        throw new Error(err.error || "Failed to create order");
       }
       const order = await res.json();
       const bookingId: string = order.booking_id;
-      if (!bookingId) throw new Error('Booking reservation was not created');
+      if (!bookingId) throw new Error("Booking reservation was not created");
 
       trackMetaInitiateCheckout({
         value: totalAmount,
@@ -97,16 +107,16 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: order.amount.toString(),
         currency: order.currency,
-        name: 'you’re selected',
+        name: "you’re selected",
         description: `20-min session with ${expert.name}`,
         order_id: order.id,
         prefill: { name: formData.name, email: formData.email },
         notes: {
           expert_id: expert.id,
-          booking_date: format(date, 'yyyy-MM-dd'),
+          booking_date: format(date, "yyyy-MM-dd"),
           start_time: slot.start,
         },
-        theme: { color: '#1c1917' },
+        theme: { color: "#1c1917" },
         handler: async (response: any) => {
           const orderId: string = response.razorpay_order_id;
           try {
@@ -116,9 +126,9 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
             const verifyRes = await fetch(
               `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/verify-booking-payment`,
               {
-                method: 'POST',
+                method: "POST",
                 headers: {
-                  'Content-Type': 'application/json',
+                  "Content-Type": "application/json",
                   Authorization: `Bearer ${verifyToken}`,
                 },
                 body: JSON.stringify({
@@ -127,7 +137,7 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
                   razorpay_payment_id: response.razorpay_payment_id,
                   razorpay_signature: response.razorpay_signature,
                 }),
-              }
+              },
             );
 
             if (verifyRes.ok) {
@@ -143,7 +153,7 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
               onSuccess();
             } else {
               const errData = await verifyRes.json().catch(() => ({}));
-              const reason = (errData as any).error || 'Booking creation failed after payment.';
+              const reason = (errData as any).error || "Booking creation failed after payment.";
               toast.error(reason, {
                 description: `Your payment was captured. If your booking doesn't appear in "My Bookings" within 5 minutes, contact support with Order ID: ${orderId}`,
                 duration: 12000,
@@ -152,8 +162,8 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
               onError();
             }
           } catch (err: unknown) {
-            console.error('[PaymentHandler] Verification error:', err);
-            toast.error('Verification failed, your payment may have been captured.', {
+            console.error("[PaymentHandler] Verification error:", err);
+            toast.error("Verification failed, your payment may have been captured.", {
               description: `Contact support with Order ID: ${orderId}`,
               duration: 12000,
             });
@@ -168,8 +178,11 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
       track("connect_payment_started", { expert_id: expert.id, amount: totalAmount });
       rzp.open();
     } catch (err: any) {
-      track("connect_order_failed", { expert_id: expert.id, reason: String(err?.message ?? "unknown").slice(0, 60) });
-      toast.error(err.message || 'Payment failed. Please try again.');
+      track("connect_order_failed", {
+        expert_id: expert.id,
+        reason: String(err?.message ?? "unknown").slice(0, 60),
+      });
+      toast.error(err.message || "Payment failed. Please try again.");
       setLoading(false);
       onError();
     }
@@ -185,11 +198,13 @@ const PaymentHandler = ({ expert, date, slot, formData, onSuccess, onError }: Pa
         </div>
         <div className="flex justify-between items-center text-sm font-['Inter']">
           <span className="text-stone-500">Date</span>
-          <span className="text-stone-700">{format(date, 'EEE, MMM d')}</span>
+          <span className="text-stone-700">{format(date, "EEE, MMM d")}</span>
         </div>
         <div className="flex justify-between items-center text-sm font-['Inter']">
           <span className="text-stone-500">Time</span>
-          <span className="text-stone-700">{slot.start} – {slot.end}</span>
+          <span className="text-stone-700">
+            {slot.start} – {slot.end}
+          </span>
         </div>
         <div className="flex justify-between items-center text-sm font-['Inter']">
           <span className="text-stone-500">Duration</span>

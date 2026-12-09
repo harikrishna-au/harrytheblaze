@@ -25,20 +25,56 @@ export const GUIDE_INSIDE: { n: string; label: string }[] = [
 
 // Where to find things in the PDF.
 export const SE_GUIDE_MAP: { part: string; what: string; pages: string }[] = [
-  { part: "Start here", what: "The test map, the P1 / P2 / P3 priority system and the routine that works", pages: "p. 2" },
-  { part: "Part 1 · Formula vault", what: "30 ranked formula cards for maths, reasoning, verbal, pseudocode and puzzles, plus the one-page P1 cheat sheet", pages: "p. 3–17" },
-  { part: "Part 2 · Question bank", what: "86 original questions, the most-tested types first. Try before you peek", pages: "p. 18–36" },
-  { part: "Part 3 · Answers & solutions", what: "A worked method for every question, not just the letter", pages: "p. 37–44" },
-  { part: "Part 4 · Interview & essay kit", what: "24 SE interview answers, an essay template and a sample", pages: "p. 45–48" },
-  { part: "Part 5 · Mocks, plan & checklist", what: "Two timed half-mocks, a 4-week plan, a test-day checklist and an error log", pages: "p. 49–51" },
+  {
+    part: "Start here",
+    what: "The test map, the P1 / P2 / P3 priority system and the routine that works",
+    pages: "p. 2",
+  },
+  {
+    part: "Part 1 · Formula vault",
+    what: "30 ranked formula cards for maths, reasoning, verbal, pseudocode and puzzles, plus the one-page P1 cheat sheet",
+    pages: "p. 3–17",
+  },
+  {
+    part: "Part 2 · Question bank",
+    what: "86 original questions, the most-tested types first. Try before you peek",
+    pages: "p. 18–36",
+  },
+  {
+    part: "Part 3 · Answers & solutions",
+    what: "A worked method for every question, not just the letter",
+    pages: "p. 37–44",
+  },
+  {
+    part: "Part 4 · Interview & essay kit",
+    what: "24 SE interview answers, an essay template and a sample",
+    pages: "p. 45–48",
+  },
+  {
+    part: "Part 5 · Mocks, plan & checklist",
+    what: "Two timed half-mocks, a 4-week plan, a test-day checklist and an error log",
+    pages: "p. 49–51",
+  },
 ];
 
 // ─── Snapshot ─────────────────────────────────────────────────────────────────
 export const SNAPSHOT = [
-  { label: "2026 package", value: "₹3.6 LPA", sub: "Offer-letter annexure is the only figure that counts" },
-  { label: "Online test", value: "54 Q · ~100 min", sub: "5 sections, each with its own timer and cut-off" },
+  {
+    label: "2026 package",
+    value: "₹3.6 LPA",
+    sub: "Offer-letter annexure is the only figure that counts",
+  },
+  {
+    label: "Online test",
+    value: "54 Q · ~100 min",
+    sub: "5 sections, each with its own timer and cut-off",
+  },
   { label: "Interview", value: "15–30 min", sub: "One round: technical + HR together" },
-  { label: "Training", value: "4–6 months", sub: "Global Education Centre, Mysuru, then a project" },
+  {
+    label: "Training",
+    value: "4–6 months",
+    sub: "Global Education Centre, Mysuru, then a project",
+  },
 ];
 
 // ─── 1. Eligibility ───────────────────────────────────────────────────────────
@@ -83,30 +119,41 @@ export const DOCUMENTS = [
 export const ROUTES = [
   {
     title: "Campus drive",
-    steps: "Your college's training & placement office (TPO) sends the eligibility list to Infosys → you get a test invitation by e-mail → online test → interview → result through the TPO and by e-mail.",
+    steps:
+      "Your college's training & placement office (TPO) sends the eligibility list to Infosys → you get a test invitation by e-mail → online test → interview → result through the TPO and by e-mail.",
     note: "Same-day results are common: one 2025 campus report had the test on day 1, results that evening, interviews on day 2.",
   },
   {
     title: "Off-campus drive",
-    steps: "Register on the Infosys careers portal with an e-mail ID you check daily → test invitation from an @infosys.com address (check spam) → take the test from home with a webcam, or at a test centre → shortlisted candidates get an interview slot, online or at the nearest Infosys centre.",
+    steps:
+      "Register on the Infosys careers portal with an e-mail ID you check daily → test invitation from an @infosys.com address (check spam) → take the test from home with a webcam, or at a test centre → shortlisted candidates get an interview slot, online or at the nearest Infosys centre.",
     note: "Expect 1–3 weeks for the test result and several weeks for the selection list.",
   },
 ];
 
-export const STAGES: { n: string; title: string; detail: string; gap: string; meanwhile: string }[] = [
+export const STAGES: {
+  n: string;
+  title: string;
+  detail: string;
+  gap: string;
+  meanwhile: string;
+}[] = [
   {
     n: "1",
     title: "Online test",
-    detail: "54 questions in about 100 minutes (about 2 hours on drives that add the essay). Five timed sections.",
+    detail:
+      "54 questions in about 100 minutes (about 2 hours on drives that add the essay). Five timed sections.",
     gap: "Result: same evening on some campuses, 1–3 weeks off-campus",
-    meanwhile: "Prepare your project explanation and a 1-minute introduction. Revise one language and DBMS.",
+    meanwhile:
+      "Prepare your project explanation and a 1-minute introduction. Revise one language and DBMS.",
   },
   {
     n: "2",
     title: "Interview",
     detail: "15–30 minutes, technical and HR together. Usually resume-driven.",
     gap: "Often the next day on campus; up to 2 weeks otherwise",
-    meanwhile: "Re-read your résumé line by line. Prepare “Why Infosys?” and your relocation answer.",
+    meanwhile:
+      "Re-read your résumé line by line. Prepare “Why Infosys?” and your relocation answer.",
   },
   {
     n: "3",
@@ -118,14 +165,16 @@ export const STAGES: { n: string; title: string; detail: string; gap: string; me
   {
     n: "4",
     title: "Letter of Intent → offer letter",
-    detail: "A Letter of Intent (LOI) confirms you are selected and that a formal offer will follow once a joining batch is planned. The offer letter with the salary annexure comes through the onboarding portal.",
+    detail:
+      "A Letter of Intent (LOI) confirms you are selected and that a formal offer will follow once a joining batch is planned. The offer letter with the salary annexure comes through the onboarding portal.",
     gap: "Several weeks to a few months",
     meanwhile: "Watch your mail and spam for the onboarding portal invite. Apply for a passport.",
   },
   {
     n: "5",
     title: "Onboarding & joining",
-    detail: "Upload documents, complete verification, then report to the Mysuru campus when your batch is scheduled.",
+    detail:
+      "Upload documents, complete verification, then report to the Mysuru campus when your batch is scheduled.",
     gap: "Depends on training-batch capacity",
     meanwhile: "Start the generic-training syllabus: Java basics, OOP, SQL.",
   },
@@ -151,8 +200,18 @@ export const WHAT_DECIDES: { stage: string; measured: string; how: string }[] = 
 
 // ─── 3. The online test ───────────────────────────────────────────────────────
 export const TEST_SECTIONS: { name: string; q: number; min: number; level: string }[] = [
-  { name: "Mathematical ability", q: 10, min: 35, level: "Moderate–high · long multi-step questions" },
-  { name: "Logical reasoning", q: 15, min: 25, level: "Moderate–high · puzzles, data sufficiency, syllogisms" },
+  {
+    name: "Mathematical ability",
+    q: 10,
+    min: 35,
+    level: "Moderate–high · long multi-step questions",
+  },
+  {
+    name: "Logical reasoning",
+    q: 15,
+    min: 25,
+    level: "Moderate–high · puzzles, data sufficiency, syllogisms",
+  },
   { name: "Verbal ability", q: 20, min: 20, level: "Moderate · grammar, vocabulary, reading" },
   { name: "Pseudocode", q: 5, min: 10, level: "High · loops, recursion, bitwise operators" },
   { name: "Puzzle solving", q: 4, min: 10, level: "Moderate · numerical and logic puzzles" },

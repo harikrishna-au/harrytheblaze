@@ -32,7 +32,10 @@ async function extractTextFromDOCX(file: File): Promise<string> {
   return result.value;
 }
 
-const ACCEPTED = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
+const ACCEPTED = [
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+];
 
 // supabase-js hides the function's JSON body on non-2xx; pull the message back out
 // so users see "Please sign in again" or the hourly-limit text instead of a generic error.
@@ -118,7 +121,10 @@ export default function ResumeUploader({ onParsed }: Props) {
     <div className="w-full max-w-xl mx-auto">
       {/* Drop zone */}
       <div
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         onClick={() => !isProcessing && inputRef.current?.click()}
@@ -129,7 +135,9 @@ export default function ResumeUploader({ onParsed }: Props) {
           ${isProcessing ? "cursor-default pointer-events-none" : ""}
           p-12
         `}
-        style={{ boxShadow: dragging ? "0 8px 32px rgba(0,0,0,0.08)" : "0 2px 12px rgba(0,0,0,0.04)" }}
+        style={{
+          boxShadow: dragging ? "0 8px 32px rgba(0,0,0,0.08)" : "0 2px 12px rgba(0,0,0,0.04)",
+        }}
       >
         <input
           ref={inputRef}
@@ -149,7 +157,9 @@ export default function ResumeUploader({ onParsed }: Props) {
                 {stage === "extracting" ? "Reading your resume…" : "Analysing with AI…"}
               </p>
               <p className="font-['Inter'] text-stone-400 text-xs mt-1">
-                {stage === "extracting" ? "Extracting text from your file" : "Identifying skills, education, projects…"}
+                {stage === "extracting"
+                  ? "Extracting text from your file"
+                  : "Identifying skills, education, projects…"}
               </p>
             </div>
           </>
@@ -160,10 +170,15 @@ export default function ResumeUploader({ onParsed }: Props) {
             </div>
             <div className="text-center">
               <p className="font-head font-bold text-stone-800 text-sm">{file.name}</p>
-              <p className="font-['Inter'] text-emerald-600 text-xs mt-1 font-medium">Successfully parsed</p>
+              <p className="font-['Inter'] text-emerald-600 text-xs mt-1 font-medium">
+                Successfully parsed
+              </p>
             </div>
             <button
-              onClick={(e) => { e.stopPropagation(); reset(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                reset();
+              }}
               className="absolute top-4 right-4 w-7 h-7 flex items-center justify-center rounded-full bg-stone-100 hover:bg-stone-200 transition-colors"
             >
               <X className="w-3.5 h-3.5 text-stone-500" />
@@ -178,24 +193,24 @@ export default function ResumeUploader({ onParsed }: Props) {
               <Upload className="w-7 h-7 text-stone-500" />
             </div>
             <div className="text-center">
-              <p className="font-head font-bold text-stone-800 text-sm">
-                Drop your resume here
-              </p>
+              <p className="font-head font-bold text-stone-800 text-sm">Drop your resume here</p>
               <p className="font-['Inter'] text-stone-400 text-xs mt-1">
                 PDF or DOCX · Click or drag & drop
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-500 text-xs font-['Inter'] font-medium">PDF</span>
-              <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-500 text-xs font-['Inter'] font-medium">DOCX</span>
+              <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-500 text-xs font-['Inter'] font-medium">
+                PDF
+              </span>
+              <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-500 text-xs font-['Inter'] font-medium">
+                DOCX
+              </span>
             </div>
           </>
         )}
       </div>
 
-      {error && (
-        <p className="mt-3 text-center text-red-500 text-xs font-['Inter']">{error}</p>
-      )}
+      {error && <p className="mt-3 text-center text-red-500 text-xs font-['Inter']">{error}</p>}
     </div>
   );
 }

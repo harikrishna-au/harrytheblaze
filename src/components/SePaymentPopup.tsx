@@ -17,7 +17,9 @@ export default function SePaymentPopup({ isOpen, onClose, onUnlocked }: Props) {
 
   useEffect(() => {
     if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, onClose]);
@@ -29,7 +31,12 @@ export default function SePaymentPopup({ isOpen, onClose, onUnlocked }: Props) {
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="se-pay-title" className="fixed inset-0 z-[400] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="se-pay-title"
+      className="fixed inset-0 z-[400] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+    >
       <div className="relative max-h-[92vh] w-full max-w-md space-y-6 overflow-y-auto bg-[var(--color-paper-3)] p-6 text-[var(--color-ink)] shadow-[var(--shadow-sheet)] sm:p-8">
         <button
           onClick={onClose}
@@ -40,18 +47,29 @@ export default function SePaymentPopup({ isOpen, onClose, onUnlocked }: Props) {
         </button>
 
         <div className="space-y-2 pr-10">
-          <h2 id="se-pay-title" className="font-display text-4xl font-normal uppercase leading-[0.98] tracking-[0.005em] sm:text-5xl [text-wrap:balance]">
+          <h2
+            id="se-pay-title"
+            className="font-display text-4xl font-normal uppercase leading-[0.98] tracking-[0.005em] sm:text-5xl [text-wrap:balance]"
+          >
             Unlock the SE Playbook
           </h2>
-          <p className="text-[15px] text-[var(--color-muted)]">One payment. No subscription, no renewal.</p>
+          <p className="text-[15px] text-[var(--color-muted)]">
+            One payment. No subscription, no renewal.
+          </p>
         </div>
 
         <div className="bg-[var(--color-accent)] p-5 shadow-[var(--shadow-offset)] rounded-[20px]">
           <div className="flex items-baseline gap-4">
-            <p className="font-display text-[clamp(3.5rem,14vw,5rem)] font-normal leading-none">₹{SE_PRICE}</p>
-            {SHOW_LIST_PRICES && <p className="text-xl line-through opacity-70">₹{SE_LIST_PRICE}</p>}
+            <p className="font-display text-[clamp(3.5rem,14vw,5rem)] font-normal leading-none">
+              ₹{SE_PRICE}
+            </p>
+            {SHOW_LIST_PRICES && (
+              <p className="text-xl line-through opacity-70">₹{SE_LIST_PRICE}</p>
+            )}
           </div>
-          {SHOW_LIST_PRICES && <p className="mt-2 text-sm font-semibold">₹{SE_LIST_PRICE - SE_PRICE} off</p>}
+          {SHOW_LIST_PRICES && (
+            <p className="mt-2 text-sm font-semibold">₹{SE_LIST_PRICE - SE_PRICE} off</p>
+          )}
         </div>
 
         <ul className="divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)] text-[15px]">

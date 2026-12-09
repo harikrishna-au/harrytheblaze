@@ -1,9 +1,8 @@
-import { Request } from 'express';
-import { Socket } from 'socket.io';
+import { Request } from "express";
+import { Socket } from "socket.io";
 
 // User types
 // User types
-
 
 export interface JWTPayload {
   userId: string;
@@ -42,7 +41,7 @@ export interface Question {
   questionId: string;
   title: string;
   description: string;
-  difficulty: 'Easy' | 'Medium' | 'Hard';
+  difficulty: "Easy" | "Medium" | "Hard";
   examples: Example[];
   constraints: string[];
   tags: string[];
@@ -76,7 +75,7 @@ export interface Room {
   questionId: string;
   createdAt: Date;
   expiresAt: Date;
-  status: 'active' | 'ended';
+  status: "active" | "ended";
   sharedCode: string;
   chatHistory: ChatMessage[];
   difficulty: string;
@@ -97,7 +96,7 @@ export interface SessionRecord {
 export interface UserState {
   _id?: string;
   userId: string;
-  state: 'idle' | 'waiting' | 'matched' | 'in-session';
+  state: "idle" | "waiting" | "matched" | "in-session";
   roomId?: string;
   mode?: string;
   difficulty?: string;
@@ -179,7 +178,10 @@ export interface RoundWinnerRatings {
 
 // Socket event types
 export interface ClientToServerEvents {
-  'auth:refresh': (data: { token: string }, callback?: (response: { success: boolean }) => void) => void;
+  "auth:refresh": (
+    data: { token: string },
+    callback?: (response: { success: boolean }) => void,
+  ) => void;
   join: (data: { roomId: string }, callback?: (response: any) => void) => void;
   joinQueue: (data: { type: string; difficulty?: string }) => void;
   rejoinQueue: (data: { type: string }) => void;
@@ -188,19 +190,30 @@ export interface ClientToServerEvents {
   codeChange: (data: { roomId: string; code: string }) => void;
   fetchChatHistory: (data: { roomId: string }, callback?: (response: any) => void) => void;
   getRoomQuestion: (data: { roomId: string }, callback?: (response: any) => void) => void;
-  submissionResult: (data: { roomId: string; userId?: string; passed: number; total: number }) => void;
+  submissionResult: (data: {
+    roomId: string;
+    userId?: string;
+    passed: number;
+    total: number;
+  }) => void;
   // NOTE: `submissionWin` was removed (A3) — wins are decided server-side from /api/execute.
   syncCode: (data: { roomId: string; code: string }) => void;
   // Yjs collaborative editing
-  'yjs:sync-request': (data: { roomId: string }) => void;
-  'yjs:update': (data: { roomId: string; update: string }) => void;
-  'yjs:awareness': (data: { roomId: string; update: string }) => void;
+  "yjs:sync-request": (data: { roomId: string }) => void;
+  "yjs:update": (data: { roomId: string; update: string }) => void;
+  "yjs:awareness": (data: { roomId: string; update: string }) => void;
   languageChange: (data: { roomId: string; language: string; template: string }) => void;
-  'webrtc-signal': (data: { roomId: string; from: string; signal: any }) => void;
+  "webrtc-signal": (data: { roomId: string; from: string; signal: any }) => void;
 }
 
 export interface ServerToClientEvents {
-  matchFound: (data: { roomId: string; mode?: string; difficulty?: string; question?: Question; rejoin?: boolean }) => void;
+  matchFound: (data: {
+    roomId: string;
+    mode?: string;
+    difficulty?: string;
+    question?: Question;
+    rejoin?: boolean;
+  }) => void;
   matchError: (data: { message: string }) => void;
   requestTimerSync: (data: { roomId: string }) => void;
   queueRejoined: (data: { waiting: boolean; mode?: string; difficulty?: string }) => void;
@@ -208,22 +221,46 @@ export interface ServerToClientEvents {
   chatMessage: (data: { message: string; sender: string; timestamp: number }) => void;
   codeSync: (data: { code: string; userId: string }) => void;
   roomClosed: (data: { roomId: string; reason: string }) => void;
-  'room-exit': (data: { roomId: string; leaver: string; reason: string }) => void;
+  "room-exit": (data: { roomId: string; leaver: string; reason: string }) => void;
   userJoined: (data: { userId: string; timestamp: number }) => void;
-  submissionResult: (data: { userId: string; passed: number; total: number; timestamp: number }) => void;
-  roundWinner: (data: { winnerId: string; passed: number; total: number; runtime: number; language: string; reason?: 'submission' | 'forfeit' | 'timer'; ratings?: RoundWinnerRatings; timestamp: number }) => void;
+  submissionResult: (data: {
+    userId: string;
+    passed: number;
+    total: number;
+    timestamp: number;
+  }) => void;
+  roundWinner: (data: {
+    winnerId: string;
+    passed: number;
+    total: number;
+    runtime: number;
+    language: string;
+    reason?: "submission" | "forfeit" | "timer";
+    ratings?: RoundWinnerRatings;
+    timestamp: number;
+  }) => void;
   // Forfeit grace flow (A4)
-  opponentDisconnected: (data: { roomId: string; userId: string; graceMs: number; deadline: number }) => void;
+  opponentDisconnected: (data: {
+    roomId: string;
+    userId: string;
+    graceMs: number;
+    deadline: number;
+  }) => void;
   opponentReconnected: (data: { roomId: string; userId: string }) => void;
   // Rating-based matchmaking status (B3)
-  queueStatus: (data: { position: number; waitSeconds: number; queueSize: number; ratingWindow: number }) => void;
+  queueStatus: (data: {
+    position: number;
+    waitSeconds: number;
+    queueSize: number;
+    ratingWindow: number;
+  }) => void;
   codeSynced: (data: { initiatorId: string; code: string }) => void;
   // Yjs collaborative editing
-  'yjs:sync-response': (data: { state: string }) => void;
-  'yjs:update': (data: { update: string }) => void;
-  'yjs:awareness': (data: { update: string }) => void;
+  "yjs:sync-response": (data: { state: string }) => void;
+  "yjs:update": (data: { update: string }) => void;
+  "yjs:awareness": (data: { update: string }) => void;
   languageChange: (data: { language: string; template: string }) => void;
-  'webrtc-signal': (data: { from: string; signal: any }) => void;
+  "webrtc-signal": (data: { from: string; signal: any }) => void;
 }
 
 // Statistics types

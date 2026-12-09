@@ -1,10 +1,20 @@
-import React, { useState, useEffect, useRef } from 'react';
-import Editor from '@monaco-editor/react';
-import { Button } from '@/components/ui/button';
-import { Play, Loader2, Video, VideoOff, Mic, MicOff, MessageSquare, LogOut, CheckCircle } from 'lucide-react';
-import RoomTimer from '@/arena/components/RoomTimer';
-import { toast } from 'sonner';
-import type { PartnerUser } from '@/arena/hooks/useYjsCollaboration';
+import React, { useState, useEffect, useRef } from "react";
+import Editor from "@monaco-editor/react";
+import { Button } from "@/components/ui/button";
+import {
+  Play,
+  Loader2,
+  Video,
+  VideoOff,
+  Mic,
+  MicOff,
+  MessageSquare,
+  LogOut,
+  CheckCircle,
+} from "lucide-react";
+import RoomTimer from "@/arena/components/RoomTimer";
+import { toast } from "sonner";
+import type { PartnerUser } from "@/arena/hooks/useYjsCollaboration";
 
 // ---- Inject y-monaco cursor CSS once ----
 // y-monaco creates .yRemoteSelectionHead-{clientId} and .yRemoteSelection-{clientId}
@@ -13,9 +23,9 @@ import type { PartnerUser } from '@/arena/hooks/useYjsCollaboration';
 
 let yjsCssInjected = false;
 function injectYjsCss() {
-  if (yjsCssInjected || typeof document === 'undefined') return;
+  if (yjsCssInjected || typeof document === "undefined") return;
   yjsCssInjected = true;
-  const style = document.createElement('style');
+  const style = document.createElement("style");
   style.textContent = `
     /* Cursor caret — thin vertical line */
     .yRemoteSelectionHead {
@@ -78,15 +88,15 @@ public:
         // Write your C++ code here
         
     }
-};`
+};`,
 };
 
 // Language mapping for Monaco Editor
 const monacoLanguageMap = {
-  javascript: 'javascript',
-  python: 'python',
-  java: 'java',
-  cpp: 'cpp'
+  javascript: "javascript",
+  python: "python",
+  java: "java",
+  cpp: "cpp",
 };
 
 type SupportedLanguage = keyof typeof languageTemplates;
@@ -95,92 +105,95 @@ type SupportedLanguage = keyof typeof languageTemplates;
 const languageSuggestions = {
   javascript: [
     {
-      label: 'for loop',
-      insertText: 'for (let ${1:i} = 0; ${1:i} < ${2:array}.length; ${1:i}++) {\n\t${3:// code}\n}',
-      documentation: 'For loop with index'
+      label: "for loop",
+      insertText: "for (let ${1:i} = 0; ${1:i} < ${2:array}.length; ${1:i}++) {\n\t${3:// code}\n}",
+      documentation: "For loop with index",
     },
     {
-      label: 'while loop',
-      insertText: 'while (${1:condition}) {\n\t${2:// code}\n}',
-      documentation: 'While loop'
+      label: "while loop",
+      insertText: "while (${1:condition}) {\n\t${2:// code}\n}",
+      documentation: "While loop",
     },
     {
-      label: 'if statement',
-      insertText: 'if (${1:condition}) {\n\t${2:// code}\n}',
-      documentation: 'If statement'
+      label: "if statement",
+      insertText: "if (${1:condition}) {\n\t${2:// code}\n}",
+      documentation: "If statement",
     },
     {
-      label: 'function',
-      insertText: 'function ${1:name}(${2:params}) {\n\t${3:// code}\n\treturn ${4:result};\n}',
-      documentation: 'Function declaration'
-    }
+      label: "function",
+      insertText: "function ${1:name}(${2:params}) {\n\t${3:// code}\n\treturn ${4:result};\n}",
+      documentation: "Function declaration",
+    },
   ],
   python: [
     {
-      label: 'for loop',
-      insertText: 'for ${1:item} in ${2:iterable}:\n    ${3:# code}',
-      documentation: 'For loop in Python'
+      label: "for loop",
+      insertText: "for ${1:item} in ${2:iterable}:\n    ${3:# code}",
+      documentation: "For loop in Python",
     },
     {
-      label: 'while loop',
-      insertText: 'while ${1:condition}:\n    ${2:# code}',
-      documentation: 'While loop in Python'
+      label: "while loop",
+      insertText: "while ${1:condition}:\n    ${2:# code}",
+      documentation: "While loop in Python",
     },
     {
-      label: 'if statement',
-      insertText: 'if ${1:condition}:\n    ${2:# code}',
-      documentation: 'If statement in Python'
+      label: "if statement",
+      insertText: "if ${1:condition}:\n    ${2:# code}",
+      documentation: "If statement in Python",
     },
     {
-      label: 'def function',
-      insertText: 'def ${1:function_name}(${2:params}):\n    ${3:# code}\n    return ${4:result}',
-      documentation: 'Function definition'
-    }
+      label: "def function",
+      insertText: "def ${1:function_name}(${2:params}):\n    ${3:# code}\n    return ${4:result}",
+      documentation: "Function definition",
+    },
   ],
   java: [
     {
-      label: 'for loop',
-      insertText: 'for (int ${1:i} = 0; ${1:i} < ${2:array}.length; ${1:i}++) {\n    ${3:// code}\n}',
-      documentation: 'For loop in Java'
+      label: "for loop",
+      insertText:
+        "for (int ${1:i} = 0; ${1:i} < ${2:array}.length; ${1:i}++) {\n    ${3:// code}\n}",
+      documentation: "For loop in Java",
     },
     {
-      label: 'while loop',
-      insertText: 'while (${1:condition}) {\n    ${2:// code}\n}',
-      documentation: 'While loop in Java'
+      label: "while loop",
+      insertText: "while (${1:condition}) {\n    ${2:// code}\n}",
+      documentation: "While loop in Java",
     },
     {
-      label: 'if statement',
-      insertText: 'if (${1:condition}) {\n    ${2:// code}\n}',
-      documentation: 'If statement in Java'
+      label: "if statement",
+      insertText: "if (${1:condition}) {\n    ${2:// code}\n}",
+      documentation: "If statement in Java",
     },
     {
-      label: 'method',
-      insertText: 'public ${1:returnType} ${2:methodName}(${3:params}) {\n    ${4:// code}\n    return ${5:result};\n}',
-      documentation: 'Method declaration'
-    }
+      label: "method",
+      insertText:
+        "public ${1:returnType} ${2:methodName}(${3:params}) {\n    ${4:// code}\n    return ${5:result};\n}",
+      documentation: "Method declaration",
+    },
   ],
   cpp: [
     {
-      label: 'for loop',
-      insertText: 'for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n    ${3:// code}\n}',
-      documentation: 'For loop in C++'
+      label: "for loop",
+      insertText: "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n    ${3:// code}\n}",
+      documentation: "For loop in C++",
     },
     {
-      label: 'while loop',
-      insertText: 'while (${1:condition}) {\n    ${2:// code}\n}',
-      documentation: 'While loop in C++'
+      label: "while loop",
+      insertText: "while (${1:condition}) {\n    ${2:// code}\n}",
+      documentation: "While loop in C++",
     },
     {
-      label: 'if statement',
-      insertText: 'if (${1:condition}) {\n    ${2:// code}\n}',
-      documentation: 'If statement in C++'
+      label: "if statement",
+      insertText: "if (${1:condition}) {\n    ${2:// code}\n}",
+      documentation: "If statement in C++",
     },
     {
-      label: 'function',
-      insertText: '${1:returnType} ${2:functionName}(${3:params}) {\n    ${4:// code}\n    return ${5:result};\n}',
-      documentation: 'Function declaration'
-    }
-  ]
+      label: "function",
+      insertText:
+        "${1:returnType} ${2:functionName}(${3:params}) {\n    ${4:// code}\n    return ${5:result};\n}",
+      documentation: "Function declaration",
+    },
+  ],
 };
 
 export { languageTemplates };
@@ -206,7 +219,7 @@ interface EditorPanelProps {
   partnerTyping?: boolean;
   soloMode?: boolean;
   exitTitle?: string;
-  variant?: 'arena' | 'global';
+  variant?: "arena" | "global";
   isVideoOn?: boolean;
   setIsVideoOn?: (v: (prev: boolean) => boolean) => void;
   isAudioOn?: boolean;
@@ -218,18 +231,30 @@ interface EditorPanelProps {
 }
 
 const EditorPanel: React.FC<EditorPanelProps> = ({
-  code, setCode, isSubmitting, onRun, onSubmit, onLanguageChange,
-  language: controlledLanguage, onEditorMount, unbind,
-  partnerUsers = [], partnerTyping = false,
-  soloMode = false, exitTitle = 'Exit session',
-  variant = 'arena',
-  isVideoOn = false, setIsVideoOn,
-  isAudioOn = false, setIsAudioOn,
-  isChatOpen = false, setIsChatOpen,
+  code,
+  setCode,
+  isSubmitting,
+  onRun,
+  onSubmit,
+  onLanguageChange,
+  language: controlledLanguage,
+  onEditorMount,
+  unbind,
+  partnerUsers = [],
+  partnerTyping = false,
+  soloMode = false,
+  exitTitle = "Exit session",
+  variant = "arena",
+  isVideoOn = false,
+  setIsVideoOn,
+  isAudioOn = false,
+  setIsAudioOn,
+  isChatOpen = false,
+  setIsChatOpen,
   handleExitSession,
-  roomId = '',
+  roomId = "",
 }) => {
-  const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguage>('javascript');
+  const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguage>("javascript");
   // Inject y-monaco cursor CSS once when the editor is first used
   const cssInjectedRef = useRef(false);
   if (!cssInjectedRef.current) {
@@ -255,10 +280,11 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
 
     // Show helpful toast with language-specific info
     const languageInfo = {
-      javascript: 'JavaScript selected. Use Ctrl+Space for snippets like "for", "while", "if", "function"',
+      javascript:
+        'JavaScript selected. Use Ctrl+Space for snippets like "for", "while", "if", "function"',
       python: 'Python selected. Use Ctrl+Space for snippets like "for", "while", "if", "def"',
       java: 'Java selected. Use Ctrl+Space for snippets like "for", "while", "if", "method"',
-      cpp: 'C++ selected. Use Ctrl+Space for snippets like "for", "while", "if", "function"'
+      cpp: 'C++ selected. Use Ctrl+Space for snippets like "for", "while", "if", "function"',
     };
 
     toast.success(languageInfo[newLanguage], {
@@ -268,7 +294,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
 
   // Initialize with default template (only when not controlled by Yjs)
   useEffect(() => {
-    if (!onEditorMount && (!code || code.trim() === '')) {
+    if (!onEditorMount && (!code || code.trim() === "")) {
       setCode(languageTemplates[selectedLanguage]);
     }
   }, []);
@@ -283,104 +309,109 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
 
     // Register completion providers for each language
     Object.keys(languageSuggestions).forEach((lang) => {
-      monaco.languages.registerCompletionItemProvider(monacoLanguageMap[lang as SupportedLanguage], {
-        provideCompletionItems: (model: any, position: any) => {
-          const suggestions = languageSuggestions[lang as SupportedLanguage].map((suggestion: any) => ({
-            ...suggestion,
-            kind: monaco.languages.CompletionItemKind.Snippet,
-            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-            range: {
-              startLineNumber: position.lineNumber,
-              endLineNumber: position.lineNumber,
-              startColumn: position.column,
-              endColumn: position.column,
-            },
-          }));
+      monaco.languages.registerCompletionItemProvider(
+        monacoLanguageMap[lang as SupportedLanguage],
+        {
+          provideCompletionItems: (model: any, position: any) => {
+            const suggestions = languageSuggestions[lang as SupportedLanguage].map(
+              (suggestion: any) => ({
+                ...suggestion,
+                kind: monaco.languages.CompletionItemKind.Snippet,
+                insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+                range: {
+                  startLineNumber: position.lineNumber,
+                  endLineNumber: position.lineNumber,
+                  startColumn: position.column,
+                  endColumn: position.column,
+                },
+              }),
+            );
 
-          return { suggestions };
-        }
-      });
+            return { suggestions };
+          },
+        },
+      );
     });
 
     // ── Register custom site-themed editor (black + landing palette) ─────────
-    monaco.editor.defineTheme('codetogether-dark', {
-      base: 'vs-dark',
+    monaco.editor.defineTheme("codetogether-dark", {
+      base: "vs-dark",
       inherit: true,
       rules: [
-        { token: '',          foreground: 'cfd3d6' },                       // default — landing text colour
-        { token: 'comment',   foreground: '3a3f45', fontStyle: 'italic' },  // very muted
-        { token: 'keyword',   foreground: 'c8cdd2', fontStyle: 'bold' },    // bright white-grey
-        { token: 'string',    foreground: '8a9099' },                       // mid grey
-        { token: 'number',    foreground: 'e2e5e8' },                       // near white
-        { token: 'type',      foreground: 'bfc5c9' },
-        { token: 'class',     foreground: 'bfc5c9' },
-        { token: 'function',  foreground: 'dce0e4' },
-        { token: 'variable',  foreground: 'cfd3d6' },
-        { token: 'operator',  foreground: '6b7075' },
-        { token: 'delimiter', foreground: '4a5057' },
-        { token: 'tag',       foreground: 'bfc5c9' },
-        { token: 'attribute', foreground: 'a0a8b0' },
-        { token: 'constant',  foreground: 'e2e5e8' },
+        { token: "", foreground: "cfd3d6" }, // default — landing text colour
+        { token: "comment", foreground: "3a3f45", fontStyle: "italic" }, // very muted
+        { token: "keyword", foreground: "c8cdd2", fontStyle: "bold" }, // bright white-grey
+        { token: "string", foreground: "8a9099" }, // mid grey
+        { token: "number", foreground: "e2e5e8" }, // near white
+        { token: "type", foreground: "bfc5c9" },
+        { token: "class", foreground: "bfc5c9" },
+        { token: "function", foreground: "dce0e4" },
+        { token: "variable", foreground: "cfd3d6" },
+        { token: "operator", foreground: "6b7075" },
+        { token: "delimiter", foreground: "4a5057" },
+        { token: "tag", foreground: "bfc5c9" },
+        { token: "attribute", foreground: "a0a8b0" },
+        { token: "constant", foreground: "e2e5e8" },
       ],
       colors: {
-        'editor.background':              '#15140F',        // arena ink
-        'editor.foreground':              '#cfd3d6',
-        'editor.lineHighlightBackground': '#F4B63F0a',
-        'editor.selectionBackground':     '#F4B63F26',
-        'editor.inactiveSelectionBackground': '#F4B63F12',
-        'editorLineNumber.foreground':    '#2e3338',
-        'editorLineNumber.activeForeground': '#F4B63F',
-        'editorCursor.foreground':        '#FFCB5C',
-        'editorWhitespace.foreground':    '#1a1d20',
-        'editorIndentGuide.background1':  '#1a1d20',
-        'editorIndentGuide.activeBackground1': '#2e3338',
-        'editor.findMatchBackground':     '#ffffff20',
-        'editor.findMatchHighlightBackground': '#ffffff10',
-        'editorSuggestWidget.background': '#0a0a0a',
-        'editorSuggestWidget.border':     '#ffffff0d',
-        'editorSuggestWidget.selectedBackground': '#ffffff0a',
-        'editorSuggestWidget.foreground': '#cfd3d6',
-        'editorSuggestWidget.highlightForeground': '#ffffff',
-        'scrollbarSlider.background':     '#ffffff08',
-        'scrollbarSlider.hoverBackground':'#ffffff12',
-        'scrollbarSlider.activeBackground':'#ffffff18',
-        'editorGutter.background':        '#15140F',
-        'minimap.background':             '#15140F',
+        "editor.background": "#15140F", // arena ink
+        "editor.foreground": "#cfd3d6",
+        "editor.lineHighlightBackground": "#F4B63F0a",
+        "editor.selectionBackground": "#F4B63F26",
+        "editor.inactiveSelectionBackground": "#F4B63F12",
+        "editorLineNumber.foreground": "#2e3338",
+        "editorLineNumber.activeForeground": "#F4B63F",
+        "editorCursor.foreground": "#FFCB5C",
+        "editorWhitespace.foreground": "#1a1d20",
+        "editorIndentGuide.background1": "#1a1d20",
+        "editorIndentGuide.activeBackground1": "#2e3338",
+        "editor.findMatchBackground": "#ffffff20",
+        "editor.findMatchHighlightBackground": "#ffffff10",
+        "editorSuggestWidget.background": "#0a0a0a",
+        "editorSuggestWidget.border": "#ffffff0d",
+        "editorSuggestWidget.selectedBackground": "#ffffff0a",
+        "editorSuggestWidget.foreground": "#cfd3d6",
+        "editorSuggestWidget.highlightForeground": "#ffffff",
+        "scrollbarSlider.background": "#ffffff08",
+        "scrollbarSlider.hoverBackground": "#ffffff12",
+        "scrollbarSlider.activeBackground": "#ffffff18",
+        "editorGutter.background": "#15140F",
+        "minimap.background": "#15140F",
       },
     });
-    monaco.editor.defineTheme('harrytheblaze-paper', {
-      base: 'vs',
+    monaco.editor.defineTheme("harrytheblaze-paper", {
+      base: "vs",
       inherit: true,
       rules: [
-        { token: '',          foreground: '130E0B' },
-        { token: 'comment',   foreground: '7a7064', fontStyle: 'italic' },
-        { token: 'keyword',   foreground: 'A93A0C', fontStyle: 'bold' },
-        { token: 'string',    foreground: '21763C' },
-        { token: 'number',    foreground: '875a00' },
-        { token: 'type',      foreground: '29231D' },
-        { token: 'class',     foreground: '29231D' },
-        { token: 'function',  foreground: '130E0B' },
-        { token: 'variable',  foreground: '130E0B' },
-        { token: 'operator',  foreground: '564B42' },
-        { token: 'delimiter', foreground: '564B42' },
+        { token: "", foreground: "130E0B" },
+        { token: "comment", foreground: "7a7064", fontStyle: "italic" },
+        { token: "keyword", foreground: "A93A0C", fontStyle: "bold" },
+        { token: "string", foreground: "21763C" },
+        { token: "number", foreground: "875a00" },
+        { token: "type", foreground: "29231D" },
+        { token: "class", foreground: "29231D" },
+        { token: "function", foreground: "130E0B" },
+        { token: "variable", foreground: "130E0B" },
+        { token: "operator", foreground: "564B42" },
+        { token: "delimiter", foreground: "564B42" },
       ],
       colors: {
-        'editor.background':                  '#FDFCF9',
-        'editor.foreground':                  '#130E0B',
-        'editor.lineHighlightBackground':     '#F258200f',
-        'editor.selectionBackground':         '#F2582024',
-        'editor.inactiveSelectionBackground': '#F2582012',
-        'editorLineNumber.foreground':        '#8c8275',
-        'editorLineNumber.activeForeground':  '#F25820',
-        'editorCursor.foreground':            '#F25820',
-        'editorWhitespace.foreground':        '#E9E4DA',
-        'editorIndentGuide.background1':      '#E9E4DA',
-        'editorIndentGuide.activeBackground1':'#CECAC2',
-        'editorGutter.background':            '#F7F5EF',
-        'minimap.background':                 '#FDFCF9',
+        "editor.background": "#FDFCF9",
+        "editor.foreground": "#130E0B",
+        "editor.lineHighlightBackground": "#F258200f",
+        "editor.selectionBackground": "#F2582024",
+        "editor.inactiveSelectionBackground": "#F2582012",
+        "editorLineNumber.foreground": "#8c8275",
+        "editorLineNumber.activeForeground": "#F25820",
+        "editorCursor.foreground": "#F25820",
+        "editorWhitespace.foreground": "#E9E4DA",
+        "editorIndentGuide.background1": "#E9E4DA",
+        "editorIndentGuide.activeBackground1": "#CECAC2",
+        "editorGutter.background": "#F7F5EF",
+        "minimap.background": "#FDFCF9",
       },
     });
-    monaco.editor.setTheme(variant === 'global' ? 'harrytheblaze-paper' : 'codetogether-dark');
+    monaco.editor.setTheme(variant === "global" ? "harrytheblaze-paper" : "codetogether-dark");
 
     // Enable better IntelliSense for TypeScript/JavaScript
     if (monaco.languages.typescript) {
@@ -407,24 +438,31 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
     }
   }, [onEditorMount, unbind, setCode]);
 
-  const isGlobal = variant === 'global';
+  const isGlobal = variant === "global";
 
   return (
-    <div className={`h-full flex flex-col ${isGlobal ? 'bg-[var(--surface)]' : 'bg-[#15140F]'}`}>
+    <div className={`h-full flex flex-col ${isGlobal ? "bg-[var(--surface)]" : "bg-[#15140F]"}`}>
       <div
-        className={`h-11 border-b flex items-center justify-between px-4 ${isGlobal ? 'border-[var(--line)] bg-[var(--ground)]' : 'border-white/[0.08]'}`}
-        style={isGlobal ? undefined : { background: 'linear-gradient(180deg, #0e1114, #15140F)' }}
+        className={`min-h-11 border-b flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:px-4 sm:py-0 ${isGlobal ? "border-[var(--line)] bg-[var(--ground)]" : "border-white/[0.08]"}`}
+        style={isGlobal ? undefined : { background: "linear-gradient(180deg, #0e1114, #15140F)" }}
       >
-        <div className="flex items-center space-x-3">
-          <span className={`flex items-center gap-1.5 text-xs font-mono font-semibold ${isGlobal ? 'text-[var(--ink)]' : 'text-[#FFCB5C]'}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${isGlobal ? 'bg-[var(--agni)]' : 'bg-[#F4B63F]'}`} /> editor
+        <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
+          <span
+            className={`hidden sm:flex items-center gap-1.5 text-xs font-mono font-semibold ${isGlobal ? "text-[var(--ink)]" : "text-[#FFCB5C]"}`}
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${isGlobal ? "bg-[var(--agni)]" : "bg-[#F4B63F]"}`}
+            />{" "}
+            editor
           </span>
           <select
             value={selectedLanguage}
             onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
-            className={isGlobal
-              ? 'bg-[var(--surface)] border border-[var(--line)] px-2.5 py-1 text-xs font-medium text-[var(--ink)] focus:outline-none focus:border-[var(--line-strong)] cursor-pointer'
-              : 'bg-white/[0.04] border border-white/[0.08] rounded-md px-2.5 py-1 text-xs text-[#cfd3d6] focus:outline-none focus:border-[#F4B63F]/40 cursor-pointer'}
+            className={
+              isGlobal
+                ? "bg-[var(--surface)] border border-[var(--line)] px-2.5 py-1 text-base sm:text-xs font-medium text-[var(--ink)] focus:outline-none focus:border-[var(--line-strong)] cursor-pointer"
+                : "bg-white/[0.04] border border-white/[0.08] rounded-md px-2.5 py-1 text-base sm:text-xs text-[#cfd3d6] focus:outline-none focus:border-[#F4B63F]/40 cursor-pointer"
+            }
           >
             <option value="javascript">JavaScript</option>
             <option value="python">Python</option>
@@ -440,7 +478,11 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                   key={u.clientId}
                   title={u.name}
                   className="flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium"
-                  style={{ backgroundColor: u.color + '28', color: u.color, border: `1px solid ${u.color}50` }}
+                  style={{
+                    backgroundColor: u.color + "28",
+                    color: u.color,
+                    border: `1px solid ${u.color}50`,
+                  }}
                 >
                   {/* Colored dot */}
                   <span
@@ -451,22 +493,22 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                 </div>
               ))}
               {partnerTyping && (
-                <span className="text-xs text-[#888888] italic animate-pulse">
-                  typing…
-                </span>
+                <span className="text-xs text-[#888888] italic animate-pulse">typing…</span>
               )}
             </div>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           {/* Run Button (Visible Tests) */}
           <Button
             onClick={onRun}
             disabled={isSubmitting}
             variant="secondary"
-            className={isGlobal
-              ? 'rounded-none bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--ink)] text-xs h-7 px-3 border border-[var(--line-strong)] font-semibold'
-              : 'bg-white/[0.04] hover:bg-white/[0.08] text-[#9aa1a9] hover:text-[#e8ebee] text-xs h-7 px-3 border border-white/[0.08] hover:border-[#F4B63F]/30'}
+            className={
+              isGlobal
+                ? "rounded-none bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--ink)] text-xs h-7 px-3 border border-[var(--line-strong)] font-semibold"
+                : "bg-white/[0.04] hover:bg-white/[0.08] text-[#9aa1a9] hover:text-[#e8ebee] text-xs h-7 px-3 border border-white/[0.08] hover:border-[#F4B63F]/30"
+            }
           >
             <Play className="w-3 h-3 mr-1" />
             Run
@@ -476,12 +518,19 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
           <Button
             onClick={onSubmit}
             disabled={isSubmitting}
-            className={isGlobal
-              ? 'rounded-none text-xs h-7 px-4 font-semibold border border-[var(--line-strong)] bg-[var(--agni)] text-[var(--on-agni)] hover:brightness-105 disabled:opacity-60'
-              : 'text-xs h-7 px-4 font-semibold border-0 text-[#04201b] transition-all hover:brightness-110 disabled:opacity-60'}
-            style={isGlobal
-              ? { boxShadow: '2px 2px 0 var(--line-strong)' }
-              : { background: 'linear-gradient(100deg,#FFCB5C,#F4B63F)', boxShadow: '0 4px 16px -4px rgba(244,182,63,0.5)' }}
+            className={
+              isGlobal
+                ? "rounded-none text-xs h-7 px-4 font-semibold border border-[var(--line-strong)] bg-[var(--agni)] text-[var(--on-agni)] hover:brightness-105 disabled:opacity-60"
+                : "text-xs h-7 px-4 font-semibold border-0 text-[#04201b] transition-all hover:brightness-110 disabled:opacity-60"
+            }
+            style={
+              isGlobal
+                ? { boxShadow: "2px 2px 0 var(--line-strong)" }
+                : {
+                    background: "linear-gradient(100deg,#FFCB5C,#F4B63F)",
+                    boxShadow: "0 4px 16px -4px rgba(244,182,63,0.5)",
+                  }
+            }
           >
             {isSubmitting ? (
               <>
@@ -500,22 +549,22 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
               {/* Video toggle */}
               <button
                 onClick={() => setIsVideoOn?.((v) => !v)}
-                className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isVideoOn ? 'bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]' : 'bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]'}`}
-                title={isVideoOn ? 'Turn off video' : 'Turn on video'}
+                className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isVideoOn ? "bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]" : "bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]"}`}
+                title={isVideoOn ? "Turn off video" : "Turn on video"}
               >
                 {isVideoOn ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
               </button>
               <button
                 onClick={() => setIsAudioOn?.((a) => !a)}
-                className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isAudioOn ? 'bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]' : 'bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]'}`}
-                title={isAudioOn ? 'Mute mic' : 'Unmute mic'}
+                className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isAudioOn ? "bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]" : "bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]"}`}
+                title={isAudioOn ? "Mute mic" : "Unmute mic"}
               >
                 {isAudioOn ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
               </button>
               <button
                 onClick={() => setIsChatOpen?.((c) => !c)}
-                className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isChatOpen ? 'bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]' : 'bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]'}`}
-                title={isChatOpen ? 'Hide chat' : 'Show chat'}
+                className={`p-2 rounded border transition-colors duration-150 focus:outline-none ${isChatOpen ? "bg-[#F4B63F]/15 border-[#F4B63F]/40 text-[#FFCB5C]" : "bg-transparent border-white/[0.08] text-[#3a3f45] hover:border-white/[0.15] hover:text-[#8a9099]"}`}
+                title={isChatOpen ? "Hide chat" : "Show chat"}
               >
                 <MessageSquare className="w-4 h-4" />
               </button>
@@ -524,9 +573,11 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
           )}
           <button
             onClick={handleExitSession}
-            className={isGlobal
-              ? 'p-1.5 border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-3)] hover:border-[var(--line-strong)] hover:text-[var(--ink)] hover:bg-[var(--raised)] transition-colors duration-150 focus:outline-none ml-1'
-              : 'p-2 rounded border border-white/[0.08] bg-transparent text-[#4a5057] hover:border-red-900/60 hover:text-red-400 hover:bg-red-950/30 transition-colors duration-150 focus:outline-none ml-1'}
+            className={
+              isGlobal
+                ? "p-1.5 border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-3)] hover:border-[var(--line-strong)] hover:text-[var(--ink)] hover:bg-[var(--raised)] transition-colors duration-150 focus:outline-none ml-1"
+                : "p-2 rounded border border-white/[0.08] bg-transparent text-[#4a5057] hover:border-red-900/60 hover:text-red-400 hover:bg-red-950/30 transition-colors duration-150 focus:outline-none ml-1"
+            }
             title={exitTitle}
           >
             <LogOut className="w-4 h-4" />
@@ -542,35 +593,34 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
           // fighting the CRDT on every remote update.
           {...(onEditorMount
             ? { defaultValue: languageTemplates[selectedLanguage] }
-            : { value: code, onChange: (v) => setCode(v || '') }
-          )}
+            : { value: code, onChange: (v) => setCode(v || "") })}
           onMount={handleEditorDidMount}
-          theme={isGlobal ? 'harrytheblaze-paper' : 'codetogether-dark'}
+          theme={isGlobal ? "harrytheblaze-paper" : "codetogether-dark"}
           options={{
             minimap: { enabled: false },
             scrollBeyondLastLine: false,
             fontSize: 14,
-            lineNumbers: 'on',
+            lineNumbers: "on",
             glyphMargin: false,
             folding: true,
             lineDecorationsWidth: 0,
             lineNumbersMinChars: 3,
-            wordWrap: 'on',
+            wordWrap: "on",
             automaticLayout: true,
             suggestOnTriggerCharacters: true,
             quickSuggestions: {
               other: true,
               comments: false,
-              strings: false
+              strings: false,
             },
             parameterHints: {
-              enabled: true
+              enabled: true,
             },
             acceptSuggestionOnCommitCharacter: true,
-            acceptSuggestionOnEnter: 'on',
-            accessibilitySupport: 'auto',
-            tabCompletion: 'on',
-            wordBasedSuggestions: 'matchingDocuments',
+            acceptSuggestionOnEnter: "on",
+            accessibilitySupport: "auto",
+            tabCompletion: "on",
+            wordBasedSuggestions: "matchingDocuments",
             // Enhanced IntelliSense
             suggest: {
               showKeywords: true,
@@ -593,7 +643,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
               showEnums: true,
               showEnumMembers: true,
               showTypeParameters: true,
-            }
+            },
           }}
         />
       </div>

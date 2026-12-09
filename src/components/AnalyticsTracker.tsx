@@ -22,12 +22,18 @@ export function AnalyticsTracker() {
       const createdMs = user.createdAt ? new Date(user.createdAt).getTime() : 0;
       const signupKey = `hb_signup_${user.id}`;
       // Count it as a sign-up only if the account is brand new and we have not logged it yet.
-      if (createdMs && Date.now() - createdMs < 30 * 60 * 1000 && !localStorage.getItem(signupKey)) {
+      if (
+        createdMs &&
+        Date.now() - createdMs < 30 * 60 * 1000 &&
+        !localStorage.getItem(signupKey)
+      ) {
         localStorage.setItem(signupKey, "1");
         track("signup");
         trackMetaCompleteRegistration(`reg-${user.id}`);
       }
-    } catch { /* storage blocked: skip */ }
+    } catch {
+      /* storage blocked: skip */
+    }
   }, [isLoaded, user]);
 
   useEffect(() => {

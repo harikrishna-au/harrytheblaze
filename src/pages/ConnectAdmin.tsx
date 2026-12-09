@@ -103,7 +103,9 @@ function isUpcoming(booking: AdminBooking) {
 }
 
 function isActionNeeded(booking: AdminBooking) {
-  return booking.status === "paid" || (booking.status === "confirmed" && !booking.meet_link_sent_at);
+  return (
+    booking.status === "paid" || (booking.status === "confirmed" && !booking.meet_link_sent_at)
+  );
 }
 
 export default function ConnectAdmin({ embedded = false }: { embedded?: boolean }) {
@@ -209,7 +211,15 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
           return isUpcoming(booking) && ["paid", "confirmed"].includes(booking.status);
         }
         if (filter === "completed") {
-          return ["completed", "cancelled", "declined", "refunded", "no_show", "payment_expired", "payment_failed"].includes(booking.status);
+          return [
+            "completed",
+            "cancelled",
+            "declined",
+            "refunded",
+            "no_show",
+            "payment_expired",
+            "payment_failed",
+          ].includes(booking.status);
         }
         return true;
       })
@@ -230,26 +240,37 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
           const rank = { urgent: 0, high: 1, normal: 2, low: 3 };
           return rank[a.priority] - rank[b.priority];
         }
-        return new Date(`${a.date}T${a.start_time}`).getTime() -
-          new Date(`${b.date}T${b.start_time}`).getTime();
+        return (
+          new Date(`${a.date}T${a.start_time}`).getTime() -
+          new Date(`${b.date}T${b.start_time}`).getTime()
+        );
       });
   }, [bookings, filter, query]);
 
-  const metrics = useMemo(() => ({
-    action: bookings.filter(isActionNeeded).length,
-    today: bookings.filter((booking) =>
-      booking.date === format(new Date(), "yyyy-MM-dd") &&
-      ["paid", "confirmed"].includes(booking.status)).length,
-    upcoming: bookings.filter((booking) =>
-      isUpcoming(booking) && ["paid", "confirmed"].includes(booking.status)).length,
-    completed: bookings.filter((booking) => booking.status === "completed").length,
-  }), [bookings]);
+  const metrics = useMemo(
+    () => ({
+      action: bookings.filter(isActionNeeded).length,
+      today: bookings.filter(
+        (booking) =>
+          booking.date === format(new Date(), "yyyy-MM-dd") &&
+          ["paid", "confirmed"].includes(booking.status),
+      ).length,
+      upcoming: bookings.filter(
+        (booking) => isUpcoming(booking) && ["paid", "confirmed"].includes(booking.status),
+      ).length,
+      completed: bookings.filter((booking) => booking.status === "completed").length,
+    }),
+    [bookings],
+  );
 
   const replaceBooking = (booking: AdminBooking) => {
-    setBookings((current) => current.map((item) => item.id === booking.id ? booking : item));
+    setBookings((current) => current.map((item) => (item.id === booking.id ? booking : item)));
   };
 
-  const updateBooking = async (patch: Partial<AdminBooking>, successMessage = "Booking updated") => {
+  const updateBooking = async (
+    patch: Partial<AdminBooking>,
+    successMessage = "Booking updated",
+  ) => {
     if (!selected) return;
     setSaving(true);
     try {
@@ -329,11 +350,13 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
         expert_id: selected.experts.id,
         email,
       });
-      setBookings((current) => current.map((booking) =>
-        booking.experts?.id === data.expert.id
-          ? { ...booking, experts: { ...booking.experts, ...data.expert } }
-          : booking
-      ));
+      setBookings((current) =>
+        current.map((booking) =>
+          booking.experts?.id === data.expert.id
+            ? { ...booking, experts: { ...booking.experts, ...data.expert } }
+            : booking,
+        ),
+      );
       toast.success("Expert email updated");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Expert update failed");
@@ -350,13 +373,20 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
   if (!authenticated) {
     return (
       <div className="min-h-screen bg-[#f7f7f5] flex items-center justify-center p-5">
-        <form onSubmit={login} className="w-full max-w-sm bg-white border border-stone-200 rounded-3xl p-7 shadow-xl shadow-stone-900/5">
+        <form
+          onSubmit={login}
+          className="w-full max-w-sm bg-white border border-stone-200 rounded-3xl p-7 shadow-xl shadow-stone-900/5"
+        >
           <div className="w-12 h-12 rounded-2xl bg-stone-900 text-white flex items-center justify-center mb-6">
             <LockKeyhole className="w-5 h-5" />
           </div>
-          <p className="text-xs uppercase tracking-[0.2em] text-stone-400 font-semibold">Connect Operations</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-stone-400 font-semibold">
+            Connect Operations
+          </p>
           <h1 className="font-head text-2xl text-stone-900 mt-2">Super-admin access</h1>
-          <p className="text-sm text-stone-500 mt-2 mb-6">Control bookings, meeting links, and communication from one place.</p>
+          <p className="text-sm text-stone-500 mt-2 mb-6">
+            Control bookings, meeting links, and communication from one place.
+          </p>
           <label className="text-xs font-semibold text-stone-600">Admin password</label>
           <input
             type="password"
@@ -383,39 +413,58 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
 
   return (
     <div className={embedded ? "text-stone-900" : "min-h-screen bg-[#f7f7f5] text-stone-900"}>
-      {!embedded && <header className="sticky top-0 z-30 bg-[#f7f7f5]/90 backdrop-blur-xl border-b border-stone-200">
-        <div className="max-w-[1500px] mx-auto h-16 px-4 sm:px-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button onClick={() => navigate("/admin")} className="w-9 h-9 rounded-xl hover:bg-stone-200 flex items-center justify-center" aria-label="Back to admin">
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-head text-lg">Connect Command Center</h1>
-                <span className="text-xs uppercase tracking-widest px-2 py-0.5 bg-stone-900 text-white rounded-full">V1</span>
+      {!embedded && (
+        <header className="sticky top-0 z-30 bg-[#f7f7f5]/90 backdrop-blur-xl border-b border-stone-200">
+          <div className="max-w-[1500px] mx-auto h-16 px-4 sm:px-6 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => navigate("/admin")}
+                className="w-9 h-9 rounded-xl hover:bg-stone-200 flex items-center justify-center"
+                aria-label="Back to admin"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="font-head text-lg">Connect Command Center</h1>
+                  <span className="text-xs uppercase tracking-widest px-2 py-0.5 bg-stone-900 text-white rounded-full">
+                    V1
+                  </span>
+                </div>
+                <p className="text-xs text-stone-400">Manual operations · one source of truth</p>
               </div>
-              <p className="text-xs text-stone-400">Manual operations · one source of truth</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => loadBookings(secret, true)}
+                className="h-9 px-3 rounded-xl border border-stone-200 bg-white text-xs font-medium flex items-center gap-2"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> Refresh
+              </button>
+              <button
+                onClick={logout}
+                className="w-9 h-9 rounded-xl border border-stone-200 bg-white flex items-center justify-center"
+                aria-label="Log out"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button onClick={() => loadBookings(secret, true)} className="h-9 px-3 rounded-xl border border-stone-200 bg-white text-xs font-medium flex items-center gap-2">
-              <RefreshCw className="w-3.5 h-3.5" /> Refresh
-            </button>
-            <button onClick={logout} className="w-9 h-9 rounded-xl border border-stone-200 bg-white flex items-center justify-center" aria-label="Log out">
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </header>}
+        </header>
+      )}
 
       <main className={embedded ? "" : "max-w-[1500px] mx-auto p-4 sm:p-6"}>
         {embedded && (
           <div className="mb-6">
             <div className="flex items-center gap-2">
               <h1 className="font-head text-2xl text-stone-900">Connect Operations</h1>
-              <span className="text-xs uppercase tracking-widest px-2 py-0.5 bg-stone-900 text-white rounded-full">V1</span>
+              <span className="text-xs uppercase tracking-widest px-2 py-0.5 bg-stone-900 text-white rounded-full">
+                V1
+              </span>
             </div>
-            <p className="text-sm text-stone-400 mt-1">Review bookings, arrange calls, and send meeting details from one queue.</p>
+            <p className="text-sm text-stone-400 mt-1">
+              Review bookings, arrange calls, and send meeting details from one queue.
+            </p>
           </div>
         )}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
@@ -425,7 +474,10 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
             { label: "Upcoming", value: metrics.upcoming, icon: CalendarDays },
             { label: "Completed", value: metrics.completed, icon: CheckCircle2 },
           ].map(({ label, value, icon: Icon }) => (
-            <div key={label} className="bg-white border border-stone-200 rounded-2xl p-4 flex items-center justify-between">
+            <div
+              key={label}
+              className="bg-white border border-stone-200 rounded-2xl p-4 flex items-center justify-between"
+            >
               <div>
                 <p className="text-xs uppercase tracking-wider text-stone-400">{label}</p>
                 <p className="text-2xl font-semibold mt-1">{value}</p>
@@ -441,12 +493,14 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
           <section className="bg-white border border-stone-200 rounded-2xl overflow-hidden min-h-[650px]">
             <div className="p-4 border-b border-stone-100 space-y-3">
               <div className="flex flex-wrap gap-2">
-                {([
-                  ["action", `Needs action · ${metrics.action}`],
-                  ["upcoming", "Upcoming"],
-                  ["completed", "Closed"],
-                  ["all", "All bookings"],
-                ] as [Filter, string][]).map(([key, label]) => (
+                {(
+                  [
+                    ["action", `Needs action · ${metrics.action}`],
+                    ["upcoming", "Upcoming"],
+                    ["completed", "Closed"],
+                    ["all", "All bookings"],
+                  ] as [Filter, string][]
+                ).map(([key, label]) => (
                   <button
                     key={key}
                     onClick={() => setFilter(key)}
@@ -468,7 +522,9 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
             </div>
 
             {loading ? (
-              <div className="h-96 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-stone-400" /></div>
+              <div className="h-96 flex items-center justify-center">
+                <Loader2 className="w-5 h-5 animate-spin text-stone-400" />
+              </div>
             ) : filtered.length === 0 ? (
               <div className="h-96 flex flex-col items-center justify-center text-center p-6">
                 <CheckCircle2 className="w-9 h-9 text-stone-300 mb-3" />
@@ -490,22 +546,37 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-2 min-w-0">
-                            <p className="font-semibold text-sm truncate">{booking.user_name || "Unnamed student"}</p>
+                            <p className="font-semibold text-sm truncate">
+                              {booking.user_name || "Unnamed student"}
+                            </p>
                             {booking.priority !== "normal" && (
-                              <span className="text-xs uppercase font-bold text-red-600">{booking.priority}</span>
+                              <span className="text-xs uppercase font-bold text-red-600">
+                                {booking.priority}
+                              </span>
                             )}
                           </div>
-                          <span className={`px-2 py-0.5 rounded-full border text-xs font-semibold capitalize ${statusStyle[booking.status] ?? statusStyle.cancelled}`}>
-                            {booking.status === "paid" ? "Needs review" : booking.status.replace("_", " ")}
+                          <span
+                            className={`px-2 py-0.5 rounded-full border text-xs font-semibold capitalize ${statusStyle[booking.status] ?? statusStyle.cancelled}`}
+                          >
+                            {booking.status === "paid"
+                              ? "Needs review"
+                              : booking.status.replace("_", " ")}
                           </span>
                         </div>
                         <p className="text-xs text-stone-500 mt-1 truncate">
-                          with {booking.experts?.name ?? "Unknown expert"} · {booking.experts?.company ?? "No company"}
+                          with {booking.experts?.name ?? "Unknown expert"} ·{" "}
+                          {booking.experts?.company ?? "No company"}
                         </p>
                         <div className="flex items-center gap-3 mt-2 text-xs text-stone-400">
                           <span>{format(parseISO(booking.date), "EEE, MMM d")}</span>
-                          <span>{booking.start_time.slice(0, 5)}–{booking.end_time.slice(0, 5)}</span>
-                          {booking.meet_link_sent_at && <span className="text-emerald-600 flex items-center gap-1"><Check className="w-3 h-3" /> Link sent</span>}
+                          <span>
+                            {booking.start_time.slice(0, 5)}–{booking.end_time.slice(0, 5)}
+                          </span>
+                          {booking.meet_link_sent_at && (
+                            <span className="text-emerald-600 flex items-center gap-1">
+                              <Check className="w-3 h-3" /> Link sent
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -534,7 +605,9 @@ export default function ConnectAdmin({ embedded = false }: { embedded?: boolean 
               <div className="bg-white border border-stone-200 rounded-2xl h-64 flex flex-col items-center justify-center text-center p-6">
                 <Users className="w-8 h-8 text-stone-300 mb-3" />
                 <p className="font-semibold text-sm">Select a booking</p>
-                <p className="text-xs text-stone-400 mt-1">Open a booking to operate the session.</p>
+                <p className="text-xs text-stone-400 mt-1">
+                  Open a booking to operate the session.
+                </p>
               </div>
             )}
           </aside>
@@ -574,7 +647,9 @@ function BookingWorkspace({
   const [endTime, setEndTime] = useState(booking.end_time.slice(0, 5));
   const [expertEmail, setExpertEmail] = useState(booking.experts?.email ?? "");
   const [refundReference, setRefundReference] = useState(booking.refund_reference ?? "");
-  const [refundAmount, setRefundAmount] = useState(String(booking.refund_amount ?? booking.payment_amount ?? ""));
+  const [refundAmount, setRefundAmount] = useState(
+    String(booking.refund_amount ?? booking.payment_amount ?? ""),
+  );
   const [cancellationReason, setCancellationReason] = useState(booking.cancellation_reason ?? "");
 
   return (
@@ -583,9 +658,15 @@ function BookingWorkspace({
         <div>
           <p className="text-xs uppercase tracking-wider text-stone-400">Booking workspace</p>
           <h2 className="font-head text-lg mt-1">{booking.user_name}</h2>
-          <p className="text-xs text-stone-400 mt-0.5">Created {format(parseISO(booking.created_at), "MMM d, h:mm a")}</p>
+          <p className="text-xs text-stone-400 mt-0.5">
+            Created {format(parseISO(booking.created_at), "MMM d, h:mm a")}
+          </p>
         </div>
-        <button onClick={onClose} className="w-8 h-8 rounded-lg hover:bg-stone-100 flex items-center justify-center" aria-label="Close booking">
+        <button
+          onClick={onClose}
+          className="w-8 h-8 rounded-lg hover:bg-stone-100 flex items-center justify-center"
+          aria-label="Close booking"
+        >
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -597,7 +678,9 @@ function BookingWorkspace({
             <div>
               <p className="text-xs font-semibold text-amber-900">Operator action required</p>
               <p className="text-xs text-amber-700 mt-0.5">
-                {booking.status === "paid" ? "Payment is captured. Review and arrange the call." : "Meeting details have not been sent yet."}
+                {booking.status === "paid"
+                  ? "Payment is captured. Review and arrange the call."
+                  : "Meeting details have not been sent yet."}
               </p>
             </div>
           </div>
@@ -637,14 +720,18 @@ function BookingWorkspace({
                 Save
               </button>
             </div>
-            <p className="text-xs text-red-600 mt-1.5">Required before details can be sent to both sides.</p>
+            <p className="text-xs text-red-600 mt-1.5">
+              Required before details can be sent to both sides.
+            </p>
           </div>
         )}
 
         {booking.message && (
           <div>
             <Label>Student goal</Label>
-            <p className="mt-1.5 bg-stone-50 border border-stone-100 rounded-xl p-3 text-xs text-stone-600 leading-relaxed">{booking.message}</p>
+            <p className="mt-1.5 bg-stone-50 border border-stone-100 rounded-xl p-3 text-xs text-stone-600 leading-relaxed">
+              {booking.message}
+            </p>
           </div>
         )}
 
@@ -652,15 +739,21 @@ function BookingWorkspace({
           <div className="rounded-xl border border-stone-200 p-3">
             <p className="text-xs uppercase tracking-wider text-stone-400">Payment</p>
             <p className="text-sm font-semibold mt-1">
-              {booking.payment_amount != null ? `₹${booking.payment_amount.toLocaleString("en-IN")}` : "Legacy booking"}
+              {booking.payment_amount != null
+                ? `₹${booking.payment_amount.toLocaleString("en-IN")}`
+                : "Legacy booking"}
             </p>
             <p className="text-xs text-stone-400 mt-1">
-              {booking.payment_verified_at ? `Verified ${format(parseISO(booking.payment_verified_at), "MMM d, h:mm a")}` : booking.status.replace("_", " ")}
+              {booking.payment_verified_at
+                ? `Verified ${format(parseISO(booking.payment_verified_at), "MMM d, h:mm a")}`
+                : booking.status.replace("_", " ")}
             </p>
           </div>
           <div className="rounded-xl border border-stone-200 p-3">
             <p className="text-xs uppercase tracking-wider text-stone-400">Session fee</p>
-            <p className="text-sm font-semibold mt-1">₹{booking.experts?.price_inr?.toLocaleString("en-IN") ?? "—"}</p>
+            <p className="text-sm font-semibold mt-1">
+              ₹{booking.experts?.price_inr?.toLocaleString("en-IN") ?? "—"}
+            </p>
             <p className="text-xs text-stone-400 mt-1">Expert listed price</p>
           </div>
         </div>
@@ -676,16 +769,22 @@ function BookingWorkspace({
             >
               {/* Only the moves the server allows from the current status (see _shared/booking-status.ts). */}
               {adminStatusOptions(booking.status).map((status) => (
-                <option key={status} value={status}>{status === "paid" ? "Needs review" : status.replace(/_/g, " ")}</option>
+                <option key={status} value={status}>
+                  {status === "paid" ? "Needs review" : status.replace(/_/g, " ")}
+                </option>
               ))}
             </select>
             <select
               value={booking.priority}
               disabled={saving}
-              onChange={(event) => onUpdate({ priority: event.target.value as Priority }, "Priority updated")}
+              onChange={(event) =>
+                onUpdate({ priority: event.target.value as Priority }, "Priority updated")
+              }
               className="h-10 px-3 rounded-xl border border-stone-200 bg-white text-xs font-semibold capitalize"
             >
-              {["low", "normal", "high", "urgent"].map((priority) => <option key={priority}>{priority}</option>)}
+              {["low", "normal", "high", "urgent"].map((priority) => (
+                <option key={priority}>{priority}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -693,13 +792,33 @@ function BookingWorkspace({
         <div>
           <Label>Schedule (IST)</Label>
           <div className="grid grid-cols-[1fr_88px_88px] gap-2 mt-1.5">
-            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} className="h-10 px-2 rounded-xl border border-stone-200 text-xs" />
-            <input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} className="h-10 px-2 rounded-xl border border-stone-200 text-xs" />
-            <input type="time" value={endTime} onChange={(event) => setEndTime(event.target.value)} className="h-10 px-2 rounded-xl border border-stone-200 text-xs" />
+            <input
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+              className="h-10 px-2 rounded-xl border border-stone-200 text-xs"
+            />
+            <input
+              type="time"
+              value={startTime}
+              onChange={(event) => setStartTime(event.target.value)}
+              className="h-10 px-2 rounded-xl border border-stone-200 text-xs"
+            />
+            <input
+              type="time"
+              value={endTime}
+              onChange={(event) => setEndTime(event.target.value)}
+              className="h-10 px-2 rounded-xl border border-stone-200 text-xs"
+            />
           </div>
           <button
             disabled={saving}
-            onClick={() => onUpdate({ date, start_time: `${startTime}:00`, end_time: `${endTime}:00` }, "Schedule updated")}
+            onClick={() =>
+              onUpdate(
+                { date, start_time: `${startTime}:00`, end_time: `${endTime}:00` },
+                "Schedule updated",
+              )
+            }
             className="mt-2 text-xs font-semibold text-stone-600 hover:text-stone-900"
           >
             Save schedule
@@ -710,7 +829,12 @@ function BookingWorkspace({
           <div className="flex items-center justify-between">
             <Label>Meeting link</Label>
             {booking.meet_link && (
-              <a href={booking.meet_link} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold flex items-center gap-1 text-stone-500">
+              <a
+                href={booking.meet_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold flex items-center gap-1 text-stone-500"
+              >
                 Open <ExternalLink className="w-3 h-3" />
               </a>
             )}
@@ -735,7 +859,8 @@ function BookingWorkspace({
           </div>
           {booking.meet_link_sent_at && (
             <p className="text-xs text-emerald-700 mt-2 flex items-center gap-1">
-              <Check className="w-3 h-3" /> Last sent {format(parseISO(booking.meet_link_sent_at), "MMM d, h:mm a")}
+              <Check className="w-3 h-3" /> Last sent{" "}
+              {format(parseISO(booking.meet_link_sent_at), "MMM d, h:mm a")}
             </p>
           )}
         </div>
@@ -785,18 +910,31 @@ function BookingWorkspace({
           </div>
           <button
             disabled={saving}
-            onClick={() => onUpdate({
-              cancellation_reason: cancellationReason,
-              refund_reference: refundReference,
-              refund_amount: refundAmount ? Number(refundAmount) : 0,
-            }, "Reconciliation details saved")}
+            onClick={() =>
+              onUpdate(
+                {
+                  cancellation_reason: cancellationReason,
+                  refund_reference: refundReference,
+                  refund_amount: refundAmount ? Number(refundAmount) : 0,
+                },
+                "Reconciliation details saved",
+              )
+            }
             className="mt-2 text-xs font-semibold text-stone-600 disabled:opacity-40"
           >
             Save reconciliation
           </button>
-          <p className="text-xs text-stone-400 mt-1.5">Save notes here, or issue the refund through Razorpay below.</p>
+          <p className="text-xs text-stone-400 mt-1.5">
+            Save notes here, or issue the refund through Razorpay below.
+          </p>
           <button
-            disabled={saving || !booking.razorpay_payment_id || ["refunded", "payment_pending", "payment_failed", "payment_expired"].includes(booking.status)}
+            disabled={
+              saving ||
+              !booking.razorpay_payment_id ||
+              ["refunded", "payment_pending", "payment_failed", "payment_expired"].includes(
+                booking.status,
+              )
+            }
             onClick={() => {
               const amount = Number(refundAmount);
               if (!Number.isInteger(amount) || amount <= 0) {
@@ -810,7 +948,10 @@ function BookingWorkspace({
             Issue Razorpay refund
           </button>
           <button
-            disabled={saving || ["payment_pending", "payment_failed", "payment_expired"].includes(booking.status)}
+            disabled={
+              saving ||
+              ["payment_pending", "payment_failed", "payment_expired"].includes(booking.status)
+            }
             onClick={onNotifyStatus}
             className="mt-3 w-full h-10 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-40"
           >
@@ -825,12 +966,17 @@ function BookingWorkspace({
           className="w-full h-12 rounded-xl bg-stone-900 text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-40"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-          {booking.meet_link_sent_at ? "Resend details to both sides" : "Confirm & send to both sides"}
+          {booking.meet_link_sent_at
+            ? "Resend details to both sides"
+            : "Confirm & send to both sides"}
         </button>
 
         <div className="border-t border-stone-100 pt-4 grid grid-cols-2 gap-2">
           {booking.razorpay_order_id && (
-            <button onClick={() => onCopy(booking.razorpay_order_id!, "Order ID")} className="h-9 rounded-xl bg-stone-50 border border-stone-100 text-xs text-stone-500 flex items-center justify-center gap-1.5">
+            <button
+              onClick={() => onCopy(booking.razorpay_order_id!, "Order ID")}
+              className="h-9 rounded-xl bg-stone-50 border border-stone-100 text-xs text-stone-500 flex items-center justify-center gap-1.5"
+            >
               <Clipboard className="w-3 h-3" /> Copy order ID
             </button>
           )}
@@ -844,32 +990,34 @@ function BookingWorkspace({
           <div className="mt-2 space-y-2">
             {events.length === 0 ? (
               <p className="text-xs text-stone-400">No operator activity recorded yet.</p>
-            ) : events.slice(0, 6).map((event) => (
-              <div key={event.id} className="flex gap-2.5">
-                <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-stone-400 flex-shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-stone-600">
-                    {event.event_type === "meeting_details_sent"
-                      ? "Meeting details sent to both sides"
-                      : event.event_type === "status_update_sent"
-                        ? "Status update sent to both sides"
-                        : event.event_type === "payment_verified"
-                          ? "Payment verified"
-                          : event.event_type === "checkout_started"
-                            ? "Checkout started"
-                            : event.event_type === "refund_issued"
-                              ? "Razorpay refund issued"
-                              : "Booking updated"}
-                  </p>
-                  <p className="text-xs text-stone-400">
-                    {format(parseISO(event.created_at), "MMM d, h:mm a")}
-                    {event.from_status !== event.to_status && event.to_status
-                      ? ` · ${event.from_status ?? "new"} → ${event.to_status}`
-                      : ""}
-                  </p>
+            ) : (
+              events.slice(0, 6).map((event) => (
+                <div key={event.id} className="flex gap-2.5">
+                  <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-stone-400 flex-shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-stone-600">
+                      {event.event_type === "meeting_details_sent"
+                        ? "Meeting details sent to both sides"
+                        : event.event_type === "status_update_sent"
+                          ? "Status update sent to both sides"
+                          : event.event_type === "payment_verified"
+                            ? "Payment verified"
+                            : event.event_type === "checkout_started"
+                              ? "Checkout started"
+                              : event.event_type === "refund_issued"
+                                ? "Razorpay refund issued"
+                                : "Booking updated"}
+                    </p>
+                    <p className="text-xs text-stone-400">
+                      {format(parseISO(event.created_at), "MMM d, h:mm a")}
+                      {event.from_status !== event.to_status && event.to_status
+                        ? ` · ${event.from_status ?? "new"} → ${event.to_status}`
+                        : ""}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </div>
@@ -878,7 +1026,9 @@ function BookingWorkspace({
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs uppercase tracking-wider text-stone-400 font-semibold">{children}</p>;
+  return (
+    <p className="text-xs uppercase tracking-wider text-stone-400 font-semibold">{children}</p>
+  );
 }
 
 function ContactCard({
@@ -897,8 +1047,12 @@ function ContactCard({
       <p className="text-xs uppercase tracking-wider text-stone-400">{label}</p>
       <p className="text-xs font-semibold mt-1 truncate">{name}</p>
       {email ? (
-        <button onClick={() => onCopy(email, `${label} email`)} className="mt-1 text-xs text-stone-500 flex items-center gap-1 max-w-full">
-          <Mail className="w-3 h-3 flex-shrink-0" /><span className="truncate">{email}</span>
+        <button
+          onClick={() => onCopy(email, `${label} email`)}
+          className="mt-1 text-xs text-stone-500 flex items-center gap-1 max-w-full"
+        >
+          <Mail className="w-3 h-3 flex-shrink-0" />
+          <span className="truncate">{email}</span>
         </button>
       ) : (
         <p className="mt-1 text-xs text-red-500">Email missing</p>

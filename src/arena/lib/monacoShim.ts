@@ -5,11 +5,14 @@
  */
 const m = (): any => (window as any).monaco;
 const lazyClass = (name: "Range" | "Selection") =>
-    new Proxy(function () {}, {
-        construct: (_t, args) => new (m()[name])(...args),
-        get: (_t, key) => m()[name][key],
-    }) as any;
+  new Proxy(function () {}, {
+    construct: (_t, args) => new (m()[name])(...args),
+    get: (_t, key) => m()[name][key],
+  }) as any;
 
 export const Range = lazyClass("Range");
 export const Selection = lazyClass("Selection");
-export const SelectionDirection = new Proxy({}, { get: (_t, key) => m().SelectionDirection[key] }) as any;
+export const SelectionDirection = new Proxy(
+  {},
+  { get: (_t, key) => m().SelectionDirection[key] },
+) as any;

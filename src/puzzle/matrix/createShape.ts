@@ -19,4 +19,3 @@ export const createShape = (type: TileType, rotation = 0, flipped = false): Matr
       throw new Error(`Unsupported shape ${type}`);
   }
 };
-

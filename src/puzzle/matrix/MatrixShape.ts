@@ -63,14 +63,18 @@ export abstract class MatrixShape {
   constructor(
     public rotation = 0,
     public flipped = false,
-    public disabledPorts: Direction[] = []
-  ) { }
+    public disabledPorts: Direction[] = [],
+  ) {}
 
   abstract readonly type: TileType;
   abstract readonly isHub: boolean;
   protected abstract baseConnectors: Connector[];
 
-  protected abstract spawn(rotation: number, flipped: boolean, disabledPorts: Direction[]): MatrixShape;
+  protected abstract spawn(
+    rotation: number,
+    flipped: boolean,
+    disabledPorts: Direction[],
+  ): MatrixShape;
 
   cycleConfiguration(): MatrixShape {
     return this;
@@ -81,7 +85,7 @@ export abstract class MatrixShape {
   }
 
   rotateBy(steps: number): MatrixShape {
-    const normalized = ((this.rotation + steps) % 4 + 4) % 4;
+    const normalized = (((this.rotation + steps) % 4) + 4) % 4;
     return this.spawn(normalized, this.flipped, this.disabledPorts);
   }
 
@@ -128,7 +132,7 @@ export abstract class MatrixShape {
     } else {
       // For paths (Straight/Corner/Tee), center follows the OUT flow
       // If no OUT flow (shouldn't happen in valid tiles but safe fallback), use "0"
-      const outConnector = connectors.find(c => c.flow === "out");
+      const outConnector = connectors.find((c) => c.flow === "out");
       if (outConnector) {
         const side = outConnector.side;
         if (side === "up") matrix[1][1] = "^";
@@ -136,11 +140,11 @@ export abstract class MatrixShape {
         else if (side === "left") matrix[1][1] = "-1";
         else if (side === "right") matrix[1][1] = "1";
       } else {
-        // Fallback for Start tile which might only have IN if misconfigured, 
+        // Fallback for Start tile which might only have IN if misconfigured,
         // or End tile which only has IN.
         // Actually Start has OUT, End has IN.
         // If only IN (End tile), center should point IN direction (follow the flow)
-        const inConnector = connectors.find(c => c.flow === "in");
+        const inConnector = connectors.find((c) => c.flow === "in");
         if (inConnector) {
           const side = inConnector.side;
           // If flow is IN from UP (v), center continues down (v)
@@ -159,7 +163,7 @@ export abstract class MatrixShape {
 
   getConnectors(): Connector[] {
     return this.baseConnectors
-      .filter(c => !this.disabledPorts.includes(c.side))
+      .filter((c) => !this.disabledPorts.includes(c.side))
       .map(({ side, flow }) => ({
         side: rotateDirection(side, this.rotation),
         flow: this.flipped ? invertFlow(flow) : flow,
@@ -170,4 +174,3 @@ export abstract class MatrixShape {
     return this.spawn(this.rotation, this.flipped, this.disabledPorts);
   }
 }
-

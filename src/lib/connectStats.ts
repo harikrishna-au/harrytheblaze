@@ -1,8 +1,15 @@
 // Facts about the Connect seniors for the home page, derived from the same public rows the Connect
 // page lists. It deliberately keeps only totals: no names or photos on a public marketing page.
 
-export interface ExpertRow { company: string | null; price_inr: number | null }
-export interface ConnectFacts { count: number; companies: string[]; minPrice: number | null }
+export interface ExpertRow {
+  company: string | null;
+  price_inr: number | null;
+}
+export interface ConnectFacts {
+  count: number;
+  companies: string[];
+  minPrice: number | null;
+}
 
 export function summariseExperts(rows: ExpertRow[]): ConnectFacts {
   const clean = rows.filter((r) => r && typeof r === "object");

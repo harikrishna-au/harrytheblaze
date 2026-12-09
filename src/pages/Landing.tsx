@@ -3,11 +3,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useAuth } from "@clerk/clerk-react";
-import {
-  useMotionValue,
-  useTransform,
-  useSpring,
-} from "framer-motion";
+import { useMotionValue, useTransform, useSpring } from "framer-motion";
 import { BarChart2, Brain, Trophy, Mic, Users, Radar, BookOpen } from "lucide-react";
 import { AuthView } from "./landing/authConfig";
 import { LandingBackground } from "./landing/LandingBackground";
@@ -18,11 +14,31 @@ import { PromoBanner } from "@/components/PromoBanner";
 const features = [
   { icon: Brain, label: "Cognitive games", sub: "Accenture-style matrix, balloon math, maze" },
   { icon: Mic, label: "Communication rounds", sub: "Speaking, writing, and fluency under time" },
-  { icon: Users, label: "Connect 1:1", sub: "20 minutes with a recently placed senior", to: "/connect", featured: true },
+  {
+    icon: Users,
+    label: "Connect 1:1",
+    sub: "20 minutes with a recently placed senior",
+    to: "/connect",
+    featured: true,
+  },
   { icon: Trophy, label: "Gamified aptitude", sub: "Practice the round types MNCs actually run" },
-  { icon: BarChart2, label: "Company dashboard", sub: "Start with Accenture 2026, then other MNCs" },
-  { icon: Radar, label: "Radar, job match", sub: "Find roles that fit your skill profile", to: "/radar" },
-  { icon: BookOpen, label: "Study Resources", sub: "Prep materials and guides", href: "https://drive.google.com/drive/folders/1wepyyapyvzyUR9T26CZJjQE-fGesd3A3?usp=sharing" },
+  {
+    icon: BarChart2,
+    label: "Company dashboard",
+    sub: "Start with Accenture 2026, then other MNCs",
+  },
+  {
+    icon: Radar,
+    label: "Radar, job match",
+    sub: "Find roles that fit your skill profile",
+    to: "/radar",
+  },
+  {
+    icon: BookOpen,
+    label: "Study Resources",
+    sub: "Prep materials and guides",
+    href: "https://drive.google.com/drive/folders/1wepyyapyvzyUR9T26CZJjQE-fGesd3A3?usp=sharing",
+  },
 ];
 
 // Tailwind's `lg` breakpoint. Only ONE of the two landing layouts may be mounted:
@@ -50,7 +66,9 @@ export default function Landing() {
   const navigate = useNavigate();
   // Default new visitors to Sign Up — most first-timers were landing on Sign In,
   // failing to log in (no account yet), and bouncing.
-  const [view, setView] = useState<AuthView>(searchParams.get("mode") === "sign-in" ? "sign-in" : "sign-up");
+  const [view, setView] = useState<AuthView>(
+    searchParams.get("mode") === "sign-in" ? "sign-in" : "sign-up",
+  );
   const [clerkStep, setClerkStep] = useState<string>("");
   const { isPremium } = usePremiumStatus();
   const { isLoaded, isSignedIn } = useAuth();
@@ -83,7 +101,10 @@ export default function Landing() {
     mx.set(e.clientX - r.left - r.width / 2);
     my.set(e.clientY - r.top - r.height / 2);
   };
-  const onLeave = () => { mx.set(0); my.set(0); };
+  const onLeave = () => {
+    mx.set(0);
+    my.set(0);
+  };
 
   /* referral code */
   useEffect(() => {
@@ -101,10 +122,21 @@ export default function Landing() {
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
-  const sharedProps = { view, setView, navigate, isPremium, isLoaded, isClerkVerificationStep, features };
+  const sharedProps = {
+    view,
+    setView,
+    navigate,
+    isPremium,
+    isLoaded,
+    isClerkVerificationStep,
+    features,
+  };
 
   return (
-    <div className="min-h-screen relative overflow-hidden" style={{ background: "var(--color-paper)" }}>
+    <div
+      className="min-h-screen relative overflow-hidden"
+      style={{ background: "var(--color-paper)" }}
+    >
       <LandingBackground />
       <PromoBanner onClaim={claimOffer} />
       {isDesktop ? (

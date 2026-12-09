@@ -49,25 +49,43 @@ const enabled = () =>
   !navigator.webdriver;
 
 function safeGet(store: Storage, key: string): string | null {
-  try { return store.getItem(key); } catch { return null; }
+  try {
+    return store.getItem(key);
+  } catch {
+    return null;
+  }
 }
 function safeSet(store: Storage, key: string, value: string) {
-  try { store.setItem(key, value); } catch { /* private mode: fine */ }
+  try {
+    store.setItem(key, value);
+  } catch {
+    /* private mode: fine */
+  }
 }
 
 function randomId(): string {
-  try { return crypto.randomUUID(); } catch { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
 }
 
 function anonId(): string {
   let id = safeGet(localStorage, ANON_KEY);
-  if (!id) { id = randomId(); safeSet(localStorage, ANON_KEY, id); }
+  if (!id) {
+    id = randomId();
+    safeSet(localStorage, ANON_KEY, id);
+  }
   return id;
 }
 
 function sessionId(): string {
   let id = safeGet(sessionStorage, SESSION_KEY);
-  if (!id) { id = randomId(); safeSet(sessionStorage, SESSION_KEY, id); }
+  if (!id) {
+    id = randomId();
+    safeSet(sessionStorage, SESSION_KEY, id);
+  }
   return id;
 }
 
@@ -86,7 +104,9 @@ function utm(): { source: string | null; medium: string | null; campaign: string
   try {
     const saved = JSON.parse(safeGet(localStorage, UTM_KEY) || "null");
     if (saved) return saved;
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   return { source: null, medium: null, campaign: null };
 }
 
@@ -96,7 +116,9 @@ export function isStandalone(): boolean {
       window.matchMedia("(display-mode: standalone)").matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true
     );
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 
 function referrerHost(): string | null {
@@ -104,12 +126,20 @@ function referrerHost(): string | null {
     if (!document.referrer) return null;
     const host = new URL(document.referrer).hostname;
     return host === window.location.hostname ? null : host.slice(0, 200);
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 function flush(useBeacon = false) {
-  if (timer) { clearTimeout(timer); timer = null; }
-  if (!queue.length || !enabled()) { queue = []; return; }
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+  if (!queue.length || !enabled()) {
+    queue = [];
+    return;
+  }
   const rows = queue;
   queue = [];
   try {
@@ -125,13 +155,20 @@ function flush(useBeacon = false) {
       keepalive: useBeacon, // lets the request finish while the tab is closing
     })
       .then((res) => {
-        if (res.ok) { failures = 0; return; }
+        if (res.ok) {
+          failures = 0;
+          return;
+        }
         // Missing table / bad key: stop for this page load instead of spamming errors.
         if (res.status === 401 || res.status === 403 || res.status === 404) disabled = true;
         else if (++failures >= 3) disabled = true;
       })
-      .catch(() => { if (++failures >= 3) disabled = true; });
-  } catch { /* never break the app */ }
+      .catch(() => {
+        if (++failures >= 3) disabled = true;
+      });
+  } catch {
+    /* never break the app */
+  }
 }
 
 /** Record one event. Safe to call anywhere. */
@@ -158,7 +195,9 @@ export function track(event: string, props?: EventProps) {
     });
     if (queue.length >= BATCH) flush();
     else if (!timer) timer = setTimeout(() => flush(), FLUSH_MS);
-  } catch { /* never break the app */ }
+  } catch {
+    /* never break the app */
+  }
 }
 
 /** Call when Clerk tells us who the visitor is (or null on sign-out). */
@@ -190,7 +229,10 @@ export function eventsForPath(pathname: string): Array<[string, EventProps]> {
   } else if (seg[0] === "dashboard" && seg[1]) {
     out.push(["company_open", { company: seg[1] }]);
   } else if (seg[0] === "hackwithinfy" || seg[0] === "coding-questions") {
-    out.push(["infosys_open", { section: seg[0] === "hackwithinfy" ? seg[1] ?? "home" : "coding-questions" }]);
+    out.push([
+      "infosys_open",
+      { section: seg[0] === "hackwithinfy" ? (seg[1] ?? "home") : "coding-questions" },
+    ]);
   } else if (seg[0] === "connect") {
     out.push(["connect_view", { expert_id: seg[1] ?? null }]);
   } else if (seg[0] === "ai-interview") {

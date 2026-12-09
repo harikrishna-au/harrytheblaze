@@ -1,13 +1,7 @@
 import { seReturnPath } from "@/lib/sePremium";
 import { motion, AnimatePresence } from "framer-motion";
 import { Rise } from "cube-motion/react";
-import {
-  SignIn,
-  SignUp,
-  SignedIn,
-  SignedOut,
-  UserButton,
-} from "@clerk/clerk-react";
+import { SignIn, SignUp, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
 import { Link, NavigateFunction } from "react-router-dom";
 import { ArrowRight, Sparkles, ShieldCheck, Mail } from "lucide-react";
 import { AuthView, clerkAppearance, AuthSkeleton } from "./authConfig";
@@ -53,11 +47,15 @@ export const LandingMobile = ({
           {isPremium ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[var(--color-ink)] mb-3">
               <Sparkles className="w-3.5 h-3.5 text-white" />
-              <span className="text-[12px] font-semibold font-['Inter'] text-white">Premium Member</span>
+              <span className="text-[12px] font-semibold font-['Inter'] text-white">
+                Premium Member
+              </span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[var(--color-paper-2)] mb-3">
-              <span className="text-[12px] font-medium font-['Inter'] text-[var(--color-muted)]">Free Plan</span>
+              <span className="text-[12px] font-medium font-['Inter'] text-[var(--color-muted)]">
+                Free Plan
+              </span>
             </div>
           )}
           <p className="font-['Inter'] text-[14px] text-[var(--color-muted)] mb-8">
@@ -104,7 +102,13 @@ export const LandingMobile = ({
 
       <section id="auth-section" className="px-5 pt-4 pb-16 scroll-mt-4">
         <h1 className="font-display font-normal uppercase text-[2.75rem] text-[var(--color-ink)] leading-[0.95]">
-          {view === "sign-in" ? "Welcome back" : <>Practice the <em>placement rounds.</em></>}
+          {view === "sign-in" ? (
+            "Welcome back"
+          ) : (
+            <>
+              Practice the <em>placement rounds.</em>
+            </>
+          )}
         </h1>
         <p className="font-['Inter'] text-[14px] text-[var(--color-ink)] mt-1.5 mb-5 leading-snug">
           {view === "sign-in"
@@ -112,9 +116,7 @@ export const LandingMobile = ({
             : "Free account in under a minute. No credit card. Then book a 1:1 with someone who just got placed."}
         </p>
 
-        <div
-          className="bg-[var(--color-paper-3)] p-4 shadow-[var(--shadow-sheet)]"
-        >
+        <div className="bg-[var(--color-paper-3)] p-4 shadow-[var(--shadow-sheet)]">
           {!isLoaded ? (
             <AuthSkeleton />
           ) : (
@@ -156,7 +158,8 @@ export const LandingMobile = ({
                       Check your email to verify
                     </p>
                     <p className="font-['Inter'] text-[12px] text-[var(--color-ink)] leading-snug mt-0.5">
-                      Open the link in the email or enter the code below, in this same browser. Not there after a minute? Check spam, then tap Resend once.
+                      Open the link in the email or enter the code below, in this same browser. Not
+                      there after a minute? Check spam, then tap Resend once.
                     </p>
                   </div>
                 </div>
@@ -172,9 +175,17 @@ export const LandingMobile = ({
                   className="w-full"
                 >
                   {view === "sign-in" ? (
-                    <SignIn routing="hash" forceRedirectUrl={seReturnPath() ?? "/dashboard"} appearance={clerkAppearance} />
+                    <SignIn
+                      routing="hash"
+                      forceRedirectUrl={seReturnPath() ?? "/dashboard"}
+                      appearance={clerkAppearance}
+                    />
                   ) : (
-                    <SignUp routing="hash" forceRedirectUrl={seReturnPath() ?? "/dashboard"} appearance={clerkAppearance} />
+                    <SignUp
+                      routing="hash"
+                      forceRedirectUrl={seReturnPath() ?? "/dashboard"}
+                      appearance={clerkAppearance}
+                    />
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -196,7 +207,11 @@ export const LandingMobile = ({
             { label: "Terms", to: "/terms" },
             { label: "Privacy", to: "/privacy" },
           ].map(({ label, to }) => (
-            <Link key={label} to={to} className="inline-flex items-center justify-center min-h-[44px] px-2.5 text-[12px] font-['Inter'] text-[var(--color-muted)]">
+            <Link
+              key={label}
+              to={to}
+              className="inline-flex items-center justify-center min-h-[44px] px-2.5 text-[12px] font-['Inter'] text-[var(--color-muted)]"
+            >
               {label}
             </Link>
           ))}

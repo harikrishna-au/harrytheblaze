@@ -7,11 +7,18 @@ import type { ResumeData } from "./types";
  */
 
 // The built-in PDF fonts only cover Western characters, so map or drop anything else instead of printing garbage.
-const MAP: Record<string, string> = { "₹": "Rs ", "→": "->", "←": "<-", "×": "x", "≥": ">=", "≤": "<=", "−": "-", " ": " " };
+const MAP: Record<string, string> = {
+  "₹": "Rs ",
+  "→": "->",
+  "←": "<-",
+  "×": "x",
+  "≥": ">=",
+  "≤": "<=",
+  "−": "-",
+  " ": " ",
+};
 const clean = (s: string) =>
-  (s ?? "")
-    .replace(/[₹→←×≥≤− ]/g, (c) => MAP[c] ?? c)
-    .replace(/[^ -ÿ–—‘’“”•…]/g, "");
+  (s ?? "").replace(/[₹→←×≥≤− ]/g, (c) => MAP[c] ?? c).replace(/[^ -ÿ–—‘’“”•…]/g, "");
 
 const W = 612; // US letter, points
 const H = 792;
@@ -24,7 +31,10 @@ export function buildResumePdf(data: ResumeData): Blob {
   let y = M + 6;
 
   const need = (h: number) => {
-    if (y + h > H - M) { doc.addPage(); y = M; }
+    if (y + h > H - M) {
+      doc.addPage();
+      y = M;
+    }
   };
   const font = (style: "normal" | "bold" | "italic", size: number) => {
     doc.setFont("times", style);
@@ -40,17 +50,35 @@ export function buildResumePdf(data: ResumeData): Blob {
 
   const contacts: Array<{ text: string; href?: string }> = [];
   if (personal.phone) contacts.push({ text: clean(personal.phone) });
-  if (personal.email) contacts.push({ text: clean(personal.email), href: `mailto:${personal.email}` });
+  if (personal.email)
+    contacts.push({ text: clean(personal.email), href: `mailto:${personal.email}` });
   if (personal.location) contacts.push({ text: clean(personal.location) });
-  if (personal.linkedin) contacts.push({ text: clean(personal.linkedin), href: `https://${personal.linkedin.replace(/^https?:\/\//, "")}` });
-  if (personal.github) contacts.push({ text: clean(personal.github), href: `https://${personal.github.replace(/^https?:\/\//, "")}` });
-  if (personal.portfolio) contacts.push({ text: clean(personal.portfolio), href: `https://${personal.portfolio.replace(/^https?:\/\//, "")}` });
+  if (personal.linkedin)
+    contacts.push({
+      text: clean(personal.linkedin),
+      href: `https://${personal.linkedin.replace(/^https?:\/\//, "")}`,
+    });
+  if (personal.github)
+    contacts.push({
+      text: clean(personal.github),
+      href: `https://${personal.github.replace(/^https?:\/\//, "")}`,
+    });
+  if (personal.portfolio)
+    contacts.push({
+      text: clean(personal.portfolio),
+      href: `https://${personal.portfolio.replace(/^https?:\/\//, "")}`,
+    });
   if (contacts.length) {
     let size = 10;
     const sep = "  |  ";
     font("normal", size);
-    const width = () => contacts.reduce((a, c) => a + doc.getTextWidth(c.text), 0) + doc.getTextWidth(sep) * (contacts.length - 1);
-    while (width() > CW && size > 7) { size -= 0.5; font("normal", size); }
+    const width = () =>
+      contacts.reduce((a, c) => a + doc.getTextWidth(c.text), 0) +
+      doc.getTextWidth(sep) * (contacts.length - 1);
+    while (width() > CW && size > 7) {
+      size -= 0.5;
+      font("normal", size);
+    }
     let x = (W - width()) / 2;
     contacts.forEach((c, i) => {
       if (c.href) {
@@ -59,7 +87,10 @@ export function buildResumePdf(data: ResumeData): Blob {
         doc.setTextColor(0, 0, 0);
       } else doc.text(c.text, x, y);
       x += doc.getTextWidth(c.text);
-      if (i < contacts.length - 1) { doc.text(sep, x, y); x += doc.getTextWidth(sep); }
+      if (i < contacts.length - 1) {
+        doc.text(sep, x, y);
+        x += doc.getTextWidth(sep);
+      }
     });
     y += 8;
   }
@@ -109,7 +140,12 @@ export function buildResumePdf(data: ResumeData): Blob {
   if (eduRows.length) {
     section("Education");
     eduRows.forEach((e) =>
-      row(e.institution, e.year, `${e.degree}${e.branch ? `, ${e.branch}` : ""}`, e.cgpa ? `CGPA: ${e.cgpa}` : ""),
+      row(
+        e.institution,
+        e.year,
+        `${e.degree}${e.branch ? `, ${e.branch}` : ""}`,
+        e.cgpa ? `CGPA: ${e.cgpa}` : "",
+      ),
     );
   }
 
@@ -119,7 +155,12 @@ export function buildResumePdf(data: ResumeData): Blob {
     section("Experience");
     expRows.forEach((x) => {
       row(x.company, x.duration, x.role);
-      bullets(x.description.split("\n").map((l) => l.trim()).filter(Boolean));
+      bullets(
+        x.description
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean),
+      );
     });
   }
 
@@ -142,11 +183,18 @@ export function buildResumePdf(data: ResumeData): Blob {
       if (p.link) {
         font("normal", 9.5);
         doc.setTextColor(30, 64, 175);
-        doc.textWithLink(clean(p.link), W - M - doc.getTextWidth(clean(p.link)), y, { url: p.link.startsWith("http") ? p.link : `https://${p.link}` });
+        doc.textWithLink(clean(p.link), W - M - doc.getTextWidth(clean(p.link)), y, {
+          url: p.link.startsWith("http") ? p.link : `https://${p.link}`,
+        });
         doc.setTextColor(0, 0, 0);
       }
       y += 13;
-      bullets(p.description.split("\n").map((l) => l.trim()).filter(Boolean));
+      bullets(
+        p.description
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean),
+      );
     });
   }
 

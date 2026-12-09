@@ -73,23 +73,36 @@ All colors MUST be HSL.
     /* Transition: Slow design, gentle easing */
     --transition-smooth: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   }
-
 }
 
 /* ── Brand keyframes ── */
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes splashFadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes splashLine {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @layer base {
@@ -137,10 +150,8 @@ All colors MUST be HSL.
   }
 }
 
-
 /* Balloon Math Game Styles */
 @keyframes float {
-
   0%,
   100% {
     transform: translate(-50%, -50%) translateY(0);
@@ -152,7 +163,6 @@ All colors MUST be HSL.
 }
 
 @keyframes wiggle {
-
   0%,
   100% {
     transform: rotate(-3deg);
@@ -192,7 +202,7 @@ All colors MUST be HSL.
 }
 
 .balloon-body::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -4px;
   left: 50%;
@@ -210,11 +220,11 @@ All colors MUST be HSL.
 
 @keyframes typing {
   from {
-    clip-path: inset(0 100% 0 0)
+    clip-path: inset(0 100% 0 0);
   }
 
   to {
-    clip-path: inset(0 0 0 0)
+    clip-path: inset(0 0 0 0);
   }
 }
 /* Respect the OS reduced-motion setting: stop ambient and decorative motion. */
@@ -236,7 +246,9 @@ All colors MUST be HSL.
   line-height: 1.75;
   color: var(--color-ink);
 }
-.prose-content > * + * { margin-top: 1.25rem; }
+.prose-content > * + * {
+  margin-top: 1.25rem;
+}
 .prose-content h2 {
   font-family: var(--font-display);
   font-stretch: 106%;
@@ -248,56 +260,183 @@ All colors MUST be HSL.
   padding-top: 1.25rem;
   border-top: 1px solid var(--color-rule);
 }
-.prose-content h2 + * { margin-top: 0.75rem; }
-.prose-content h3 { font-size: 1.15rem; font-weight: 700; line-height: 1.3; margin-top: 2rem; }
-.prose-content h3 + * { margin-top: 0.5rem; }
-.prose-content ul, .prose-content ol { padding-left: 1.4rem; }
-.prose-content ul { list-style: disc; }
-.prose-content ol { list-style: decimal; }
-.prose-content li { padding-left: 0.25rem; }
-.prose-content li + li { margin-top: 0.6rem; }
-.prose-content li::marker { color: var(--color-muted); }
-.prose-content strong { font-weight: 700; }
-.prose-content a { color: var(--color-neel); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
-.prose-content a:hover { text-decoration-thickness: 2px; }
-.prose-content code { padding: 1px 6px; background: var(--color-neel-tint); color: var(--color-neel); font-size: 0.9em; font-family: ui-monospace, monospace; }
-.prose-content blockquote { padding: 0.75rem 1rem; border-left: 4px solid var(--color-accent); background: var(--color-paper-3); }
-.prose-content h2 { scroll-margin-top: 6rem; }
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.prose-content h2 + * {
+  margin-top: 0.75rem;
+}
+.prose-content h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 2rem;
+}
+.prose-content h3 + * {
+  margin-top: 0.5rem;
+}
+.prose-content ul,
+.prose-content ol {
+  padding-left: 1.4rem;
+}
+.prose-content ul {
+  list-style: disc;
+}
+.prose-content ol {
+  list-style: decimal;
+}
+.prose-content li {
+  padding-left: 0.25rem;
+}
+.prose-content li + li {
+  margin-top: 0.6rem;
+}
+.prose-content li::marker {
+  color: var(--color-muted);
+}
+.prose-content strong {
+  font-weight: 700;
+}
+.prose-content a {
+  color: var(--color-neel);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+.prose-content a:hover {
+  text-decoration-thickness: 2px;
+}
+.prose-content code {
+  padding: 1px 6px;
+  background: var(--color-neel-tint);
+  color: var(--color-neel);
+  font-size: 0.9em;
+  font-family: ui-monospace, monospace;
+}
+.prose-content blockquote {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--color-accent);
+  background: var(--color-paper-3);
+}
+.prose-content h2 {
+  scroll-margin-top: 6rem;
+}
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
 
 /* Ink & Flame overrides over the Gurukul theme sheet */
-.font-display, h1, h2, h3 { font-family: "Anton", Impact, sans-serif !important; font-weight: 400 !important; text-transform: uppercase !important; letter-spacing: 0.005em !important; font-stretch: normal !important; }
-:is(h1,h2,h3,.font-display) > em, :is(h1,h2,h3,.font-display) em.acc { font-family: inherit !important; font-style: normal !important; color: var(--color-agni-text) !important; font-size: 1em !important; }
-[class*="rounded"] { border-radius: 0 !important; }
-.rounded-full:not([class*="px-"]):not([class*="py-"]) { border-radius: 9999px !important; }
+.font-display,
+h1,
+h2,
+h3 {
+  font-family: "Anton", Impact, sans-serif !important;
+  font-weight: 400 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.005em !important;
+  font-stretch: normal !important;
+}
+:is(h1, h2, h3, .font-display) > em,
+:is(h1, h2, h3, .font-display) em.acc {
+  font-family: inherit !important;
+  font-style: normal !important;
+  color: var(--color-agni-text) !important;
+  font-size: 1em !important;
+}
+[class*="rounded"] {
+  border-radius: 0 !important;
+}
+.rounded-full:not([class*="px-"]):not([class*="py-"]) {
+  border-radius: 9999px !important;
+}
 
 /* Blog article headings read as sentences, not slogans. */
-.prose-content h2, .prose-content h3 { font-family: Inter, sans-serif !important; text-transform: none !important; font-weight: 700 !important; letter-spacing: -0.02em !important; }
-.prose-content h2 { font-size: clamp(1.35rem, 2.4vw, 1.65rem) !important; margin-top: 2.5rem; padding-top: 1rem; }
-.prose-content { max-width: none; }
-.blog-title { font-family: Inter, ui-sans-serif, system-ui, sans-serif !important; text-transform: none !important; font-weight: 800 !important; letter-spacing: -0.03em !important; }
+.prose-content h2,
+.prose-content h3 {
+  font-family: Inter, sans-serif !important;
+  text-transform: none !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+.prose-content h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.65rem) !important;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+}
+.prose-content {
+  max-width: none;
+}
+.blog-title {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+  text-transform: none !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+}
 
 /* Bunty steps aside while the support chat panel is open. */
-body:has([data-support-panel]) .bunty-companion { display: none; }
+body:has([data-support-panel]) .bunty-companion {
+  display: none;
+}
 
-/* On phones the cookie banner covers the bottom, so Bunty sits above it until it is answered. */
-@media (max-width: 1023px) { body:has([data-consent-banner]) .bunty-companion { bottom: 250px; } }
-/* The signed-in app has a bottom bar on phones. */
-@media (max-width: 1023px) { body.ws-active .bunty-companion { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+/* The signed-in app has a bottom bar on phones. Keep Bunty clear of both the tab bar and the consent banner. */
+@media (max-width: 1023px) {
+  body.ws-active .bunty-companion {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  body:has([data-consent-banner]) .bunty-companion {
+    bottom: 250px;
+  }
+  body.ws-active:has([data-consent-banner]) .bunty-companion {
+    bottom: calc(256px + env(safe-area-inset-bottom));
+  }
+}
+.bunty-companion [role="status"],
+.coach-dock .coach-say {
+  max-width: calc(100vw - 24px);
+}
 
 /* Guruji arrives on the coaches page after Bunty leaves, and slides out when you go elsewhere. */
-.coach-dock { opacity: 0; }
-.coach-dock.is-in { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .coach-dock { translate: 130% 0; transition: translate 600ms cubic-bezier(.2,.8,.2,1), opacity 300ms ease; }
-  .coach-dock.is-in { translate: 0 0; }
-  /* A coach with their own slide clips travels inside the clip, so the box itself stays put. */
-  .coach-dock.has-slide { translate: 0 0; transition: opacity 300ms ease; }
+.coach-dock {
+  opacity: 0;
 }
-@media (max-width: 1023px) { body.ws-active .coach-dock { bottom: calc(76px + env(safe-area-inset-bottom)); } }
-body:has([data-support-panel]) .coach-dock { display: none; }
+.coach-dock.is-in {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coach-dock {
+    translate: 130% 0;
+    transition:
+      translate 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 300ms ease;
+  }
+  .coach-dock.is-in {
+    translate: 0 0;
+  }
+  /* A coach with their own slide clips travels inside the clip, so the box itself stays put. */
+  .coach-dock.has-slide {
+    translate: 0 0;
+    transition: opacity 300ms ease;
+  }
+}
+@media (max-width: 1023px) {
+  body.ws-active .coach-dock {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+body:has([data-support-panel]) .coach-dock {
+  display: none;
+}
 
 /* With a coach panel open on a wide screen, the coach stands beside the drawer. On phones the sheet covers them. */
-@media (min-width: 1024px) { body:has([data-coach-panel]) .coach-dock { right: 396px; } }
-@media (max-width: 1023px) { body:has([data-coach-panel]) .coach-dock { display: none; } }
+@media (min-width: 1024px) {
+  body:has([data-coach-panel]) .coach-dock {
+    right: 396px;
+  }
+}
+@media (max-width: 1023px) {
+  body:has([data-coach-panel]) .coach-dock {
+    display: none;
+  }
+}

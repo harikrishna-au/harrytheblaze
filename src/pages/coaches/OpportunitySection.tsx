@@ -12,7 +12,11 @@ import { track } from "@/lib/analytics";
 const KEY = "htb_ratings_v1";
 const PLAN_KEY = "htb_plan_v1";
 const WORDS = ["", "Not started", "Shaky", "Okay", "Good", "Strong"];
-const TIER: Record<string, string> = { best: "Closest fit now", close: "Close behind", stretch: "A stretch worth aiming at" };
+const TIER: Record<string, string> = {
+  best: "Closest fit now",
+  close: "Close behind",
+  stretch: "A stretch worth aiming at",
+};
 
 type R = Record<SkillId, number>;
 
@@ -22,7 +26,9 @@ const fromStorage = (key: string, pick: (o: Record<string, unknown>) => unknown)
     const raw = JSON.parse(localStorage.getItem(key) ?? "null");
     const src = raw && typeof raw === "object" ? pick(raw as Record<string, unknown>) : null;
     if (!src || typeof src !== "object") return null;
-    return Object.fromEntries(SKILL_IDS.map((s) => [s, clamp((src as Record<string, unknown>)[s])])) as R;
+    return Object.fromEntries(
+      SKILL_IDS.map((s) => [s, clamp((src as Record<string, unknown>)[s])]),
+    ) as R;
   } catch {
     return null;
   }
@@ -48,7 +54,11 @@ const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
     const next = { ...ratings, [s]: n };
     setState({ ratings: next, fromPlan: false });
     setResult(null);
-    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* private mode: still works for this visit */ }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next));
+    } catch {
+      /* private mode: still works for this visit */
+    }
   };
 
   const ask = async () => {
@@ -64,7 +74,12 @@ const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
   useEffect(() => {
     if (busy) gurujiReact("think", "Comparing your ratings with each company.", "captain");
     else if (failed) gurujiReact("oops", "That did not work. Try again in a moment.", "captain");
-    else if (result) gurujiReact("point", "These are the closest fits right now. Aim for the first one.", "captain");
+    else if (result)
+      gurujiReact(
+        "point",
+        "These are the closest fits right now. Aim for the first one.",
+        "captain",
+      );
   }, [busy, failed, result]);
   const src = result ? sourceLine(result.source, result.reason) : null;
 
@@ -75,8 +90,13 @@ const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
           <CoachFace who="captain" />
           <div>
             <p className="ws-kicker">{COACHES.captain.role}</p>
-            <h2 id="captain-title" className="ws-h2">Captain: where to aim first</h2>
-            <p className="ws-sub">{COACHES.captain.line} It is a fit estimate from your own ratings, not a prediction of who selects you.</p>
+            <h2 id="captain-title" className="ws-h2">
+              Captain: where to aim first
+            </h2>
+            <p className="ws-sub">
+              {COACHES.captain.line} It is a fit estimate from your own ratings, not a prediction of
+              who selects you.
+            </p>
           </div>
         </div>
       )}
@@ -88,8 +108,17 @@ const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
             {SKILL_IDS.map((s) => (
               <label key={s} className="ws-field">
                 {SKILLS[s].label}
-                <select name={s} value={ratings[s]} onChange={(e) => set(s, Number(e.target.value))} className="ws-select">
-                  {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}: {WORDS[n]}</option>)}
+                <select
+                  name={s}
+                  value={ratings[s]}
+                  onChange={(e) => set(s, Number(e.target.value))}
+                  className="ws-select"
+                >
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n} value={n}>
+                      {n}: {WORDS[n]}
+                    </option>
+                  ))}
                 </select>
               </label>
             ))}
@@ -97,13 +126,22 @@ const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
         </fieldset>
 
         {!isSignedIn ? (
-          <p><Link to="/login" className="ws-link">Sign in</Link> to see where your ratings fit best.</p>
+          <p>
+            <Link to="/login" className="ws-link">
+              Sign in
+            </Link>{" "}
+            to see where your ratings fit best.
+          </p>
         ) : (
           <div className="ws-acts" style={{ marginTop: 0 }}>
-            <button type="button" onClick={ask} disabled={busy} className="ws-btn primary">{busy ? "Captain is looking" : "Where should I aim?"}</button>
+            <button type="button" onClick={ask} disabled={busy} className="ws-btn primary">
+              {busy ? "Captain is looking" : "Where should I aim?"}
+            </button>
           </div>
         )}
-        <p role="status" className="ws-err" hidden={!failed}>Could not load it just now. Try again in a minute.</p>
+        <p role="status" className="ws-err" hidden={!failed}>
+          Could not load it just now. Try again in a minute.
+        </p>
 
         {result && (
           <>
@@ -118,13 +156,26 @@ const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
                 <article key={p.company} className="ws-pick3">
                   <p className="ws-faint">{TIER[p.tier]}</p>
                   <h4>{p.name}</h4>
-                  <span className="ws-bar" role="img" aria-label={`Fit ${p.fit} out of 100`}><i style={{ width: `${p.fit}%` }} /></span>
+                  <span className="ws-bar" role="img" aria-label={`Fit ${p.fit} out of 100`}>
+                    <i style={{ width: `${p.fit}%` }} />
+                  </span>
                   <p className="ws-faint">Fit {p.fit}/100</p>
                   <p>{p.line}</p>
                   <p>
-                    <Link to={`/companies/${p.company}`} className="ws-link">{p.name} overview</Link>{" "}
-                    <Link to={`/plan?company=${p.company}`} className="ws-link">Build a plan</Link>
-                    {p.focus && p.focus in SKILLS && <> <Link to={SKILLS[p.focus as SkillId].practice.to} className="ws-link">Practise {SKILLS[p.focus as SkillId].label.toLowerCase()}</Link></>}
+                    <Link to={`/companies/${p.company}`} className="ws-link">
+                      {p.name} overview
+                    </Link>{" "}
+                    <Link to={`/plan?company=${p.company}`} className="ws-link">
+                      Build a plan
+                    </Link>
+                    {p.focus && p.focus in SKILLS && (
+                      <>
+                        {" "}
+                        <Link to={SKILLS[p.focus as SkillId].practice.to} className="ws-link">
+                          Practise {SKILLS[p.focus as SkillId].label.toLowerCase()}
+                        </Link>
+                      </>
+                    )}
                   </p>
                 </article>
               ))}

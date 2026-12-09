@@ -1,11 +1,10 @@
-
-import { Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { API_ENDPOINTS } from '@/arena/lib/api';
+import { Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { API_ENDPOINTS } from "@/arena/lib/api";
 
 interface LiveUserCountsProps {
-  mode: 'friendly' | 'challenge';
-  difficulty: 'easy' | 'medium' | 'hard';
+  mode: "friendly" | "challenge";
+  difficulty: "easy" | "medium" | "hard";
 }
 
 export const LiveUserCounts = ({ mode, difficulty }: LiveUserCountsProps) => {
@@ -15,9 +14,11 @@ export const LiveUserCounts = ({ mode, difficulty }: LiveUserCountsProps) => {
     let isMounted = true;
     async function fetchCount() {
       try {
-        const res = await fetch(`${API_ENDPOINTS.QUEUE_COUNT}?mode=${mode}&difficulty=${difficulty}`);
+        const res = await fetch(
+          `${API_ENDPOINTS.QUEUE_COUNT}?mode=${mode}&difficulty=${difficulty}`,
+        );
         const data = await res.json();
-        if (isMounted && typeof data.count === 'number') {
+        if (isMounted && typeof data.count === "number") {
           setUserCount(data.count);
         }
       } catch {
@@ -33,14 +34,23 @@ export const LiveUserCounts = ({ mode, difficulty }: LiveUserCountsProps) => {
   }, [mode, difficulty]);
 
   return (
-    <div className="mx-auto flex max-w-md items-center justify-center gap-2.5 rounded-lg border border-[var(--line)] bg-[var(--panel)] px-4 py-2.5" role="status" aria-live="polite">
+    <div
+      className="mx-auto flex max-w-md items-center justify-center gap-2.5 rounded-lg border border-[var(--line)] bg-[var(--panel)] px-4 py-2.5"
+      role="status"
+      aria-live="polite"
+    >
       <Users className="w-4 h-4 text-[var(--teal-bright)]" />
       <span className="text-sm text-[var(--fg-dim)]">
-        {userCount === null
-          ? 'Checking this queue…'
-          : userCount === 0
-            ? 'No one waiting yet — you can be first.'
-            : <><span className="font-semibold tabular-nums text-[var(--fg)]">{userCount}</span> {userCount === 1 ? 'player' : 'players'} waiting in {mode} · {difficulty}</>}
+        {userCount === null ? (
+          "Checking this queue…"
+        ) : userCount === 0 ? (
+          "No one waiting yet — you can be first."
+        ) : (
+          <>
+            <span className="font-semibold tabular-nums text-[var(--fg)]">{userCount}</span>{" "}
+            {userCount === 1 ? "player" : "players"} waiting in {mode} · {difficulty}
+          </>
+        )}
       </span>
     </div>
   );

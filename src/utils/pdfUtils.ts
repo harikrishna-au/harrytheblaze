@@ -1,7 +1,6 @@
-import * as pdfjsLib from 'pdfjs-dist';
+import * as pdfjsLib from "pdfjs-dist";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
 
 type LineItem = { x: number; str: string; width: number; fontSize: number };
 
@@ -24,12 +23,12 @@ export const extractTextFromPDF = async (file: File): Promise<string> => {
     const lineMap = new Map<number, LineItem[]>();
 
     for (const raw of content.items as any[]) {
-      const str: string = raw.str ?? '';
+      const str: string = raw.str ?? "";
       if (!str.trim()) continue;
 
-      const y    = Math.round(raw.transform[5] / 4) * 4;
-      const x    = raw.transform[4] as number;
-      const w    = raw.width as number ?? 0;
+      const y = Math.round(raw.transform[5] / 4) * 4;
+      const x = raw.transform[4] as number;
+      const w = (raw.width as number) ?? 0;
       const size = Math.abs(raw.transform[0]) as number; // font size approx
 
       if (!lineMap.has(y)) lineMap.set(y, []);
@@ -50,7 +49,7 @@ export const extractTextFromPDF = async (file: File): Promise<string> => {
         const gap = prevY - y;
         const lineHeight = prevFontSize > 0 ? prevFontSize * 1.2 : 14;
         if (gap > lineHeight * 1.8) {
-          lines.push('');
+          lines.push("");
         }
       }
 
@@ -81,21 +80,29 @@ export const extractTextFromPDF = async (file: File): Promise<string> => {
       if (segments.length > 1) {
         // Emit each column segment as its own line
         for (const s of segments) {
-          const text = s.map(i => i.str).join(' ').replace(/\s{2,}/g, ' ').trim();
+          const text = s
+            .map((i) => i.str)
+            .join(" ")
+            .replace(/\s{2,}/g, " ")
+            .trim();
           if (text) lines.push(text);
         }
       } else {
-        const text = sorted.map(i => i.str).join(' ').replace(/\s{2,}/g, ' ').trim();
+        const text = sorted
+          .map((i) => i.str)
+          .join(" ")
+          .replace(/\s{2,}/g, " ")
+          .trim();
         if (text) lines.push(text);
       }
     }
 
-    pageTexts.push(lines.join('\n'));
+    pageTexts.push(lines.join("\n"));
   }
 
   return pageTexts
-    .join('\n\n')
-    .replace(/[ \t]{2,}/g, ' ')    // collapse stray horizontal spaces
-    .replace(/\n{4,}/g, '\n\n\n')  // max two blank lines between sections
+    .join("\n\n")
+    .replace(/[ \t]{2,}/g, " ") // collapse stray horizontal spaces
+    .replace(/\n{4,}/g, "\n\n\n") // max two blank lines between sections
     .trim();
 };

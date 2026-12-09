@@ -1,31 +1,53 @@
 import { describe, expect, it } from "vitest";
-import { CODING_Q, INTERVIEW_Q, P1, P2, P3, PROBLEMS, TASTER, questionFacts, scoreTaster, topicFor, type Answers } from "./data";
+import {
+  CODING_Q,
+  INTERVIEW_Q,
+  P1,
+  P2,
+  P3,
+  PROBLEMS,
+  TASTER,
+  questionFacts,
+  scoreTaster,
+  topicFor,
+  type Answers,
+} from "./data";
 
 // Independent brute-force solutions: the answer key must agree with them.
 const countPairs = (a: number[], t: number) => {
   let n = 0;
-  for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) if (a[i] + a[j] === t) n++;
+  for (let i = 0; i < a.length; i++)
+    for (let j = i + 1; j < a.length; j++) if (a[i] + a[j] === t) n++;
   return n;
 };
 const longestTwoDistinct = (s: string) => {
   let best = 0;
-  for (let i = 0; i < s.length; i++) for (let j = i; j < s.length; j++) {
-    if (new Set(s.slice(i, j + 1)).size <= 2) best = Math.max(best, j - i + 1);
-  }
+  for (let i = 0; i < s.length; i++)
+    for (let j = i; j < s.length; j++) {
+      if (new Set(s.slice(i, j + 1)).size <= 2) best = Math.max(best, j - i + 1);
+    }
   return best;
 };
 const greedyCoins = (coins: number[], amt: number) => {
   let n = 0;
-  for (const c of [...coins].sort((a, b) => b - a)) { n += Math.floor(amt / c); amt %= c; }
+  for (const c of [...coins].sort((a, b) => b - a)) {
+    n += Math.floor(amt / c);
+    amt %= c;
+  }
   return n;
 };
 const minCoins = (coins: number[], amt: number) => {
-  const best = Array(amt + 1).fill(Infinity); best[0] = 0;
-  for (let a = 1; a <= amt; a++) for (const c of coins) if (c <= a) best[a] = Math.min(best[a], best[a - c] + 1);
+  const best = Array(amt + 1).fill(Infinity);
+  best[0] = 0;
+  for (let a = 1; a <= amt; a++)
+    for (const c of coins) if (c <= a) best[a] = Math.min(best[a], best[a - c] + 1);
   return best[amt];
 };
 
-const key = (id: string) => { const q = TASTER.find((x) => x.id === id)!; return q.options[q.answer]; };
+const key = (id: string) => {
+  const q = TASTER.find((x) => x.id === id)!;
+  return q.options[q.answer];
+};
 
 describe("taster answer key", () => {
   it("problem 1 trace matches brute force", () => {
@@ -37,7 +59,8 @@ describe("taster answer key", () => {
     expect(key("p2-trace")).toBe(String(longestTwoDistinct(P2.s)));
   });
   it("problem 3 trace matches the greedy and optimal answers", () => {
-    const g = greedyCoins(P3.coins, P3.amount), m = minCoins(P3.coins, P3.amount);
+    const g = greedyCoins(P3.coins, P3.amount),
+      m = minCoins(P3.coins, P3.amount);
     expect([g, m]).toEqual([3, 2]);
     expect(key("p3-trace")).toBe(`${g} coins, and the minimum is ${m}`);
   });
@@ -82,7 +105,13 @@ describe("scoreTaster", () => {
   const all: Answers = Object.fromEntries(TASTER.map((q) => [q.id, q.answer]));
   it("all correct: SP band, 6 coding and 3 interview points", () => {
     const r = scoreTaster(all);
-    expect(r).toMatchObject({ perProblem: [2, 2, 2], fullProblems: 3, codingPoints: 6, interviewPoints: 3, band: "sp" });
+    expect(r).toMatchObject({
+      perProblem: [2, 2, 2],
+      fullProblems: 3,
+      codingPoints: 6,
+      interviewPoints: 3,
+      band: "sp",
+    });
   });
   it("two full problems: DSE band", () => {
     expect(scoreTaster({ ...all, "p3-approach": 3, "p3-trace": 0 }).band).toBe("dse");
@@ -119,8 +148,12 @@ describe("questionFacts", () => {
     expect(f.topics[1]).toMatchObject({ title: "Graphs", count: 44 });
   });
   it("topics are sorted largest first, and every sample is a real free question with a link", () => {
-    for (let i = 1; i < f.topics.length; i++) expect(f.topics[i - 1].count).toBeGreaterThanOrEqual(f.topics[i].count);
+    for (let i = 1; i < f.topics.length; i++)
+      expect(f.topics[i - 1].count).toBeGreaterThanOrEqual(f.topics[i].count);
     expect(f.samples.length).toBeGreaterThan(0);
-    for (const s of f.samples) { expect(s.link).toMatch(/^https:\/\//); expect(s.title.length).toBeGreaterThan(2); }
+    for (const s of f.samples) {
+      expect(s.link).toMatch(/^https:\/\//);
+      expect(s.title.length).toBeGreaterThan(2);
+    }
   });
 });

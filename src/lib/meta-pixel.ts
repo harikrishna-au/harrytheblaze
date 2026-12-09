@@ -12,7 +12,7 @@ export const META_PIXEL_IDS = [META_PIXEL_ID, "1859478665504625"];
 export function trackMeta(
   event: string,
   params?: Record<string, unknown>,
-  options?: { eventID?: string }
+  options?: { eventID?: string },
 ) {
   if (typeof window === "undefined" || typeof window.fbq !== "function") return;
   if (options?.eventID) {
@@ -53,7 +53,7 @@ export function trackMetaPurchase(opts: {
       content_ids: opts.contentIds,
       content_type: "product",
     },
-    opts.eventID ? { eventID: opts.eventID } : undefined
+    opts.eventID ? { eventID: opts.eventID } : undefined,
   );
 }
 

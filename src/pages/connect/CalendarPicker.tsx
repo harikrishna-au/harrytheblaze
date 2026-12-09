@@ -1,7 +1,7 @@
-import React from 'react';
-import { DayPicker } from 'react-day-picker';
-import 'react-day-picker/dist/style.css';
-import { isBefore, startOfToday } from 'date-fns';
+import React from "react";
+import { DayPicker } from "react-day-picker";
+import "react-day-picker/dist/style.css";
+import { isBefore, startOfToday } from "date-fns";
 
 interface CalendarPickerProps {
   availableDays: number[]; // 0=Sun, 1=Mon, ..., 6=Sat

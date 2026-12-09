@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Clock, Eye, Calendar, Share2, Check, PenLine } from 'lucide-react';
-import Header from '@/components/Header';
-import SEO from '@/components/SEO';
-import { BlogTypeTag } from '@/components/blog/BlogTypeTag';
-import { useBlogBySlug, useRelatedBlogs } from '@/hooks/useBlogs';
-import { formatDate, displayAuthor, BLOG_TYPES } from '@/lib/blog-utils';
-import { renderMarkdown, extractHeadings } from '@/lib/blog-markdown';
+import { useEffect, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { ArrowLeft, Clock, Eye, Calendar, Share2, Check, PenLine } from "lucide-react";
+import Header from "@/components/Header";
+import SEO from "@/components/SEO";
+import { BlogTypeTag } from "@/components/blog/BlogTypeTag";
+import { useBlogBySlug, useRelatedBlogs } from "@/hooks/useBlogs";
+import { formatDate, displayAuthor, BLOG_TYPES } from "@/lib/blog-utils";
+import { renderMarkdown, extractHeadings } from "@/lib/blog-markdown";
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { blog, loading, error } = useBlogBySlug(slug ?? '');
-  const { blogs: relatedBlogs } = useRelatedBlogs(blog?.type ?? '', slug ?? '');
+  const { blog, loading, error } = useBlogBySlug(slug ?? "");
+  const { blogs: relatedBlogs } = useRelatedBlogs(blog?.type ?? "", slug ?? "");
   const [readProgress, setReadProgress] = useState(0);
   const [copied, setCopied] = useState(false);
 
@@ -23,8 +23,8 @@ export default function BlogPost() {
       const total = el.scrollHeight - el.clientHeight;
       setReadProgress(total > 0 ? Math.min(100, (scrolled / total) * 100) : 0);
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const handleShare = () => {
@@ -40,7 +40,7 @@ export default function BlogPost() {
 
   if (loading) {
     return (
-      <div className="min-h-screen" style={{ background: 'var(--color-paper)' }}>
+      <div className="min-h-screen" style={{ background: "var(--color-paper)" }}>
         <Header />
         <main className="container mx-auto px-6 pt-28 pb-20 max-w-2xl">
           <div className="animate-pulse space-y-5">
@@ -61,15 +61,17 @@ export default function BlogPost() {
 
   if (error || !blog) {
     return (
-      <div className="min-h-screen" style={{ background: 'var(--color-paper)' }}>
+      <div className="min-h-screen" style={{ background: "var(--color-paper)" }}>
         <Header />
         <main className="container mx-auto px-6 pt-28 pb-20 max-w-2xl text-center">
-          <h2 className="font-display font-normal uppercase text-[var(--color-ink)] text-5xl mb-3">Blog not found</h2>
+          <h2 className="font-display font-normal uppercase text-[var(--color-ink)] text-5xl mb-3">
+            Blog not found
+          </h2>
           <p className="text-[var(--color-ink)] text-base mb-7">
             This post may have been removed or the link is incorrect.
           </p>
           <button
-            onClick={() => navigate('/blog')}
+            onClick={() => navigate("/blog")}
             className="px-5 py-2.5 text-[15px] font-semibold text-[var(--color-ink)] bg-[var(--color-accent)] rounded-full active:scale-[0.97]"
           >
             Back to Blogs
@@ -81,41 +83,43 @@ export default function BlogPost() {
 
   const canonicalUrl = `https://youreselected.in/blog/${blog.slug}`;
   const authorDisplay = displayAuthor(blog.author_name);
-  const blogTypeLabel = BLOG_TYPES[blog.type]?.label ?? 'Blog';
+  const blogTypeLabel = BLOG_TYPES[blog.type]?.label ?? "Blog";
   const headings = extractHeadings(blog.content);
   const seoKeywords = [
     blogTypeLabel,
     ...(blog.tags ?? []),
-    'campus placement', 'you’re selected', 'placement preparation',
-  ].join(', ');
+    "campus placement",
+    "you’re selected",
+    "placement preparation",
+  ].join(", ");
 
   const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
     headline: blog.title,
-    description: blog.excerpt ?? '',
+    description: blog.excerpt ?? "",
     datePublished: blog.published_at ?? blog.created_at,
     dateModified: blog.updated_at,
     author: {
-      '@type': 'Person',
+      "@type": "Person",
       name: authorDisplay,
     },
     publisher: {
-      '@type': 'Organization',
-      name: 'you’re selected',
+      "@type": "Organization",
+      name: "you’re selected",
       logo: {
-        '@type': 'ImageObject',
-        url: 'https://youreselected.in/favicon.svg',
+        "@type": "ImageObject",
+        url: "https://youreselected.in/favicon.svg",
       },
     },
-    mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+    mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
     keywords: seoKeywords,
     url: canonicalUrl,
     timeRequired: `PT${blog.read_time}M`,
   };
 
   return (
-    <div className="min-h-screen relative" style={{ background: 'var(--color-paper)' }}>
+    <div className="min-h-screen relative" style={{ background: "var(--color-paper)" }}>
       <SEO
         title={`${blog.title} | you’re selected`}
         description={blog.excerpt ?? `${blogTypeLabel}, ${blog.title}`}
@@ -127,22 +131,25 @@ export default function BlogPost() {
         jsonLd={jsonLd}
       />
       {/* Reading progress bar */}
-      <div className="fixed top-0 left-0 right-0 z-[60] h-[2px]" style={{ background: 'var(--color-rule)' }}>
+      <div
+        className="fixed top-0 left-0 right-0 z-[60] h-[2px]"
+        style={{ background: "var(--color-rule)" }}
+      >
         <div
           className="h-full transition-all duration-75"
           style={{
             width: `${readProgress}%`,
-            background: 'var(--color-accent)',
+            background: "var(--color-accent)",
           }}
         />
       </div>
 
       <Header />
 
-        <main className="relative z-10 mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 pt-8 sm:pt-10 pb-24">
+      <main className="relative z-10 mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 pt-8 sm:pt-10 pb-24">
         {/* Back */}
         <button
-          onClick={() => navigate('/blog')}
+          onClick={() => navigate("/blog")}
           className="flex items-center gap-1.5 text-[15px] text-[var(--color-ink)] underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)] mb-6 group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
@@ -150,133 +157,153 @@ export default function BlogPost() {
         </button>
 
         <article className="grid gap-10 lg:grid-cols-[minmax(0,50rem)_320px] lg:justify-between lg:gap-12">
-         <div className="min-w-0">
-          {/* Header */}
-          <header>
-            <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap mb-4">
-              <BlogTypeTag type={blog.type} />
-              {blog.tags?.slice(0, 2).map(t => (
-                <span key={t} className="text-xs font-medium text-[var(--color-muted)]">#{t}</span>
-              ))}
-            </div>
-
-            <h1
-              className="blog-title text-[var(--color-ink)] leading-[1.1] tracking-[-0.03em] [text-wrap:balance] max-w-[30ch]"
-              style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.75rem)', fontFamily: 'Inter, sans-serif' }}
-            >
-              {blog.title}
-            </h1>
-
-            <div
-              className="flex items-center gap-x-3 gap-y-2 flex-wrap py-3.5 mt-6"
-              style={{ borderTop: '2px solid var(--color-ink)', borderBottom: '1px solid var(--color-rule)' }}
-            >
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 flex items-center justify-center text-[12px] font-bold text-[var(--color-ink)] flex-shrink-0 bg-[var(--color-accent)]">
-                  {authorDisplay.charAt(0).toUpperCase()}
-                </div>
-                <span className="text-[14px] font-semibold text-[var(--color-ink)]">{authorDisplay}</span>
+          <div className="min-w-0">
+            {/* Header */}
+            <header>
+              <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap mb-4">
+                <BlogTypeTag type={blog.type} />
+                {blog.tags?.slice(0, 2).map((t) => (
+                  <span key={t} className="text-xs font-medium text-[var(--color-muted)]">
+                    #{t}
+                  </span>
+                ))}
               </div>
-              <span className="text-[var(--color-muted)] select-none">·</span>
-              <span className="flex items-center gap-1 text-[13px] text-[var(--color-muted)]">
-                <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
-                {blog.published_at ? formatDate(blog.published_at) : formatDate(blog.created_at)}
-              </span>
-              <span className="flex items-center gap-1 text-[13px] text-[var(--color-muted)]">
-                <Clock className="w-3.5 h-3.5 flex-shrink-0" />
-                {blog.read_time} min read
-              </span>
-              <span className="flex items-center gap-1 text-[13px] text-[var(--color-muted)]">
-                <Eye className="w-3.5 h-3.5 flex-shrink-0" />
-                {blog.views} views
-              </span>
-              <button
-                onClick={handleShare}
-                className={`ml-auto flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-semibold text-[var(--color-ink)]  transition-[transform,box-shadow] duration-[120ms] active:scale-[0.97] ${
-                  copied ? 'bg-[var(--color-accent)]' : 'bg-[var(--color-paper-3)]'
-                } rounded-full`}
+
+              <h1
+                className="blog-title text-[var(--color-ink)] leading-[1.1] tracking-[-0.03em] [text-wrap:balance] max-w-[30ch]"
+                style={{
+                  fontSize: "clamp(1.9rem, 3.4vw, 2.75rem)",
+                  fontFamily: "Inter, sans-serif",
+                }}
               >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
-                {copied ? 'Copied!' : 'Share'}
-              </button>
-            </div>
-          </header>
+                {blog.title}
+              </h1>
 
-          {/* Body + sidebar */}
-          <div className="mt-8">
-            <div className="min-w-0">
-              {blog.excerpt && (
-                <p
-                  className="text-[18px] text-[var(--color-ink)] leading-relaxed mb-8 pl-4 py-1"
-                  style={{ borderLeft: '4px solid var(--color-accent)' }}
-                >
-                  {blog.excerpt}
-                </p>
-              )}
-
-              <div className="prose-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(blog.content) }} />
-
-              <div className="mt-12 flex items-center justify-between flex-wrap gap-3">
+              <div
+                className="flex items-center gap-x-3 gap-y-2 flex-wrap py-3.5 mt-6"
+                style={{
+                  borderTop: "2px solid var(--color-ink)",
+                  borderBottom: "1px solid var(--color-rule)",
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 flex items-center justify-center text-[12px] font-bold text-[var(--color-ink)] flex-shrink-0 bg-[var(--color-accent)]">
+                    {authorDisplay.charAt(0).toUpperCase()}
+                  </div>
+                  <span className="text-[14px] font-semibold text-[var(--color-ink)]">
+                    {authorDisplay}
+                  </span>
+                </div>
+                <span className="text-[var(--color-muted)] select-none">·</span>
+                <span className="flex items-center gap-1 text-[13px] text-[var(--color-muted)]">
+                  <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
+                  {blog.published_at ? formatDate(blog.published_at) : formatDate(blog.created_at)}
+                </span>
+                <span className="flex items-center gap-1 text-[13px] text-[var(--color-muted)]">
+                  <Clock className="w-3.5 h-3.5 flex-shrink-0" />
+                  {blog.read_time} min read
+                </span>
+                <span className="flex items-center gap-1 text-[13px] text-[var(--color-muted)]">
+                  <Eye className="w-3.5 h-3.5 flex-shrink-0" />
+                  {blog.views} views
+                </span>
                 <button
-                  onClick={() => navigate('/blog')}
-                  className="flex items-center gap-1.5 text-[15px] text-[var(--color-ink)] underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)] group"
+                  onClick={handleShare}
+                  className={`ml-auto flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-semibold text-[var(--color-ink)]  transition-[transform,box-shadow] duration-[120ms] active:scale-[0.97] ${
+                    copied ? "bg-[var(--color-accent)]" : "bg-[var(--color-paper-3)]"
+                  } rounded-full`}
                 >
-                  <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                  Back to all blogs
+                  {copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                  {copied ? "Copied!" : "Share"}
                 </button>
-                <Link
-                  to="/blog/write"
-                  className="flex items-center gap-2 px-4 py-2.5 font-semibold text-[14px] text-[var(--color-ink)] bg-[var(--color-accent)] rounded-full transition-[transform,box-shadow] duration-[120ms] active:scale-[0.97]"
-                >
-                  <PenLine className="w-3.5 h-3.5" />
-                  Write your own
-                </Link>
               </div>
-            </div>
+            </header>
 
+            {/* Body + sidebar */}
+            <div className="mt-8">
+              <div className="min-w-0">
+                {blog.excerpt && (
+                  <p
+                    className="text-[18px] text-[var(--color-ink)] leading-relaxed mb-8 pl-4 py-1"
+                    style={{ borderLeft: "4px solid var(--color-accent)" }}
+                  >
+                    {blog.excerpt}
+                  </p>
+                )}
+
+                <div
+                  className="prose-content"
+                  dangerouslySetInnerHTML={{ __html: renderMarkdown(blog.content) }}
+                />
+
+                <div className="mt-12 flex items-center justify-between flex-wrap gap-3">
+                  <button
+                    onClick={() => navigate("/blog")}
+                    className="flex items-center gap-1.5 text-[15px] text-[var(--color-ink)] underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)] group"
+                  >
+                    <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                    Back to all blogs
+                  </button>
+                  <Link
+                    to="/blog/write"
+                    className="flex items-center gap-2 px-4 py-2.5 font-semibold text-[14px] text-[var(--color-ink)] bg-[var(--color-accent)] rounded-full transition-[transform,box-shadow] duration-[120ms] active:scale-[0.97]"
+                  >
+                    <PenLine className="w-3.5 h-3.5" />
+                    Write your own
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
 
-            {/* Sidebar: starts level with the title, sticky on desktop */}
-            <aside className="min-w-0">
-              <div className="lg:sticky lg:top-20 space-y-8">
-                {headings.length > 1 && (
-                  <nav aria-label="On this page" className="hidden lg:block">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)] mb-3">On this page</p>
-                    <ol className="space-y-2 border-l border-[var(--color-rule)]">
-                      {headings.map(h => (
-                        <li key={h.id}>
-                          <a
-                            href={`#${h.id}`}
-                            className="block -ml-px border-l-2 border-transparent pl-4 py-0.5 text-[14px] leading-snug text-[var(--color-ink)] hover:border-[var(--color-accent)]"
-                          >
-                            {h.text}
-                          </a>
-                        </li>
-                      ))}
-                    </ol>
-                  </nav>
-                )}
-
-                {relatedBlogs.length > 0 && (
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)] mb-3">More {blogTypeLabel}</p>
-                    <div className="flex flex-col border-t-2 border-[var(--color-ink)]">
-                      {relatedBlogs.map(r => (
-                        <Link
-                          key={r.id}
-                          to={`/blog/${r.slug}`}
-                          className="group block border-b border-[var(--color-rule)] py-3"
+          {/* Sidebar: starts level with the title, sticky on desktop */}
+          <aside className="min-w-0">
+            <div className="lg:sticky lg:top-20 space-y-8">
+              {headings.length > 1 && (
+                <nav aria-label="On this page" className="hidden lg:block">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)] mb-3">
+                    On this page
+                  </p>
+                  <ol className="space-y-2 border-l border-[var(--color-rule)]">
+                    {headings.map((h) => (
+                      <li key={h.id}>
+                        <a
+                          href={`#${h.id}`}
+                          className="block -ml-px border-l-2 border-transparent pl-4 py-0.5 text-[14px] leading-snug text-[var(--color-ink)] hover:border-[var(--color-accent)]"
                         >
-                          <p className="font-sans text-[15px] font-semibold normal-case leading-snug text-[var(--color-ink)] line-clamp-3 group-hover:underline underline-offset-4">{r.title}</p>
-                          <p className="mt-1 text-xs text-[var(--color-muted)]">{r.read_time} min read</p>
-                        </Link>
-                      ))}
-                    </div>
+                          {h.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
+
+              {relatedBlogs.length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)] mb-3">
+                    More {blogTypeLabel}
+                  </p>
+                  <div className="flex flex-col border-t-2 border-[var(--color-ink)]">
+                    {relatedBlogs.map((r) => (
+                      <Link
+                        key={r.id}
+                        to={`/blog/${r.slug}`}
+                        className="group block border-b border-[var(--color-rule)] py-3"
+                      >
+                        <p className="font-sans text-[15px] font-semibold normal-case leading-snug text-[var(--color-ink)] line-clamp-3 group-hover:underline underline-offset-4">
+                          {r.title}
+                        </p>
+                        <p className="mt-1 text-xs text-[var(--color-muted)]">
+                          {r.read_time} min read
+                        </p>
+                      </Link>
+                    ))}
                   </div>
-                )}
-              </div>
-            </aside>
+                </div>
+              )}
+            </div>
+          </aside>
         </article>
       </main>
     </div>

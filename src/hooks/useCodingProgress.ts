@@ -53,13 +53,17 @@ export function useCodingProgress() {
           else fresh.forEach((id) => ids.add(id));
         }
         if (moved) localStorage.removeItem(LEGACY_KEY);
-      } catch { /* storage unavailable or bad JSON: nothing to move */ }
+      } catch {
+        /* storage unavailable or bad JSON: nothing to move */
+      }
 
       if (cancelled) return;
       setDone(ids);
       setLoading(false);
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [isLoaded, userId]);
 
   const toggle = useCallback(
@@ -75,7 +79,10 @@ export function useCodingProgress() {
 
       const { error } = wasDone
         ? await table().delete().eq("user_id", userId).eq("problem_id", id)
-        : await table().upsert({ user_id: userId, problem_id: id }, { onConflict: "user_id,problem_id" });
+        : await table().upsert(
+            { user_id: userId, problem_id: id },
+            { onConflict: "user_id,problem_id" },
+          );
 
       if (error) {
         setDone((prev) => {

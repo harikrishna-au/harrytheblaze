@@ -34,12 +34,23 @@ const clean = (v: string | null | undefined) => (v ?? "").trim();
 
 export function parseFeedback(r: FeedbackRow): ParsedFeedback {
   const kind: FeedbackKind =
-    r.placement_type === "Feature Request" ? "feature" : r.placement_type === "Platform Feedback" ? "feedback" : "survey";
+    r.placement_type === "Feature Request"
+      ? "feature"
+      : r.placement_type === "Platform Feedback"
+        ? "feedback"
+        : "survey";
   const text = clean(r.technical_round_exp);
   const lines = text.split("\n").map((l) => l.trim());
-  const get = (prefix: string) => lines.find((l) => l.startsWith(prefix))?.slice(prefix.length).trim() ?? "";
+  const get = (prefix: string) =>
+    lines
+      .find((l) => l.startsWith(prefix))
+      ?.slice(prefix.length)
+      .trim() ?? "";
 
-  const features = get("Features wanted:").split(";").map((f) => f.trim()).filter(Boolean);
+  const features = get("Features wanted:")
+    .split(";")
+    .map((f) => f.trim())
+    .filter(Boolean);
   const otherFeature = get("Other feature:");
   const notifyEmail = get("Notify me when it ships:");
   let message = get("Feedback:");
@@ -47,8 +58,15 @@ export function parseFeedback(r: FeedbackRow): ParsedFeedback {
   if (!message && kind !== "survey" && !features.length && !otherFeature) message = text;
 
   return {
-    kind, features, otherFeature, message, notifyEmail,
-    rounds: clean(r.preparing_for).split(",").map((x) => x.trim()).filter(Boolean),
+    kind,
+    features,
+    otherFeature,
+    message,
+    notifyEmail,
+    rounds: clean(r.preparing_for)
+      .split(",")
+      .map((x) => x.trim())
+      .filter(Boolean),
   };
 }
 
@@ -59,5 +77,7 @@ export function tallyFeatures(rows: FeedbackRow[]): Array<{ feature: string; cou
     if (parseFeedback(r).kind !== "feature") continue;
     for (const f of parseFeedback(r).features) t.set(f, (t.get(f) ?? 0) + 1);
   }
-  return [...t.entries()].map(([feature, count]) => ({ feature, count })).sort((a, b) => b.count - a.count);
+  return [...t.entries()]
+    .map(([feature, count]) => ({ feature, count }))
+    .sort((a, b) => b.count - a.count);
 }

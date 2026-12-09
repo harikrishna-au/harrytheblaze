@@ -1,20 +1,27 @@
-import { Request, Response, NextFunction } from 'express';
-import { createClerkClient } from '@clerk/clerk-sdk-node';
-import { logger } from '@/utils/logger.js';
-import { AuthenticationError, sendErrorResponse } from '@/utils/errors.js';
-import type { AuthenticatedRequest } from '@/types/index.js';
-import { allowedOrigins, env } from '@/config/env.js';
-import { AuthService } from '@/services/AuthService.js';
-import { createHash } from 'crypto';
-import rateLimit from 'express-rate-limit';
+import { Request, Response, NextFunction } from "express";
+import { createClerkClient } from "@clerk/clerk-sdk-node";
+import { logger } from "@/utils/logger.js";
+import { AuthenticationError, sendErrorResponse } from "@/utils/errors.js";
+import type { AuthenticatedRequest } from "@/types/index.js";
+import { allowedOrigins, env } from "@/config/env.js";
+import { AuthService } from "@/services/AuthService.js";
+import { createHash } from "crypto";
+import rateLimit from "express-rate-limit";
 
 const clerkClient = createClerkClient({ secretKey: env.CLERK_SECRET_KEY });
 const authorizedParties = allowedOrigins;
 const verifySessionToken = async (token: string) => {
-  const payload = await clerkClient.verifyToken(token, { authorizedParties, issuer: env.CLERK_ISSUER });
-  if (typeof payload.sub !== 'string' || !payload.sub.startsWith('user_') ||
-      typeof payload.sid !== 'string' || !payload.sid.startsWith('sess_')) {
-    throw new AuthenticationError('Invalid session token');
+  const payload = await clerkClient.verifyToken(token, {
+    authorizedParties,
+    issuer: env.CLERK_ISSUER,
+  });
+  if (
+    typeof payload.sub !== "string" ||
+    !payload.sub.startsWith("user_") ||
+    typeof payload.sid !== "string" ||
+    !payload.sid.startsWith("sess_")
+  ) {
+    throw new AuthenticationError("Invalid session token");
   }
   return payload;
 };
@@ -23,7 +30,7 @@ const verifySessionToken = async (token: string) => {
 const extractToken = (req: Request): string | null => {
   // Check Authorization header
   const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
+  if (authHeader && authHeader.startsWith("Bearer ")) {
     return authHeader.substring(7);
   }
 
@@ -34,13 +41,13 @@ const extractToken = (req: Request): string | null => {
 export const authenticateToken = async (
   req: AuthenticatedRequest,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     const token = extractToken(req);
 
     if (!token) {
-      throw new AuthenticationError('No authentication token provided');
+      throw new AuthenticationError("No authentication token provided");
     }
 
     try {
@@ -57,9 +64,9 @@ export const authenticateToken = async (
       req.dbUser = dbUser;
 
       // Also attach Clerk Auth info if useful
-      // req.auth = tokenPayload; 
+      // req.auth = tokenPayload;
 
-      logger.debug('User authenticated successfully', {
+      logger.debug("User authenticated successfully", {
         userId: user.userId,
         email: user.email,
       });
@@ -67,17 +74,16 @@ export const authenticateToken = async (
       next();
     } catch (err) {
       // If verifyToken fails
-      throw new AuthenticationError('Invalid authentication token');
+      throw new AuthenticationError("Invalid authentication token");
     }
-
   } catch (error) {
-    logger.warn('Authentication failed', {
-      error: error instanceof Error ? error.message : 'Unknown error',
+    logger.warn("Authentication failed", {
+      error: error instanceof Error ? error.message : "Unknown error",
       ip: req.ip,
-      userAgent: req.get('User-Agent'),
+      userAgent: req.get("User-Agent"),
     });
 
-    const message = error instanceof Error ? error.message : 'Authentication failed';
+    const message = error instanceof Error ? error.message : "Authentication failed";
     sendErrorResponse(res, 401, message);
   }
 };
@@ -86,7 +92,7 @@ export const authenticateToken = async (
 export const optionalAuth = async (
   req: AuthenticatedRequest,
   _res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     const token = extractToken(req);
@@ -104,15 +110,19 @@ export const optionalAuth = async (
 
     next();
   } catch (error) {
-    logger.debug('Optional authentication failed', {
-      error: error instanceof Error ? error.message : 'Unknown error',
+    logger.debug("Optional authentication failed", {
+      error: error instanceof Error ? error.message : "Unknown error",
     });
 
     next();
   }
 };
 
-const splitList = (v: string) => v.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+const splitList = (v: string) =>
+  v
+    .split(",")
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean);
 
 /** True only for people listed in ADMIN_EMAILS or ADMIN_USER_IDS. With neither set, nobody is an admin. */
 export const isAdminUser = (user?: { userId?: string; email?: string } | null): boolean => {
@@ -134,25 +144,27 @@ export const isAdminUser = (user?: { userId?: string; email?: string } | null): 
 const adminKeyCache = new Map<string, { ok: boolean; until: number }>();
 
 const verifyAdminKey = async (key: string): Promise<boolean> => {
-  const id = createHash('sha256').update(key).digest('hex');
+  const id = createHash("sha256").update(key).digest("hex");
   const hit = adminKeyCache.get(id);
   if (hit && hit.until > Date.now()) return hit.ok;
 
   let ok = false;
   try {
     const res = await fetch(`${env.SUPABASE_URL}/functions/v1/connect-admin`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${env.SUPABASE_KEY}`,
-        'x-admin-key': key,
+        "x-admin-key": key,
       },
-      body: JSON.stringify({ action: 'authenticate' }),
+      body: JSON.stringify({ action: "authenticate" }),
       signal: AbortSignal.timeout(5000),
     });
     ok = res.ok;
   } catch (err) {
-    logger.warn('Admin key check failed', { error: err instanceof Error ? err.message : 'unknown' });
+    logger.warn("Admin key check failed", {
+      error: err instanceof Error ? err.message : "unknown",
+    });
   }
   if (adminKeyCache.size > 200) adminKeyCache.clear();
   adminKeyCache.set(id, { ok, until: Date.now() + (ok ? 60_000 : 30_000) });
@@ -165,12 +177,12 @@ const adminKeyLimiter = rateLimit({
   max: 60,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, error: 'Too many admin attempts. Try again in a minute.' },
+  message: { success: false, error: "Too many admin attempts. Try again in a minute." },
 });
 
 const adminKeyFrom = (req: Request): string | null => {
-  const v = req.headers['x-admin-key'];
-  return typeof v === 'string' && v.trim() ? v.trim() : null;
+  const v = req.headers["x-admin-key"];
+  return typeof v === "string" && v.trim() ? v.trim() : null;
 };
 
 // Admin middleware. Two ways in, both server-checked: the site's admin login (x-admin-key), or a signed-in user
@@ -178,31 +190,30 @@ const adminKeyFrom = (req: Request): string | null => {
 export const requireAdmin = (
   req: AuthenticatedRequest,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): void => {
   const key = adminKeyFrom(req);
   if (key) {
     adminKeyLimiter(req, res, async (limitErr?: unknown) => {
       if (limitErr) return next(limitErr as any);
       if (await verifyAdminKey(key)) {
-        logger.info('Admin access granted (admin login)');
+        logger.info("Admin access granted (admin login)");
         return next();
       }
-      sendErrorResponse(res, 403, 'Admin access required');
+      sendErrorResponse(res, 403, "Admin access required");
     });
     return;
   }
   authenticateToken(req, res, () => {
     if (!isAdminUser(req.user)) {
-      logger.warn('Admin access denied', { userId: req.user?.userId });
-      sendErrorResponse(res, 403, 'Admin access required');
+      logger.warn("Admin access denied", { userId: req.user?.userId });
+      sendErrorResponse(res, 403, "Admin access required");
       return;
     }
-    logger.info('Admin access granted', { userId: req.user?.userId });
+    logger.info("Admin access granted", { userId: req.user?.userId });
     next();
   });
 };
-
 
 // Rate limiting by user
 export const rateLimitByUser = (maxRequests: number, windowMs: number) => {
@@ -228,7 +239,7 @@ export const rateLimitByUser = (maxRequests: number, windowMs: number) => {
     }
 
     if (userLimit.count >= maxRequests) {
-      logger.warn('Rate limit exceeded for user', {
+      logger.warn("Rate limit exceeded for user", {
         userId,
         count: userLimit.count,
         maxRequests,
@@ -236,8 +247,8 @@ export const rateLimitByUser = (maxRequests: number, windowMs: number) => {
 
       res.status(429).json({
         success: false,
-        error: 'Too many requests',
-        code: 'RATE_LIMIT_EXCEEDED',
+        error: "Too many requests",
+        code: "RATE_LIMIT_EXCEEDED",
         retryAfter: Math.ceil((userLimit.resetTime - now) / 1000),
       });
       return;
@@ -252,25 +263,25 @@ export const rateLimitByUser = (maxRequests: number, windowMs: number) => {
 export const authenticateSocket = async (token: string): Promise<any> => {
   try {
     if (!token) {
-      throw new AuthenticationError('No authentication token provided');
+      throw new AuthenticationError("No authentication token provided");
     }
 
     const tokenPayload = await verifySessionToken(token);
     const expiresAt = Number(tokenPayload.exp) * 1000;
     if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
-      throw new AuthenticationError('Expired authentication token');
+      throw new AuthenticationError("Expired authentication token");
     }
     const { user, dbUser } = await AuthService.validateSession(tokenPayload.sub);
 
-    logger.debug('Socket authenticated successfully', {
+    logger.debug("Socket authenticated successfully", {
       userId: user.userId,
       email: user.email,
     });
 
     return { user, dbUser, expiresAt };
   } catch (error) {
-    logger.warn('Socket authentication failed', {
-      error: error instanceof Error ? error.message : 'Unknown error',
+    logger.warn("Socket authentication failed", {
+      error: error instanceof Error ? error.message : "Unknown error",
     });
 
     throw error;
@@ -282,7 +293,7 @@ export const verifySocketRefresh = async (token: string, userId: string): Promis
   const payload = await verifySessionToken(token);
   const expiresAt = Number(payload.exp) * 1000;
   if (payload.sub !== userId || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
-    throw new AuthenticationError('Invalid socket session');
+    throw new AuthenticationError("Invalid socket session");
   }
   return expiresAt;
 };

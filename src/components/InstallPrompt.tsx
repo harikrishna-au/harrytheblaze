@@ -9,7 +9,11 @@ const SHOW_AFTER_MS = 15_000;
 const DISMISS_FOR_MS = 14 * 24 * 60 * 60 * 1000;
 
 const dismissedRecently = () => {
-  try { return Number(localStorage.getItem(DISMISS_KEY) || 0) > Date.now(); } catch { return false; }
+  try {
+    return Number(localStorage.getItem(DISMISS_KEY) || 0) > Date.now();
+  } catch {
+    return false;
+  }
 };
 
 /**
@@ -26,15 +30,25 @@ export function InstallPrompt() {
   const onDashboard = pathname === "/dashboard";
 
   useEffect(() => {
-    if (!worthShowing || !onDashboard || dismissedRecently()) { setVisible(false); return; }
-    const t = setTimeout(() => { setVisible(true); track("install_prompt_shown", { platform }); }, SHOW_AFTER_MS);
+    if (!worthShowing || !onDashboard || dismissedRecently()) {
+      setVisible(false);
+      return;
+    }
+    const t = setTimeout(() => {
+      setVisible(true);
+      track("install_prompt_shown", { platform });
+    }, SHOW_AFTER_MS);
     return () => clearTimeout(t);
   }, [worthShowing, onDashboard, platform]);
 
   if (!visible) return null;
 
   const dismiss = () => {
-    try { localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_FOR_MS)); } catch { /* ignore */ }
+    try {
+      localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_FOR_MS));
+    } catch {
+      /* ignore */
+    }
     track("install_prompt_dismissed");
     setVisible(false);
   };
@@ -49,7 +63,9 @@ export function InstallPrompt() {
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold leading-tight">You can install this site as an app</p>
         {canPrompt ? (
-          <p className="text-xs text-[var(--color-muted)]">Open it from your home screen, full screen. No app store needed.</p>
+          <p className="text-xs text-[var(--color-muted)]">
+            Open it from your home screen, full screen. No app store needed.
+          </p>
         ) : (
           <p className="text-xs text-[var(--color-muted)]">
             <Share className="mr-1 inline h-3.5 w-3.5" aria-hidden />
@@ -59,7 +75,10 @@ export function InstallPrompt() {
         {canPrompt && (
           <button
             type="button"
-            onClick={async () => { setVisible(false); await install(); }}
+            onClick={async () => {
+              setVisible(false);
+              await install();
+            }}
             className="mt-2 inline-flex items-center gap-1.5 bg-[var(--color-accent)] px-3 py-2 text-sm font-semibold text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
           >
             <Download className="h-4 w-4" aria-hidden /> Install

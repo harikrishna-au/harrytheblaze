@@ -7,7 +7,11 @@ import CoachNote from "@/pages/coaches/CoachNote";
 
 const KEY = "htb_coach_v1";
 
-interface Stored { day: string; sig: string; result: CoachResult }
+interface Stored {
+  day: string;
+  sig: string;
+  result: CoachResult;
+}
 
 const read = (day: string, sig: string): CoachResult | null => {
   try {
@@ -18,7 +22,11 @@ const read = (day: string, sig: string): CoachResult | null => {
   }
 };
 const write = (s: Stored) => {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: fine */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    /* private mode: fine */
+  }
 };
 
 /**
@@ -33,7 +41,10 @@ const AiCoachCard = ({ facts, day }: { facts: PrepareFacts; day: string }) => {
   const [failed, setFailed] = useState(false);
 
   // If the plan changed (a day was ticked, ratings updated), yesterday's or an earlier note no longer fits.
-  useEffect(() => { setResult(read(day, sig)); setFailed(false); }, [day, sig]);
+  useEffect(() => {
+    setResult(read(day, sig));
+    setFailed(false);
+  }, [day, sig]);
 
   const ask = async () => {
     setBusy(true);
@@ -48,29 +59,44 @@ const AiCoachCard = ({ facts, day }: { facts: PrepareFacts; day: string }) => {
   return (
     <section className="ws-coach" aria-labelledby="coach-title" style={{ marginTop: 16 }}>
       <div className="ws-coach-head">
-        <CoachFace who="guruji" mood={busy ? "think" : result ? "happy" : failed ? "oops" : "idle"} size={88} />
+        <CoachFace
+          who="guruji"
+          mood={busy ? "think" : result ? "happy" : failed ? "oops" : "idle"}
+          size={88}
+        />
         <div>
           <p className="ws-faint">Guruji, your daily plan coach</p>
-          <h2 id="coach-title" className="ws-h2">{result ? "Today's note" : "What should I do today?"}</h2>
+          <h2 id="coach-title" className="ws-h2">
+            {result ? "Today's note" : "What should I do today?"}
+          </h2>
         </div>
       </div>
 
       {!isSignedIn ? (
         <p>
-          <Link to="/login" className="ws-link">Sign in</Link> to get a short note on what to do today, based on your plan.
+          <Link to="/login" className="ws-link">
+            Sign in
+          </Link>{" "}
+          to get a short note on what to do today, based on your plan.
         </p>
       ) : result ? (
         <CoachNote coach={result.coach} source={result.source} reason={result.reason} />
       ) : (
         <div className="ws-coach-body">
-          <p>A short note on what to practise today, based on your gaps and how many days are left.</p>
+          <p>
+            A short note on what to practise today, based on your gaps and how many days are left.
+          </p>
           <div className="ws-acts" style={{ marginTop: 0 }}>
             <button type="button" onClick={ask} disabled={busy} className="ws-btn primary">
               {busy ? "Guruji is thinking" : "Get today's note"}
             </button>
-            <Link to="/coaches" className="ws-link">Meet Buddy and Captain too</Link>
+            <Link to="/coaches" className="ws-link">
+              Meet Buddy and Captain too
+            </Link>
           </div>
-          <p role="status" className="ws-err" hidden={!failed}>Could not load it just now. Your plan below still works.</p>
+          <p role="status" className="ws-err" hidden={!failed}>
+            Could not load it just now. Your plan below still works.
+          </p>
         </div>
       )}
     </section>

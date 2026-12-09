@@ -1,49 +1,51 @@
-import { useNavigate, Link } from 'react-router-dom';
-import { useUser, SignedOut, SignInButton } from '@clerk/clerk-react';
-import { PenLine, Clock, Eye, AlertCircle, CheckCircle2, Hourglass, FileText } from 'lucide-react';
-import Header from '@/components/Header';
-import { BlogTypeTag } from '@/components/blog/BlogTypeTag';
-import { useMyBlogs } from '@/hooks/useBlogs';
-import { formatDate } from '@/lib/blog-utils';
-import type { BlogStatus } from '@/lib/blog-utils';
+import { useNavigate, Link } from "react-router-dom";
+import { useUser, SignedOut, SignInButton } from "@clerk/clerk-react";
+import { PenLine, Clock, Eye, AlertCircle, CheckCircle2, Hourglass, FileText } from "lucide-react";
+import Header from "@/components/Header";
+import { BlogTypeTag } from "@/components/blog/BlogTypeTag";
+import { useMyBlogs } from "@/hooks/useBlogs";
+import { formatDate } from "@/lib/blog-utils";
+import type { BlogStatus } from "@/lib/blog-utils";
 
 const STATUS_META: Record<BlogStatus, { label: string; icon: React.ReactNode; classes: string }> = {
   pending: {
-    label: 'Under Review',
+    label: "Under Review",
     icon: <Hourglass className="w-3.5 h-3.5" />,
-    classes: 'bg-[#fdf8f0] text-[#8a6a3a] border-[#e8d5b0]',
+    classes: "bg-[#fdf8f0] text-[#8a6a3a] border-[#e8d5b0]",
   },
   published: {
-    label: 'Published',
+    label: "Published",
     icon: <CheckCircle2 className="w-3.5 h-3.5" />,
-    classes: 'bg-[#f4f8f5] text-[#4a7060] border-[#bfd4c8]',
+    classes: "bg-[#f4f8f5] text-[#4a7060] border-[#bfd4c8]",
   },
   rejected: {
-    label: 'Rejected',
+    label: "Rejected",
     icon: <AlertCircle className="w-3.5 h-3.5" />,
-    classes: 'bg-stone-100 text-stone-600 border-stone-300',
+    classes: "bg-stone-100 text-stone-600 border-stone-300",
   },
 };
 
 export default function BlogMyPosts() {
   const { user } = useUser();
   const navigate = useNavigate();
-  const { blogs, loading } = useMyBlogs(user?.id ?? '');
+  const { blogs, loading } = useMyBlogs(user?.id ?? "");
 
   return (
-    <div className="min-h-screen relative" style={{ background: 'var(--color-paper)' }}>
+    <div className="min-h-screen relative" style={{ background: "var(--color-paper)" }}>
       {/* Background — matches Blog.tsx */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div
           className="absolute inset-0 opacity-[0.25]"
           style={{
-            backgroundImage: 'radial-gradient(circle, #c4bdb4 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
+            backgroundImage: "radial-gradient(circle, #c4bdb4 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
           }}
         />
         <div
           className="absolute -top-32 -right-32 w-[480px] h-[480px] blur-[120px] opacity-35"
-          style={{ background: 'radial-gradient(ellipse, rgba(201,164,110,0.15) 0%, transparent 70%)' }}
+          style={{
+            background: "radial-gradient(ellipse, rgba(201,164,110,0.15) 0%, transparent 70%)",
+          }}
         />
       </div>
 
@@ -55,14 +57,16 @@ export default function BlogMyPosts() {
           <div className="w-14 h-14 rounded-2xl bg-white border border-stone-200 shadow-sm flex items-center justify-center mx-auto mb-5">
             <FileText className="w-6 h-6 text-stone-500" />
           </div>
-          <h2 className="font-head font-bold text-stone-800 text-2xl mb-2 tracking-tight">Sign in to view your posts</h2>
+          <h2 className="font-head font-bold text-stone-800 text-2xl mb-2 tracking-tight">
+            Sign in to view your posts
+          </h2>
           <p className="font-['Inter'] text-stone-500 text-[14px] mb-7 font-light leading-relaxed">
             Track the status of your submitted blog posts.
           </p>
           <SignInButton mode="modal">
             <button
               className="px-6 py-3 rounded-xl text-[14px] font-semibold font-['Inter'] text-white transition-all hover:opacity-90 active:scale-95"
-              style={{ background: 'var(--color-ink)' }}
+              style={{ background: "var(--color-ink)" }}
             >
               Sign In to Continue
             </button>
@@ -86,11 +90,11 @@ export default function BlogMyPosts() {
             </p>
           </div>
           <button
-            onClick={() => navigate('/blog/write')}
+            onClick={() => navigate("/blog/write")}
             className="flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-[13.5px] font-['Inter'] text-white transition-all duration-200 hover:opacity-90 active:scale-95 flex-shrink-0"
             style={{
-              background: 'var(--color-ink)',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.18)',
+              background: "var(--color-ink)",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
             }}
           >
             <PenLine className="w-4 h-4" />
@@ -100,7 +104,9 @@ export default function BlogMyPosts() {
 
         {loading ? (
           <div className="space-y-3">
-            {[1, 2, 3].map(i => <div key={i} className="animate-pulse h-24 bg-stone-100/80 rounded-xl" />)}
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="animate-pulse h-24 bg-stone-100/80 rounded-xl" />
+            ))}
           </div>
         ) : blogs.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-28 text-center">
@@ -114,9 +120,9 @@ export default function BlogMyPosts() {
               Share your placement experience with the community.
             </p>
             <button
-              onClick={() => navigate('/blog/write')}
+              onClick={() => navigate("/blog/write")}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-[13px] font-['Inter'] text-white transition-all hover:opacity-90 active:scale-95"
-              style={{ background: 'var(--color-ink)' }}
+              style={{ background: "var(--color-ink)" }}
             >
               <PenLine className="w-4 h-4" />
               Write your first blog
@@ -124,17 +130,19 @@ export default function BlogMyPosts() {
           </div>
         ) : (
           <div className="space-y-3">
-            {blogs.map(blog => {
+            {blogs.map((blog) => {
               const sm = STATUS_META[blog.status];
               return (
                 <div
                   key={blog.id}
                   className="bg-white border border-stone-200/60 rounded-xl p-4 flex items-start gap-4 shadow-sm hover:border-stone-300 hover:shadow-md transition-all duration-200"
                 >
-                  <span className="text-2xl flex-shrink-0 mt-0.5 select-none">{blog.cover_emoji}</span>
+                  <span className="text-2xl flex-shrink-0 mt-0.5 select-none">
+                    {blog.cover_emoji}
+                  </span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1.5">
-                      {blog.status === 'published' ? (
+                      {blog.status === "published" ? (
                         <Link
                           to={`/blog/${blog.slug}`}
                           className="font-head font-bold text-stone-800 text-[0.93rem] leading-snug hover:text-stone-600 transition-colors"
@@ -146,7 +154,9 @@ export default function BlogMyPosts() {
                           {blog.title}
                         </h3>
                       )}
-                      <span className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-bold font-['Inter'] uppercase tracking-widest ${sm.classes}`}>
+                      <span
+                        className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-bold font-['Inter'] uppercase tracking-widest ${sm.classes}`}
+                      >
                         {sm.icon}
                         {sm.label}
                       </span>
@@ -164,12 +174,12 @@ export default function BlogMyPosts() {
                       </span>
                     </div>
 
-                    {blog.status === 'rejected' && blog.reject_reason && (
+                    {blog.status === "rejected" && blog.reject_reason && (
                       <p className="mt-2 text-xs font-['Inter'] text-stone-600 bg-stone-100 px-2.5 py-1.5 rounded-lg border border-stone-200">
                         Reason: {blog.reject_reason}
                       </p>
                     )}
-                    {blog.status === 'pending' && (
+                    {blog.status === "pending" && (
                       <p className="mt-1.5 text-xs font-['Inter'] text-[#8a6a3a]">
                         Under review, usually approved within 24 hours.
                       </p>

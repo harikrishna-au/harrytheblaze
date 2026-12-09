@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { installSteps, useInstall } from "@/lib/install";
 
 interface Props {
@@ -11,7 +17,11 @@ interface Props {
 }
 
 /** "Install the app": one tap where the browser allows it, otherwise short instructions. Hidden once installed. */
-export function InstallAppButton({ className, variant = "outline", label = "Install the app" }: Props) {
+export function InstallAppButton({
+  className,
+  variant = "outline",
+  label = "Install the app",
+}: Props) {
   const { platform, isInstalled, install } = useInstall();
   const [showSteps, setShowSteps] = useState(false);
 
@@ -36,7 +46,9 @@ export function InstallAppButton({ className, variant = "outline", label = "Inst
             </DialogDescription>
           </DialogHeader>
           <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed">
-            {installSteps(platform).map((s) => <li key={s}>{s}</li>)}
+            {installSteps(platform).map((s) => (
+              <li key={s}>{s}</li>
+            ))}
           </ol>
         </DialogContent>
       </Dialog>

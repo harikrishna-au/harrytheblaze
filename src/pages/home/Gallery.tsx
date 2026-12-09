@@ -13,13 +13,20 @@ export default function Gallery() {
   const inView = useInView(ref, "200px");
 
   useEffect(() => {
-    const el = ref.current, row = track.current;
+    const el = ref.current,
+      row = track.current;
     if (!el || !row) return;
-    const mq = window.matchMedia("(min-width: 1000px) and (min-height: 620px) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-    let dist = 0, raf = 0;
+    const mq = window.matchMedia(
+      "(min-width: 1000px) and (min-height: 620px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+    let dist = 0,
+      raf = 0;
     const paint = () => {
       raf = 0;
-      if (!mq.matches) { row.style.transform = ""; return; }
+      if (!mq.matches) {
+        row.style.transform = "";
+        return;
+      }
       const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / Math.max(1, dist)));
       row.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
       bar.current?.style.setProperty("--p", p.toFixed(4));
@@ -29,7 +36,9 @@ export default function Gallery() {
       setHeight(mq.matches ? dist + window.innerHeight : null);
       paint();
     };
-    const on = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(row);
@@ -37,26 +46,50 @@ export default function Gallery() {
     window.addEventListener("resize", measure);
     mq.addEventListener("change", measure);
     return () => {
-      cancelAnimationFrame(raf); ro.disconnect();
-      window.removeEventListener("scroll", on); window.removeEventListener("resize", measure); mq.removeEventListener("change", measure);
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", measure);
+      mq.removeEventListener("change", measure);
     };
   }, []);
 
   return (
-    <section id="rounds" ref={ref} className={`gal${height ? " pinned" : ""}${inView ? "" : " paused"}`} style={height ? { height } : undefined} aria-labelledby="gal-title">
+    <section
+      id="rounds"
+      ref={ref}
+      className={`gal${height ? " pinned" : ""}${inView ? "" : " paused"}`}
+      style={height ? { height } : undefined}
+      aria-labelledby="gal-title"
+    >
       <div className="gal-pin">
         <div className="wrap head">
           <span className="tag">Cognitive games</span>
-          <Lines id="gal-title" lines={[<>Twelve games. <em>Meet them now.</em></>]} />
+          <Lines
+            id="gal-title"
+            lines={[
+              <>
+                Twelve games. <em>Meet them now.</em>
+              </>,
+            ]}
+          />
         </div>
-        <div className="gal-view" {...(height ? {} : { tabIndex: 0, role: "region", "aria-label": "All games, scroll sideways" })}>
+        <div
+          className="gal-view"
+          {...(height
+            ? {}
+            : { tabIndex: 0, role: "region", "aria-label": "All games, scroll sideways" })}
+        >
           <div ref={track} className="gal-track">
             {GAMES.map((g) => (
               <article key={g.id} className="bez gcard">
                 <div className="in">
                   <div className={`art ${ART[g.id].bg}`}>{ART[g.id].el}</div>
                   <div className="cap">
-                    <div><h3 className="h3">{g.name}</h3><span className="mono">{g.company}</span></div>
+                    <div>
+                      <h3 className="h3">{g.name}</h3>
+                      <span className="mono">{g.company}</span>
+                    </div>
                     <p className="small">{g.line}</p>
                   </div>
                 </div>
@@ -64,7 +97,11 @@ export default function Gallery() {
             ))}
           </div>
         </div>
-        <div className="wrap"><div ref={bar} className="prog" aria-hidden style={{ "--p": 0 } as CSSProperties}><span /></div></div>
+        <div className="wrap">
+          <div ref={bar} className="prog" aria-hidden style={{ "--p": 0 } as CSSProperties}>
+            <span />
+          </div>
+        </div>
       </div>
     </section>
   );

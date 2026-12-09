@@ -16,7 +16,6 @@ import { CognitiveGamesPage } from "@/components/dashboard/CognitiveGamesPage";
 import PaymentPopup from "@/components/PaymentPopup";
 import { PromoBanner } from "@/components/PromoBanner";
 
-
 import { useSearchParams, useParams, useNavigate } from "react-router-dom";
 
 const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
@@ -52,20 +51,20 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
 
   const triggerFeedbackCheck = useCallback(() => {
     if (feedbackTimer.current) return;
-    const hasSeenFeedback = localStorage.getItem('has_seen_feedback_v1');
+    const hasSeenFeedback = localStorage.getItem("has_seen_feedback_v1");
     if (hasSeenFeedback || premiumLoading || !isSignedIn) return;
     feedbackTimer.current = setTimeout(() => {
       setShowFeedbackPopup(true);
-      localStorage.setItem('has_seen_feedback_v1', 'true');
+      localStorage.setItem("has_seen_feedback_v1", "true");
     }, 2000);
   }, [premiumLoading, isSignedIn]);
 
   useEffect(() => {
-    const hasSeenTour = localStorage.getItem('has_seen_tour_v1');
+    const hasSeenTour = localStorage.getItem("has_seen_tour_v1");
     if (!hasSeenTour) {
       if (tourTimer.current) return;
       tourTimer.current = setTimeout(() => {
-        if (!document.body.classList.contains('htb-tour-open')) setShowTour(true);
+        if (!document.body.classList.contains("htb-tour-open")) setShowTour(true);
       }, 1000);
       // Feedback will be triggered after tour closes
       return;
@@ -74,10 +73,13 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
     triggerFeedbackCheck();
   }, [triggerFeedbackCheck]);
 
-  useEffect(() => () => {
-    if (tourTimer.current) clearTimeout(tourTimer.current);
-    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (tourTimer.current) clearTimeout(tourTimer.current);
+      if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    },
+    [],
+  );
 
   const handleTourClose = () => {
     setShowTour(false);
@@ -95,7 +97,6 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
     return () => window.removeEventListener(TOUR_CLOSED_EVENT, onClosed);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
 
   // Handle Auto-Open Payment (Referral Flow)
   useEffect(() => {
@@ -121,11 +122,16 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
     setShowPaymentPopup(true);
   };
 
-  const showBanner = !companyId && (searchParams.get("promo") === "1" || (!isPremium && !premiumLoading));
-  const companyName = companyId ? companyId.charAt(0).toUpperCase() + companyId.slice(1) : 'Assessment';
+  const showBanner =
+    !companyId && (searchParams.get("promo") === "1" || (!isPremium && !premiumLoading));
+  const companyName = companyId
+    ? companyId.charAt(0).toUpperCase() + companyId.slice(1)
+    : "Assessment";
 
   return (
-    <div className={`min-h-screen w-full flex flex-col items-center font-sans selection:bg-secondary/20 selection:text-secondary-foreground ${companyId ? 'overflow-y-auto' : 'overflow-y-auto'}`}>
+    <div
+      className={`min-h-screen w-full flex flex-col items-center font-sans selection:bg-secondary/20 selection:text-secondary-foreground ${companyId ? "overflow-y-auto" : "overflow-y-auto"}`}
+    >
       <SEO
         title="you’re selected | Dashboard"
         description="Your central hub for MNC cognitive practice. Track progress, access games, and sharpen your skills for top company assessments."
@@ -151,29 +157,31 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
         feedbackType={feedbackType}
       />
       <PaymentPopup isOpen={showPaymentPopup} onClose={() => setShowPaymentPopup(false)} />
-      <div className={`relative z-10 flex-1 flex flex-col items-center w-full transition-[padding] duration-500 ${companyId ? 'justify-start pt-16 p-3 sm:p-4' : `p-3 sm:p-4 md:p-8 ${showBanner ? 'pt-6 md:pt-8' : 'pt-20 md:pt-24'}`}`}>
+      <div
+        className={`relative z-10 flex-1 flex flex-col items-center w-full transition-[padding] duration-500 ${companyId ? "justify-start pt-16 p-3 sm:p-4" : `p-3 sm:p-4 md:p-8 ${showBanner ? "pt-6 md:pt-8" : "pt-20 md:pt-24"}`}`}
+      >
         <SignedIn>
-          <div className={`flex flex-col items-center w-full max-w-[1280px] flex-1 ${companyId ? 'justify-start' : 'min-h-[60vh] justify-start'}`}>
-
+          <div
+            className={`flex flex-col items-center w-full max-w-[1280px] flex-1 ${companyId ? "justify-start" : "min-h-[60vh] justify-start"}`}
+          >
             {/* Conditional Views */}
             {!companyId ? (
               // VIEW 1: Company Selection
               <ExploreHub isPremium={isPremium} onSubscribe={handleSubscribe} />
             ) : (
               // VIEW 2: Cognitive Games
-                <CognitiveGamesPage isPremium={isPremium} onSubscribe={handleSubscribe} />
+              <CognitiveGamesPage isPremium={isPremium} onSubscribe={handleSubscribe} />
             )}
-
           </div>
         </SignedIn>
 
         <SignedOut>
           <div className="text-center mt-20">
-            <h2 className="text-2xl font-semibold mb-4 text-foreground">Please sign in to continue</h2>
+            <h2 className="text-2xl font-semibold mb-4 text-foreground">
+              Please sign in to continue
+            </h2>
             <SignInButton mode="modal">
-              <OutlineButton variant="large">
-                SIGN IN
-              </OutlineButton>
+              <OutlineButton variant="large">SIGN IN</OutlineButton>
             </SignInButton>
           </div>
         </SignedOut>
@@ -184,7 +192,7 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
       {!companyId && (
         <DashboardFooter
           onFeedbackClick={() => {
-            setFeedbackType('platform');
+            setFeedbackType("platform");
             setShowFeedbackPopup(true);
           }}
           onSupportClick={() => setShowSupportPopup(true)}

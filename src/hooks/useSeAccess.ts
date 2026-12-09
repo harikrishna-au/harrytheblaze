@@ -26,7 +26,9 @@ export function useSeAccess() {
     }
   }, [isLoaded, isSignedIn, getToken]);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   return { ...state, refresh };
 }

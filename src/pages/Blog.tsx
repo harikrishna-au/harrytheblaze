@@ -1,48 +1,50 @@
-import { useState, useMemo, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { PenLine, BookOpen, Search, X } from 'lucide-react';
-import { SignedIn, SignedOut } from '@clerk/clerk-react';
-import Header from '@/components/Header';
-import SEO from '@/components/SEO';
-import { BlogCard } from '@/components/blog/BlogCard';
-import { BlogFilters } from '@/components/blog/BlogFilters';
-import { usePublishedBlogs } from '@/hooks/useBlogs';
-import type { BlogType } from '@/lib/blog-utils';
-import { useGsapReveal } from '@/hooks/useGsapReveal';
+import { useState, useMemo, useRef } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { PenLine, BookOpen, Search, X } from "lucide-react";
+import { SignedIn, SignedOut } from "@clerk/clerk-react";
+import Header from "@/components/Header";
+import SEO from "@/components/SEO";
+import { BlogCard } from "@/components/blog/BlogCard";
+import { BlogFilters } from "@/components/blog/BlogFilters";
+import { usePublishedBlogs } from "@/hooks/useBlogs";
+import type { BlogType } from "@/lib/blog-utils";
+import { useGsapReveal } from "@/hooks/useGsapReveal";
 
-type FilterType = BlogType | 'all';
+type FilterType = BlogType | "all";
 
 export default function Blog() {
   const navigate = useNavigate();
-  const [activeFilter, setActiveFilter] = useState<FilterType>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [activeFilter, setActiveFilter] = useState<FilterType>("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const page = useRef<HTMLDivElement>(null);
-  const { blogs, loading } = usePublishedBlogs(activeFilter === 'all' ? undefined : activeFilter);
+  const { blogs, loading } = usePublishedBlogs(activeFilter === "all" ? undefined : activeFilter);
 
   const filteredBlogs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return blogs;
-    return blogs.filter(b =>
-      b.title.toLowerCase().includes(q) ||
-      b.excerpt?.toLowerCase().includes(q) ||
-      b.tags?.some(t => t.toLowerCase().includes(q))
+    return blogs.filter(
+      (b) =>
+        b.title.toLowerCase().includes(q) ||
+        b.excerpt?.toLowerCase().includes(q) ||
+        b.tags?.some((t) => t.toLowerCase().includes(q)),
     );
   }, [blogs, searchQuery]);
 
   useGsapReveal(page, [loading]);
 
   const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Blog',
-    name: 'you’re selected. Community Blogs',
-    description: 'Interview experiences, aptitude strategies, and placement success stories shared by students.',
-    url: 'https://youreselected.in/blog',
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "you’re selected. Community Blogs",
+    description:
+      "Interview experiences, aptitude strategies, and placement success stories shared by students.",
+    url: "https://youreselected.in/blog",
     publisher: {
-      '@type': 'Organization',
-      name: 'you’re selected',
+      "@type": "Organization",
+      name: "you’re selected",
       logo: {
-        '@type': 'ImageObject',
-        url: 'https://youreselected.in/favicon.svg',
+        "@type": "ImageObject",
+        url: "https://youreselected.in/favicon.svg",
       },
     },
   };
@@ -51,7 +53,10 @@ export default function Blog() {
     "shrink-0 whitespace-nowrap inline-flex flex-shrink-0 items-center gap-2 self-start bg-[var(--color-accent)] px-5 py-3 text-[15px] font-semibold text-[var(--color-ink)] rounded-full transition-[transform,box-shadow] duration-[120ms] active:scale-[0.97] sm:self-auto";
 
   return (
-    <div ref={page} className="relative min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
+    <div
+      ref={page}
+      className="relative min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]"
+    >
       <SEO
         title="Placement Blog: Infosys Roles, Salary and Interview Guides"
         description="Interview experiences, aptitude strategies, resume tips, and placement success stories, shared by students, for students."
@@ -64,22 +69,31 @@ export default function Blog() {
       <main className="relative z-10 mx-auto max-w-[1360px] px-4 pb-24 pt-28 sm:px-8 lg:px-12">
         <div className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p data-intro className="mb-3 text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]">Community blogs</p>
+            <p
+              data-intro
+              className="mb-3 text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]"
+            >
+              Community blogs
+            </p>
             <h1
               data-intro
               className="font-display font-normal uppercase leading-[0.92] tracking-[0.005em]"
-              style={{ fontSize: 'clamp(2.25rem, 5vw, 3.5rem)' }}
+              style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
             >
               Placement insights, <em>from students like you.</em>
             </h1>
-            <p data-intro className="mt-4 max-w-[52ch] text-[17px] leading-snug text-[var(--color-muted)]">
-              Interview experiences, aptitude strategies, and success stories, shared by the community.
+            <p
+              data-intro
+              className="mt-4 max-w-[52ch] text-[17px] leading-snug text-[var(--color-muted)]"
+            >
+              Interview experiences, aptitude strategies, and success stories, shared by the
+              community.
             </p>
           </div>
 
           <div data-intro>
             <SignedIn>
-              <button onClick={() => navigate('/blog/write')} className={BTN}>
+              <button onClick={() => navigate("/blog/write")} className={BTN}>
                 <PenLine className="h-4 w-4" aria-hidden />
                 Write a Blog
               </button>
@@ -95,12 +109,15 @@ export default function Blog() {
 
         <div data-intro className="mb-8 space-y-5">
           <div className="relative max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]" aria-hidden />
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]"
+              aria-hidden
+            />
             <input
               type="text"
               aria-label="Search blogs"
               value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
+              onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by title, keyword or tag…"
               className="w-full border-[1.5px] border-[var(--color-ink)] bg-[var(--color-paper-3)] py-2.5 pl-9 pr-9 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             />
@@ -108,7 +125,7 @@ export default function Blog() {
               <button
                 type="button"
                 aria-label="Clear search"
-                onClick={() => setSearchQuery('')}
+                onClick={() => setSearchQuery("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-muted)] hover:text-[var(--color-ink)]"
               >
                 <X className="h-4 w-4" />
@@ -128,23 +145,26 @@ export default function Blog() {
           <div className="flex flex-col items-start py-20">
             <BookOpen className="mb-5 h-8 w-8" aria-hidden />
             <h3 className="font-display text-4xl font-normal uppercase leading-none">
-              {searchQuery ? 'No results found' : 'No blogs yet'}
+              {searchQuery ? "No results found" : "No blogs yet"}
             </h3>
             <p className="mt-3 max-w-md text-base leading-relaxed">
               {searchQuery
                 ? `No blogs match "${searchQuery}". Try a different keyword or clear the search.`
-                : activeFilter === 'all'
-                  ? 'Be the first to share your placement experience with the community.'
-                  : 'No blogs in this category yet. Try a different filter or write the first one.'}
+                : activeFilter === "all"
+                  ? "Be the first to share your placement experience with the community."
+                  : "No blogs in this category yet. Try a different filter or write the first one."}
             </p>
             {searchQuery ? (
-              <button onClick={() => setSearchQuery('')} className={`${BTN} mt-7 !bg-[var(--color-paper-3)]`}>
+              <button
+                onClick={() => setSearchQuery("")}
+                className={`${BTN} mt-7 !bg-[var(--color-paper-3)]`}
+              >
                 <X className="h-4 w-4" aria-hidden />
                 Clear search
               </button>
             ) : (
               <SignedIn>
-                <button onClick={() => navigate('/blog/write')} className={`${BTN} mt-7`}>
+                <button onClick={() => navigate("/blog/write")} className={`${BTN} mt-7`}>
                   <PenLine className="h-4 w-4" aria-hidden />
                   Write the first blog
                 </button>
@@ -154,7 +174,11 @@ export default function Blog() {
         ) : (
           <div data-reveal-group className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredBlogs.map((blog, i) => (
-              <BlogCard key={blog.id} blog={blog} featured={i === 0 && !searchQuery && filteredBlogs.length >= 3} />
+              <BlogCard
+                key={blog.id}
+                blog={blog}
+                featured={i === 0 && !searchQuery && filteredBlogs.length >= 3}
+              />
             ))}
           </div>
         )}

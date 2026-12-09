@@ -8,13 +8,16 @@ type SaveStatus = "idle" | "saving" | "saved" | "error";
 export function useResume() {
   const { user, isLoaded } = useUser();
   const [savedData, setSavedData] = useState<ResumeData | null>(null);
-  const [loading, setLoading]     = useState(true);
+  const [loading, setLoading] = useState(true);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 
   // Load on mount
   useEffect(() => {
     if (!isLoaded) return;
-    if (!user) { setLoading(false); return; }
+    if (!user) {
+      setLoading(false);
+      return;
+    }
 
     supabase
       .from("resumes")
@@ -27,21 +30,27 @@ export function useResume() {
       });
   }, [user, isLoaded]);
 
-  const save = useCallback(async (resumeData: ResumeData) => {
-    if (!user) return;
-    setSaveStatus("saving");
-    const { error } = await supabase
-      .from("resumes")
-      .upsert({ user_id: user.id, data: resumeData, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  const save = useCallback(
+    async (resumeData: ResumeData) => {
+      if (!user) return;
+      setSaveStatus("saving");
+      const { error } = await supabase
+        .from("resumes")
+        .upsert(
+          { user_id: user.id, data: resumeData, updated_at: new Date().toISOString() },
+          { onConflict: "user_id" },
+        );
 
-    if (error) {
-      setSaveStatus("error");
-    } else {
-      setSavedData(resumeData);
-      setSaveStatus("saved");
-      setTimeout(() => setSaveStatus("idle"), 2500);
-    }
-  }, [user]);
+      if (error) {
+        setSaveStatus("error");
+      } else {
+        setSavedData(resumeData);
+        setSaveStatus("saved");
+        setTimeout(() => setSaveStatus("idle"), 2500);
+      }
+    },
+    [user],
+  );
 
   return { savedData, loading, save, saveStatus, isSignedIn: !!user };
 }

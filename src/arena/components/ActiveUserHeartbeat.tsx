@@ -1,4 +1,4 @@
-import { arenaFetch } from '@/arena/lib/arenaFetch';
+import { arenaFetch } from "@/arena/lib/arenaFetch";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { API_ENDPOINTS } from "@/arena/lib/api";
@@ -68,11 +68,11 @@ export default function ActiveUserHeartbeat({ userId }: { userId: string }) {
       markUserInactive();
     };
 
-    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener("beforeunload", handleBeforeUnload);
 
     return () => {
       events.forEach((event) => window.removeEventListener(event, resetIdleTimer));
-      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
       if (idleTimer.current) clearTimeout(idleTimer.current);
       // Mark user inactive when component unmounts
       markUserInactive();

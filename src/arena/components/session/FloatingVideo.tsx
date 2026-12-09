@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { MicOff, VideoOff, Plus, Minus, ArrowLeftRight } from 'lucide-react';
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { MicOff, VideoOff, Plus, Minus, ArrowLeftRight } from "lucide-react";
 
 /**
  * Floating face bubbles (Around-style): you and your partner as circular video
@@ -34,14 +34,15 @@ const Bubble: React.FC<{
     <div
       style={{ width: sizePx, height: sizePx }}
       className={`relative rounded-full overflow-hidden ${ring}
-      bg-[#101214] shadow-[0_8px_28px_rgba(0,0,0,0.65)] transition-[width,height] duration-200`}>
+      bg-[#101214] shadow-[0_8px_28px_rgba(0,0,0,0.65)] transition-[width,height] duration-200`}
+    >
       {showFeed && stream ? (
         <video
           ref={videoRef}
           autoPlay
           playsInline
           muted={muted}
-          className={`w-full h-full object-cover ${mirror ? 'scale-x-[-1]' : ''}`}
+          className={`w-full h-full object-cover ${mirror ? "scale-x-[-1]" : ""}`}
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-white/[0.07] to-transparent">
@@ -53,7 +54,7 @@ const Bubble: React.FC<{
 };
 
 const MARGIN = 16;
-const TOP_OFFSET = 52;     // keep clear of the session top bar
+const TOP_OFFSET = 52; // keep clear of the session top bar
 const NAMEPLATE_H = 26;
 // Base (scale = 1) geometry — everything scales together
 const BASE = { w: 168, videoH: 106, partner: 104, local: 68, localLeft: 84, localTop: 58 };
@@ -62,7 +63,7 @@ const MAX_SCALE = 2.2;
 const SCALE_STEP = 0.2;
 
 // Remember position/zoom/swap across camera toggles and reloads
-const PREFS_KEY = 'arena.floatingVideo.prefs';
+const PREFS_KEY = "arena.floatingVideo.prefs";
 
 interface VideoPrefs {
   x: number;
@@ -73,22 +74,27 @@ interface VideoPrefs {
 
 function loadPrefs(): Partial<VideoPrefs> {
   try {
-    return JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}');
+    return JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}");
   } catch {
     return {};
   }
 }
 
 const FloatingVideo: React.FC<FloatingVideoProps> = ({
-  localStream, remoteStream, isVideoOn, isAudioOn, isConnected, partnerName,
+  localStream,
+  remoteStream,
+  isVideoOn,
+  isAudioOn,
+  isConnected,
+  partnerName,
 }) => {
-  const displayName = partnerName || 'Partner';
+  const displayName = partnerName || "Partner";
   const initial = displayName.charAt(0).toUpperCase();
 
   // Hover zoom (+ / −) scales the whole cluster
   const [scale, setScale] = useState(() => {
     const s = loadPrefs().scale;
-    return typeof s === 'number' ? Math.min(MAX_SCALE, Math.max(MIN_SCALE, s)) : 1;
+    return typeof s === "number" ? Math.min(MAX_SCALE, Math.max(MIN_SCALE, s)) : 1;
   });
   // Which feed gets the big bubble (false = partner big, true = you big)
   const [swapped, setSwapped] = useState(() => loadPrefs().swapped ?? false);
@@ -106,7 +112,7 @@ const FloatingVideo: React.FC<FloatingVideoProps> = ({
   // Position is the cluster's top-left corner; restore last spot or start bottom-right.
   const [pos, setPos] = useState(() => {
     const p = loadPrefs();
-    if (typeof p.x === 'number' && typeof p.y === 'number') {
+    if (typeof p.x === "number" && typeof p.y === "number") {
       return {
         x: Math.min(Math.max(p.x, 0), window.innerWidth - BASE.w),
         y: Math.min(Math.max(p.y, 0), window.innerHeight - BASE.videoH - NAMEPLATE_H),
@@ -147,22 +153,22 @@ const FloatingVideo: React.FC<FloatingVideoProps> = ({
   const onPointerUp = () => {
     if (!dragging) return;
     setDragging(false);
-    setPos(p => snapToCorner(p.x, p.y));
+    setPos((p) => snapToCorner(p.x, p.y));
   };
 
   const zoom = (delta: number) => {
-    setScale(s => Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round((s + delta) * 100) / 100)));
+    setScale((s) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round((s + delta) * 100) / 100)));
   };
 
   // Re-anchor to the corner whenever size changes or the window resizes
   useEffect(() => {
-    setPos(p => snapToCorner(p.x, p.y));
+    setPos((p) => snapToCorner(p.x, p.y));
   }, [scale, snapToCorner]);
 
   useEffect(() => {
-    const onResize = () => setPos(p => snapToCorner(p.x, p.y));
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const onResize = () => setPos((p) => snapToCorner(p.x, p.y));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, [snapToCorner]);
 
   // Persist prefs so toggling the camera (or reloading) restores the exact setup
@@ -170,17 +176,21 @@ const FloatingVideo: React.FC<FloatingVideoProps> = ({
     if (dragging) return;
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify({ x: pos.x, y: pos.y, scale, swapped }));
-    } catch { /* storage full/blocked — non-fatal */ }
+    } catch {
+      /* storage full/blocked — non-fatal */
+    }
   }, [pos, scale, swapped, dragging]);
 
   return (
     <div
-      className={`group fixed z-40 select-none touch-none ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+      className={`group fixed z-40 select-none touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
       style={{
         left: pos.x,
         top: pos.y,
         width: dims.w,
-        transition: dragging ? 'none' : 'left 280ms cubic-bezier(0.22,1,0.36,1), top 280ms cubic-bezier(0.22,1,0.36,1)',
+        transition: dragging
+          ? "none"
+          : "left 280ms cubic-bezier(0.22,1,0.36,1), top 280ms cubic-bezier(0.22,1,0.36,1)",
       }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -211,7 +221,7 @@ const FloatingVideo: React.FC<FloatingVideoProps> = ({
         </button>
         <div className="h-px bg-white/[0.08]" />
         <button
-          onClick={() => setSwapped(s => !s)}
+          onClick={() => setSwapped((s) => !s)}
           className="w-6 h-6 flex items-center justify-center text-[#cfd3d6] hover:bg-white/[0.1] transition-colors"
           aria-label="Swap cameras"
           title="Swap which camera is large"
@@ -227,11 +237,9 @@ const FloatingVideo: React.FC<FloatingVideoProps> = ({
           muted={swapped}
           mirror={swapped}
           sizePx={dims.partner}
-          ring={isConnected
-            ? 'ring-2 ring-[#F4B63F]/70'
-            : 'ring-1 ring-white/[0.14]'}
-          fallbackInitial={swapped ? 'Y' : initial}
-          showFeed={swapped ? (isVideoOn && !!localStream) : (isConnected && !!remoteStream)}
+          ring={isConnected ? "ring-2 ring-[#F4B63F]/70" : "ring-1 ring-white/[0.14]"}
+          fallbackInitial={swapped ? "Y" : initial}
+          showFeed={swapped ? isVideoOn && !!localStream : isConnected && !!remoteStream}
         />
         {/* waiting pulse when partner not connected */}
         {!isConnected && (
@@ -249,8 +257,8 @@ const FloatingVideo: React.FC<FloatingVideoProps> = ({
             mirror={!swapped}
             sizePx={dims.local}
             ring="ring-2 ring-[#0a0a0a]"
-            fallbackInitial={swapped ? initial : 'Y'}
-            showFeed={swapped ? (isConnected && !!remoteStream) : (isVideoOn && !!localStream)}
+            fallbackInitial={swapped ? initial : "Y"}
+            showFeed={swapped ? isConnected && !!remoteStream : isVideoOn && !!localStream}
           />
           {/* your status chips — anchored to whichever bubble shows YOUR feed */}
           {!swapped && (
@@ -287,8 +295,10 @@ const FloatingVideo: React.FC<FloatingVideoProps> = ({
       {/* name plate */}
       <div className="mt-1.5 flex justify-start pl-1">
         <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#15140F]/70 border border-white/[0.1] backdrop-blur text-[10px] text-[#cfd3d6] font-medium">
-          <span className={`w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-[#F4B63F]' : 'bg-[#5a6068] animate-pulse'}`} />
-          {isConnected ? displayName : 'Connecting…'}
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${isConnected ? "bg-[#F4B63F]" : "bg-[#5a6068] animate-pulse"}`}
+          />
+          {isConnected ? displayName : "Connecting…"}
         </span>
       </div>
     </div>

@@ -9,159 +9,178 @@ import { normalizeCoupon } from "@/lib/coupon";
 import { trackMetaInitiateCheckout, trackMetaPurchase } from "@/lib/meta-pixel";
 
 export function useRazorpay() {
-    const { user } = useUser();
-    const { getToken } = useAuth();
-    const [isLoading, setIsLoading] = useState(false);
+  const { user } = useUser();
+  const { getToken } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
 
-    const loadRazorpayScript = () => {
-        return new Promise((resolve) => {
-            if ((window as any).Razorpay) {
-                resolve(true);
-                return;
-            }
-            const script = document.createElement("script");
-            script.src = "https://checkout.razorpay.com/v1/checkout.js";
-            script.onload = () => resolve(true);
-            script.onerror = () => resolve(false);
-            document.body.appendChild(script);
-        });
-    };
+  const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+      if ((window as any).Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
 
-    /** One-time payment (₹299 full access). */
-    const initiatePayment = async (amount: number = 299, rawCouponCode?: string) => {
-        const couponCode = normalizeCoupon(rawCouponCode) || undefined;
-        if (!user) {
-            toast.error("Please sign in to proceed");
-            return false;
-        }
+  /** One-time payment (₹299 full access). */
+  const initiatePayment = async (amount: number = 299, rawCouponCode?: string) => {
+    const couponCode = normalizeCoupon(rawCouponCode) || undefined;
+    if (!user) {
+      toast.error("Please sign in to proceed");
+      return false;
+    }
 
-        const res = await loadRazorpayScript();
-        if (!res) {
-            toast.error("Razorpay SDK failed to load. Are you online?");
-            return false;
-        }
+    const res = await loadRazorpayScript();
+    if (!res) {
+      toast.error("Razorpay SDK failed to load. Are you online?");
+      return false;
+    }
 
-        try {
-            setIsLoading(true);
+    try {
+      setIsLoading(true);
 
-            const orderToken = await getToken().catch(() => null);
-            const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-razorpay-order`, {
-                method: 'POST',
+      const orderToken = await getToken().catch(() => null);
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-razorpay-order`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${orderToken ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ amount, coupon_code: couponCode }),
+        },
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to create order");
+      }
+
+      const order = await response.json();
+      track("payment_started", { amount, coupon: !!couponCode });
+      trackMetaInitiateCheckout({
+        value: amount,
+        contentName: "Lifetime Premium",
+      });
+
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount.toString(),
+        currency: order.currency,
+        name: "you’re selected",
+        description: "Lifetime Premium",
+        order_id: order.id,
+        handler: async function (response: any) {
+          // The user has ALREADY been charged here, so never give up quietly:
+          // retry verification with a fresh token, then fall back to polling the
+          // DB (the Razorpay webhook upgrades the account independently).
+          const verifyOnce = async () => {
+            const clerkToken = await getToken({ skipCache: true });
+            const verifyRes = await fetch(
+              `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/verify-razorpay-payment`,
+              {
+                method: "POST",
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${orderToken ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${clerkToken}`,
                 },
-                body: JSON.stringify({ amount, coupon_code: couponCode })
-            });
+                body: JSON.stringify({
+                  order_id: response.razorpay_order_id,
+                  payment_id: response.razorpay_payment_id,
+                  signature: response.razorpay_signature,
+                  coupon_code: couponCode,
+                }),
+              },
+            );
+            return verifyRes.ok;
+          };
 
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.error || 'Failed to create order');
+          let verified = false;
+          for (let attempt = 0; attempt < 4 && !verified; attempt++) {
+            try {
+              verified = await verifyOnce();
+            } catch (e) {
+              console.error("Verification error", e);
             }
+            if (!verified) await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+          }
 
-            const order = await response.json();
-            track("payment_started", { amount, coupon: !!couponCode });
-            trackMetaInitiateCheckout({
-                value: amount,
-                contentName: "Lifetime Premium",
+          if (!verified) {
+            toast.loading("Confirming your payment…", { id: "premium-confirm" });
+            for (let i = 0; i < 10 && !verified; i++) {
+              await new Promise((r) => setTimeout(r, 2000));
+              const { data } = await supabase
+                .from("profiles")
+                .select("is_premium")
+                .eq("user_id", user.id)
+                .maybeSingle();
+              verified = !!data?.is_premium;
+            }
+            toast.dismiss("premium-confirm");
+          }
+
+          track(verified ? "payment_success" : "payment_delayed", { amount, coupon: !!couponCode });
+          if (verified) {
+            trackMetaPurchase({
+              value: amount,
+              contentName: "Lifetime Premium",
+              contentIds: ["premium"],
+              eventID: response.razorpay_payment_id,
             });
-
-            const options = {
-                key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-                amount: order.amount.toString(),
-                currency: order.currency,
-                name: "you’re selected",
-                description: "Lifetime Premium",
-                order_id: order.id,
-                handler: async function (response: any) {
-                    // The user has ALREADY been charged here, so never give up quietly:
-                    // retry verification with a fresh token, then fall back to polling the
-                    // DB (the Razorpay webhook upgrades the account independently).
-                    const verifyOnce = async () => {
-                        const clerkToken = await getToken({ skipCache: true });
-                        const verifyRes = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/verify-razorpay-payment`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${clerkToken}`,
-                            },
-                            body: JSON.stringify({
-                                order_id: response.razorpay_order_id,
-                                payment_id: response.razorpay_payment_id,
-                                signature: response.razorpay_signature,
-                                coupon_code: couponCode,
-                            })
-                        });
-                        return verifyRes.ok;
-                    };
-
-                    let verified = false;
-                    for (let attempt = 0; attempt < 4 && !verified; attempt++) {
-                        try { verified = await verifyOnce(); } catch (e) { console.error("Verification error", e); }
-                        if (!verified) await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
-                    }
-
-                    if (!verified) {
-                        toast.loading("Confirming your payment…", { id: "premium-confirm" });
-                        for (let i = 0; i < 10 && !verified; i++) {
-                            await new Promise((r) => setTimeout(r, 2000));
-                            const { data } = await supabase
-                                .from('profiles')
-                                .select('is_premium')
-                                .eq('user_id', user.id)
-                                .maybeSingle();
-                            verified = !!data?.is_premium;
-                        }
-                        toast.dismiss("premium-confirm");
-                    }
-
-                    track(verified ? "payment_success" : "payment_delayed", { amount, coupon: !!couponCode });
-                    if (verified) {
-                        trackMetaPurchase({
-                            value: amount,
-                            contentName: "Lifetime Premium",
-                            contentIds: ["premium"],
-                            eventID: response.razorpay_payment_id,
-                        });
-                        toast.success("Payment verified! Full access unlocked.");
-                        buntyReact("jump", "Payment done. Welcome aboard!");
-                        localStorage.removeItem("referral_coupon");
-                    } else {
-                        toast.error(`Payment received but activation is delayed. Your payment ID is ${response.razorpay_payment_id}.`, {
-                            duration: Infinity,
-                            closeButton: true,
-                            action: {
-                                label: "Get it unlocked",
-                                onClick: () => openSupport("Payment issue", response.razorpay_payment_id),
-                            },
-                        });
-                    }
-                    try { await user.reload(); } catch { window.location.reload(); }
+            toast.success("Payment verified! Full access unlocked.");
+            buntyReact("jump", "Payment done. Welcome aboard!");
+            localStorage.removeItem("referral_coupon");
+          } else {
+            toast.error(
+              `Payment received but activation is delayed. Your payment ID is ${response.razorpay_payment_id}.`,
+              {
+                duration: Infinity,
+                closeButton: true,
+                action: {
+                  label: "Get it unlocked",
+                  onClick: () => openSupport("Payment issue", response.razorpay_payment_id),
                 },
-                prefill: {
-                    name: user.fullName || "",
-                    email: user.primaryEmailAddress?.emailAddress || "",
-                },
-                theme: { color: "#3399cc" }
-            };
+              },
+            );
+          }
+          try {
+            await user.reload();
+          } catch {
+            window.location.reload();
+          }
+        },
+        prefill: {
+          name: user.fullName || "",
+          email: user.primaryEmailAddress?.emailAddress || "",
+        },
+        theme: { color: "#3399cc" },
+      };
 
-            const rzp = new (window as any).Razorpay(options);
-            rzp.on('payment.failed', (resp: any) => {
-                track("payment_failed", { amount, reason: String(resp.error?.code ?? "unknown").slice(0, 40) });
-                toast.error(`Payment failed: ${resp.error?.description}`);
-                buntyReact("sad", "That did not go through. Nothing was lost, try again.");
-            });
-            rzp.open();
-            return true;
+      const rzp = new (window as any).Razorpay(options);
+      rzp.on("payment.failed", (resp: any) => {
+        track("payment_failed", {
+          amount,
+          reason: String(resp.error?.code ?? "unknown").slice(0, 40),
+        });
+        toast.error(`Payment failed: ${resp.error?.description}`);
+        buntyReact("sad", "That did not go through. Nothing was lost, try again.");
+      });
+      rzp.open();
+      return true;
+    } catch (error: any) {
+      console.error("Payment Error:", error);
+      toast.error(error.message || "Failed to initiate payment");
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-        } catch (error: any) {
-            console.error('Payment Error:', error);
-            toast.error(error.message || "Failed to initiate payment");
-            return false;
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    return { initiatePayment, isLoading };
+  return { initiatePayment, isLoading };
 }

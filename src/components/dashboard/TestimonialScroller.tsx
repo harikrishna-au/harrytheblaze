@@ -1,4 +1,3 @@
-
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { Star } from "lucide-react";
@@ -120,10 +119,16 @@ function Sheet({ t, tilt }: { t: Testimonial; tilt: number }) {
     >
       <div className="flex gap-0.5" role="img" aria-label={`${t.stars} out of 5`}>
         {Array.from({ length: t.stars }).map((_, i) => (
-          <Star key={i} className="h-4 w-4 fill-[var(--color-accent)] text-[var(--color-ink)]" aria-hidden />
+          <Star
+            key={i}
+            className="h-4 w-4 fill-[var(--color-accent)] text-[var(--color-ink)]"
+            aria-hidden
+          />
         ))}
       </div>
-      <blockquote className="mt-3 line-clamp-5 text-[15px] leading-relaxed text-[var(--color-ink)]">"{t.text}"</blockquote>
+      <blockquote className="mt-3 line-clamp-5 text-[15px] leading-relaxed text-[var(--color-ink)]">
+        "{t.text}"
+      </blockquote>
       <figcaption className="mt-auto border-t border-[var(--color-rule)] pt-3">
         <span className="block text-[15px] font-semibold text-[var(--color-ink)]">{t.author}</span>
         <span className="block text-sm text-[var(--color-muted)]">{t.role}</span>
@@ -147,7 +152,13 @@ function Row({ items, reverse }: { items: Testimonial[]; reverse?: boolean }) {
     const tween = gsap.fromTo(
       el,
       { x: reverse ? () => -half() : 0 },
-      { x: reverse ? 0 : () => -half(), duration: 70, ease: "none", repeat: -1, invalidateOnRefresh: true },
+      {
+        x: reverse ? 0 : () => -half(),
+        duration: 70,
+        ease: "none",
+        repeat: -1,
+        invalidateOnRefresh: true,
+      },
     );
     const slow = () => gsap.to(tween, { timeScale: 0, duration: 0.5, overwrite: true });
     const go = () => gsap.to(tween, { timeScale: 1, duration: 0.8, overwrite: true });
@@ -192,7 +203,11 @@ export const TestimonialScroller = () => {
   if (!row1.length && !row2.length) return null;
 
   return (
-    <section ref={section} className="w-full overflow-hidden bg-[var(--color-paper-2)]" aria-labelledby="reviews-title">
+    <section
+      ref={section}
+      className="w-full overflow-hidden bg-[var(--color-paper-2)]"
+      aria-labelledby="reviews-title"
+    >
       <div className="mx-auto max-w-[1360px] px-4 pt-20 sm:px-8 sm:pt-24 lg:px-12">
         <h2
           id="reviews-title"

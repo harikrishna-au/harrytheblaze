@@ -2,7 +2,13 @@
 // Rounds, roles and the scoring advice come from the HackWithInfy pages already on the site (candidate reports).
 // The taster questions are original; every number in them is checked by brute force in data.test.ts.
 
-import { CODING_TOPICS, FREE_COUNT, FREE_IDS, TOTAL_PROBLEMS, type Difficulty } from "@/pages/coding-questions/data";
+import {
+  CODING_TOPICS,
+  FREE_COUNT,
+  FREE_IDS,
+  TOTAL_PROBLEMS,
+  type Difficulty,
+} from "@/pages/coding-questions/data";
 
 export const ROLES = [
   { label: "DSE", lpa: "₹7 LPA", sub: "6.25L + ₹75K joining" },
@@ -37,9 +43,21 @@ export const ROUNDS = [
 
 /** How candidates report the first round is scored and how to spend the three hours. */
 export const TIME_SPLIT = [
-  { p: "Problem 1 · Easy", plan: "Under 25 minutes", note: "A warm-up with guaranteed points. Do not over-engineer it." },
-  { p: "Problem 2 · Medium", plan: "50 to 60 minutes", note: "Most of the shortlisting marks are decided here." },
-  { p: "Problem 3 · Hard", plan: "Whatever is left", note: "A partial solution that passes some test cases still earns marks." },
+  {
+    p: "Problem 1 · Easy",
+    plan: "Under 25 minutes",
+    note: "A warm-up with guaranteed points. Do not over-engineer it.",
+  },
+  {
+    p: "Problem 2 · Medium",
+    plan: "50 to 60 minutes",
+    note: "Most of the shortlisting marks are decided here.",
+  },
+  {
+    p: "Problem 3 · Hard",
+    plan: "Whatever is left",
+    note: "A partial solution that passes some test cases still earns marks.",
+  },
 ];
 
 export const SCORING_NOTES = [
@@ -69,21 +87,24 @@ export const PROBLEMS = [
     n: 1 as const,
     level: "Easy",
     title: "Count the pairs",
-    statement: "You get an array of n integers and a target. Count the pairs (i, j) with i < j and nums[i] + nums[j] = target. n goes up to 100,000.",
+    statement:
+      "You get an array of n integers and a target. Count the pairs (i, j) with i < j and nums[i] + nums[j] = target. n goes up to 100,000.",
     topic: "Arrays",
   },
   {
     n: 2 as const,
     level: "Medium",
     title: "Longest two-letter stretch",
-    statement: "Given a string of length up to 200,000, find the length of the longest substring that has at most 2 distinct characters.",
+    statement:
+      "Given a string of length up to 200,000, find the length of the longest substring that has at most 2 distinct characters.",
     topic: "Sliding Window & Two Pointers",
   },
   {
     n: 3 as const,
     level: "Hard",
     title: "Fewest coins",
-    statement: "You have coin values and an amount up to 10,000. Find the fewest coins that add up to the amount. Each coin can be used any number of times.",
+    statement:
+      "You have coin values and an amount up to 10,000. Find the fewest coins that add up to the amount. Each coin can be used any number of times.",
     topic: "Dynamic Programming",
   },
 ];
@@ -162,7 +183,12 @@ export const TASTER: TasterQ[] = [
     problem: 3,
     context: "coins = [1, 3, 4] and amount = 6",
     prompt: "The largest-coin-first idea uses how many coins, and what is the true minimum?",
-    options: ["2 coins, and the minimum is 2", "3 coins, and the minimum is 3", "3 coins, and the minimum is 2", "2 coins, and the minimum is 1"],
+    options: [
+      "2 coins, and the minimum is 2",
+      "3 coins, and the minimum is 3",
+      "3 coins, and the minimum is 2",
+      "2 coins, and the minimum is 1",
+    ],
     answer: 2,
     why: "Largest first takes 4, then 1, then 1, which is 3 coins. The best is 3 + 3, which is 2 coins. That gap is why this question is in the hard slot.",
   },
@@ -231,7 +257,13 @@ export function scoreTaster(answers: Answers): TasterResult {
   }
   const full = per.filter((p) => p === 2).length;
   const band = full >= 3 ? "sp" : full === 2 ? "dse" : "warmup";
-  return { perProblem: per, fullProblems: full, codingPoints: per[0] + per[1] + per[2], interviewPoints: interview, band };
+  return {
+    perProblem: per,
+    fullProblems: full,
+    codingPoints: per[0] + per[1] + per[2],
+    interviewPoints: interview,
+    band,
+  };
 }
 
 /** The topic card from the real question set that matches a taster problem. */
@@ -269,23 +301,29 @@ export const FAQ = [
 
 export function questionFacts() {
   const diff: Record<Difficulty, number> = { Easy: 0, Medium: 0, Hard: 0 };
-  let leetcode = 0, gfg = 0;
-  for (const t of CODING_TOPICS) for (const p of t.problems) {
-    diff[p.difficulty]++;
-    const link = p.link ?? "";
-    if (link.includes("leetcode.com")) leetcode++;
-    else if (link.includes("geeksforgeeks.org")) gfg++;
-  }
-  const topics = CODING_TOPICS
-    .map((t) => ({ id: t.id, title: t.title, count: t.problems.length }))
-    .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));
+  let leetcode = 0,
+    gfg = 0;
+  for (const t of CODING_TOPICS)
+    for (const p of t.problems) {
+      diff[p.difficulty]++;
+      const link = p.link ?? "";
+      if (link.includes("leetcode.com")) leetcode++;
+      else if (link.includes("geeksforgeeks.org")) gfg++;
+    }
+  const topics = CODING_TOPICS.map((t) => ({
+    id: t.id,
+    title: t.title,
+    count: t.problems.length,
+  })).sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));
   // One free question from each of the biggest topics: a real taste of what the 50 look like.
   const samples = topics.slice(0, 6).flatMap((tp) => {
     const t = CODING_TOPICS.find((x) => x.id === tp.id)!;
     // Prefer a real problem over a topic primer ("Introduction to ...") so the sample shows what the questions are like.
     const free = t.problems.filter((x) => FREE_IDS.has(x.id) && x.link);
     const p = free.find((x) => !/^introduction/i.test(x.title)) ?? free[0];
-    return p && p.link ? [{ topic: t.title, title: p.title, difficulty: p.difficulty, link: p.link }] : [];
+    return p && p.link
+      ? [{ topic: t.title, title: p.title, difficulty: p.difficulty, link: p.link }]
+      : [];
   });
   return {
     total: TOTAL_PROBLEMS,

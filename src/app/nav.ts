@@ -1,5 +1,23 @@
 import {
-  BookOpen, Brain, Swords, Compass, LayoutGrid, Building2, CalendarCheck, Code2, FileText, Footprints, Home, MessageCircle, MessagesSquare, Mic, ScrollText, Target, Timer, UserRound, Users,
+  BookOpen,
+  Brain,
+  Swords,
+  Compass,
+  LayoutGrid,
+  Building2,
+  CalendarCheck,
+  Code2,
+  FileText,
+  Footprints,
+  Home,
+  MessageCircle,
+  MessagesSquare,
+  Mic,
+  ScrollText,
+  Target,
+  Timer,
+  UserRound,
+  Users,
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
@@ -21,49 +39,166 @@ export interface Dest {
   /** Extra words people might type. */
   words?: string;
 }
-export interface Section { id: string; label: string; items: Dest[] }
+export interface Section {
+  id: string;
+  label: string;
+  items: Dest[];
+}
 
 export const SECTIONS: Section[] = [
   {
-    id: "start", label: "Start here",
+    id: "start",
+    label: "Start here",
     items: [
-      { to: "/dashboard", label: "All tools", hint: "Every tool in one place, by section", icon: LayoutGrid, words: "home overview dashboard everything menu" },
-      { to: "/today", label: "Today", hint: "Your problem for the day and your streak", icon: Home, words: "home daily streak" },
-      { to: "/profile", label: "My profile", hint: "Your streak, questions, games and arena rating in one place", icon: UserRound, words: "account me stats progress rating" },
-      { to: "/path", label: "My path", hint: "Step-by-step route for where you are right now", icon: Footprints, words: "roadmap guide steps start" },
+      {
+        to: "/dashboard",
+        label: "All tools",
+        hint: "Every tool in one place, by section",
+        icon: LayoutGrid,
+        words: "home overview dashboard everything menu",
+      },
+      {
+        to: "/today",
+        label: "Today",
+        hint: "Your problem for the day and your streak",
+        icon: Home,
+        words: "home daily streak",
+      },
+      {
+        to: "/profile",
+        label: "My profile",
+        hint: "Your streak, questions, games and arena rating in one place",
+        icon: UserRound,
+        words: "account me stats progress rating",
+      },
+      {
+        to: "/path",
+        label: "My path",
+        hint: "Step-by-step route for where you are right now",
+        icon: Footprints,
+        words: "roadmap guide steps start",
+      },
     ],
   },
   {
-    id: "practice", label: "Practice",
+    id: "practice",
+    label: "Practice",
     items: [
-      { to: "/coding-questions", label: "Coding problems", hint: "Every topic, easy to hard, with progress", icon: Code2, match: ["/everyday-india-coding"], words: "dsa arrays strings dp trees leetcode" },
-      { to: "/arena", label: "Code arena", hint: "Solve live with a friend or race a stranger", icon: Swords, match: ["/arena"], words: "duel 1v1 pair battle compete collaborate friend live" },
-      { to: "/games", label: "Cognitive games", hint: "Timed games used in company assessments", icon: Brain, match: ["/game", "/accenture"], words: "puzzle matrix balloon maze sudoku memory aptitude" },
-      { to: "/game/communication-patterns", label: "Communication tests", hint: "Read aloud, listen and answer on the clock", icon: Mic, words: "speaking english voice fluency" },
-      { to: "/infosys-se/mock", label: "Mock tests", hint: "Full timed practice test", icon: Timer, match: ["/infosys-se", "/infosys-sp-dse", "/hackwithinfy"], words: "infosys exam hackwithinfy" },
+      {
+        to: "/coding-questions",
+        label: "Coding problems",
+        hint: "Every topic, easy to hard, with progress",
+        icon: Code2,
+        match: ["/everyday-india-coding"],
+        words: "dsa arrays strings dp trees leetcode",
+      },
+      {
+        to: "/arena",
+        label: "Code arena",
+        hint: "Solve live with a friend or race a stranger",
+        icon: Swords,
+        match: ["/arena"],
+        words: "duel 1v1 pair battle compete collaborate friend live",
+      },
+      {
+        to: "/games",
+        label: "Cognitive games",
+        hint: "Timed games used in company assessments",
+        icon: Brain,
+        match: ["/game", "/accenture"],
+        words: "puzzle matrix balloon maze sudoku memory aptitude",
+      },
+      {
+        to: "/game/communication-patterns",
+        label: "Communication tests",
+        hint: "Read aloud, listen and answer on the clock",
+        icon: Mic,
+        words: "speaking english voice fluency",
+      },
+      {
+        to: "/infosys-se/mock",
+        label: "Mock tests",
+        hint: "Full timed practice test",
+        icon: Timer,
+        match: ["/infosys-se", "/infosys-sp-dse", "/hackwithinfy"],
+        words: "infosys exam hackwithinfy",
+      },
     ],
   },
   {
-    id: "prepare", label: "Prepare for a company",
+    id: "prepare",
+    label: "Prepare for a company",
     items: [
-      { to: "/companies", label: "Companies", hint: "What each company tests and how to prepare", icon: Building2, words: "tcs infosys wipro accenture cognizant process rounds" },
-      { to: "/coaches", label: "AI coaches", hint: "Guruji plans today, Buddy picks you up after a drive, Captain shows where to aim", icon: Sparkles, words: "ai coach guruji buddy captain recovery rejected failed opportunity aim" },
-      { to: "/plan", label: "Study plan", hint: "A day-by-day plan to your drive date", icon: CalendarCheck, match: ["/placement"], words: "schedule calendar drive date" },
-      { to: "/forge", label: "Resume builder", hint: "Build a resume that gets shortlisted", icon: FileText, words: "cv resume forge" },
-      { to: "/radar", label: "Job match", hint: "Find openings that fit your skills", icon: Target, words: "jobs openings apply radar" },
+      {
+        to: "/companies",
+        label: "Companies",
+        hint: "What each company tests and how to prepare",
+        icon: Building2,
+        words: "tcs infosys wipro accenture cognizant process rounds",
+      },
+      {
+        to: "/coaches",
+        label: "AI coaches",
+        hint: "Guruji plans today, Buddy picks you up after a drive, Captain shows where to aim",
+        icon: Sparkles,
+        words: "ai coach guruji buddy captain recovery rejected failed opportunity aim",
+      },
+      {
+        to: "/plan",
+        label: "Study plan",
+        hint: "A day-by-day plan to your drive date",
+        icon: CalendarCheck,
+        match: ["/placement"],
+        words: "schedule calendar drive date",
+      },
+      {
+        to: "/forge",
+        label: "Resume builder",
+        hint: "Build a resume that gets shortlisted",
+        icon: FileText,
+        words: "cv resume forge",
+      },
+      {
+        to: "/radar",
+        label: "Job match",
+        hint: "Find openings that fit your skills",
+        icon: Target,
+        words: "jobs openings apply radar",
+      },
     ],
   },
   {
-    id: "interview", label: "Interview",
+    id: "interview",
+    label: "Interview",
     items: [
-      { to: "/ai-interview", label: "AI interview", hint: "Mock interview with instant feedback", icon: MessagesSquare, words: "hr technical mock practice" },
-      { to: "/connect", label: "Talk to a senior", hint: "Book a 1:1 with someone already placed", icon: Users, match: ["/placed-guru"], words: "mentor guidance placed guru connect" },
+      {
+        to: "/ai-interview",
+        label: "AI interview",
+        hint: "Mock interview with instant feedback",
+        icon: MessagesSquare,
+        words: "hr technical mock practice",
+      },
+      {
+        to: "/connect",
+        label: "Talk to a senior",
+        hint: "Book a 1:1 with someone already placed",
+        icon: Users,
+        match: ["/placed-guru"],
+        words: "mentor guidance placed guru connect",
+      },
     ],
   },
   {
-    id: "learn", label: "Learn",
+    id: "learn",
+    label: "Learn",
     items: [
-      { to: "/blog", label: "Blog", hint: "Guides and experiences from students", icon: BookOpen, words: "articles experience read" },
+      {
+        to: "/blog",
+        label: "Blog",
+        hint: "Guides and experiences from students",
+        icon: BookOpen,
+        words: "articles experience read",
+      },
     ],
   },
 ];
@@ -79,29 +214,104 @@ export function currentDest(pathname: string): Dest | undefined {
   let best: { d: Dest; len: number } | undefined;
   for (const d of ALL) {
     for (const prefix of [d.to, ...(d.match ?? [])]) {
-      if (under(pathname, prefix) && (!best || prefix.length > best.len)) best = { d, len: prefix.length };
+      if (under(pathname, prefix) && (!best || prefix.length > best.len))
+        best = { d, len: prefix.length };
     }
   }
   return best?.d;
 }
 
-export interface Hit { key: string; to: string; label: string; hint: string; group: string; icon: LucideIcon }
+export interface Hit {
+  key: string;
+  to: string;
+  label: string;
+  hint: string;
+  group: string;
+  icon: LucideIcon;
+}
 
 const GAMES: Array<[string, string]> = [
-  ["Matrix Flow", "/game/matrix"], ["Balloon Math", "/game/balloon"], ["Hidden Maze", "/game/hidden-maze"], ["Geo-Sudo", "/game/geo-sudo"],
-  ["Grid Challenge", "/game/grid-challenge"], ["Motion Challenge", "/game/motion"], ["Switch Challenge", "/game/switch"], ["Digit Challenge", "/game/digit"],
-  ["BART", "/game/bart"], ["Mapping Challenge", "/game/swith"], ["Dual Task Challenge", "/game/dual-task"], ["Inductive Challenge", "/game/inductive"],
+  ["Matrix Flow", "/game/matrix"],
+  ["Balloon Math", "/game/balloon"],
+  ["Hidden Maze", "/game/hidden-maze"],
+  ["Geo-Sudo", "/game/geo-sudo"],
+  ["Grid Challenge", "/game/grid-challenge"],
+  ["Motion Challenge", "/game/motion"],
+  ["Switch Challenge", "/game/switch"],
+  ["Digit Challenge", "/game/digit"],
+  ["BART", "/game/bart"],
+  ["Mapping Challenge", "/game/swith"],
+  ["Dual Task Challenge", "/game/dual-task"],
+  ["Inductive Challenge", "/game/inductive"],
 ];
 
 const INDEX: Hit[] = [
-  ...ALL.map((d) => ({ key: d.to, to: d.to, label: d.label, hint: d.hint, group: "Go to", icon: d.icon, words: d.words ?? "" })),
-  ...GAMES.map(([name, to]) => ({ key: to, to, label: name, hint: "Cognitive game", group: "Games", icon: Brain, words: "game" })),
-  ...COMPANIES.map((c) => ({ key: `c-${c.id}`, to: `/companies/${c.id}`, label: c.name, hint: "Rounds, roles and tips", group: "Companies", icon: Building2, words: c.roles.join(" ") })),
-  ...CODING_TOPICS.map((t) => ({ key: `t-${t.id}`, to: `/coding-questions?q=${encodeURIComponent(t.title)}`, label: `${t.title} problems`, hint: `${t.problems.length} problems`, group: "Problem topics", icon: Code2, words: t.title })),
-  { key: "personalise", to: "/welcome", label: "Personalise your plan", hint: "Answer the six questions again for a fresh plan", group: "Go to", icon: Compass, words: "onboarding questions setup redo retake quiz start over" },
-  { key: "faq-help", to: "/about", label: "About us", hint: "Who runs this and why", group: "Go to", icon: ScrollText, words: "contact team" },
-  { key: "faq-support", to: "/refund", label: "Refunds and billing", hint: "Refund policy", group: "Go to", icon: MessageCircle, words: "payment premium price cancel" },
-].map(({ words, ...h }: Hit & { words?: string }) => Object.assign(h, { _hay: `${h.label} ${h.hint} ${words ?? ""}`.toLowerCase() }));
+  ...ALL.map((d) => ({
+    key: d.to,
+    to: d.to,
+    label: d.label,
+    hint: d.hint,
+    group: "Go to",
+    icon: d.icon,
+    words: d.words ?? "",
+  })),
+  ...GAMES.map(([name, to]) => ({
+    key: to,
+    to,
+    label: name,
+    hint: "Cognitive game",
+    group: "Games",
+    icon: Brain,
+    words: "game",
+  })),
+  ...COMPANIES.map((c) => ({
+    key: `c-${c.id}`,
+    to: `/companies/${c.id}`,
+    label: c.name,
+    hint: "Rounds, roles and tips",
+    group: "Companies",
+    icon: Building2,
+    words: c.roles.join(" "),
+  })),
+  ...CODING_TOPICS.map((t) => ({
+    key: `t-${t.id}`,
+    to: `/coding-questions?q=${encodeURIComponent(t.title)}`,
+    label: `${t.title} problems`,
+    hint: `${t.problems.length} problems`,
+    group: "Problem topics",
+    icon: Code2,
+    words: t.title,
+  })),
+  {
+    key: "personalise",
+    to: "/welcome",
+    label: "Personalise your plan",
+    hint: "Answer the six questions again for a fresh plan",
+    group: "Go to",
+    icon: Compass,
+    words: "onboarding questions setup redo retake quiz start over",
+  },
+  {
+    key: "faq-help",
+    to: "/about",
+    label: "About us",
+    hint: "Who runs this and why",
+    group: "Go to",
+    icon: ScrollText,
+    words: "contact team",
+  },
+  {
+    key: "faq-support",
+    to: "/refund",
+    label: "Refunds and billing",
+    hint: "Refund policy",
+    group: "Go to",
+    icon: MessageCircle,
+    words: "payment premium price cancel",
+  },
+].map(({ words, ...h }: Hit & { words?: string }) =>
+  Object.assign(h, { _hay: `${h.label} ${h.hint} ${words ?? ""}`.toLowerCase() }),
+);
 
 type Indexed = Hit & { _hay: string };
 
@@ -114,7 +324,10 @@ export function search(query: string, limit = 8): Hit[] {
     if (!terms.every((t) => h._hay.includes(t))) continue;
     const label = h.label.toLowerCase();
     const at = label.indexOf(terms[0]);
-    scored.push({ h, s: (at === 0 ? 0 : at > 0 ? 1 : 2) * 10 + (label.length / 100) });
+    scored.push({ h, s: (at === 0 ? 0 : at > 0 ? 1 : 2) * 10 + label.length / 100 });
   }
-  return scored.sort((a, b) => a.s - b.s).slice(0, limit).map((x) => x.h);
+  return scored
+    .sort((a, b) => a.s - b.s)
+    .slice(0, limit)
+    .map((x) => x.h);
 }

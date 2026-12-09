@@ -8,7 +8,13 @@ import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useCodingProgress } from "@/hooks/useCodingProgress";
 import { PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE } from "@/lib/promo";
 import { takeSeUnlock } from "@/lib/sePremium";
-import { CODING_TOPICS, FREE_COUNT, FREE_IDS, TOTAL_PROBLEMS, type Difficulty } from "@/pages/coding-questions/data";
+import {
+  CODING_TOPICS,
+  FREE_COUNT,
+  FREE_IDS,
+  TOTAL_PROBLEMS,
+  type Difficulty,
+} from "@/pages/coding-questions/data";
 import AppShell from "./AppShell";
 import { ProblemFilters, ProblemTable, type CatalogRow } from "./ProblemCatalog";
 import { sourceName, usePractice } from "./practice";
@@ -25,16 +31,22 @@ export default function ProblemsPage() {
   const [showPayment, setShowPayment] = useState(false);
 
   // Arrived from sign-up on the SP/DSE page: the "send me here" note has done its job.
-  useEffect(() => { takeSeUnlock("/coding-questions"); }, []);
+  useEffect(() => {
+    takeSeUnlock("/coding-questions");
+  }, []);
 
   const q = params.get("q") ?? "";
   const rawTopic = params.get("topic") ?? "all";
   const topicId = CODING_TOPICS.some((t) => t.id === rawTopic) ? rawTopic : "all"; // an unknown topic in a link falls back to all
-  const diff = (DIFFS.includes(params.get("d") as Difficulty) ? params.get("d") : "All") as "All" | Difficulty;
-  const status = (["todo", "done"].includes(params.get("s") ?? "") ? params.get("s") : "all") as Status;
+  const diff = (DIFFS.includes(params.get("d") as Difficulty) ? params.get("d") : "All") as
+    "All" | Difficulty;
+  const status = (
+    ["todo", "done"].includes(params.get("s") ?? "") ? params.get("s") : "all"
+  ) as Status;
   const set = (k: string, v: string, empty: string) => {
     const next = new URLSearchParams(params);
-    if (!v || v === empty) next.delete(k); else next.set(k, v);
+    if (!v || v === empty) next.delete(k);
+    else next.set(k, v);
     setParams(next, { replace: true });
   };
 
@@ -49,11 +61,18 @@ export default function ProblemsPage() {
     (diff === "All" || p.difficulty === diff) &&
     (!needle || p.title.toLowerCase().includes(needle) || t.title.toLowerCase().includes(needle));
   const rows = useMemo(
-    () => all.filter(({ p, t }) => canSee(p.id) && matches(p, t) && (status === "all" || (status === "done") === done.has(p.id))),
+    () =>
+      all.filter(
+        ({ p, t }) =>
+          canSee(p.id) &&
+          matches(p, t) &&
+          (status === "all" || (status === "done") === done.has(p.id)),
+      ),
     [all, topicId, diff, status, needle, done, unlocked], // eslint-disable-line react-hooks/exhaustive-deps
   );
   // Locked problems that fit the current filters, so the unlock row says what it would add.
-  const lockedMatching = status === "done" ? 0 : all.filter(({ p, t }) => !canSee(p.id) && matches(p, t)).length;
+  const lockedMatching =
+    status === "done" ? 0 : all.filter(({ p, t }) => !canSee(p.id) && matches(p, t)).length;
 
   const visibleTotal = unlocked ? TOTAL_PROBLEMS : FREE_COUNT;
   const totalDone = all.filter(({ p }) => canSee(p.id) && done.has(p.id)).length;
@@ -62,7 +81,11 @@ export default function ProblemsPage() {
 
   const unlock = () => {
     if (!isSignedIn) {
-      try { localStorage.setItem("auto_open_payment", "true"); } catch { /* ignore */ }
+      try {
+        localStorage.setItem("auto_open_payment", "true");
+      } catch {
+        /* ignore */
+      }
       window.location.href = "/login";
       return;
     }
@@ -72,7 +95,8 @@ export default function ProblemsPage() {
   const tick = (id: string) => {
     const was = done.has(id);
     toggle(id);
-    if (was) undo(); else record();
+    if (was) undo();
+    else record();
   };
 
   const handleReset = () => {
@@ -92,8 +116,15 @@ export default function ProblemsPage() {
       external: Boolean(p.link),
       done: on,
       status: (
-        <button type="button" onClick={() => tick(p.id)} aria-pressed={on} aria-label={`${on ? "Unmark" : "Mark"} ${p.title} as done`}>
-          <span className="ws-tick" data-on={on}>{on && <Check strokeWidth={3} aria-hidden />}</span>
+        <button
+          type="button"
+          onClick={() => tick(p.id)}
+          aria-pressed={on}
+          aria-label={`${on ? "Unmark" : "Mark"} ${p.title} as done`}
+        >
+          <span className="ws-tick" data-on={on}>
+            {on && <Check strokeWidth={3} aria-hidden />}
+          </span>
         </button>
       ),
     };
@@ -108,18 +139,49 @@ export default function ProblemsPage() {
       <div className="ws-page">
         <h1 className="ws-h1">Problems</h1>
         <p className="ws-sub">
-          Practice problems for the Infosys SP and DSE coding rounds, grouped by topic. Each one links to a public problem page.
+          Practice problems for the Infosys SP and DSE coding rounds, grouped by topic. Each one
+          links to a public problem page.
         </p>
-        <p className="ws-sub"><Link to="/everyday-india-coding" className="ws-link">Try Everyday India Coding 50 →</Link> — a separate set with an in-site editor.</p>
+        <p className="ws-sub">
+          <Link to="/everyday-india-coding" className="ws-link">
+            Try Everyday India Coding 50 →
+          </Link>{" "}
+          — a separate set with an in-site editor.
+        </p>
 
         <div className="ws-bar-top">
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 16px" }}>
-            <span><b>{totalDone}</b> of {visibleTotal} done</span>
-            <span className="ws-bar" style={{ flex: 1, minWidth: 120 }} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progress"><i style={{ width: `${pct}%` }} /></span>
-            <span className="ws-faint">
-              {signedIn ? "Saved to your account" : <><Link to="/login" className="ws-link">Sign in</Link> to keep progress</>}
+            <span>
+              <b>{totalDone}</b> of {visibleTotal} done
             </span>
-            {totalDone > 0 && <button type="button" className="ws-link ws-faint" onClick={handleReset}>Reset</button>}
+            <span
+              className="ws-bar"
+              style={{ flex: 1, minWidth: 120 }}
+              role="progressbar"
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Progress"
+            >
+              <i style={{ width: `${pct}%` }} />
+            </span>
+            <span className="ws-faint">
+              {signedIn ? (
+                "Saved to your account"
+              ) : (
+                <>
+                  <Link to="/login" className="ws-link">
+                    Sign in
+                  </Link>{" "}
+                  to keep progress
+                </>
+              )}
+            </span>
+            {totalDone > 0 && (
+              <button type="button" className="ws-link ws-faint" onClick={handleReset}>
+                Reset
+              </button>
+            )}
           </div>
         </div>
 
@@ -134,7 +196,14 @@ export default function ProblemsPage() {
         >
           <div className="ws-seg" role="group" aria-label="Status">
             {(["all", "todo", "done"] as Status[]).map((s) => (
-              <button key={s} type="button" aria-pressed={status === s} onClick={() => set("s", s, "all")}>{s === "all" ? "All" : s === "todo" ? "To do" : "Done"}</button>
+              <button
+                key={s}
+                type="button"
+                aria-pressed={status === s}
+                onClick={() => set("s", s, "all")}
+              >
+                {s === "all" ? "All" : s === "todo" ? "To do" : "Done"}
+              </button>
             ))}
           </div>
         </ProblemFilters>
@@ -142,14 +211,19 @@ export default function ProblemsPage() {
         <ProblemTable
           label="Problems"
           rows={catalogRows}
-          emptyMessage={lockedMatching > 0
-            ? "No free problems match these filters."
-            : filtered ? "No problems match these filters. Clear a filter or change the search." : "Nothing here yet."}
+          emptyMessage={
+            lockedMatching > 0
+              ? "No free problems match these filters."
+              : filtered
+                ? "No problems match these filters. Clear a filter or change the search."
+                : "Nothing here yet."
+          }
         >
           {lockedMatching > 0 && !premiumLoading && (
             <div className="ws-lock">
               <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                <Lock size={16} aria-hidden /> {lockedMatching} {filtered ? "matching" : "more"} {lockedMatching === 1 ? "problem" : "problems"} in the full set
+                <Lock size={16} aria-hidden /> {lockedMatching} {filtered ? "matching" : "more"}{" "}
+                {lockedMatching === 1 ? "problem" : "problems"} in the full set
               </span>
               <button type="button" className="ws-btn primary" onClick={unlock}>
                 {isSignedIn ? `Unlock all ${TOTAL_PROBLEMS} for ₹${price}` : "Sign up to unlock"}

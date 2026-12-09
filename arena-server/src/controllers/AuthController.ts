@@ -1,19 +1,18 @@
-import { Response } from 'express';
-import { AuthService } from '@/services/AuthService.js';
-import { logger } from '@/utils/logger.js';
-import { asyncHandler, ValidationError } from '@/utils/errors.js';
-import type { AuthenticatedRequest } from '@/types/index.js';
+import { Response } from "express";
+import { AuthService } from "@/services/AuthService.js";
+import { logger } from "@/utils/logger.js";
+import { asyncHandler, ValidationError } from "@/utils/errors.js";
+import type { AuthenticatedRequest } from "@/types/index.js";
 
 export class AuthController {
   // Methods handled by Clerk: login, logout, refreshToken are no longer needed
-
 
   // Get current user profile
   static getProfile = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const userId = req.user?.userId;
 
     if (!userId) {
-      throw new ValidationError('User ID is required');
+      throw new ValidationError("User ID is required");
     }
 
     const profile = await AuthService.getUserProfile(userId);
@@ -30,20 +29,20 @@ export class AuthController {
     const { preferences } = req.body;
 
     if (!userId) {
-      throw new ValidationError('User ID is required');
+      throw new ValidationError("User ID is required");
     }
 
     if (!preferences) {
-      throw new ValidationError('Preferences are required');
+      throw new ValidationError("Preferences are required");
     }
 
     await AuthService.updateUserPreferences(userId, preferences);
 
-    logger.info('User preferences updated', { userId, preferences });
+    logger.info("User preferences updated", { userId, preferences });
 
     res.json({
       success: true,
-      message: 'Preferences updated successfully',
+      message: "Preferences updated successfully",
     });
   });
 
@@ -55,7 +54,7 @@ export class AuthController {
 
     res.json({
       success: true,
-      message: 'Session is valid',
+      message: "Session is valid",
       data: {
         user: {
           userId: user?.userId,
@@ -73,7 +72,7 @@ export class AuthController {
     const userId = req.user?.userId;
 
     if (!userId) {
-      throw new ValidationError('User ID is required');
+      throw new ValidationError("User ID is required");
     }
 
     // Get user stats from database

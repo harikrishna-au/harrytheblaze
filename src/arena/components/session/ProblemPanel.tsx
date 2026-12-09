@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { useSocket } from '@/arena/context/SocketContext';
-import { Loader2 } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { useSocket } from "@/arena/context/SocketContext";
+import { Loader2 } from "lucide-react";
 
 interface ProblemPanelProps {
   difficulty: string;
   roomId?: string;
   initialQuestion?: Question;
   initialQuestionIndex?: number | null;
-  variant?: 'arena' | 'global';
+  variant?: "arena" | "global";
 }
 
 interface Question {
@@ -26,9 +26,9 @@ interface Question {
 }
 
 const difficultyClass: Record<string, string> = {
-  easy: 'text-[#FFCB5C] border-[#F4B63F]/40 bg-[#F4B63F]/10',
-  medium: 'text-[#F4B63F] border-[#F4B63F]/40 bg-[#F4B63F]/10',
-  hard: 'text-[#FF7A63] border-[#E5432D]/40 bg-[#E5432D]/10',
+  easy: "text-[#FFCB5C] border-[#F4B63F]/40 bg-[#F4B63F]/10",
+  medium: "text-[#F4B63F] border-[#F4B63F]/40 bg-[#F4B63F]/10",
+  hard: "text-[#FF7A63] border-[#E5432D]/40 bg-[#E5432D]/10",
 };
 
 const ProblemPanel: React.FC<ProblemPanelProps> = ({
@@ -36,7 +36,7 @@ const ProblemPanel: React.FC<ProblemPanelProps> = ({
   roomId,
   initialQuestion,
   initialQuestionIndex = null,
-  variant = 'arena',
+  variant = "arena",
 }) => {
   const [question, setQuestion] = useState<Question | null>(initialQuestion ?? null);
   const [loading, setLoading] = useState(!initialQuestion);
@@ -57,34 +57,44 @@ const ProblemPanel: React.FC<ProblemPanelProps> = ({
     if (!socket || !roomId || initialQuestion) return;
 
     const fetchRoomQuestion = () => {
-      socket.emit('getRoomQuestion', { roomId }, (response: { success: boolean; question?: Question; questionIndex?: number; error?: string }) => {
-        if (response.success && response.question) {
-          setQuestion(prev => prev ?? response.question!);
-          setQuestionIndex(response.questionIndex ?? null);
-        } else {
-          console.error('Failed to fetch room question:', response.error);
-          setQuestion({
-            id: 'default',
-            title: 'Two Sum',
-            description: 'Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.',
-            difficulty,
-            examples: [
-              {
-                input: 'nums = [2,7,11,15], target = 9',
-                output: '[0,1]',
-                explanation: 'Because nums[0] + nums[1] == 9, we return [0, 1].',
-              },
-            ],
-            constraints: [
-              '2 ≤ nums.length ≤ 10⁴',
-              '-10⁹ ≤ nums[i] ≤ 10⁹',
-              '-10⁹ ≤ target ≤ 10⁹',
-              'Only one valid answer exists.',
-            ],
-          });
-        }
-        setLoading(false);
-      });
+      socket.emit(
+        "getRoomQuestion",
+        { roomId },
+        (response: {
+          success: boolean;
+          question?: Question;
+          questionIndex?: number;
+          error?: string;
+        }) => {
+          if (response.success && response.question) {
+            setQuestion((prev) => prev ?? response.question!);
+            setQuestionIndex(response.questionIndex ?? null);
+          } else {
+            console.error("Failed to fetch room question:", response.error);
+            setQuestion({
+              id: "default",
+              title: "Two Sum",
+              description:
+                "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.",
+              difficulty,
+              examples: [
+                {
+                  input: "nums = [2,7,11,15], target = 9",
+                  output: "[0,1]",
+                  explanation: "Because nums[0] + nums[1] == 9, we return [0, 1].",
+                },
+              ],
+              constraints: [
+                "2 ≤ nums.length ≤ 10⁴",
+                "-10⁹ ≤ nums[i] ≤ 10⁹",
+                "-10⁹ ≤ target ≤ 10⁹",
+                "Only one valid answer exists.",
+              ],
+            });
+          }
+          setLoading(false);
+        },
+      );
     };
 
     fetchRoomQuestion();
@@ -110,8 +120,8 @@ const ProblemPanel: React.FC<ProblemPanelProps> = ({
   }
 
   const diff = question.difficulty.toLowerCase();
-  const badgeCls = difficultyClass[diff] ?? 'text-[#8a9099] border-white/20 bg-white/[0.04]';
-  const isGlobal = variant === 'global';
+  const badgeCls = difficultyClass[diff] ?? "text-[#8a9099] border-white/20 bg-white/[0.04]";
+  const isGlobal = variant === "global";
   const diffLabel = diff.charAt(0).toUpperCase() + diff.slice(1);
 
   if (isGlobal) {
@@ -119,11 +129,14 @@ const ProblemPanel: React.FC<ProblemPanelProps> = ({
       <div className="h-full bg-[var(--surface)] border-r border-[var(--line)] overflow-y-auto">
         <div className="sticky top-0 z-10 px-5 py-3.5 bg-[var(--surface)] border-b border-[var(--line)]">
           <div className="flex items-center gap-2.5 mb-1.5">
-            <span className="text-[11px] uppercase tracking-[0.16em] font-bold text-[var(--agni-text)]">Problem</span>
+            <span className="text-[11px] uppercase tracking-[0.16em] font-bold text-[var(--agni-text)]">
+              Problem
+            </span>
             <span className={`ws-diff ${diffLabel}`}>{question.difficulty}</span>
           </div>
           <h1 className="text-lg font-bold text-[var(--ink)] leading-snug tracking-tight">
-            {questionIndex !== null ? `${questionIndex + 1}. ` : ''}{question.title}
+            {questionIndex !== null ? `${questionIndex + 1}. ` : ""}
+            {question.title}
           </h1>
         </div>
 
@@ -184,11 +197,11 @@ const ProblemPanel: React.FC<ProblemPanelProps> = ({
                 onClick={() => setShowHint((prev) => !prev)}
                 className="text-xs font-semibold text-[var(--agni-text)] underline underline-offset-4 hover:text-[var(--ink)] focus:outline-none"
               >
-                {showHint ? 'Hide hint' : 'Show hint'}
+                {showHint ? "Hide hint" : "Show hint"}
               </button>
               {showHint && (
                 <p className="mt-2.5 border border-[var(--line-strong)] bg-[var(--ground)] p-3 text-xs leading-relaxed text-[var(--ink-2)]">
-                  {question.hints.join(' ')}
+                  {question.hints.join(" ")}
                 </p>
               )}
             </div>
@@ -201,24 +214,29 @@ const ProblemPanel: React.FC<ProblemPanelProps> = ({
   return (
     <div className="h-full bg-[#15140F] border-r border-white/[0.06] overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
       {/* sticky problem header */}
-      <div className="sticky top-0 z-10 px-5 py-3 backdrop-blur-md border-b border-white/[0.06]"
-           style={{ background: 'linear-gradient(180deg, rgba(14,17,20,0.95), rgba(10,12,14,0.85))' }}>
+      <div
+        className="sticky top-0 z-10 px-5 py-3 backdrop-blur-md border-b border-white/[0.06]"
+        style={{ background: "linear-gradient(180deg, rgba(14,17,20,0.95), rgba(10,12,14,0.85))" }}
+      >
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#F4B63F]">Problem</span>
-          <span className={`shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full border capitalize ${badgeCls}`}>
+          <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#F4B63F]">
+            Problem
+          </span>
+          <span
+            className={`shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full border capitalize ${badgeCls}`}
+          >
             {question.difficulty}
           </span>
         </div>
         <h1 className="font-display text-lg font-bold text-[#e8ebee] leading-snug tracking-tight">
-          {questionIndex !== null ? `${questionIndex + 1}. ` : ''}{question.title}
+          {questionIndex !== null ? `${questionIndex + 1}. ` : ""}
+          {question.title}
         </h1>
       </div>
 
       <div className="p-5 space-y-6">
         {/* Description */}
-        <p className="text-[#a0a6ad] text-[13px] leading-relaxed">
-          {question.description}
-        </p>
+        <p className="text-[#a0a6ad] text-[13px] leading-relaxed">{question.description}</p>
 
         {/* Examples */}
         {question.examples && question.examples.length > 0 && (
@@ -275,11 +293,11 @@ const ProblemPanel: React.FC<ProblemPanelProps> = ({
               onClick={() => setShowHint((prev) => !prev)}
               className="text-xs font-semibold text-[#FFCB5C] hover:underline focus:outline-none"
             >
-              {showHint ? 'Hide hint' : 'Show hint'}
+              {showHint ? "Hide hint" : "Show hint"}
             </button>
             {showHint && (
               <p className="mt-2 rounded-xl border border-[#F4B63F]/25 bg-[#F4B63F]/[0.06] p-3 text-xs leading-relaxed text-[#cfd3d6]">
-                {question.hints.join(' ')}
+                {question.hints.join(" ")}
               </p>
             )}
           </div>

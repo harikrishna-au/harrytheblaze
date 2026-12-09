@@ -49,4 +49,3 @@ export const directionLabel = (dir: Direction) => {
       return "west";
   }
 };
-

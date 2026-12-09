@@ -1,7 +1,29 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
-import { ChevronDown, Compass, Flame, HelpCircle, Maximize, Menu, Minimize, PanelLeftClose, PanelLeftOpen, Search, UserRound, X } from "lucide-react";
+import {
+  ChevronDown,
+  Compass,
+  Flame,
+  HelpCircle,
+  Maximize,
+  Menu,
+  Minimize,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  UserRound,
+  X,
+} from "lucide-react";
 import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
@@ -35,7 +57,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
 /** Route element: every app route renders inside one shared shell. */
 export function ShellLayout() {
-  return <ShellFrame><Outlet /></ShellFrame>;
+  return (
+    <ShellFrame>
+      <Outlet />
+    </ShellFrame>
+  );
 }
 
 function ShellFrame({ children }: { children: ReactNode }) {
@@ -44,7 +70,13 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const [full, setFull] = useState(false);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
-  const [min, setMin] = useState<boolean>(() => { try { return localStorage.getItem(SIDE_KEY) === "min"; } catch { return false; } });
+  const [min, setMin] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SIDE_KEY) === "min";
+    } catch {
+      return false;
+    }
+  });
   const beforeTourMin = useRef<boolean | null>(null);
   const [expandedSection, setExpandedSection] = useState<string | null>(() => {
     const destination = currentDest(window.location.pathname);
@@ -60,13 +92,17 @@ function ShellFrame({ children }: { children: ReactNode }) {
   // Anyone signed in who has not done the first-run questions sees them before anything else: new students, and
   // existing ones who never filled them. "Skip for now" holds it off for the session, and the bar below keeps asking.
   const needsSetup = ob.loaded && ob.signedIn && !ob.done;
-  const exempt = ["/welcome", "/terms", "/privacy", "/refund", "/about", "/share"].some((x) => pathname.startsWith(x));
+  const exempt = ["/welcome", "/terms", "/privacy", "/refund", "/about", "/share"].some((x) =>
+    pathname.startsWith(x),
+  );
   useEffect(() => {
     if (needsSetup && !exempt && !onboardingSkipped()) nav("/welcome", { replace: true });
   }, [needsSetup, exempt, nav, pathname]);
   const [ctx] = useState(() => ({ setNative }));
 
-  useEffect(() => { setSheet(false); }, [pathname]);
+  useEffect(() => {
+    setSheet(false);
+  }, [pathname]);
 
   useEffect(() => {
     const destination = currentDest(pathname);
@@ -114,13 +150,34 @@ function ShellFrame({ children }: { children: ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "[" && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const t = e.target as HTMLElement | null;
-        if (!t || !(t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) { toggleSide(); return; }
+        if (
+          !t ||
+          !(
+            t.tagName === "INPUT" ||
+            t.tagName === "TEXTAREA" ||
+            t.tagName === "SELECT" ||
+            t.isContentEditable
+          )
+        ) {
+          toggleSide();
+          return;
+        }
       }
       if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (
+        t &&
+        (t.tagName === "INPUT" ||
+          t.tagName === "TEXTAREA" ||
+          t.tagName === "SELECT" ||
+          t.isContentEditable)
+      )
+        return;
       const el = document.querySelector<HTMLInputElement>("[data-page-search]") ?? search.current;
-      if (el) { e.preventDefault(); el.focus(); }
+      if (el) {
+        e.preventDefault();
+        el.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -134,54 +191,139 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const hits: Hit[] = searchAll(q);
   const trimmed = q.trim();
   // Last row always searches the problem list, so typing a problem name still works.
-  const rows = trimmed ? [...hits, { key: "problems", to: `/coding-questions?q=${encodeURIComponent(trimmed)}`, label: `Search problems for "${trimmed}"`, hint: "Coding problem list", group: "Problems", icon: Search }] : [];
-  const choose = (to: string) => { setOpen(false); setQ(""); search.current?.blur(); nav(to); };
+  const rows = trimmed
+    ? [
+        ...hits,
+        {
+          key: "problems",
+          to: `/coding-questions?q=${encodeURIComponent(trimmed)}`,
+          label: `Search problems for "${trimmed}"`,
+          hint: "Coding problem list",
+          group: "Problems",
+          icon: Search,
+        },
+      ]
+    : [];
+  const choose = (to: string) => {
+    setOpen(false);
+    setQ("");
+    search.current?.blur();
+    nav(to);
+  };
   const go = (e: FormEvent) => {
     e.preventDefault();
     if (rows.length) choose(rows[Math.min(active, rows.length - 1)].to);
   };
   const onKeys = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") { setOpen(false); search.current?.blur(); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((i) => Math.min(i + 1, Math.max(rows.length - 1, 0))); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
+    if (e.key === "Escape") {
+      setOpen(false);
+      search.current?.blur();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      setActive((i) => Math.min(i + 1, Math.max(rows.length - 1, 0)));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((i) => Math.max(i - 1, 0));
+    }
   };
   const here = currentDest(pathname);
 
-  const toggleSide = () => setMin((v) => {
-    try { localStorage.setItem(SIDE_KEY, v ? "full" : "min"); } catch { /* this visit only */ }
-    return !v;
-  });
+  const toggleSide = () =>
+    setMin((v) => {
+      try {
+        localStorage.setItem(SIDE_KEY, v ? "full" : "min");
+      } catch {
+        /* this visit only */
+      }
+      return !v;
+    });
 
   return (
     <ShellContext.Provider value={ctx}>
       <div className="ws" data-theme="light" data-side={min ? "min" : "full"}>
-        <a href="#main" className="skip">Skip to content</a>
+        <a href="#main" className="skip">
+          Skip to content
+        </a>
 
         <header className="ws-top">
-          <Link to="/today" className="ws-brand"><img src="/favicon.svg" alt="" />you’re selected</Link>
-          <form className="ws-search" role="search" onSubmit={go} onKeyDown={onKeys}
-            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
+          <Link to="/today" className="ws-brand">
+            <img src="/favicon.svg" alt="" />
+            you’re selected
+          </Link>
+          <form
+            className="ws-search"
+            role="search"
+            onSubmit={go}
+            onKeyDown={onKeys}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+            }}
+          >
             <Search aria-hidden />
-            <input ref={search} data-search type="search" value={q} autoComplete="off"
-              onChange={(e) => { setQ(e.target.value); setActive(0); setOpen(true); }} onFocus={() => setOpen(true)}
-              placeholder="Search problems, games, companies, tools" aria-label="Search the whole site"
-              role="combobox" aria-expanded={open && !!rows.length} aria-controls="ws-results" />
+            <input
+              ref={search}
+              data-search
+              type="search"
+              value={q}
+              autoComplete="off"
+              onChange={(e) => {
+                setQ(e.target.value);
+                setActive(0);
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              placeholder="Search problems, games, companies, tools"
+              aria-label="Search the whole site"
+              role="combobox"
+              aria-expanded={open && !!rows.length}
+              aria-controls="ws-results"
+            />
             <kbd aria-hidden>/</kbd>
             {open && (
               <div className="ws-results" id="ws-results" role="listbox">
-                {rows.length ? rows.map((r, i) => (
-                  <Link key={r.key} to={r.to} role="option" aria-selected={i === active} data-active={i === active}
-                    onMouseEnter={() => setActive(i)} onClick={(e) => { e.preventDefault(); choose(r.to); }}>
-                    <r.icon aria-hidden />
-                    <span><b>{r.label}</b><small>{r.group} · {r.hint}</small></span>
-                  </Link>
-                )) : (
+                {rows.length ? (
+                  rows.map((r, i) => (
+                    <Link
+                      key={r.key}
+                      to={r.to}
+                      role="option"
+                      aria-selected={i === active}
+                      data-active={i === active}
+                      onMouseEnter={() => setActive(i)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        choose(r.to);
+                      }}
+                    >
+                      <r.icon aria-hidden />
+                      <span>
+                        <b>{r.label}</b>
+                        <small>
+                          {r.group} · {r.hint}
+                        </small>
+                      </span>
+                    </Link>
+                  ))
+                ) : (
                   <div className="ws-results-empty">
                     <p>{trimmed ? "Nothing found." : "Where do you want to go?"}</p>
                     {SECTIONS.map((sec) => (
                       <div key={sec.id}>
                         <h3>{sec.label}</h3>
-                        {sec.items.map((d) => <Link key={d.to} to={d.to} onClick={(e) => { e.preventDefault(); choose(d.to); }}><d.icon aria-hidden />{d.label}</Link>)}
+                        {sec.items.map((d) => (
+                          <Link
+                            key={d.to}
+                            to={d.to}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              choose(d.to);
+                            }}
+                          >
+                            <d.icon aria-hidden />
+                            {d.label}
+                          </Link>
+                        ))}
                       </div>
                     ))}
                   </div>
@@ -190,20 +332,61 @@ function ShellFrame({ children }: { children: ReactNode }) {
             )}
           </form>
           <div className="ws-end">
-            <Link to="/today" className="ws-streak" data-lit={lit} aria-label={`${streak} day streak${lit ? "" : ", not practised today"}`}><Flame aria-hidden />{streak}</Link>
+            <Link
+              to="/today"
+              className="ws-streak"
+              data-lit={lit}
+              aria-label={`${streak} day streak${lit ? "" : ", not practised today"}`}
+            >
+              <Flame aria-hidden />
+              {streak}
+            </Link>
             <SignedIn>
-              <Link to="/welcome" className="ws-personal" title="Answer six questions again for a fresh plan" aria-label="Personalise your plan">
-                <Compass size={18} aria-hidden /><span>Personalise</span>
+              <Link
+                to="/welcome"
+                className="ws-personal"
+                title="Answer six questions again for a fresh plan"
+                aria-label="Personalise your plan"
+              >
+                <Compass size={18} aria-hidden />
+                <span>Personalise</span>
               </Link>
             </SignedIn>
-            <button type="button" className="ws-ibtn ws-tourbtn" onClick={() => window.dispatchEvent(new CustomEvent(START_TOUR_EVENT))} aria-label="Take the tour">
-              <HelpCircle size={18} aria-hidden /><span>Tour</span>
+            <button
+              type="button"
+              className="ws-ibtn ws-tourbtn"
+              onClick={() => window.dispatchEvent(new CustomEvent(START_TOUR_EVENT))}
+              aria-label="Take the tour"
+            >
+              <HelpCircle size={18} aria-hidden />
+              <span>Tour</span>
             </button>
-            <button type="button" className="ws-ibtn ws-wide" onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen"}>
+            <button
+              type="button"
+              className="ws-ibtn ws-wide"
+              onClick={toggleFull}
+              aria-label={full ? "Exit full screen" : "Full screen"}
+            >
               {full ? <Minimize size={18} aria-hidden /> : <Maximize size={18} aria-hidden />}
             </button>
-            <SignedIn><span style={{ padding: "0 6px", display: "inline-flex" }}><UserButton afterSignOutUrl="/"><UserButton.MenuItems><UserButton.Link label="My profile" labelIcon={<UserRound size={16} />} href="/profile" /></UserButton.MenuItems></UserButton></span></SignedIn>
-            <SignedOut><Link to="/login" className="ws-signin">Sign in</Link></SignedOut>
+            <SignedIn>
+              <span style={{ padding: "0 6px", display: "inline-flex" }}>
+                <UserButton afterSignOutUrl="/">
+                  <UserButton.MenuItems>
+                    <UserButton.Link
+                      label="My profile"
+                      labelIcon={<UserRound size={16} />}
+                      href="/profile"
+                    />
+                  </UserButton.MenuItems>
+                </UserButton>
+              </span>
+            </SignedIn>
+            <SignedOut>
+              <Link to="/login" className="ws-signin">
+                Sign in
+              </Link>
+            </SignedOut>
           </div>
         </header>
 
@@ -213,17 +396,33 @@ function ShellFrame({ children }: { children: ReactNode }) {
               const GroupIcon = sec.items[0].icon;
               return (
                 <div key={sec.id} className="ws-group" data-expanded={expandedSection === sec.id}>
-                  <button type="button" className="ws-group-toggle" aria-label={sec.label} aria-expanded={expandedSection === sec.id}
-                    aria-controls={`ws-group-${sec.id}`} title={min ? sec.label : undefined}
-                    onClick={() => setExpandedSection((current) => current === sec.id ? null : sec.id)}>
+                  <button
+                    type="button"
+                    className="ws-group-toggle"
+                    aria-label={sec.label}
+                    aria-expanded={expandedSection === sec.id}
+                    aria-controls={`ws-group-${sec.id}`}
+                    title={min ? sec.label : undefined}
+                    onClick={() =>
+                      setExpandedSection((current) => (current === sec.id ? null : sec.id))
+                    }
+                  >
                     <GroupIcon aria-hidden className="ws-group-icon" />
-                    <span className="ws-group-label">{sec.id === "prepare" ? "Prepare" : sec.label}</span>
+                    <span className="ws-group-label">
+                      {sec.id === "prepare" ? "Prepare" : sec.label}
+                    </span>
                     <ChevronDown aria-hidden className="ws-group-chevron" />
                   </button>
                   <div id={`ws-group-${sec.id}`} hidden={expandedSection !== sec.id}>
                     {sec.items.map((d) => (
-                      <Link key={d.to} to={d.to} aria-current={here === d ? "page" : undefined} title={min ? d.label : d.hint}>
-                        <d.icon aria-hidden /><span className="lbl">{d.label}</span>
+                      <Link
+                        key={d.to}
+                        to={d.to}
+                        aria-current={here === d ? "page" : undefined}
+                        title={min ? d.label : d.hint}
+                      >
+                        <d.icon aria-hidden />
+                        <span className="lbl">{d.label}</span>
                       </Link>
                     ))}
                   </div>
@@ -231,8 +430,14 @@ function ShellFrame({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <button type="button" className="ws-collapse" onClick={toggleSide} aria-pressed={min}
-            aria-label={min ? "Expand sidebar" : "Collapse sidebar"} title={`${min ? "Expand" : "Collapse"} sidebar ( [ )`}>
+          <button
+            type="button"
+            className="ws-collapse"
+            onClick={toggleSide}
+            aria-pressed={min}
+            aria-label={min ? "Expand sidebar" : "Collapse sidebar"}
+            title={`${min ? "Expand" : "Collapse"} sidebar ( [ )`}
+          >
             {min ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
             <span className="lbl">Collapse</span>
           </button>
@@ -241,8 +446,12 @@ function ShellFrame({ children }: { children: ReactNode }) {
         <main id="main" className={`ws-main${native ? "" : " ws-legacy"}`}>
           {needsSetup && !exempt && (
             <div className="ws-ob" role="note">
-              <p><b>Get a plan made for you.</b> Six quick questions, about a minute.</p>
-              <Link to="/welcome" className="ws-btn primary">Start</Link>
+              <p>
+                <b>Get a plan made for you.</b> Six quick questions, about a minute.
+              </p>
+              <Link to="/welcome" className="ws-btn primary">
+                Start
+              </Link>
             </div>
           )}
           {children}
@@ -255,8 +464,17 @@ function ShellFrame({ children }: { children: ReactNode }) {
               <div key={sec.id}>
                 <p>{sec.label}</p>
                 {sec.items.map((d) => (
-                  <Link key={d.to} to={d.to} role="menuitem" aria-current={here === d ? "page" : undefined}>
-                    <d.icon aria-hidden /><span><b>{d.label}</b><small>{d.hint}</small></span>
+                  <Link
+                    key={d.to}
+                    to={d.to}
+                    role="menuitem"
+                    aria-current={here === d ? "page" : undefined}
+                  >
+                    <d.icon aria-hidden />
+                    <span>
+                      <b>{d.label}</b>
+                      <small>{d.hint}</small>
+                    </span>
                   </Link>
                 ))}
               </div>
@@ -265,9 +483,17 @@ function ShellFrame({ children }: { children: ReactNode }) {
         )}
         <nav className="ws-tabs" aria-label="Main">
           {TABS.map((d) => (
-            <NavLink key={d.to} to={d.to} aria-current={here === d ? "page" : undefined}><d.icon aria-hidden />{d.label.replace("Coding problems", "Problems").replace("Cognitive games", "Games")}</NavLink>
+            <NavLink key={d.to} to={d.to} aria-current={here === d ? "page" : undefined}>
+              <d.icon aria-hidden />
+              {d.label.replace("Coding problems", "Problems").replace("Cognitive games", "Games")}
+            </NavLink>
           ))}
-          <button type="button" onClick={() => setSheet((v) => !v)} aria-expanded={sheet} aria-label="All sections">
+          <button
+            type="button"
+            onClick={() => setSheet((v) => !v)}
+            aria-expanded={sheet}
+            aria-label="All sections"
+          >
             {sheet ? <X aria-hidden /> : <Menu aria-hidden />}All
           </button>
         </nav>

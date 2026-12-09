@@ -1,37 +1,36 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useUser, SignedOut, SignInButton } from '@clerk/clerk-react';
-import { Send, X, Plus, PenLine } from 'lucide-react';
-import { toast } from 'sonner';
-import Header from '@/components/Header';
-import SEO from '@/components/SEO';
-import { BlogEditor } from '@/components/blog/BlogEditor';
-import { BlogTypeTag } from '@/components/blog/BlogTypeTag';
-import { submitBlog } from '@/hooks/useBlogs';
-import { BLOG_TYPES, type BlogType } from '@/lib/blog-utils';
-
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useUser, SignedOut, SignInButton } from "@clerk/clerk-react";
+import { Send, X, Plus, PenLine } from "lucide-react";
+import { toast } from "sonner";
+import Header from "@/components/Header";
+import SEO from "@/components/SEO";
+import { BlogEditor } from "@/components/blog/BlogEditor";
+import { BlogTypeTag } from "@/components/blog/BlogTypeTag";
+import { submitBlog } from "@/hooks/useBlogs";
+import { BLOG_TYPES, type BlogType } from "@/lib/blog-utils";
 
 export default function BlogWrite() {
   const { user } = useUser();
   const navigate = useNavigate();
 
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
-  const [type, setType] = useState<BlogType>('general');
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [type, setType] = useState<BlogType>("general");
   const [tags, setTags] = useState<string[]>([]);
-  const [tagInput, setTagInput] = useState('');
-  const [coverEmoji] = useState('');
+  const [tagInput, setTagInput] = useState("");
+  const [coverEmoji] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const addTag = () => {
-    const t = tagInput.trim().toLowerCase().replace(/\s+/g, '-');
-    if (t && !tags.includes(t) && tags.length < 5) setTags(prev => [...prev, t]);
-    setTagInput('');
+    const t = tagInput.trim().toLowerCase().replace(/\s+/g, "-");
+    if (t && !tags.includes(t) && tags.length < 5) setTags((prev) => [...prev, t]);
+    setTagInput("");
   };
 
   const handleSubmit = async () => {
-    if (!title.trim()) return toast.error('Please add a title');
-    if (content.trim().length < 500) return toast.error('Content too short, min 500 characters');
+    if (!title.trim()) return toast.error("Please add a title");
+    if (content.trim().length < 500) return toast.error("Content too short, min 500 characters");
     if (!user) return;
 
     setSubmitting(true);
@@ -45,23 +44,25 @@ export default function BlogWrite() {
       author_name:
         user.fullName ??
         user.username ??
-        (user.firstName ? `${user.firstName}${user.lastName ? ' ' + user.lastName : ''}`.trim() : null) ??
-        user.primaryEmailAddress?.emailAddress?.split('@')[0] ??
-        'Community Member',
+        (user.firstName
+          ? `${user.firstName}${user.lastName ? " " + user.lastName : ""}`.trim()
+          : null) ??
+        user.primaryEmailAddress?.emailAddress?.split("@")[0] ??
+        "Community Member",
       author_email: user.primaryEmailAddress?.emailAddress,
     });
     setSubmitting(false);
 
     if (error) {
-      toast.error('Failed to submit: ' + error);
+      toast.error("Failed to submit: " + error);
     } else {
-      toast.success('Blog submitted! It will be reviewed before publishing.');
-      navigate('/blog/my');
+      toast.success("Blog submitted! It will be reviewed before publishing.");
+      navigate("/blog/my");
     }
   };
 
   return (
-    <div className="min-h-screen relative" style={{ background: 'var(--color-paper)' }}>
+    <div className="min-h-screen relative" style={{ background: "var(--color-paper)" }}>
       <SEO
         title="Write a Blog | you’re selected"
         description="Share your campus placement experience with the you’re selected community."
@@ -71,13 +72,15 @@ export default function BlogWrite() {
         <div
           className="absolute inset-0 opacity-[0.25]"
           style={{
-            backgroundImage: 'radial-gradient(circle, #c4bdb4 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
+            backgroundImage: "radial-gradient(circle, #c4bdb4 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
           }}
         />
         <div
           className="absolute -top-32 -right-32 w-[480px] h-[480px] blur-[120px] opacity-35"
-          style={{ background: 'radial-gradient(ellipse, rgba(201,164,110,0.15) 0%, transparent 70%)' }}
+          style={{
+            background: "radial-gradient(ellipse, rgba(201,164,110,0.15) 0%, transparent 70%)",
+          }}
         />
       </div>
 
@@ -89,14 +92,16 @@ export default function BlogWrite() {
           <div className="w-14 h-14 rounded-2xl bg-white border border-stone-200 shadow-sm flex items-center justify-center mx-auto mb-5">
             <PenLine className="w-6 h-6 text-stone-500" />
           </div>
-          <h2 className="font-head font-bold text-stone-800 text-2xl mb-2 tracking-tight">Sign in to write</h2>
+          <h2 className="font-head font-bold text-stone-800 text-2xl mb-2 tracking-tight">
+            Sign in to write
+          </h2>
           <p className="font-['Inter'] text-stone-500 text-[14px] mb-7 font-light leading-relaxed">
             Share your placement experience with the you’re selected community.
           </p>
           <SignInButton mode="modal">
             <button
               className="px-6 py-3 rounded-xl text-[14px] font-semibold font-['Inter'] text-white transition-all hover:opacity-90 active:scale-95"
-              style={{ background: 'var(--color-ink)' }}
+              style={{ background: "var(--color-ink)" }}
             >
               Sign In to Continue
             </button>
@@ -120,7 +125,6 @@ export default function BlogWrite() {
         </div>
 
         <div className="space-y-7">
-
           {/* ── Title ── */}
           <div>
             <label className="block text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
@@ -129,7 +133,7 @@ export default function BlogWrite() {
             <input
               type="text"
               value={title}
-              onChange={e => setTitle(e.target.value)}
+              onChange={(e) => setTitle(e.target.value)}
               maxLength={120}
               placeholder="e.g. How I cracked Accenture in 3 weeks"
               className="w-full px-4 py-3 font-['Inter'] text-[15px] text-stone-800 border border-stone-200 rounded-xl focus:outline-none focus:border-stone-400 bg-white placeholder:text-stone-300 transition-colors shadow-sm"
@@ -145,7 +149,7 @@ export default function BlogWrite() {
               Blog Type <span className="text-stone-400 font-normal normal-case">*</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {(Object.keys(BLOG_TYPES) as BlogType[]).map(t => {
+              {(Object.keys(BLOG_TYPES) as BlogType[]).map((t) => {
                 const meta = BLOG_TYPES[t];
                 const isActive = type === t;
                 return (
@@ -155,12 +159,14 @@ export default function BlogWrite() {
                     onClick={() => setType(t)}
                     className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left transition-all duration-200 active:scale-95 ${
                       isActive
-                        ? 'border-stone-400 bg-stone-100 shadow-sm'
-                        : 'border-stone-200 bg-white hover:bg-stone-50 hover:border-stone-300'
+                        ? "border-stone-400 bg-stone-100 shadow-sm"
+                        : "border-stone-200 bg-white hover:bg-stone-50 hover:border-stone-300"
                     }`}
                   >
                     <span className="text-lg flex-shrink-0">{meta.emoji}</span>
-                    <span className="text-xs font-semibold font-['Inter'] text-stone-700 leading-tight">{meta.label}</span>
+                    <span className="text-xs font-semibold font-['Inter'] text-stone-700 leading-tight">
+                      {meta.label}
+                    </span>
                   </button>
                 );
               })}
@@ -179,8 +185,8 @@ export default function BlogWrite() {
               <input
                 type="text"
                 value={tagInput}
-                onChange={e => setTagInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addTag())}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
                 placeholder="e.g. accenture, aptitude, coding"
                 className="flex-1 px-3.5 py-2.5 text-[13px] font-['Inter'] border border-stone-200 rounded-xl focus:outline-none focus:border-stone-400 bg-white placeholder:text-stone-300 shadow-sm transition-colors"
               />
@@ -195,10 +201,16 @@ export default function BlogWrite() {
             </div>
             {tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-2.5">
-                {tags.map(t => (
-                  <span key={t} className="flex items-center gap-1 px-2.5 py-1 bg-stone-100 border border-stone-200 rounded-full text-[12px] font-['Inter'] text-stone-600">
+                {tags.map((t) => (
+                  <span
+                    key={t}
+                    className="flex items-center gap-1 px-2.5 py-1 bg-stone-100 border border-stone-200 rounded-full text-[12px] font-['Inter'] text-stone-600"
+                  >
                     #{t}
-                    <button onClick={() => setTags(prev => prev.filter(x => x !== t))} className="text-stone-400 hover:text-stone-700 transition-colors">
+                    <button
+                      onClick={() => setTags((prev) => prev.filter((x) => x !== t))}
+                      className="text-stone-400 hover:text-stone-700 transition-colors"
+                    >
                       <X className="w-3 h-3" />
                     </button>
                   </span>
@@ -210,7 +222,8 @@ export default function BlogWrite() {
           {/* ── Content ── */}
           <div>
             <label className="block text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
-              Content <span className="text-stone-400 font-normal normal-case">*. Markdown supported</span>
+              Content{" "}
+              <span className="text-stone-400 font-normal normal-case">*. Markdown supported</span>
             </label>
             <BlogEditor value={content} onChange={setContent} />
             <div className="flex justify-between mt-1.5">
@@ -228,17 +241,17 @@ export default function BlogWrite() {
           {/* ── Card preview ── */}
           <div
             className="p-4 rounded-xl border border-stone-200/60 flex items-start gap-3 shadow-sm"
-            style={{ background: '#f2efe9' }}
+            style={{ background: "#f2efe9" }}
           >
             <div className="flex-1 min-w-0">
               <div className="mb-1.5">
                 <BlogTypeTag type={type} size="sm" />
               </div>
               <p className="font-head font-bold text-stone-800 text-[0.88rem] leading-snug line-clamp-2">
-                {title || 'Your blog title will appear here'}
+                {title || "Your blog title will appear here"}
               </p>
               <p className="font-['Inter'] text-xs text-stone-400 mt-1 font-light">
-                by {user?.fullName ?? 'You'}
+                by {user?.fullName ?? "You"}
               </p>
             </div>
           </div>
@@ -250,8 +263,8 @@ export default function BlogWrite() {
               disabled={submitting || !title.trim() || content.trim().length < 500}
               className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-[14px] font-['Inter'] text-white transition-all duration-200 hover:opacity-90 active:scale-95 disabled:opacity-40"
               style={{
-                background: 'var(--color-ink)',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.18)',
+                background: "var(--color-ink)",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
               }}
             >
               {submitting ? (
@@ -267,13 +280,12 @@ export default function BlogWrite() {
               )}
             </button>
             <button
-              onClick={() => navigate('/blog')}
+              onClick={() => navigate("/blog")}
               className="px-5 py-3 rounded-xl text-[14px] font-['Inter'] font-medium text-stone-500 border border-stone-200 bg-white hover:bg-stone-50 transition-colors shadow-sm"
             >
               Cancel
             </button>
           </div>
-
         </div>
       </main>
     </div>

@@ -168,17 +168,23 @@ const HackWithInfyResources = () => {
 
   useGSAP(
     () => {
-      gsap.fromTo(containerRef.current, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" });
+      gsap.fromTo(
+        containerRef.current,
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      );
     },
-    { scope: containerRef }
+    { scope: containerRef },
   );
 
   return (
     <>
       <div className="fixed inset-0 -z-10 bg-[#fcfcf9]" />
 
-      <div ref={containerRef} className="w-full max-w-4xl mx-auto px-6 py-12 opacity-0 min-h-screen">
-
+      <div
+        ref={containerRef}
+        className="w-full max-w-4xl mx-auto px-6 py-12 opacity-0 min-h-screen"
+      >
         {/* Back */}
         <button
           onClick={() => navigate("/hackwithinfy")}
@@ -221,7 +227,8 @@ const HackWithInfyResources = () => {
                 transition: "box-shadow 0.22s ease, transform 0.22s ease",
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.boxShadow = `0 12px 36px rgba(0,124,195,0.1), 0 0 0 1.5px ${res.border}`;
+                (e.currentTarget as HTMLElement).style.boxShadow =
+                  `0 12px 36px rgba(0,124,195,0.1), 0 0 0 1.5px ${res.border}`;
                 (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
               }}
               onMouseLeave={(e) => {
@@ -232,7 +239,9 @@ const HackWithInfyResources = () => {
               {/* Accent wash */}
               <div
                 className="absolute inset-0 pointer-events-none"
-                style={{ background: `radial-gradient(ellipse 70% 60% at 5% 50%, ${res.bg} 0%, transparent 65%)` }}
+                style={{
+                  background: `radial-gradient(ellipse 70% 60% at 5% 50%, ${res.bg} 0%, transparent 65%)`,
+                }}
               />
               {/* Shimmer */}
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
@@ -248,9 +257,11 @@ const HackWithInfyResources = () => {
                   className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
                   style={{ background: res.bg, border: `1px solid ${res.border}` }}
                 >
-                  {res.type === "zip"
-                    ? <Archive className="w-4 h-4" style={{ color: res.color }} />
-                    : <FileText className="w-4 h-4" style={{ color: res.color }} />}
+                  {res.type === "zip" ? (
+                    <Archive className="w-4 h-4" style={{ color: res.color }} />
+                  ) : (
+                    <FileText className="w-4 h-4" style={{ color: res.color }} />
+                  )}
                 </div>
 
                 {/* Text */}
@@ -327,9 +338,7 @@ const HackWithInfyResources = () => {
       </div>
 
       {/* Fullscreen Preview Modal */}
-      {activePreview && (
-        <PreviewModal res={activePreview} onClose={() => setActivePreview(null)} />
-      )}
+      {activePreview && <PreviewModal res={activePreview} onClose={() => setActivePreview(null)} />}
     </>
   );
 };

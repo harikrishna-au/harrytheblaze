@@ -15,7 +15,10 @@ export async function fetchJob(rawCode: string | null): Promise<PreviewJob | nul
   const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
   if (!rawCode || !url || !key) return null;
-  const code = rawCode.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
+  const code = rawCode
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "");
   if (!code) return null;
   const filter = UUID.test(code) ? `id=eq.${code}` : `code=ilike.${code}`;
   try {

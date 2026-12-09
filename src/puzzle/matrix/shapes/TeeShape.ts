@@ -24,15 +24,24 @@ export class TeeShape extends MatrixShape {
     // Define base flow (before rotation/flip)
     // 1. Straight (Left-Right) -> Disable UP
     if (!disabled || disabled === "up") {
-      connectors = [{ side: "left", flow: "in" }, { side: "right", flow: "out" }];
+      connectors = [
+        { side: "left", flow: "in" },
+        { side: "right", flow: "out" },
+      ];
     }
     // 2. L (Left-Up) -> Disable RIGHT
     else if (disabled === "right") {
-      connectors = [{ side: "left", flow: "in" }, { side: "up", flow: "out" }];
+      connectors = [
+        { side: "left", flow: "in" },
+        { side: "up", flow: "out" },
+      ];
     }
     // 3. L (Right-Up) -> Disable LEFT
     else {
-      connectors = [{ side: "right", flow: "in" }, { side: "up", flow: "out" }];
+      connectors = [
+        { side: "right", flow: "in" },
+        { side: "up", flow: "out" },
+      ];
     }
 
     return connectors.map(({ side, flow }) => ({

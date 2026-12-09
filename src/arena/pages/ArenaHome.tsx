@@ -15,103 +15,129 @@ type Level = "easy" | "medium" | "hard";
 
 /** The arena front door: pick a side, pick a level, and Bunty finds you an opponent. */
 const ArenaHome = () => {
-    const navigate = useNavigate();
-    const { user, sessionToken } = useSessionAuth();
-    const [mode, setMode] = useState<Mode | null>(null);
-    const [level, setLevel] = useState<Level | null>(null);
+  const navigate = useNavigate();
+  const { user, sessionToken } = useSessionAuth();
+  const [mode, setMode] = useState<Mode | null>(null);
+  const [level, setLevel] = useState<Level | null>(null);
 
-    // Rejoin a queue or a match that was already running (page refresh, second tab).
-    useEffect(() => {
-        if (!user || !sessionToken) return;
-        fetchUserState(user.id, sessionToken).then((s) => {
-            if (!s) return;
-            if (s.state === "waiting" && s.mode && s.difficulty) {
-                navigate("/arena/matchmaking", { state: { mode: s.mode, difficulty: s.difficulty } });
-            } else if ((s.state === "matched" || s.state === "in-session") && s.roomId) {
-                navigate(`/arena/session/${s.roomId}`, { state: { mode: s.mode, difficulty: s.difficulty } });
-            }
+  // Rejoin a queue or a match that was already running (page refresh, second tab).
+  useEffect(() => {
+    if (!user || !sessionToken) return;
+    fetchUserState(user.id, sessionToken).then((s) => {
+      if (!s) return;
+      if (s.state === "waiting" && s.mode && s.difficulty) {
+        navigate("/arena/matchmaking", { state: { mode: s.mode, difficulty: s.difficulty } });
+      } else if ((s.state === "matched" || s.state === "in-session") && s.roomId) {
+        navigate(`/arena/session/${s.roomId}`, {
+          state: { mode: s.mode, difficulty: s.difficulty },
         });
-    }, [user, sessionToken, navigate]);
+      }
+    });
+  }, [user, sessionToken, navigate]);
 
-    const start = () => {
-        if (mode && level) navigate("/arena/matchmaking", { state: { mode, difficulty: level } });
-    };
+  const start = () => {
+    if (mode && level) navigate("/arena/matchmaking", { state: { mode, difficulty: level } });
+  };
 
-    return (
-        <>
-            {user && <ActiveUserHeartbeat userId={user.id} />}
-            <div className="relative min-h-[calc(100dvh-56px)] overflow-x-hidden px-4 pb-16 pt-6">
-                <BackgroundEffects />
+  return (
+    <>
+      {user && <ActiveUserHeartbeat userId={user.id} />}
+      <div className="relative min-h-[calc(100dvh-56px)] overflow-x-hidden px-4 pb-16 pt-6">
+        <BackgroundEffects />
 
-                <nav className="mx-auto flex max-w-5xl items-center justify-between">
-                    <span />
-                    <div className="flex items-center gap-2">
-                        <Link to="/arena/leaderboard" className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm font-semibold text-[var(--fg)] hover:bg-[var(--wash-2)]">
-                            <Trophy className="h-4 w-4 text-[var(--amber)]" /> Leaderboard
-                        </Link>
-                        <Link to="/profile" className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm font-semibold text-[var(--fg)] hover:bg-[var(--wash-2)]">
-                            <UserRound className="h-4 w-4" /> Profile
-                        </Link>
-                    </div>
-                </nav>
+        <nav className="mx-auto flex max-w-5xl items-center justify-between">
+          <span />
+          <div className="flex items-center gap-2">
+            <Link
+              to="/arena/leaderboard"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm font-semibold text-[var(--fg)] hover:bg-[var(--wash-2)]"
+            >
+              <Trophy className="h-4 w-4 text-[var(--amber)]" /> Leaderboard
+            </Link>
+            <Link
+              to="/profile"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm font-semibold text-[var(--fg)] hover:bg-[var(--wash-2)]"
+            >
+              <UserRound className="h-4 w-4" /> Profile
+            </Link>
+          </div>
+        </nav>
 
-                <header className="mx-auto mt-8 grid max-w-4xl items-center gap-6 md:grid-cols-[1.3fr_0.7fr]">
-                    <div className="text-center md:text-left">
-                        <span className="inline-block rounded-full border border-[var(--line-strong)] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--teal-bright)]">
-                            1v1 coding arena
-                        </span>
-                        <h1 className="mt-4 text-[clamp(2.4rem,6vw,4.2rem)] leading-[0.98] text-[var(--fg)]">
-                            Practice together.
-                            <br />
-                            <span className="ct-text-duel">Or compete.</span>
-                        </h1>
-                        <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-[var(--fg-dim)] md:mx-0">
-                            Choose a mode and difficulty. We’ll find a partner for a shared coding problem.
-                        </p>
-                    </div>
-                    <div className="mx-auto w-40 rounded-[28px] border-2 border-[var(--fg)] bg-[#F0EDE6] p-2 md:w-52" style={{ boxShadow: "5px 5px 0 var(--coral)" }}>
-                        <BuntyClip mood="stopwatch" loop className="w-full" label="Bunty is ready for a duel" />
-                    </div>
-                </header>
+        <header className="mx-auto mt-8 grid max-w-4xl items-center gap-6 md:grid-cols-[1.3fr_0.7fr]">
+          <div className="text-center md:text-left">
+            <span className="inline-block rounded-full border border-[var(--line-strong)] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--teal-bright)]">
+              1v1 coding arena
+            </span>
+            <h1 className="mt-4 text-[clamp(2.4rem,6vw,4.2rem)] leading-[0.98] text-[var(--fg)]">
+              Practice together.
+              <br />
+              <span className="ct-text-duel">Or compete.</span>
+            </h1>
+            <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-[var(--fg-dim)] md:mx-0">
+              Choose a mode and difficulty. We’ll find a partner for a shared coding problem.
+            </p>
+          </div>
+          <div
+            className="mx-auto w-40 rounded-[28px] border-2 border-[var(--fg)] bg-[#F0EDE6] p-2 md:w-52"
+            style={{ boxShadow: "5px 5px 0 var(--coral)" }}
+          >
+            <BuntyClip mood="stopwatch" loop className="w-full" label="Bunty is ready for a duel" />
+          </div>
+        </header>
 
-                <section className="mx-auto mt-8 max-w-4xl text-center" aria-labelledby="arena-setup-title">
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--coral-bright)]">Set up your match</p>
-                    <h2 id="arena-setup-title" className="mb-6 mt-1 text-3xl text-[var(--fg)]">1. How do you want to play?</h2>
-                    <ModeSelector selectedMode={mode} onModeSelect={setMode} />
+        <section className="mx-auto mt-8 max-w-4xl text-center" aria-labelledby="arena-setup-title">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--coral-bright)]">
+            Set up your match
+          </p>
+          <h2 id="arena-setup-title" className="mb-6 mt-1 text-3xl text-[var(--fg)]">
+            1. How do you want to play?
+          </h2>
+          <ModeSelector selectedMode={mode} onModeSelect={setMode} />
 
-                    <div className="mt-8">
-                        <h3 className="mb-4 text-xl font-semibold text-[var(--fg)]">2. Choose a difficulty</h3>
-                        <DifficultySelector selectedDifficulty={level} onDifficultySelect={setLevel} disabled={!mode} />
-                        {!mode && <p className="mt-3 text-sm text-[var(--fg-dim)]">Choose how to play first.</p>}
-                    </div>
+          <div className="mt-8">
+            <h3 className="mb-4 text-xl font-semibold text-[var(--fg)]">2. Choose a difficulty</h3>
+            <DifficultySelector
+              selectedDifficulty={level}
+              onDifficultySelect={setLevel}
+              disabled={!mode}
+            />
+            {!mode && (
+              <p className="mt-3 text-sm text-[var(--fg-dim)]">Choose how to play first.</p>
+            )}
+          </div>
 
-                    <div className="mt-8 flex flex-col items-center gap-4">
-                        <p className="text-sm text-[var(--fg-dim)]" aria-live="polite">
-                            {mode && level ? `${mode === "friendly" ? "Collaborative" : "Ranked"} · ${level} problem` : "Choose a mode and difficulty to continue"}
-                        </p>
-                        <button
-                            type="button"
-                            onClick={start}
-                            disabled={!mode || !level}
-                            className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-lg border-2 border-[var(--fg)] bg-[var(--fg)] px-8 py-3 text-base font-bold text-[var(--panel)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--fg)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
-                            style={{ boxShadow: mode && level ? "4px 4px 0 var(--coral)" : "none" }}
-                        >
-                            <Zap className="h-5 w-5" />
-                            Find a match
-                            <ArrowRight className="h-5 w-5" />
-                        </button>
-                        {mode && level && <LiveUserCounts mode={mode} difficulty={level} />}
-                    </div>
+          <div className="mt-8 flex flex-col items-center gap-4">
+            <p className="text-sm text-[var(--fg-dim)]" aria-live="polite">
+              {mode && level
+                ? `${mode === "friendly" ? "Collaborative" : "Ranked"} · ${level} problem`
+                : "Choose a mode and difficulty to continue"}
+            </p>
+            <button
+              type="button"
+              onClick={start}
+              disabled={!mode || !level}
+              className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-lg border-2 border-[var(--fg)] bg-[var(--fg)] px-8 py-3 text-base font-bold text-[var(--panel)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--fg)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
+              style={{ boxShadow: mode && level ? "4px 4px 0 var(--coral)" : "none" }}
+            >
+              <Zap className="h-5 w-5" />
+              Find a match
+              <ArrowRight className="h-5 w-5" />
+            </button>
+            {mode && level && <LiveUserCounts mode={mode} difficulty={level} />}
+          </div>
 
-                    <div className="mt-10 border-t border-[var(--line)] pt-6">
-                        <Link to="/arena/private-room" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--fg-dim)] hover:text-[var(--fg)]">
-                            <Lock className="h-4 w-4" /> Have a friend? Make a private room
-                        </Link>
-                    </div>
-                </section>
-            </div>
-        </>
-    );
+          <div className="mt-10 border-t border-[var(--line)] pt-6">
+            <Link
+              to="/arena/private-room"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--fg-dim)] hover:text-[var(--fg)]"
+            >
+              <Lock className="h-4 w-4" /> Have a friend? Make a private room
+            </Link>
+          </div>
+        </section>
+      </div>
+    </>
+  );
 };
 
 export default ArenaHome;

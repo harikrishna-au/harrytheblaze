@@ -8,7 +8,9 @@
     "build": "vite build && (node scripts/prerender-routes.mjs || true)",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"arena-server/src/**/*.ts\" \"api/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"arena-server/src/**/*.ts\" \"api/**/*.ts\""
   },
   "dependencies": {
     "@clerk/clerk-react": "^5.57.0",
@@ -105,6 +107,7 @@
     "globals": "^15.15.0",
     "lovable-tagger": "^1.1.13",
     "postcss": "^8.5.6",
+    "prettier": "^3.10.2",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",

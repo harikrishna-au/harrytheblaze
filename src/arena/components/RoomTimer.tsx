@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Clock, AlertTriangle } from 'lucide-react';
-import { useSocket } from '@/arena/context/SocketContext';
+import React, { useState, useEffect, useCallback } from "react";
+import { Clock, AlertTriangle } from "lucide-react";
+import { useSocket } from "@/arena/context/SocketContext";
 
 interface RoomTimerProps {
   roomId: string;
@@ -14,7 +14,7 @@ interface TimerData {
   isActive: boolean;
 }
 
-const RoomTimer: React.FC<RoomTimerProps> = ({ roomId, className = '' }) => {
+const RoomTimer: React.FC<RoomTimerProps> = ({ roomId, className = "" }) => {
   const [timeRemaining, setTimeRemaining] = useState<number>(0);
   const [timerData, setTimerData] = useState<TimerData | null>(null);
   const [isWarning, setIsWarning] = useState(false);
@@ -26,7 +26,7 @@ const RoomTimer: React.FC<RoomTimerProps> = ({ roomId, className = '' }) => {
     const totalSeconds = Math.floor(milliseconds / 1000);
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
-    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
   };
 
   // Update timer display
@@ -42,7 +42,7 @@ const RoomTimer: React.FC<RoomTimerProps> = ({ roomId, className = '' }) => {
 
     // Set warning state when less than 5 minutes remain
     setIsWarning(remaining <= 5 * 60 * 1000 && remaining > 0);
-    
+
     // Set expired state when time runs out
     if (remaining === 0 && !isExpired) {
       setIsExpired(true);
@@ -54,17 +54,17 @@ const RoomTimer: React.FC<RoomTimerProps> = ({ roomId, className = '' }) => {
     if (!socket || !roomId) return;
 
     // Request initial timer sync
-    socket.emit('requestTimerSync', { roomId });
+    socket.emit("requestTimerSync", { roomId });
 
     // Listen for timer sync events
     const handleTimerSync = (data: TimerData & { roomId: string }) => {
       if (data.roomId === roomId) {
-        console.log('[RoomTimer] Received timer sync:', data);
+        console.log("[RoomTimer] Received timer sync:", data);
         setTimerData({
           startTime: data.startTime,
           endTime: data.endTime,
           duration: data.duration,
-          isActive: data.isActive
+          isActive: data.isActive,
         });
         setIsExpired(false);
       }
@@ -73,7 +73,7 @@ const RoomTimer: React.FC<RoomTimerProps> = ({ roomId, className = '' }) => {
     // Listen for timer expiry
     const handleTimerExpired = (data: { roomId: string }) => {
       if (data.roomId === roomId) {
-        console.log('[RoomTimer] Timer expired for room:', roomId);
+        console.log("[RoomTimer] Timer expired for room:", roomId);
         setIsExpired(true);
         setTimeRemaining(0);
         if (timerData) {
@@ -82,12 +82,12 @@ const RoomTimer: React.FC<RoomTimerProps> = ({ roomId, className = '' }) => {
       }
     };
 
-    socket.on('timer-sync', handleTimerSync);
-    socket.on('timer-expired', handleTimerExpired);
+    socket.on("timer-sync", handleTimerSync);
+    socket.on("timer-expired", handleTimerExpired);
 
     return () => {
-      socket.off('timer-sync', handleTimerSync);
-      socket.off('timer-expired', handleTimerExpired);
+      socket.off("timer-sync", handleTimerSync);
+      socket.off("timer-expired", handleTimerExpired);
     };
   }, [socket, roomId, timerData]);
 
@@ -109,11 +109,12 @@ const RoomTimer: React.FC<RoomTimerProps> = ({ roomId, className = '' }) => {
 
   const timerClass = `
     flex items-center gap-2 px-3 py-2 rounded-lg font-mono text-sm font-semibold
-    ${isExpired 
-      ? 'bg-red-100 text-red-700 border border-red-300' 
-      : isWarning 
-        ? 'bg-orange-100 text-orange-700 border border-orange-300 animate-pulse' 
-        : 'bg-blue-100 text-blue-700 border border-blue-300'
+    ${
+      isExpired
+        ? "bg-red-100 text-red-700 border border-red-300"
+        : isWarning
+          ? "bg-orange-100 text-orange-700 border border-orange-300 animate-pulse"
+          : "bg-blue-100 text-blue-700 border border-blue-300"
     }
     ${className}
   `;
@@ -123,12 +124,8 @@ const RoomTimer: React.FC<RoomTimerProps> = ({ roomId, className = '' }) => {
   return (
     <div className={timerClass}>
       <IconComponent size={16} />
-      <span>
-        {isExpired ? 'TIME\'S UP!' : formatTime(timeRemaining)}
-      </span>
-      {isWarning && !isExpired && (
-        <span className="text-xs opacity-75">HURRY!</span>
-      )}
+      <span>{isExpired ? "TIME'S UP!" : formatTime(timeRemaining)}</span>
+      {isWarning && !isExpired && <span className="text-xs opacity-75">HURRY!</span>}
     </div>
   );
 };

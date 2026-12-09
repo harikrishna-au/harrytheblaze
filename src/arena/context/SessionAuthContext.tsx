@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useAuth, useUser } from '@clerk/clerk-react';
-import { setArenaToken } from '@/arena/lib/arenaFetch';
-import { disconnectSocket } from '@/arena/lib/socket';
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { useAuth, useUser } from "@clerk/clerk-react";
+import { setArenaToken } from "@/arena/lib/arenaFetch";
+import { disconnectSocket } from "@/arena/lib/socket";
 
 interface SessionAuthContextValue {
   user: any;
@@ -14,13 +14,15 @@ const SessionAuthContext = createContext<SessionAuthContextValue>({
   user: null,
   sessionToken: null,
   loading: true,
-  refreshToken: async () => { },
+  refreshToken: async () => {},
 });
 
 export const SessionAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isLoaded: userLoaded } = useUser();
   const { getToken, isLoaded: authLoaded, isSignedIn, userId } = useAuth();
-  const [tokenState, setTokenState] = useState<{ userId: string; token: string | null } | null>(null);
+  const [tokenState, setTokenState] = useState<{ userId: string; token: string | null } | null>(
+    null,
+  );
   const [tokenLoading, setTokenLoading] = useState(true);
   const sessionToken = isSignedIn && userId === tokenState?.userId ? tokenState.token : null;
 
@@ -29,7 +31,7 @@ export const SessionAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
     let current = true;
 
     // Clear cookies written by older builds. Requests use the bearer header.
-    document.cookie = 'sessionToken=; path=/; max-age=0; SameSite=Lax';
+    document.cookie = "sessionToken=; path=/; max-age=0; SameSite=Lax";
 
     const fetchToken = async () => {
       if (isSignedIn && userId) {
@@ -50,33 +52,48 @@ export const SessionAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
     // Clerk session JWTs are short-lived. Renew while the Arena socket is active,
     // well before the server-enforced expiry, without reconnecting the match.
     const interval = setInterval(fetchToken, 30 * 1000);
-    return () => { current = false; clearInterval(interval); };
-
+    return () => {
+      current = false;
+      clearInterval(interval);
+    };
   }, [isSignedIn, authLoaded, userId, getToken]);
 
   // Keep the shared fetch helper holding the current token.
-  useEffect(() => { setArenaToken(sessionToken); }, [sessionToken]);
-  useEffect(() => () => { setArenaToken(null); disconnectSocket(); }, []);
+  useEffect(() => {
+    setArenaToken(sessionToken);
+  }, [sessionToken]);
+  useEffect(
+    () => () => {
+      setArenaToken(null);
+      disconnectSocket();
+    },
+    [],
+  );
 
-  const loading = !userLoaded || !authLoaded || tokenLoading || (isSignedIn && tokenState?.userId !== userId);
+  const loading =
+    !userLoaded || !authLoaded || tokenLoading || (isSignedIn && tokenState?.userId !== userId);
 
   return (
-    <SessionAuthContext.Provider value={{
-      user: user || null,
-      sessionToken,
-      loading,
-      refreshToken: async () => {
-        if (isSignedIn && userId) {
-          try {
-            const token = await getToken({ skipCache: true });
-            setTokenState({ userId, token });
-          } catch (e) { console.error('Failed to refresh token:', e); }
-        }
-      },
-    }}>
+    <SessionAuthContext.Provider
+      value={{
+        user: user || null,
+        sessionToken,
+        loading,
+        refreshToken: async () => {
+          if (isSignedIn && userId) {
+            try {
+              const token = await getToken({ skipCache: true });
+              setTokenState({ userId, token });
+            } catch (e) {
+              console.error("Failed to refresh token:", e);
+            }
+          }
+        },
+      }}
+    >
       {children}
     </SessionAuthContext.Provider>
   );
-}
+};
 
 export const useSessionAuth = () => useContext(SessionAuthContext);

@@ -1,11 +1,28 @@
-import { useAuth, useUser } from '@clerk/clerk-react';
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Plus, Pencil, BadgeCheck, TrendingUp, Clock, CalendarDays, CheckCircle2, XCircle, Hourglass, Calendar, ArrowLeft, X, Video, MessageCircle, Mail, ShieldCheck } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
-import Header from '@/components/Header';
-import GuruProfileForm from './placed-guru/GuruProfileForm';
-import { Expert } from './connect/ExpertCard';
+import { useAuth, useUser } from "@clerk/clerk-react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Plus,
+  Pencil,
+  BadgeCheck,
+  TrendingUp,
+  Clock,
+  CalendarDays,
+  CheckCircle2,
+  XCircle,
+  Hourglass,
+  Calendar,
+  ArrowLeft,
+  X,
+  Video,
+  MessageCircle,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
+import { format, parseISO } from "date-fns";
+import Header from "@/components/Header";
+import GuruProfileForm from "./placed-guru/GuruProfileForm";
+import { Expert } from "./connect/ExpertCard";
 
 /* ── Profile mini-card ─────────────────────────────────────────────── */
 
@@ -34,9 +51,13 @@ const MyExpertCard = ({
     <div className="flex-1 min-w-0">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-sm font-display uppercase text-[var(--color-ink)] truncate">{expert.name}</h3>
+          <h3 className="text-sm font-display uppercase text-[var(--color-ink)] truncate">
+            {expert.name}
+          </h3>
           {expert.title && (
-            <p className="text-xs text-[var(--color-muted)] mt-0.5 font-['Inter'] line-clamp-1">{expert.title}</p>
+            <p className="text-xs text-[var(--color-muted)] mt-0.5 font-['Inter'] line-clamp-1">
+              {expert.title}
+            </p>
           )}
         </div>
         <button
@@ -57,13 +78,11 @@ const MyExpertCard = ({
         )}
         {expert.package_lpa && (
           <span className="inline-flex items-center gap-1 text-xs text-[var(--color-ink)] font-['Inter']">
-            <TrendingUp className="w-3 h-3" />
-            ₹{expert.package_lpa} LPA
+            <TrendingUp className="w-3 h-3" />₹{expert.package_lpa} LPA
           </span>
         )}
         <span className="inline-flex items-center gap-1 text-xs text-[var(--color-muted)] font-['Inter']">
-          <Clock className="w-3 h-3" />
-          ₹{expert.price_inr} / session
+          <Clock className="w-3 h-3" />₹{expert.price_inr} / session
         </span>
       </div>
 
@@ -99,39 +118,39 @@ const MyExpertCard = ({
 
 const BOOKING_STATUS: Record<string, { label: string; icon: React.ReactNode; cls: string }> = {
   paid: {
-    label: 'Team coordinating',
+    label: "Team coordinating",
     icon: <Hourglass className="w-3 h-3" />,
-    cls: 'bg-[var(--color-paper-2)] text-[var(--color-ink)] border border-[var(--color-rule)]',
+    cls: "bg-[var(--color-paper-2)] text-[var(--color-ink)] border border-[var(--color-rule)]",
   },
   confirmed: {
-    label: 'Confirmed',
+    label: "Confirmed",
     icon: <CheckCircle2 className="w-3 h-3" />,
-    cls: 'bg-[var(--color-accent)] text-[var(--color-ink)] active:scale-[0.97] border border-[var(--color-ink)] rounded-full',
+    cls: "bg-[var(--color-accent)] text-[var(--color-ink)] active:scale-[0.97] border border-[var(--color-ink)] rounded-full",
   },
   completed: {
-    label: 'Completed',
+    label: "Completed",
     icon: <CheckCircle2 className="w-3 h-3" />,
-    cls: 'bg-[var(--color-accent)] text-[var(--color-ink)] active:scale-[0.97] border-[var(--color-ink)] rounded-full',
+    cls: "bg-[var(--color-accent)] text-[var(--color-ink)] active:scale-[0.97] border-[var(--color-ink)] rounded-full",
   },
   cancelled: {
-    label: 'Cancelled',
+    label: "Cancelled",
     icon: <XCircle className="w-3 h-3" />,
-    cls: 'bg-[var(--color-paper-2)] text-[var(--color-muted)] border border-[var(--color-rule)]',
+    cls: "bg-[var(--color-paper-2)] text-[var(--color-muted)] border border-[var(--color-rule)]",
   },
   declined: {
-    label: 'Declined',
+    label: "Declined",
     icon: <XCircle className="w-3 h-3" />,
-    cls: 'bg-[var(--color-paper-2)] text-[var(--color-error)] border border-red-100',
+    cls: "bg-[var(--color-paper-2)] text-[var(--color-error)] border border-red-100",
   },
   refunded: {
-    label: 'Refunded',
+    label: "Refunded",
     icon: <XCircle className="w-3 h-3" />,
-    cls: 'bg-blue-50 text-blue-700 border border-blue-100',
+    cls: "bg-blue-50 text-blue-700 border border-blue-100",
   },
   no_show: {
-    label: 'No show',
+    label: "No show",
     icon: <XCircle className="w-3 h-3" />,
-    cls: 'bg-orange-50 text-orange-700 border border-orange-100',
+    cls: "bg-orange-50 text-orange-700 border border-orange-100",
   },
 };
 
@@ -166,14 +185,14 @@ const BookingsPanel = () => {
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/connect-expert-bookings`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
-      if (!response.ok) throw new Error('Could not load bookings');
+      if (!response.ok) throw new Error("Could not load bookings");
       const data = await response.json();
       setBookings((data.bookings as ExpertBooking[]) || []);
     } catch {
@@ -183,7 +202,9 @@ const BookingsPanel = () => {
     }
   };
 
-  useEffect(() => { fetchBookings(); }, []);
+  useEffect(() => {
+    fetchBookings();
+  }, []);
 
   if (loading) {
     return (
@@ -193,19 +214,18 @@ const BookingsPanel = () => {
     );
   }
 
-  const closed = new Set(['declined', 'cancelled', 'refunded', 'no_show', 'completed']);
+  const closed = new Set(["declined", "cancelled", "refunded", "no_show", "completed"]);
   const activeBookings = bookings.filter(
-    (b) => !closed.has(b.status) && !isMeetingEnded(b.date, b.end_time)
+    (b) => !closed.has(b.status) && !isMeetingEnded(b.date, b.end_time),
   );
   const completedSessions = bookings.filter(
-    (b) => b.status === 'completed' || (b.status === 'confirmed' && isMeetingEnded(b.date, b.end_time))
+    (b) =>
+      b.status === "completed" || (b.status === "confirmed" && isMeetingEnded(b.date, b.end_time)),
   );
 
-  const totalEarned = completedSessions.reduce(
-    (sum, b) => sum + (b.experts?.price_inr ?? 0), 0
-  );
+  const totalEarned = completedSessions.reduce((sum, b) => sum + (b.experts?.price_inr ?? 0), 0);
   const upcoming = activeBookings.filter(
-    (b) => b.status === 'confirmed' || b.status === 'paid'
+    (b) => b.status === "confirmed" || b.status === "paid",
   ).length;
 
   if (bookings.length === 0) {
@@ -217,9 +237,9 @@ const BookingsPanel = () => {
     );
   }
 
-  const order = ['paid', 'confirmed', 'declined'];
+  const order = ["paid", "confirmed", "declined"];
   const sorted = [...activeBookings].sort(
-    (a, b) => order.indexOf(a.status) - order.indexOf(b.status)
+    (a, b) => order.indexOf(a.status) - order.indexOf(b.status),
   );
 
   return (
@@ -235,21 +255,30 @@ const BookingsPanel = () => {
           <div className="px-5 py-4 flex flex-col gap-0.5">
             <span className="text-xs text-[var(--color-muted)] font-['Inter']">Total Earned</span>
             <span className="text-xl font-bold font-['Inter'] text-[var(--color-ink)]">
-              ₹{totalEarned.toLocaleString('en-IN')}
+              ₹{totalEarned.toLocaleString("en-IN")}
             </span>
-            <span className="text-xs text-[var(--color-muted)] font-['Inter']">{completedSessions.length} session{completedSessions.length !== 1 ? 's' : ''} completed</span>
+            <span className="text-xs text-[var(--color-muted)] font-['Inter']">
+              {completedSessions.length} session{completedSessions.length !== 1 ? "s" : ""}{" "}
+              completed
+            </span>
           </div>
           <div className="px-5 py-4 flex flex-col gap-0.5">
             <span className="text-xs text-[var(--color-muted)] font-['Inter']">Upcoming</span>
-            <span className="text-xl font-bold font-['Inter'] text-[var(--color-ink)]">{upcoming}</span>
-            <span className="text-xs text-[var(--color-muted)] font-['Inter']">session{upcoming !== 1 ? 's' : ''} scheduled</span>
+            <span className="text-xl font-bold font-['Inter'] text-[var(--color-ink)]">
+              {upcoming}
+            </span>
+            <span className="text-xs text-[var(--color-muted)] font-['Inter']">
+              session{upcoming !== 1 ? "s" : ""} scheduled
+            </span>
           </div>
           <div className="px-5 py-4 flex flex-col gap-0.5">
             <span className="text-xs text-[var(--color-muted)] font-['Inter']">Pending</span>
             <span className="text-xl font-bold font-['Inter'] text-[var(--color-ink)]">
-              {activeBookings.filter((b) => b.status === 'paid').length}
+              {activeBookings.filter((b) => b.status === "paid").length}
             </span>
-            <span className="text-xs text-[var(--color-muted)] font-['Inter']">awaiting Connect team</span>
+            <span className="text-xs text-[var(--color-muted)] font-['Inter']">
+              awaiting Connect team
+            </span>
           </div>
         </div>
       </div>
@@ -263,17 +292,26 @@ const BookingsPanel = () => {
 
       {sorted.map((booking) => {
         const st = BOOKING_STATUS[booking.status] ?? BOOKING_STATUS.declined;
-        const isPending = booking.status === 'paid';
+        const isPending = booking.status === "paid";
         return (
-          <div key={booking.id} className="bg-[var(--color-paper-3)] rounded-2xl p-5 shadow-[var(--shadow-sheet)] space-y-3">
+          <div
+            key={booking.id}
+            className="bg-[var(--color-paper-3)] rounded-2xl p-5 shadow-[var(--shadow-sheet)] space-y-3"
+          >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-sm font-display uppercase text-[var(--color-ink)]">{booking.user_name}</p>
+                <p className="text-sm font-display uppercase text-[var(--color-ink)]">
+                  {booking.user_name}
+                </p>
                 {booking.user_email && (
-                  <p className="text-xs text-[var(--color-muted)] font-['Inter'] mt-0.5">{booking.user_email}</p>
+                  <p className="text-xs text-[var(--color-muted)] font-['Inter'] mt-0.5">
+                    {booking.user_email}
+                  </p>
                 )}
               </div>
-              <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium font-['Inter'] flex-shrink-0 ${st.cls}`}>
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium font-['Inter'] flex-shrink-0 ${st.cls}`}
+              >
                 {st.icon}
                 {st.label}
               </span>
@@ -282,7 +320,7 @@ const BookingsPanel = () => {
             <div className="flex items-center gap-4 text-xs text-[var(--color-muted)] font-['Inter']">
               <span className="inline-flex items-center gap-1">
                 <Calendar className="w-3 h-3" />
-                {format(parseISO(booking.date), 'EEE, MMM d, yyyy')}
+                {format(parseISO(booking.date), "EEE, MMM d, yyyy")}
               </span>
               <span className="inline-flex items-center gap-1">
                 <Clock className="w-3 h-3" />
@@ -292,7 +330,8 @@ const BookingsPanel = () => {
 
             {booking.experts && (
               <p className="text-xs text-[var(--color-muted)] font-['Inter']">
-                For: <span className="text-[var(--color-ink)] font-medium">{booking.experts.name}</span>
+                For:{" "}
+                <span className="text-[var(--color-ink)] font-medium">{booking.experts.name}</span>
               </p>
             )}
 
@@ -306,7 +345,8 @@ const BookingsPanel = () => {
               <div className="flex items-start gap-2.5 p-3 bg-[var(--color-paper-2)] border border-[var(--color-rule)] rounded-2xl">
                 <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-muted)] flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-[var(--color-muted)] font-['Inter'] leading-relaxed">
-                  The Connect team is reviewing this paid booking and will coordinate the schedule and meeting link with both sides.
+                  The Connect team is reviewing this paid booking and will coordinate the schedule
+                  and meeting link with both sides.
                 </p>
               </div>
             )}
@@ -322,7 +362,7 @@ const BookingsPanel = () => {
                 <Video className="w-3 h-3" />
                 Join Google Meet
               </a>
-            ) : booking.status !== 'declined' ? (
+            ) : booking.status !== "declined" ? (
               <div className="flex items-center justify-center gap-1.5 w-full py-2 bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-[var(--color-muted)] rounded-2xl text-xs font-medium font-['Inter']">
                 <Clock className="w-3 h-3" />
                 Meeting link managed by Connect team
@@ -361,15 +401,15 @@ const MessagesPanel = ({ userId }: { userId: string }) => {
         const response = await fetch(
           `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/connect-expert-profile`,
           {
-            method: 'POST',
+            method: "POST",
             headers: {
-              'Content-Type': 'application/json',
+              "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ action: 'messages' }),
-          }
+            body: JSON.stringify({ action: "messages" }),
+          },
         );
-        if (!response.ok) throw new Error('Could not load messages');
+        if (!response.ok) throw new Error("Could not load messages");
         const data = await response.json();
         setMessages((data.messages as Message[]) || []);
       } catch {
@@ -382,44 +422,46 @@ const MessagesPanel = ({ userId }: { userId: string }) => {
   }, [userId, getToken]);
 
   const markRead = async (id: string) => {
-    setMessages((prev) => prev.map((m) => m.id === id ? { ...m, is_read: true } : m));
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, is_read: true } : m)));
     const token = await getToken();
     await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/connect-expert-profile`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ action: 'mark_read', message_id: id }),
+      body: JSON.stringify({ action: "mark_read", message_id: id }),
     });
   };
 
   const unreadCount = messages.filter((m) => !m.is_read).length;
 
-  if (loading) return (
-    <div className="flex items-center justify-center py-16">
-      <div className="w-6 h-6 border-2 border-[var(--color-rule)] border-t-[var(--color-ink)] rounded-full animate-spin" />
-    </div>
-  );
+  if (loading)
+    return (
+      <div className="flex items-center justify-center py-16">
+        <div className="w-6 h-6 border-2 border-[var(--color-rule)] border-t-[var(--color-ink)] rounded-full animate-spin" />
+      </div>
+    );
 
-  if (messages.length === 0) return (
-    <div className="bg-[var(--color-paper-3)] rounded-2xl p-12 shadow-[var(--shadow-sheet)] flex flex-col items-center text-center">
-      <MessageCircle className="w-8 h-8 text-[var(--color-muted)] mb-3" />
-      <p className="text-[var(--color-muted)] text-sm font-['Inter']">No messages yet.</p>
-    </div>
-  );
+  if (messages.length === 0)
+    return (
+      <div className="bg-[var(--color-paper-3)] rounded-2xl p-12 shadow-[var(--shadow-sheet)] flex flex-col items-center text-center">
+        <MessageCircle className="w-8 h-8 text-[var(--color-muted)] mb-3" />
+        <p className="text-[var(--color-muted)] text-sm font-['Inter']">No messages yet.</p>
+      </div>
+    );
 
   return (
     <div className="space-y-3">
       {unreadCount > 0 && (
         <p className="text-xs text-[var(--color-muted)] font-['Inter']">
-          {unreadCount} unread message{unreadCount > 1 ? 's' : ''}
+          {unreadCount} unread message{unreadCount > 1 ? "s" : ""}
         </p>
       )}
       {messages.map((msg) => (
         <div
           key={msg.id}
-          className={`bg-[var(--color-paper-3)] rounded-2xl shadow-sm border transition-all ${msg.is_read ? 'border-[var(--color-rule)]' : 'border-[var(--color-rule)]'}`}
+          className={`bg-[var(--color-paper-3)] rounded-2xl shadow-sm border transition-all ${msg.is_read ? "border-[var(--color-rule)]" : "border-[var(--color-rule)]"}`}
         >
           <button
             className="w-full text-left px-5 py-4 flex items-start justify-between gap-3"
@@ -433,20 +475,31 @@ const MessagesPanel = ({ userId }: { userId: string }) => {
                 <span className="mt-1.5 w-2 h-2 bg-[var(--color-ink)] rounded-full flex-shrink-0" />
               )}
               <div className="min-w-0">
-                <p className={`text-sm font-['Inter'] truncate ${msg.is_read ? 'text-[var(--color-ink)]' : 'text-[var(--color-ink)] font-semibold'}`}>
+                <p
+                  className={`text-sm font-['Inter'] truncate ${msg.is_read ? "text-[var(--color-ink)]" : "text-[var(--color-ink)] font-semibold"}`}
+                >
                   {msg.sender_name}
-                  {msg.experts && <span className="text-[var(--color-muted)] font-normal"> → {msg.experts.name}</span>}
+                  {msg.experts && (
+                    <span className="text-[var(--color-muted)] font-normal">
+                      {" "}
+                      → {msg.experts.name}
+                    </span>
+                  )}
                 </p>
                 {msg.subject && (
-                  <p className="text-xs text-[var(--color-muted)] font-['Inter'] mt-0.5 truncate">{msg.subject}</p>
+                  <p className="text-xs text-[var(--color-muted)] font-['Inter'] mt-0.5 truncate">
+                    {msg.subject}
+                  </p>
                 )}
                 {!expanded && (
-                  <p className="text-xs text-[var(--color-muted)] font-['Inter'] mt-0.5 line-clamp-1">{msg.body}</p>
+                  <p className="text-xs text-[var(--color-muted)] font-['Inter'] mt-0.5 line-clamp-1">
+                    {msg.body}
+                  </p>
                 )}
               </div>
             </div>
             <span className="text-xs text-[var(--color-muted)] font-['Inter'] flex-shrink-0 mt-0.5">
-              {format(parseISO(msg.created_at), 'MMM d')}
+              {format(parseISO(msg.created_at), "MMM d")}
             </span>
           </button>
 
@@ -456,7 +509,7 @@ const MessagesPanel = ({ userId }: { userId: string }) => {
                 {msg.body}
               </p>
               <a
-                href={`mailto:${msg.sender_email}?subject=Re: ${msg.subject ?? 'Your message'}`}
+                href={`mailto:${msg.sender_email}?subject=Re: ${msg.subject ?? "Your message"}`}
                 className="inline-flex items-center gap-1.5 px-3 py-2 bg-[var(--color-accent)] text-[var(--color-ink)] active:scale-[0.97] rounded-full text-xs font-medium font-['Inter'] transition-all"
               >
                 <Mail className="w-3 h-3" />
@@ -472,12 +525,12 @@ const MessagesPanel = ({ userId }: { userId: string }) => {
 
 /* ── Management panel ──────────────────────────────────────────────── */
 
-type View = 'list' | 'add' | 'edit';
+type View = "list" | "add" | "edit";
 
 const ManagementPanel = ({ userId }: { userId: string }) => {
   const { getToken } = useAuth();
-  const [tab, setTab] = useState<'profiles' | 'bookings' | 'messages'>('profiles');
-  const [view, setView] = useState<View>('list');
+  const [tab, setTab] = useState<"profiles" | "bookings" | "messages">("profiles");
+  const [view, setView] = useState<View>("list");
   const [experts, setExperts] = useState<Expert[]>([]);
   const [editingExpert, setEditingExpert] = useState<Expert | null>(null);
   const [fetching, setFetching] = useState(true);
@@ -489,15 +542,15 @@ const ManagementPanel = ({ userId }: { userId: string }) => {
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/connect-expert-profile`,
         {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ action: 'list' }),
-        }
+          body: JSON.stringify({ action: "list" }),
+        },
       );
-      if (!response.ok) throw new Error('Could not load profiles');
+      if (!response.ok) throw new Error("Could not load profiles");
       const data = await response.json();
       setExperts((data.experts as Expert[]) || []);
     } finally {
@@ -505,17 +558,32 @@ const ManagementPanel = ({ userId }: { userId: string }) => {
     }
   };
 
-  useEffect(() => { fetchMyExperts(); }, []);
+  useEffect(() => {
+    fetchMyExperts();
+  }, []);
 
-  const handleAddSuccess = () => { fetchMyExperts(); setView('list'); };
-  const handleEditSuccess = () => { fetchMyExperts(); setView('list'); setEditingExpert(null); };
-  const handleEdit = (expert: Expert) => { setEditingExpert(expert); setView('edit'); };
-  const handleCancel = () => { setView('list'); setEditingExpert(null); };
+  const handleAddSuccess = () => {
+    fetchMyExperts();
+    setView("list");
+  };
+  const handleEditSuccess = () => {
+    fetchMyExperts();
+    setView("list");
+    setEditingExpert(null);
+  };
+  const handleEdit = (expert: Expert) => {
+    setEditingExpert(expert);
+    setView("edit");
+  };
+  const handleCancel = () => {
+    setView("list");
+    setEditingExpert(null);
+  };
 
   const headingMap: Record<View, string> = {
-    list: 'My Profiles',
-    add: 'Add Expert Profile',
-    edit: 'Edit Profile',
+    list: "My Profiles",
+    add: "Add Expert Profile",
+    edit: "Edit Profile",
   };
 
   return (
@@ -523,7 +591,7 @@ const ManagementPanel = ({ userId }: { userId: string }) => {
       <div className="flex items-start justify-between mb-6">
         <div className="flex items-center gap-3">
           {/* Back button — visible when in add/edit form */}
-          {tab === 'profiles' && (view === 'add' || view === 'edit') && (
+          {tab === "profiles" && (view === "add" || view === "edit") && (
             <button
               onClick={handleCancel}
               className="flex items-center gap-1.5 px-3 py-2 bg-[var(--color-paper-2)] text-[var(--color-ink)] rounded-2xl text-sm font-medium font-['Inter'] hover:bg-[var(--color-paper-2)] transition-all"
@@ -533,13 +601,13 @@ const ManagementPanel = ({ userId }: { userId: string }) => {
             </button>
           )}
           <h1 className="font-display uppercase text-4xl sm:text-5xl leading-none text-[var(--color-ink)]">
-            {tab === 'profiles' ? headingMap[view] : tab === 'bookings' ? 'Bookings' : 'Messages'}
+            {tab === "profiles" ? headingMap[view] : tab === "bookings" ? "Bookings" : "Messages"}
           </h1>
         </div>
         <div className="flex items-center gap-2">
-          {tab === 'profiles' && view === 'list' && (
+          {tab === "profiles" && view === "list" && (
             <button
-              onClick={() => setView('add')}
+              onClick={() => setView("add")}
               className="flex items-center gap-2 px-4 py-2.5 bg-[var(--color-accent)] text-[var(--color-ink)] active:scale-[0.97] rounded-full text-sm font-medium font-['Inter'] transition-all whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
@@ -550,24 +618,34 @@ const ManagementPanel = ({ userId }: { userId: string }) => {
       </div>
 
       <div className="flex gap-1 p-1 bg-[var(--color-paper-2)] rounded-2xl mb-6">
-        {([['profiles', 'My Profiles'], ['bookings', 'Bookings'], ['messages', 'Messages']] as const).map(([key, label]) => (
+        {(
+          [
+            ["profiles", "My Profiles"],
+            ["bookings", "Bookings"],
+            ["messages", "Messages"],
+          ] as const
+        ).map(([key, label]) => (
           <button
             key={key}
-            onClick={() => { setTab(key); if (key === 'profiles') setView('list'); }}
-            className={`flex-1 py-2 text-sm font-medium font-['Inter'] rounded-2xl transition-all ${tab === key
-              ? 'bg-[var(--color-paper-3)] text-[var(--color-ink)] shadow-sm'
-              : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]'
-              }`}
+            onClick={() => {
+              setTab(key);
+              if (key === "profiles") setView("list");
+            }}
+            className={`flex-1 py-2 text-sm font-medium font-['Inter'] rounded-2xl transition-all ${
+              tab === key
+                ? "bg-[var(--color-paper-3)] text-[var(--color-ink)] shadow-sm"
+                : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+            }`}
           >
             {label}
           </button>
         ))}
       </div>
 
-      {tab === 'bookings' && <BookingsPanel />}
-      {tab === 'messages' && <MessagesPanel userId={userId} />}
+      {tab === "bookings" && <BookingsPanel />}
+      {tab === "messages" && <MessagesPanel userId={userId} />}
 
-      {tab === 'profiles' && view === 'list' && (
+      {tab === "profiles" && view === "list" && (
         <>
           {fetching ? (
             <div className="flex items-center justify-center py-16">
@@ -575,9 +653,11 @@ const ManagementPanel = ({ userId }: { userId: string }) => {
             </div>
           ) : experts.length === 0 ? (
             <div className="bg-[var(--color-paper-3)] rounded-2xl p-12 shadow-[var(--shadow-sheet)] flex flex-col items-center text-center">
-              <p className="text-[var(--color-muted)] text-sm font-['Inter'] mb-5">No expert profiles yet.</p>
+              <p className="text-[var(--color-muted)] text-sm font-['Inter'] mb-5">
+                No expert profiles yet.
+              </p>
               <button
-                onClick={() => setView('add')}
+                onClick={() => setView("add")}
                 className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-accent)] text-[var(--color-ink)] active:scale-[0.97] rounded-full text-sm font-medium font-['Inter'] transition-all"
               >
                 <Plus className="w-4 h-4" />
@@ -587,23 +667,19 @@ const ManagementPanel = ({ userId }: { userId: string }) => {
           ) : (
             <div className="space-y-3">
               {experts.map((expert) => (
-                <MyExpertCard
-                  key={expert.id}
-                  expert={expert}
-                  onEdit={() => handleEdit(expert)}
-                />
+                <MyExpertCard key={expert.id} expert={expert} onEdit={() => handleEdit(expert)} />
               ))}
             </div>
           )}
         </>
       )}
 
-      {tab === 'profiles' && (view === 'add' || view === 'edit') && (
+      {tab === "profiles" && (view === "add" || view === "edit") && (
         <div className="bg-[var(--color-paper-3)] rounded-2xl p-5 sm:p-8 shadow-[var(--shadow-sheet)]">
           {/* Form header with X close button */}
           <div className="flex items-center justify-between mb-6">
             <p className="text-xs font-semibold text-[var(--color-muted)] uppercase tracking-widest font-['Inter']">
-              {view === 'add' ? 'New Profile' : 'Editing Profile'}
+              {view === "add" ? "New Profile" : "Editing Profile"}
             </p>
             <button
               onClick={handleCancel}
@@ -614,11 +690,11 @@ const ManagementPanel = ({ userId }: { userId: string }) => {
             </button>
           </div>
           <GuruProfileForm
-            key={editingExpert?.id ?? 'new'}
+            key={editingExpert?.id ?? "new"}
             userId={userId}
-            expertId={view === 'edit' ? editingExpert?.id : undefined}
-            initialData={view === 'edit' ? editingExpert : undefined}
-            onSuccess={view === 'add' ? handleAddSuccess : handleEditSuccess}
+            expertId={view === "edit" ? editingExpert?.id : undefined}
+            initialData={view === "edit" ? editingExpert : undefined}
+            onSuccess={view === "add" ? handleAddSuccess : handleEditSuccess}
             onCancel={handleCancel}
           />
         </div>
@@ -637,7 +713,7 @@ const PlacedGuruPage = () => {
   // unrelated re-renders (e.g. closing the form with the X button)
   useEffect(() => {
     if (isLoaded && !user) {
-      navigate('/?redirect=/placed-guru', { replace: true });
+      navigate("/?redirect=/placed-guru", { replace: true });
     }
   }, [isLoaded, user]);
 
@@ -653,7 +729,7 @@ const PlacedGuruPage = () => {
   return (
     <div className="min-h-screen bg-[var(--color-paper)]">
       <div className="w-full flex flex-col items-center z-50">
-        <Header onStartTour={() => { }} />
+        <Header onStartTour={() => {}} />
       </div>
       <ManagementPanel userId={user.id} />
     </div>

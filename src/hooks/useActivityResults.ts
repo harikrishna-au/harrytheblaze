@@ -28,7 +28,7 @@ export function useRecordActivityResult() {
     (activityId: string, input: ActivityResultInput) => {
       recordActivityResult(userId, activityId, input);
     },
-    [userId]
+    [userId],
   );
 }
 
@@ -44,7 +44,7 @@ export function useRecordActivityResult() {
 export function useRecordOnFinish(
   activityId: string,
   finished: boolean,
-  buildResult: () => ActivityResultInput
+  buildResult: () => ActivityResultInput,
 ) {
   const record = useRecordActivityResult();
   const build = useRef(buildResult);

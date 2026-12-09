@@ -28,4 +28,3 @@ export interface EvaluationResult {
   solved: boolean;
   path?: string[];
 }
-

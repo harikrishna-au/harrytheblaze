@@ -18,7 +18,9 @@ export interface CoachInfo {
 
 export const COACHES: Record<CoachId, CoachInfo> = {
   guruji: {
-    name: "Guruji", role: "Teacher and skills coach", slug: "guruji",
+    name: "Guruji",
+    role: "Teacher and skills coach",
+    slug: "guruji",
     line: "Tells you what to practise today, in 20 minutes or less.",
     title: "What to practise today",
     does: [
@@ -29,7 +31,9 @@ export const COACHES: Record<CoachId, CoachInfo> = {
     doesNot: ["Know what a company will ask.", "Promise a result."],
   },
   buddy: {
-    name: "Buddy", role: "Support, journal and progress", slug: "buddy",
+    name: "Buddy",
+    role: "Support, journal and progress",
+    slug: "buddy",
     line: "Reads the drives you logged and shows the pattern to fix first.",
     title: "Bounce back after a drive",
     does: [
@@ -37,10 +41,15 @@ export const COACHES: Record<CoachId, CoachInfo> = {
       "Shows the pattern across your own logs and one step to fix first.",
       "Lets you delete every log any time.",
     ],
-    doesNot: ["Say why a company decided what it did. He only reports what you tick.", "Store anything you type. There is no typing."],
+    doesNot: [
+      "Say why a company decided what it did. He only reports what you tick.",
+      "Store anything you type. There is no typing.",
+    ],
   },
   captain: {
-    name: "Captain", role: "Guide to applying", slug: "captain",
+    name: "Captain",
+    role: "Guide to applying",
+    slug: "captain",
     line: "Compares your ratings with each company and ranks where to aim first.",
     title: "Where to aim first",
     does: [
@@ -48,7 +57,10 @@ export const COACHES: Record<CoachId, CoachInfo> = {
       "Ranks the three closest fits, with a short reason for each.",
       "Starts from the ratings in your plan if you made one.",
     ],
-    doesNot: ["Predict who selects you. It is a fit estimate from your own ratings.", "Know about openings or salaries."],
+    doesNot: [
+      "Predict who selects you. It is a fit estimate from your own ratings.",
+      "Know about openings or salaries.",
+    ],
   },
 };
 

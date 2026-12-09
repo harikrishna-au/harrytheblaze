@@ -8,8 +8,19 @@ import AiCoachCard from "./AiCoachCard";
 import { trackStudentEvent } from "@/lib/agents";
 import { track } from "@/lib/analytics";
 import {
-  COMPANIES, SKILLS, SKILL_IDS, addDays, buildPlan, daysBetween, gaps, getCompany, readiness, streak, todayISO,
-  type Ratings, type SkillId,
+  COMPANIES,
+  SKILLS,
+  SKILL_IDS,
+  addDays,
+  buildPlan,
+  daysBetween,
+  gaps,
+  getCompany,
+  readiness,
+  streak,
+  todayISO,
+  type Ratings,
+  type SkillId,
 } from "@/lib/companies";
 
 const KEY = "htb_plan_v1";
@@ -29,8 +40,17 @@ const load = (): Saved | null => {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as Saved;
-    if (!getCompany(s.company) || !/^\d{4}-\d{2}-\d{2}$/.test(s.drive) || !/^\d{4}-\d{2}-\d{2}$/.test(s.start)) return null;
-    return { ...s, ratings: { ...blank(), ...s.ratings }, done: Array.isArray(s.done) ? s.done : [] };
+    if (
+      !getCompany(s.company) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(s.drive) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(s.start)
+    )
+      return null;
+    return {
+      ...s,
+      ratings: { ...blank(), ...s.ratings },
+      done: Array.isArray(s.done) ? s.done : [],
+    };
   } catch {
     return null;
   }
@@ -40,11 +60,17 @@ const store = (s: Saved | null) => {
   try {
     if (s) localStorage.setItem(KEY, JSON.stringify(s));
     else localStorage.removeItem(KEY);
-  } catch { /* private mode: the plan still works for this visit */ }
+  } catch {
+    /* private mode: the plan still works for this visit */
+  }
 };
 
 const fmt = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
 
 const RATING_WORDS = ["", "Not started", "Shaky", "Okay", "Good", "Strong"];
 
@@ -57,7 +83,9 @@ const PlanPage = () => {
   const today = todayISO();
   const tomorrow = addDays(today, 1);
 
-  const [company, setCompany] = useState(() => getCompany(params.get("company") ?? "")?.id ?? saved?.company ?? "");
+  const [company, setCompany] = useState(
+    () => getCompany(params.get("company") ?? "")?.id ?? saved?.company ?? "",
+  );
   const [drive, setDrive] = useState(saved?.drive ?? "");
   const [ratings, setRatings] = useState<Ratings>(saved?.ratings ?? blank());
   const [error, setError] = useState("");
@@ -65,9 +93,12 @@ const PlanPage = () => {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!getCompany(company)) return setError("Choose a company.");
-    if (!drive || daysBetween(today, drive) < 1) return setError("Choose a drive date that is after today.");
+    if (!drive || daysBetween(today, drive) < 1)
+      return setError("Choose a drive date that is after today.");
     const next: Saved = {
-      company, drive, ratings,
+      company,
+      drive,
+      ratings,
       start: saved && saved.company === company && saved.drive === drive ? saved.start : today,
       done: saved && saved.company === company && saved.drive === drive ? saved.done : [],
     };
@@ -84,18 +115,23 @@ const PlanPage = () => {
     const c = getCompany(saved.company)!;
     const plan = buildPlan(c, saved.ratings, saved.start, saved.drive);
     return {
-      c, plan,
+      c,
+      plan,
       score: readiness(c, saved.ratings),
       gap: gaps(c, saved.ratings).slice(0, 3),
       daysLeft: daysBetween(today, saved.drive),
       streak: streak(saved.done, today),
-      missed: plan.filter((d) => d.date < today && d.kind !== "rest" && !saved.done.includes(d.date)).length,
+      missed: plan.filter(
+        (d) => d.date < today && d.kind !== "rest" && !saved.done.includes(d.date),
+      ).length,
     };
   }, [saved, today]);
 
   const toggle = (date: string) => {
     if (!saved) return;
-    const done = saved.done.includes(date) ? saved.done.filter((d) => d !== date) : [...saved.done, date];
+    const done = saved.done.includes(date)
+      ? saved.done.filter((d) => d !== date)
+      : [...saved.done, date];
     const next = { ...saved, done };
     store(next);
     setSaved(next);
@@ -123,24 +159,41 @@ const PlanPage = () => {
         {editing || !view ? (
           <>
             <p className="ws-kicker">Your starting assessment</p>
-            <h1 className="ws-h1">Twenty minutes a day, <em>until the drive</em></h1>
+            <h1 className="ws-h1">
+              Twenty minutes a day, <em>until the drive</em>
+            </h1>
             <p className="ws-sub">
-              Pick your company and drive date, then rate yourself honestly. We turn that into a readiness estimate and a day-by-day plan.
-              It is saved on this device, no account needed.
+              Pick your company and drive date, then rate yourself honestly. We turn that into a
+              readiness estimate and a day-by-day plan. It is saved on this device, no account
+              needed.
             </p>
 
             <form onSubmit={submit} className="ws-form" noValidate>
               <div className="ws-fields">
                 <label className="ws-field">
                   Company
-                  <select value={company} onChange={(e) => setCompany(e.target.value)} className="ws-select">
+                  <select
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                    className="ws-select"
+                  >
                     <option value="">Choose one</option>
-                    {COMPANIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    {COMPANIES.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <label className="ws-field">
                   Drive or test date
-                  <input type="date" min={tomorrow} value={drive} onChange={(e) => setDrive(e.target.value)} className="ws-input" />
+                  <input
+                    type="date"
+                    min={tomorrow}
+                    value={drive}
+                    onChange={(e) => setDrive(e.target.value)}
+                    className="ws-input"
+                  />
                 </label>
               </div>
 
@@ -153,7 +206,13 @@ const PlanPage = () => {
                     <div className="scale">
                       <div className="seg" role="radiogroup" aria-label={SKILLS[s].label}>
                         {[1, 2, 3, 4, 5].map((n) => (
-                          <button key={n} type="button" role="radio" aria-checked={ratings[s] === n} onClick={() => setRatings((r) => ({ ...r, [s]: n }))}>
+                          <button
+                            key={n}
+                            type="button"
+                            role="radio"
+                            aria-checked={ratings[s] === n}
+                            onClick={() => setRatings((r) => ({ ...r, [s]: n }))}
+                          >
                             {n}
                           </button>
                         ))}
@@ -164,10 +223,20 @@ const PlanPage = () => {
                 ))}
               </div>
 
-              {error && <p role="alert" className="ws-err">{error}</p>}
+              {error && (
+                <p role="alert" className="ws-err">
+                  {error}
+                </p>
+              )}
               <div className="ws-acts" style={{ marginTop: 0 }}>
-                <button type="submit" className="ws-btn primary">Build my plan <ArrowRight aria-hidden /></button>
-                {saved && <button type="button" onClick={() => setEditing(false)} className="ws-btn ghost">Back to my plan</button>}
+                <button type="submit" className="ws-btn primary">
+                  Build my plan <ArrowRight aria-hidden />
+                </button>
+                {saved && (
+                  <button type="button" onClick={() => setEditing(false)} className="ws-btn ghost">
+                    Back to my plan
+                  </button>
+                )}
               </div>
             </form>
           </>
@@ -175,24 +244,39 @@ const PlanPage = () => {
           <>
             <p className="ws-kicker">My placement plan · {view.c.name}</p>
             <h1 className="ws-h1">
-              {view.daysLeft > 0 ? <>{view.daysLeft} day{view.daysLeft === 1 ? "" : "s"} <em>to go</em></> : "The drive date has passed"}
+              {view.daysLeft > 0 ? (
+                <>
+                  {view.daysLeft} day{view.daysLeft === 1 ? "" : "s"} <em>to go</em>
+                </>
+              ) : (
+                "The drive date has passed"
+              )}
             </h1>
 
             {view.daysLeft <= 0 ? (
               <>
                 <p className="ws-sub">Set a new date to get a fresh plan.</p>
-                <div className="ws-acts"><button type="button" onClick={() => setEditing(true)} className="ws-btn primary">Update my plan</button></div>
+                <div className="ws-acts">
+                  <button type="button" onClick={() => setEditing(true)} className="ws-btn primary">
+                    Update my plan
+                  </button>
+                </div>
               </>
             ) : (
               <>
                 <section className="ws-trio" aria-label="Summary">
                   <div className="ws-card">
                     <p className="ws-faint">Readiness estimate</p>
-                    <p className="big">{view.score}<small>/100</small></p>
-                    <span className="ws-bar" role="img" aria-label={`${view.score} out of 100`}><i style={{ width: `${view.score}%` }} /></span>
+                    <p className="big">
+                      {view.score}
+                      <small>/100</small>
+                    </p>
+                    <span className="ws-bar" role="img" aria-label={`${view.score} out of 100`}>
+                      <i style={{ width: `${view.score}%` }} />
+                    </span>
                     <p className="ws-faint" style={{ marginTop: 6 }}>
-                      Based on how you rated yourself, weighted by what {view.c.name} leans on. It is an estimate of how prepared you feel,
-                      not a test result or a prediction.
+                      Based on how you rated yourself, weighted by what {view.c.name} leans on. It
+                      is an estimate of how prepared you feel, not a test result or a prediction.
                     </p>
                   </div>
                   <div className="ws-card">
@@ -200,7 +284,11 @@ const PlanPage = () => {
                     {view.gap.length ? (
                       <ol style={{ margin: "4px 0 0", paddingLeft: 20, display: "grid", gap: 6 }}>
                         {view.gap.map((g) => (
-                          <li key={g.skill}><Link to={SKILLS[g.skill].practice.to} className="ws-link">{SKILLS[g.skill].label}</Link></li>
+                          <li key={g.skill}>
+                            <Link to={SKILLS[g.skill].practice.to} className="ws-link">
+                              {SKILLS[g.skill].label}
+                            </Link>
+                          </li>
                         ))}
                       </ol>
                     ) : (
@@ -209,8 +297,13 @@ const PlanPage = () => {
                   </div>
                   <div className="ws-card">
                     <p className="ws-faint">Plan streak</p>
-                    <p className="big"><Flame aria-hidden />{view.streak}</p>
-                    <p className="ws-faint">Days in a row you ticked off. Miss a day and it starts again.</p>
+                    <p className="big">
+                      <Flame aria-hidden />
+                      {view.streak}
+                    </p>
+                    <p className="ws-faint">
+                      Days in a row you ticked off. Miss a day and it starts again.
+                    </p>
                   </div>
                 </section>
 
@@ -228,9 +321,14 @@ const PlanPage = () => {
                 />
 
                 <section className="ws-sec" aria-labelledby="days-title">
-                  <h2 id="days-title" className="ws-h2">Your daily plan</h2>
+                  <h2 id="days-title" className="ws-h2">
+                    Your daily plan
+                  </h2>
                   {daysBetween(saved!.start, saved!.drive) > view.plan.length && (
-                    <p className="ws-faint">Showing the first {view.plan.length} days. Come back and update the plan as the drive gets closer.</p>
+                    <p className="ws-faint">
+                      Showing the first {view.plan.length} days. Come back and update the plan as
+                      the drive gets closer.
+                    </p>
                   )}
                   <ol className="ws-days">
                     {view.plan.map((d) => {
@@ -238,7 +336,12 @@ const PlanPage = () => {
                       const isToday = d.date === today;
                       const future = d.date > today;
                       return (
-                        <li key={d.date} className="ws-day" data-today={isToday} data-future={future}>
+                        <li
+                          key={d.date}
+                          className="ws-day"
+                          data-today={isToday}
+                          data-future={future}
+                        >
                           <button
                             type="button"
                             onClick={() => toggle(d.date)}
@@ -246,15 +349,29 @@ const PlanPage = () => {
                             aria-label={`${done ? "Unmark" : "Mark"} ${fmt(d.date)} as done`}
                             disabled={future}
                           >
-                            <span className="ws-tick" data-on={done}>{done && <Check strokeWidth={3} aria-hidden />}</span>
+                            <span className="ws-tick" data-on={done}>
+                              {done && <Check strokeWidth={3} aria-hidden />}
+                            </span>
                           </button>
                           <div>
                             <p className="when">
                               {isToday ? "Today" : fmt(d.date)}
-                              {d.skill ? ` · ${SKILLS[d.skill].label}` : d.kind === "rest" ? " · Rest" : " · Revision"}
+                              {d.skill
+                                ? ` · ${SKILLS[d.skill].label}`
+                                : d.kind === "rest"
+                                  ? " · Rest"
+                                  : " · Revision"}
                             </p>
                             <p className="task">{d.title}</p>
-                            {d.skill && <Link to={SKILLS[d.skill].practice.to} className="ws-link" style={{ fontSize: 13 }}>{SKILLS[d.skill].practice.label}</Link>}
+                            {d.skill && (
+                              <Link
+                                to={SKILLS[d.skill].practice.to}
+                                className="ws-link"
+                                style={{ fontSize: 13 }}
+                              >
+                                {SKILLS[d.skill].practice.label}
+                              </Link>
+                            )}
                           </div>
                         </li>
                       );
@@ -263,10 +380,18 @@ const PlanPage = () => {
                 </section>
 
                 <div className="ws-acts" style={{ marginTop: 24 }}>
-                  <button type="button" onClick={() => setEditing(true)} className="ws-btn">Update my ratings</button>
-                  <Link to={`/companies/${view.c.id}`} className="ws-link">{view.c.name} overview</Link>
-                  <Link to="/connect" className="ws-link">Talk to someone placed</Link>
-                  <button type="button" onClick={reset} className="ws-link ws-faint">Start over</button>
+                  <button type="button" onClick={() => setEditing(true)} className="ws-btn">
+                    Update my ratings
+                  </button>
+                  <Link to={`/companies/${view.c.id}`} className="ws-link">
+                    {view.c.name} overview
+                  </Link>
+                  <Link to="/connect" className="ws-link">
+                    Talk to someone placed
+                  </Link>
+                  <button type="button" onClick={reset} className="ws-link ws-faint">
+                    Start over
+                  </button>
                 </div>
               </>
             )}

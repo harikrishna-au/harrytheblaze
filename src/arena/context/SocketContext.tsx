@@ -1,8 +1,8 @@
-import { getSocket, updateSocketToken } from '../lib/socket';
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Socket } from 'socket.io-client';
-import { AuthContext } from './AuthContext';
-import { useSessionAuth } from './SessionAuthContext';
+import { getSocket, updateSocketToken } from "../lib/socket";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { Socket } from "socket.io-client";
+import { AuthContext } from "./AuthContext";
+import { useSessionAuth } from "./SessionAuthContext";
 
 interface SocketContextValue {
   socket: Socket | null;
@@ -40,9 +40,13 @@ const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) =
       updateSocketToken(sessionToken);
       if (socketRef.current.connected) {
         const currentSocket = socketRef.current;
-        currentSocket.emit('auth:refresh', { token: sessionToken }, (response: { success: boolean }) => {
-          if (!response.success) currentSocket.disconnect();
-        });
+        currentSocket.emit(
+          "auth:refresh",
+          { token: sessionToken },
+          (response: { success: boolean }) => {
+            if (!response.success) currentSocket.disconnect();
+          },
+        );
       }
       return;
     }
@@ -54,29 +58,29 @@ const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) =
       socketRef.current = null;
     }
 
-    console.log('[SocketContext] Creating socket for user', userId);
+    console.log("[SocketContext] Creating socket for user", userId);
     const s = getSocket(sessionToken);
     socketRef.current = s;
 
     const onConnect = () => {
-      console.log('[SocketContext] Connected:', s.id);
+      console.log("[SocketContext] Connected:", s.id);
       setConnected(true);
     };
     const onDisconnect = (reason: string) => {
-      console.log('[SocketContext] Disconnected:', reason);
+      console.log("[SocketContext] Disconnected:", reason);
       setConnected(false);
     };
     const onConnectError = (err: Error) => {
-      console.error('[SocketContext] connect_error:', err.message);
-      if (err.message === 'Authentication failed') {
-        console.log('[SocketContext] Auth error — refreshing token');
+      console.error("[SocketContext] connect_error:", err.message);
+      if (err.message === "Authentication failed") {
+        console.log("[SocketContext] Auth error — refreshing token");
         refreshToken();
       }
     };
 
-    s.on('connect', onConnect);
-    s.on('disconnect', onDisconnect);
-    s.on('connect_error', onConnectError);
+    s.on("connect", onConnect);
+    s.on("disconnect", onDisconnect);
+    s.on("connect_error", onConnectError);
 
     // Sync if already connected (singleton reuse)
     if (s.connected) setConnected(true);

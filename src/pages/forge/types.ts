@@ -50,7 +50,15 @@ export interface ResumeData {
 }
 
 export const emptyResume = (): ResumeData => ({
-  personal: { name: "", email: "", phone: "", linkedin: "", github: "", portfolio: "", location: "" },
+  personal: {
+    name: "",
+    email: "",
+    phone: "",
+    linkedin: "",
+    github: "",
+    portfolio: "",
+    location: "",
+  },
   education: [{ degree: "", institution: "", branch: "", cgpa: "", year: "" }],
   skills: { technical: [], tools: [], languages: [], soft: [] },
   projects: [{ name: "", description: "", tech: "", link: "" }],

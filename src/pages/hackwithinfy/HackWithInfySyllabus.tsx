@@ -4,10 +4,7 @@ import { ArrowLeft, CheckCircle2, Circle, ChevronDown } from "lucide-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
-import {
-  INFY_BLUE, INFY_BG, INFY_BDR,
-  DIFF_STYLES, PRIMARY_TONE, NEUTRAL_TONE,
-} from "./theme";
+import { INFY_BLUE, INFY_BG, INFY_BDR, DIFF_STYLES, PRIMARY_TONE, NEUTRAL_TONE } from "./theme";
 
 // ─── Syllabus data ────────────────────────────────────────────────────────────
 
@@ -18,85 +15,85 @@ const SYLLABUS: Section[] = [
   {
     title: "Arrays & Strings",
     topics: [
-      { name: "Two Pointers / Sliding Window",    difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Prefix Sums & Difference Arrays",  difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Kadane's Algorithm (Max Subarray)", difficulty: "Easy",  roles: ["DSE", "SP"] },
-      { name: "String Manipulation & Parsing",    difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "KMP / Z-Algorithm",                difficulty: "Hard",   roles: ["SP"] },
-      { name: "Rabin-Karp Hashing",               difficulty: "Hard",   roles: ["SP"] },
+      { name: "Two Pointers / Sliding Window", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Prefix Sums & Difference Arrays", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Kadane's Algorithm (Max Subarray)", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "String Manipulation & Parsing", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "KMP / Z-Algorithm", difficulty: "Hard", roles: ["SP"] },
+      { name: "Rabin-Karp Hashing", difficulty: "Hard", roles: ["SP"] },
     ],
   },
   {
     title: "Sorting & Searching",
     topics: [
-      { name: "Binary Search (variants)",         difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Merge Sort / Quick Sort",          difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Counting Sort / Radix Sort",       difficulty: "Medium", roles: ["DSE", "SP"] },
-      { name: "Ternary Search",                   difficulty: "Medium", roles: ["SP"] },
+      { name: "Binary Search (variants)", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Merge Sort / Quick Sort", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Counting Sort / Radix Sort", difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Ternary Search", difficulty: "Medium", roles: ["SP"] },
     ],
   },
   {
     title: "Stacks, Queues & Heaps",
     topics: [
-      { name: "Monotonic Stack",                  difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Next Greater / Smaller Element",   difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Priority Queue (Min/Max Heap)",    difficulty: "Medium", roles: ["DSE", "SP"] },
-      { name: "Deque (Sliding Window Max)",       difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Monotonic Stack", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Next Greater / Smaller Element", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Priority Queue (Min/Max Heap)", difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Deque (Sliding Window Max)", difficulty: "Medium", roles: ["DSE", "SP"] },
     ],
   },
   {
     title: "Trees & Graphs",
     topics: [
-      { name: "BFS / DFS",                        difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Binary Trees (LCA, traversal)",    difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "BST operations",                   difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Dijkstra / Bellman-Ford",          difficulty: "Medium", roles: ["DSE", "SP"] },
-      { name: "Floyd-Warshall (APSP)",            difficulty: "Medium", roles: ["DSE", "SP"] },
-      { name: "Topological Sort (Kahn's)",        difficulty: "Medium", roles: ["DSE", "SP"] },
-      { name: "Tries",                            difficulty: "Medium", roles: ["DSE", "SP"] },
-      { name: "Segment Trees",                    difficulty: "Hard",   roles: ["SP"] },
-      { name: "Fenwick Tree (BIT)",               difficulty: "Hard",   roles: ["SP"] },
-      { name: "Heavy-Light Decomposition",        difficulty: "Hard",   roles: ["SP"] },
+      { name: "BFS / DFS", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Binary Trees (LCA, traversal)", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "BST operations", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Dijkstra / Bellman-Ford", difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Floyd-Warshall (APSP)", difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Topological Sort (Kahn's)", difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Tries", difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Segment Trees", difficulty: "Hard", roles: ["SP"] },
+      { name: "Fenwick Tree (BIT)", difficulty: "Hard", roles: ["SP"] },
+      { name: "Heavy-Light Decomposition", difficulty: "Hard", roles: ["SP"] },
     ],
   },
   {
     title: "Dynamic Programming",
     topics: [
-      { name: "0/1 Knapsack",                     difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Longest Common Subsequence",       difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Longest Increasing Subsequence",   difficulty: "Medium", roles: ["DSE", "SP"] },
-      { name: "Coin Change / Unbounded Knapsack", difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Matrix Chain Multiplication",      difficulty: "Medium", roles: ["DSE", "SP"] },
-      { name: "Bitmask DP",                       difficulty: "Hard",   roles: ["SP"] },
-      { name: "Digit DP",                         difficulty: "Hard",   roles: ["SP"] },
-      { name: "Matrix Exponentiation",            difficulty: "Hard",   roles: ["SP"] },
+      { name: "0/1 Knapsack", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Longest Common Subsequence", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Longest Increasing Subsequence", difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Coin Change / Unbounded Knapsack", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Matrix Chain Multiplication", difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Bitmask DP", difficulty: "Hard", roles: ["SP"] },
+      { name: "Digit DP", difficulty: "Hard", roles: ["SP"] },
+      { name: "Matrix Exponentiation", difficulty: "Hard", roles: ["SP"] },
     ],
   },
   {
     title: "Greedy Algorithms",
     topics: [
-      { name: "Activity Selection",               difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Fractional Knapsack",              difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Huffman Encoding",                 difficulty: "Medium", roles: ["DSE", "SP"] },
-      { name: "Job Scheduling",                   difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Activity Selection", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Fractional Knapsack", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Huffman Encoding", difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Job Scheduling", difficulty: "Medium", roles: ["DSE", "SP"] },
     ],
   },
   {
     title: "Backtracking",
     topics: [
-      { name: "N-Queens",                         difficulty: "Medium", roles: ["DSE", "SP"] },
-      { name: "Sudoku Solver",                    difficulty: "Medium", roles: ["SP"] },
-      { name: "Permutations & Combinations",      difficulty: "Easy",   roles: ["DSE", "SP"] },
-      { name: "Word Search",                      difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "N-Queens", difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Sudoku Solver", difficulty: "Medium", roles: ["SP"] },
+      { name: "Permutations & Combinations", difficulty: "Easy", roles: ["DSE", "SP"] },
+      { name: "Word Search", difficulty: "Medium", roles: ["DSE", "SP"] },
     ],
   },
   {
     title: "Advanced Topics",
     topics: [
-      { name: "Bit Manipulation",                 difficulty: "Medium", roles: ["DSE", "SP"] },
-      { name: "Game Theory (Grundy / Nim)",       difficulty: "Hard",   roles: ["SP"] },
-      { name: "Computational Geometry (basics)",  difficulty: "Hard",   roles: ["SP"] },
-      { name: "Union-Find (DSU)",                 difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Bit Manipulation", difficulty: "Medium", roles: ["DSE", "SP"] },
+      { name: "Game Theory (Grundy / Nim)", difficulty: "Hard", roles: ["SP"] },
+      { name: "Computational Geometry (basics)", difficulty: "Hard", roles: ["SP"] },
+      { name: "Union-Find (DSU)", difficulty: "Medium", roles: ["DSE", "SP"] },
     ],
   },
 ];
@@ -128,11 +125,21 @@ const CS_FUNDAMENTALS = [
   },
   {
     title: "OOPs (All Streams)",
-    items: ["Classes & Objects", "Inheritance, Polymorphism", "Abstraction & Encapsulation", "Design Patterns (Singleton, Factory)"],
+    items: [
+      "Classes & Objects",
+      "Inheritance, Polymorphism",
+      "Abstraction & Encapsulation",
+      "Design Patterns (Singleton, Factory)",
+    ],
   },
   {
     title: "Behavioral (All Streams)",
-    items: ["Interview lasts ~1 hour", "Tell me about yourself", "Strengths & weaknesses", "Situational / STAR format questions"],
+    items: [
+      "Interview lasts ~1 hour",
+      "Tell me about yourself",
+      "Strengths & weaknesses",
+      "Situational / STAR format questions",
+    ],
   },
 ];
 
@@ -162,9 +169,13 @@ const HackWithInfySyllabus = () => {
 
   useGSAP(
     () => {
-      gsap.fromTo(containerRef.current, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" });
+      gsap.fromTo(
+        containerRef.current,
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      );
     },
-    { scope: containerRef }
+    { scope: containerRef },
   );
 
   const toggle = (key: string) => {
@@ -183,7 +194,7 @@ const HackWithInfySyllabus = () => {
   const totalTopics = filteredSections.reduce((a, s) => a + s.topics.length, 0);
   const doneTopics = filteredSections.reduce(
     (a, s) => a + s.topics.filter((t) => checked.has(`${s.title}::${t.name}`)).length,
-    0
+    0,
   );
   const progress = totalTopics > 0 ? Math.round((doneTopics / totalTopics) * 100) : 0;
 
@@ -191,8 +202,10 @@ const HackWithInfySyllabus = () => {
     <>
       <div className="fixed inset-0 -z-10 bg-[#fcfcf9]" />
 
-      <div ref={containerRef} className="w-full max-w-4xl mx-auto px-6 py-12 opacity-0 min-h-screen">
-
+      <div
+        ref={containerRef}
+        className="w-full max-w-4xl mx-auto px-6 py-12 opacity-0 min-h-screen"
+      >
         {/* Back */}
         <button
           onClick={() => navigate("/hackwithinfy")}
@@ -236,12 +249,8 @@ const HackWithInfySyllabus = () => {
                 }}
               >
                 {role}
-                {role === "SP" && (
-                  <span className="ml-1.5 text-xs opacity-80">₹11 LPA</span>
-                )}
-                {role === "DSE" && (
-                  <span className="ml-1.5 text-xs opacity-80">₹7 LPA</span>
-                )}
+                {role === "SP" && <span className="ml-1.5 text-xs opacity-80">₹11 LPA</span>}
+                {role === "DSE" && <span className="ml-1.5 text-xs opacity-80">₹7 LPA</span>}
               </button>
             );
           })}
@@ -279,7 +288,9 @@ const HackWithInfySyllabus = () => {
                   className="w-full flex items-center justify-between p-5 text-left group"
                 >
                   <div className="flex items-center gap-3">
-                    <h3 className="text-[14px] font-bold font-['Inter'] text-stone-800">{sec.title}</h3>
+                    <h3 className="text-[14px] font-bold font-['Inter'] text-stone-800">
+                      {sec.title}
+                    </h3>
                     <span
                       className="px-2 py-0.5 rounded-full text-[9.5px] font-semibold border font-['Inter']"
                       style={{ color: INFY_BLUE, background: INFY_BG, borderColor: INFY_BDR }}
@@ -287,7 +298,10 @@ const HackWithInfySyllabus = () => {
                       {sec.topics.length} topics
                     </span>
                     {secDone > 0 && (
-                      <span className="text-xs font-['Inter'] font-medium" style={{ color: INFY_BLUE }}>
+                      <span
+                        className="text-xs font-['Inter'] font-medium"
+                        style={{ color: INFY_BLUE }}
+                      >
                         {secDone}/{sec.topics.length} done
                       </span>
                     )}
@@ -315,19 +329,29 @@ const HackWithInfySyllabus = () => {
                           }}
                         >
                           {done ? (
-                            <CheckCircle2 className="w-4 h-4 flex-shrink-0" style={{ color: INFY_BLUE }} />
+                            <CheckCircle2
+                              className="w-4 h-4 flex-shrink-0"
+                              style={{ color: INFY_BLUE }}
+                            />
                           ) : (
                             <Circle className="w-4 h-4 flex-shrink-0 text-stone-300" />
                           )}
                           <span
                             className="flex-1 text-[13px] font-['Inter']"
-                            style={{ color: done ? INFY_BLUE : "#1c1c1e", textDecoration: done ? "line-through" : "none" }}
+                            style={{
+                              color: done ? INFY_BLUE : "#1c1c1e",
+                              textDecoration: done ? "line-through" : "none",
+                            }}
                           >
                             {t.name}
                           </span>
                           <span
                             className="px-2 py-0.5 rounded-full text-[9.5px] font-semibold border font-['Inter']"
-                            style={{ color: diff.color, background: diff.bg, borderColor: diff.border }}
+                            style={{
+                              color: diff.color,
+                              background: diff.bg,
+                              borderColor: diff.border,
+                            }}
                           >
                             {t.difficulty}
                           </span>
@@ -356,11 +380,16 @@ const HackWithInfySyllabus = () => {
                 className="rounded-2xl p-5"
                 style={{ background: "#fff", border: `1px solid ${INFY_BDR}` }}
               >
-                <h3 className="text-[13.5px] font-bold font-['Inter'] text-stone-800 mb-3">{cs.title}</h3>
+                <h3 className="text-[13.5px] font-bold font-['Inter'] text-stone-800 mb-3">
+                  {cs.title}
+                </h3>
                 <ul className="flex flex-col gap-2">
                   {cs.items.map((item) => (
                     <li key={item} className="flex items-start gap-2">
-                      <span className="w-1 h-1 rounded-full mt-1.5 flex-shrink-0" style={{ background: INFY_BLUE, opacity: 0.5 }} />
+                      <span
+                        className="w-1 h-1 rounded-full mt-1.5 flex-shrink-0"
+                        style={{ background: INFY_BLUE, opacity: 0.5 }}
+                      />
                       <span className="text-[12.5px] text-stone-500 font-['Inter']">{item}</span>
                     </li>
                   ))}
