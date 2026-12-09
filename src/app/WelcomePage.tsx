@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import BuntyClip from "@/components/BuntyClip";
+import type { BuntyMood } from "@/lib/bunty";
 import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { PROMO_PRICE, REGULAR_PRICE, isPromoLive } from "@/lib/promo";
-import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { useGroup } from "./journey";
 import {
   QUESTIONS,
@@ -271,388 +272,390 @@ const Options = ({ q, picked, multi, onPick }: OptsProps) => {
   );
 };
 
+type WelcomeDraft = { step: number; answers: Answers };
+const draftKey = (userId: string) => `htb_onboarding_draft_v1:${userId}`;
+
+function readDraft(userId?: string): WelcomeDraft | null {
+  if (!userId) return null;
+  try {
+    const value = JSON.parse(localStorage.getItem(draftKey(userId)) ?? "null");
+    if (
+      !value ||
+      typeof value.step !== "number" ||
+      value.step < 0 ||
+      value.step >= QUESTIONS.length ||
+      !value.answers ||
+      typeof value.answers !== "object"
+    )
+      return null;
+    return value as WelcomeDraft;
+  } catch {
+    return null;
+  }
+}
+
+const buntyMoments = [
+  {
+    mood: "think",
+    line: "First, tell me where you are. I’ll use it to find a good starting point.",
+  },
+  { mood: "listen", line: "Pick the part that feels hardest. We can practise that first." },
+  { mood: "point-down", line: "Choose any companies you’re curious about. Unsure is fine too." },
+  { mood: "stopwatch", line: "A rough date is enough. Your plan can change later." },
+  { mood: "bounce", line: "Be honest about your time. A small routine you can keep is better." },
+  { mood: "write", line: "Anything I missed? You can leave this blank and still get a plan." },
+] as const;
+
 export default function WelcomePage() {
   const nav = useNavigate();
   const { user } = useUser();
   const { save } = useOnboarding();
   const { setGroup } = useGroup();
   const { isPremium } = usePremiumStatus();
-
-  // -1 = intro, 0..n-1 = questions, n = building the plan, n+1 = result
   const total = QUESTIONS.length;
-  const [step, setStep] = useState(-1);
+  const initialDraft = useMemo(() => readDraft(user?.id), [user?.id]);
+  const [step, setStep] = useState(() => initialDraft?.step ?? -1);
   const [dir, setDir] = useState(1);
-  const [answers, setAnswers] = useState<Answers>({});
+  const [answers, setAnswers] = useState<Answers>(() => initialDraft?.answers ?? {});
+  const [ownerId, setOwnerId] = useState(user?.id);
   const [pay, setPay] = useState(false);
   const [reaction, setReaction] = useState("");
-  const advance = useRef<number>();
+  const [reactionNonce, setReactionNonce] = useState(0);
 
-  // Lift the cookie notice above the stat strip while the questions are on screen, so neither hides the other.
   useEffect(() => {
     document.body.classList.add("htb-welcome");
     return () => document.body.classList.remove("htb-welcome");
   }, []);
 
-  const q = step >= 0 && step < total ? QUESTIONS[step] : null;
-  const pct = step < 0 ? 0 : Math.min(100, Math.round((Math.min(step, total) / total) * 100));
+  useEffect(() => {
+    const draft = readDraft(user?.id);
+    setStep(draft?.step ?? -1);
+    setAnswers(draft?.answers ?? {});
+    setOwnerId(user?.id);
+  }, [user?.id]);
 
-  const go = useCallback(
-    (to: number) => {
-      setReaction("");
-      setDir(to >= step ? 1 : -1);
-      setStep(to);
-    },
-    [step],
-  );
+  useEffect(() => {
+    if (!user?.id || ownerId !== user.id || step < 0 || step >= total) return;
+    try {
+      localStorage.setItem(draftKey(user.id), JSON.stringify({ step, answers }));
+    } catch {
+      /* The flow still works when browser storage is unavailable. */
+    }
+  }, [user?.id, ownerId, step, answers, total]);
 
-  // Building the plan: a short pause so it feels considered, then save and show it.
+  const go = (to: number) => {
+    setReaction("");
+    setDir(to >= step ? 1 : -1);
+    setStep(to);
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
+
   useEffect(() => {
     if (step !== total) return;
+    let current = true;
     const stage = QUESTIONS[0].options?.find((o) => o.id === answers.stage);
     if (stage?.group) setGroup(stage.group);
-    void save(answers);
-    const t = window.setTimeout(() => go(total + 1), 1500);
-    return () => window.clearTimeout(t);
+    void Promise.all([
+      save(answers),
+      new Promise((resolve) => window.setTimeout(resolve, 1200)),
+    ]).then(() => {
+      if (!current) return;
+      if (user?.id) {
+        try {
+          localStorage.removeItem(draftKey(user.id));
+        } catch {
+          /* Keep the saved account copy. */
+        }
+      }
+      setDir(1);
+      setStep(total + 1);
+    });
+    return () => {
+      current = false;
+    };
+    // The answers are final once the processing screen is entered.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
+
+  const q = step >= 0 && step < total ? QUESTIONS[step] : null;
+  const selected = q ? (answers as Record<string, string | undefined>)[q.id] : undefined;
+  const canContinue =
+    !q ||
+    q.kind === "text" ||
+    (q.kind === "multi" ? (answers.companies?.length ?? 0) > 0 : !!selected);
 
   const pick = (id: string) => {
     if (!q) return;
     if (q.kind === "multi") {
-      setAnswers((a) => {
-        const cur = a.companies ?? [];
-        const next =
-          id === "unsure"
-            ? cur.includes("unsure")
-              ? []
-              : ["unsure"]
-            : cur.filter((x) => x !== "unsure");
+      setAnswers((current) => {
+        const companies = current.companies ?? [];
+        if (id === "unsure") return { ...current, companies: companies.includes(id) ? [] : [id] };
+        const others = companies.filter((company) => company !== "unsure");
         return {
-          ...a,
-          companies: next.includes(id)
-            ? next.filter((x) => x !== id)
-            : id === "unsure"
-              ? next.concat(id)
-              : [...next, id],
+          ...current,
+          companies: others.includes(id)
+            ? others.filter((company) => company !== id)
+            : [...others, id],
         };
       });
-      return;
+      setReaction("Got it. We’ll keep your company choices in mind.");
+    } else {
+      setAnswers((current) => ({ ...current, [q.id]: id }));
+      setReaction(q.options?.find((option) => option.id === id)?.reaction ?? "Good choice.");
     }
-    setAnswers((a) => ({ ...a, [q.id]: id }));
-    setReaction(q.options?.find((o) => o.id === id)?.reaction ?? "");
-    window.clearTimeout(advance.current);
-    advance.current = window.setTimeout(() => go(step + 1), 1150);
+    setReactionNonce((value) => value + 1);
   };
 
-  const canContinue = !q
-    ? true
-    : q.kind === "multi"
-      ? (answers.companies?.length ?? 0) > 0
-      : q.kind === "text"
-        ? true
-        : !!(answers as Record<string, unknown>)[q.id];
-  const next = () => {
-    if (canContinue) go(step + 1);
-  };
-  const back = () => {
-    window.clearTimeout(advance.current);
-    go(Math.max(-1, step - 1));
-  };
   const skipAll = () => {
     skipOnboardingThisSession();
     nav("/today", { replace: true });
   };
 
-  // Number keys choose, Enter continues, Backspace-free: arrow left goes back.
-  useEffect(() => {
-    if (!q) return;
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === "TEXTAREA") return;
-      const n = Number(e.key);
-      if (q.options && n >= 1 && n <= q.options.length) pick(q.options[n - 1].id);
-      else if (e.key === "Enter") next();
-      else if (e.key === "ArrowLeft") back();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, answers, step]);
-
-  const steps = useMemo(() => firstSteps(answers), [answers]);
   const first = user?.firstName;
+  const steps = useMemo(() => firstSteps(answers, isPremium), [answers, isPremium]);
   const price = isPromoLive() ? PROMO_PRICE : REGULAR_PRICE;
-  const perks = [
-    "Levels 3 to 6 in Matrix Flow and Hidden Maze, and every Balloon Math round",
-    "Full communication rounds (Accenture and Cognizant patterns)",
-    `All ${TOTAL_PROBLEMS} Infosys SP and DSE coding questions, not just the first ${FREE_COUNT}`,
-    "AI mock interview, resume builder and Job Match",
-  ];
-  const lead =
-    { aptitude: 0, speaking: 1, coding: 2, interview: 3, resume: 3 }[answers.worry ?? ""] ?? -1;
+  const progress = step < 0 ? 0 : Math.round((Math.min(step, total) / total) * 100);
+  const moment = q ? buntyMoments[step] : null;
+  const mood: BuntyMood =
+    step < 0
+      ? "wave"
+      : step === total
+        ? "write"
+        : step > total
+          ? "clap"
+          : reaction
+            ? "high-five"
+            : (moment?.mood ?? "idle-breathe");
+  const buntyLine =
+    step < 0
+      ? `Hey${first ? `, ${first}` : ""}! I’m Bunty. Let’s find your first useful move.`
+      : step === total
+        ? "Putting your answers together. This will only take a moment."
+        : step > total
+          ? "Your plan is ready. Pick a first move, and I’ll see you inside."
+          : reaction || moment?.line || "Let’s get started.";
+
+  if (ownerId !== user?.id) return null;
 
   return (
-    <div
-      className="relative min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]"
-      style={{
-        backgroundImage:
-          "radial-gradient(circle at 1px 1px, var(--color-rule) 1px, transparent 1.5px)",
-        backgroundSize: "24px 24px",
-      }}
-    >
-      {/* Progress: the one flame bar */}
-      <div className="fixed inset-x-0 top-0 z-20 border-b border-[var(--color-rule)] bg-[var(--color-paper)]/95 backdrop-blur-sm">
-        <div
-          className="h-2 w-full border-b-2 border-[var(--color-ink)] bg-[var(--color-paper-2)]"
-          role="progressbar"
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label="Setup progress"
-        >
-          <div
-            className="h-full bg-[var(--color-accent)] transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <div className="mx-auto flex max-w-[860px] items-center justify-between gap-2 px-4 py-3 sm:px-5 sm:py-4">
-          <span className="font-display text-lg uppercase sm:text-xl">you’re selected</span>
-          {step >= 0 && step < total && (
-            <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">
-              Question {step + 1} of {total}
+    <div className="welcome-flow min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
+      <header className="welcome-header sticky top-0 z-20 border-b-2 border-[var(--color-ink)] bg-[var(--color-paper)]">
+        <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-4 px-5 py-3 sm:px-8">
+          <span className="font-display text-xl uppercase sm:text-2xl">you’re selected</span>
+          {q && (
+            <span className="text-sm font-semibold text-[var(--color-muted)]">
+              {step + 1} of {total}
             </span>
           )}
           {step < total && (
             <button
+              type="button"
               onClick={skipAll}
-              className="text-[14px] font-medium text-[var(--color-muted)] underline decoration-[var(--color-rule)] underline-offset-4 hover:text-[var(--color-ink)]"
+              className="text-sm font-semibold underline underline-offset-4 hover:text-[var(--color-agni-text)] focus-visible:outline-2 focus-visible:outline-offset-4"
             >
-              Skip for now
+              Finish later
             </button>
           )}
         </div>
-      </div>
+        <div
+          className="h-1.5 bg-[var(--color-paper-2)]"
+          role="progressbar"
+          aria-label="Welcome progress"
+          aria-valuenow={progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div
+            className="h-full bg-[var(--color-accent)] transition-[width] duration-500"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </header>
 
-      <main className="mx-auto flex min-h-screen max-w-[860px] flex-col justify-center px-4 pb-36 pt-24 sm:px-5 sm:pb-40">
-        <div key={step} className={dir > 0 ? "htb-q-next" : "htb-q-prev"}>
+      <main className="welcome-layout mx-auto grid max-w-[1180px] gap-8 px-5 pb-16 pt-7 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(290px,350px)] lg:gap-14 lg:pt-12">
+        <aside
+          className="welcome-guide lg:order-2 lg:sticky lg:top-32 lg:self-start"
+          aria-label="Bunty's guidance"
+        >
+          <div className="welcome-stage" key={mood}>
+            <BuntyClip
+              mood={mood}
+              nonce={reactionNonce}
+              label={`Bunty ${mood.replace(/-/g, " ")}`}
+              className="w-full"
+            />
+          </div>
+          <div className="welcome-speech" aria-live="polite">
+            <span className="welcome-speech-name">Bunty</span>
+            <p key={buntyLine} className="htb-react">
+              {buntyLine}
+            </p>
+          </div>
+        </aside>
+
+        <div key={step} className={`min-w-0 lg:order-1 ${dir > 0 ? "htb-q-next" : "htb-q-prev"}`}>
           {step === -1 && (
-            <section>
-              <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]">
-                Welcome{first ? `, ${first}` : ""}
-              </p>
-              <h1 className="mt-3 font-display text-[clamp(1.85rem,6.8vw,4.25rem)] font-normal uppercase leading-[1.15]">
-                Let's build{" "}
-                <mark className="bg-[var(--color-accent)] px-2 text-[var(--color-ink)] [box-decoration-break:clone]">
-                  your plan
-                </mark>
+            <section className="welcome-intro">
+              <h1 className="font-display text-[clamp(2.7rem,7vw,5.4rem)] uppercase leading-[0.98]">
+                A good start begins here.
               </h1>
-              <p className="mt-5 max-w-[48ch] text-[19px] leading-snug text-[var(--color-muted)]">
-                {total} quick questions, about a minute. We'll use your answers to point you at the
-                right things first, so you don't have to hunt.
+              <p className="mt-6 max-w-[48ch] text-lg leading-relaxed text-[var(--color-muted)]">
+                Answer six quick questions. Bunty will turn them into three useful next steps for
+                your placement prep.
               </p>
+              <div className="welcome-intro-note mt-7 border-l-4 border-[var(--color-accent)] pl-4 text-sm leading-relaxed text-[var(--color-muted)]">
+                Your answers stay with your account. You can revisit this flow and change them
+                later.
+              </div>
               <button
+                type="button"
                 onClick={() => go(0)}
-                className="mt-9 inline-flex items-center gap-3 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-7 py-4 text-[17px] font-semibold shadow-[4px_4px_0_var(--color-ink)] transition-transform hover:translate-x-0.5 hover:translate-y-0.5 active:translate-x-1 active:translate-y-1"
+                className="welcome-primary mt-9 inline-flex items-center gap-3 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-6 py-4 text-base font-bold shadow-[4px_4px_0_var(--color-ink)]"
               >
-                Start <ArrowRight className="h-5 w-5" aria-hidden />
+                Build my plan <ArrowRight className="h-5 w-5" aria-hidden />
               </button>
             </section>
           )}
 
           {q && (
-            <section>
+            <section aria-labelledby="welcome-question-title">
+              <p className="mb-4 text-sm font-semibold text-[var(--color-agni-text)]">
+                Your plan · Question {step + 1}
+              </p>
               <h1
-                className="font-['Inter'] text-[clamp(1.9rem,4.4vw,3rem)] font-extrabold normal-case leading-[1.1] tracking-[-0.03em] [text-wrap:balance]"
-                style={{ fontFamily: "Inter, sans-serif" }}
+                id="welcome-question-title"
+                className="max-w-[18ch] text-[clamp(2rem,4.5vw,3.2rem)] font-extrabold leading-[1.08] tracking-[-0.035em]"
               >
                 <Title q={q} />
               </h1>
-              {q.help && <p className="mt-3 text-[15px] text-[var(--color-muted)]">{q.help}</p>}
-
+              {q.help && <p className="mt-3 text-base text-[var(--color-muted)]">{q.help}</p>}
               {q.kind === "text" ? (
-                <textarea
-                  autoFocus
-                  value={answers.note ?? ""}
-                  onChange={(e) =>
-                    setAnswers((a) => ({ ...a, note: e.target.value.slice(0, 300) }))
-                  }
-                  rows={4}
-                  placeholder="For example: I always run out of time in the aptitude round."
-                  className="mt-8 w-full resize-none border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-4 text-[17px] leading-relaxed placeholder:text-[var(--color-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-                />
+                <>
+                  <label htmlFor="welcome-note" className="sr-only">
+                    Anything else we should know?
+                  </label>
+                  <textarea
+                    id="welcome-note"
+                    value={answers.note ?? ""}
+                    onChange={(event) =>
+                      setAnswers((current) => ({
+                        ...current,
+                        note: event.target.value.slice(0, 300),
+                      }))
+                    }
+                    rows={4}
+                    maxLength={300}
+                    placeholder="For example: I run out of time in aptitude tests."
+                    className="mt-7 w-full resize-none border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-4 text-base placeholder:text-[var(--color-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                  />
+                  <p className="mt-1 text-right text-xs text-[var(--color-muted)]">
+                    {answers.note?.length ?? 0} / 300
+                  </p>
+                </>
               ) : (
-                <Options
-                  q={q}
-                  picked={(answers as Record<string, string | undefined>)[q.id]}
-                  multi={answers.companies ?? []}
-                  onPick={pick}
-                />
+                <Options q={q} picked={selected} multi={answers.companies ?? []} onPick={pick} />
               )}
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => go(step - 1)}
+                  className="inline-flex min-h-12 items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden /> Back
+                </button>
+                <button
+                  type="button"
+                  onClick={() => canContinue && go(step + 1)}
+                  disabled={!canContinue}
+                  className="welcome-primary inline-flex min-h-12 items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-6 font-bold shadow-[3px_3px_0_var(--color-ink)] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {step === total - 1
+                    ? "Show my plan"
+                    : q.kind === "text" && !answers.note
+                      ? "Skip this question"
+                      : "Continue"}
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
+            </section>
+          )}
 
-              {/* The moment you pick, the app answers back. */}
-              <p
-                className="mt-5 min-h-[28px] text-[17px] font-semibold text-[var(--color-agni-text)]"
-                aria-live="polite"
-              >
-                {reaction && (
-                  <span key={reaction} className="htb-react">
-                    {reaction}
-                  </span>
-                )}
+          {step === total && (
+            <section className="welcome-building" role="status" aria-live="polite">
+              <h1 className="font-display text-[clamp(2.5rem,6vw,4.5rem)] uppercase leading-none">
+                Making your plan
+              </h1>
+              <p className="mt-5 text-lg text-[var(--color-muted)]">
+                Bunty is picking your first three moves.
               </p>
+              <div className="welcome-loading mt-8 h-2 max-w-sm overflow-hidden bg-[var(--color-paper-2)]">
+                <span className="block h-full bg-[var(--color-accent)]" />
+              </div>
+            </section>
+          )}
 
-              {(q.kind !== "single" || false) && (
-                <div className="mt-6 flex items-center gap-4">
+          {step > total && (
+            <section className="welcome-result">
+              <p className="text-sm font-semibold text-[var(--color-agni-text)]">
+                Your starting plan{first ? `, ${first}` : ""}
+              </p>
+              <h1 className="mt-3 font-display text-[clamp(2.5rem,6vw,4.5rem)] uppercase leading-none">
+                Three good moves.
+              </h1>
+              <p className="mt-4 max-w-[48ch] text-base text-[var(--color-muted)]">
+                Start with the one that fits today. You can come back to the others whenever you’re
+                ready.
+              </p>
+              <ol className="mt-8 grid gap-3">
+                {steps.map((item, index) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      className={`welcome-step flex items-start gap-4 border-2 border-[var(--color-ink)] p-4 focus-visible:outline-2 focus-visible:outline-offset-2 ${index === 0 ? "bg-[var(--color-accent)]" : "bg-[var(--color-paper-3)]"}`}
+                    >
+                      <span className="flex h-9 w-9 flex-none items-center justify-center border-2 border-[var(--color-ink)] bg-[var(--color-paper)] font-display text-xl">
+                        {index + 1}
+                      </span>
+                      <span className="flex-1">
+                        <strong className="block text-lg leading-tight">{item.label}</strong>
+                        <span className="mt-1 block text-sm text-[var(--color-muted)]">
+                          {item.why}
+                        </span>
+                      </span>
+                      <ArrowRight className="mt-1 h-5 w-5 flex-none" aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              <button
+                type="button"
+                onClick={() => nav("/today", { replace: true })}
+                className="welcome-primary mt-7 inline-flex items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-ink)] px-6 py-3.5 font-bold text-[var(--color-paper)]"
+              >
+                Go to Today <ArrowRight className="h-4 w-4" aria-hidden />
+              </button>
+              {!isPremium && (
+                <div className="mt-12 border-t border-[var(--color-rule)] pt-5">
+                  <p className="text-sm text-[var(--color-muted)]">
+                    Want more practice later? Premium unlocks the full question set, interviews, and
+                    resume tools for ₹{price}.
+                  </p>
                   <button
-                    onClick={next}
-                    disabled={!canContinue}
-                    className="inline-flex items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-6 py-3 text-[16px] font-semibold shadow-[3px_3px_0_var(--color-ink)] transition-transform hover:translate-x-px hover:translate-y-px disabled:cursor-not-allowed disabled:opacity-40"
+                    type="button"
+                    onClick={() => setPay(true)}
+                    className="mt-2 text-sm font-semibold underline underline-offset-4"
                   >
-                    {q.kind === "text" && !answers.note
-                      ? "Skip this one"
-                      : step === total - 1
-                        ? "Build my plan"
-                        : "Continue"}{" "}
-                    <ArrowRight className="h-4 w-4" aria-hidden />
+                    See Premium options
                   </button>
                 </div>
               )}
             </section>
           )}
-
-          {step === total && (
-            <section className="text-center">
-              <p className="font-display text-[clamp(2rem,4.5vw,3rem)] uppercase leading-none">
-                Building your plan
-              </p>
-              <div className="mx-auto mt-6 h-3 w-64 border-2 border-[var(--color-ink)] bg-[var(--color-paper-2)]">
-                <div className="htb-fill h-full bg-[var(--color-accent)]" />
-              </div>
-            </section>
-          )}
-
-          {step === total + 1 && (
-            <section>
-              <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]">
-                Your plan{first ? `, ${first}` : ""}
-              </p>
-              <h1 className="mt-3 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-normal uppercase leading-none">
-                Start with these three
-              </h1>
-              <ol className="mt-7 grid gap-3">
-                {steps.map((s, i) => (
-                  <li key={s.to}>
-                    <Link
-                      to={s.to}
-                      className="group flex items-start gap-4 border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-4 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)]"
-                    >
-                      <span className="flex h-9 w-9 flex-none items-center justify-center bg-[var(--color-accent)] font-display text-xl">
-                        {i + 1}
-                      </span>
-                      <span>
-                        <span className="block text-[18px] font-bold leading-tight">{s.label}</span>
-                        <span className="mt-1 block text-[15px] text-[var(--color-muted)]">
-                          {s.why}
-                        </span>
-                      </span>
-                      <ArrowRight
-                        className="ml-auto mt-1 h-5 w-5 flex-none transition-transform group-hover:translate-x-0.5"
-                        aria-hidden
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-
-              {!isPremium && (
-                <div className="mt-8 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] p-4 shadow-[6px_6px_0_var(--color-ink)] sm:p-6">
-                  <p className="text-[12px] font-bold uppercase tracking-[0.14em]">Premium</p>
-                  <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-                    <p className="font-display text-[clamp(1.65rem,6vw,2.75rem)] uppercase leading-none">
-                      Go all the way
-                    </p>
-                    <p className="font-['Inter'] text-[28px] font-extrabold leading-none">
-                      ₹{price}
-                      <span className="ml-2 text-[14px] font-medium">
-                        one payment, no subscription
-                      </span>
-                    </p>
-                  </div>
-                  <ul className="mt-5 grid gap-2.5 text-[15px]">
-                    {perks.map((p, i) => (
-                      <li
-                        key={p}
-                        className={`flex items-start gap-3 ${i === lead ? "font-bold" : ""}`}
-                      >
-                        <Check className="mt-0.5 h-4 w-4 flex-none" aria-hidden />
-                        <span>
-                          {p}
-                          {i === lead && (
-                            <span className="ml-2 bg-[var(--color-ink)] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-paper)]">
-                              Matches your answer
-                            </span>
-                          )}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
-                    <button
-                      onClick={() => setPay(true)}
-                      className="inline-flex items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-ink)] px-6 py-3 text-[16px] font-semibold !text-[var(--color-paper)] transition-transform hover:translate-x-px hover:translate-y-px"
-                    >
-                      Unlock Premium <ArrowRight className="h-4 w-4" aria-hidden />
-                    </button>
-                    <button
-                      onClick={() => nav("/today", { replace: true })}
-                      className="px-2 py-3 text-[15px] font-semibold underline underline-offset-4"
-                    >
-                      Continue free for now
-                    </button>
-                  </div>
-                </div>
-              )}
-              {isPremium && (
-                <button
-                  onClick={() => nav("/today", { replace: true })}
-                  className="mt-8 inline-flex items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-6 py-3 text-[16px] font-semibold shadow-[3px_3px_0_var(--color-ink)]"
-                >
-                  Go to Today <ArrowRight className="h-4 w-4" aria-hidden />
-                </button>
-              )}
-            </section>
-          )}
         </div>
       </main>
-
-      {/* Back, and one encouraging fact for the question on screen */}
-      {q && (
-        <footer className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] pb-[env(safe-area-inset-bottom)]">
-          <div className="mx-auto flex max-w-[860px] items-center gap-3 px-4 py-3 sm:gap-5 sm:px-5 sm:py-4">
-            <button
-              onClick={back}
-              aria-label="Previous question"
-              className="flex h-11 w-11 flex-none items-center justify-center border-2 border-[var(--color-ink)] hover:bg-[var(--color-paper-2)]"
-            >
-              <ArrowLeft className="h-5 w-5" aria-hidden />
-            </button>
-            <div
-              key={q.id}
-              className="htb-q-next flex min-w-0 flex-1 items-center gap-3 border-l-4 border-[var(--color-accent)] pl-3 sm:gap-4 sm:pl-4"
-            >
-              <span className="font-display text-[clamp(1.35rem,4.5vw,2.25rem)] leading-none">
-                {q.stat.big}
-              </span>
-              <span className="min-w-0 text-[12.5px] leading-snug sm:text-[13.5px]">
-                {q.stat.text}
-                <span className="mt-0.5 block text-[12px] text-[var(--color-muted)]">
-                  {q.stat.source}
-                </span>
-              </span>
-            </div>
-          </div>
-        </footer>
-      )}
-
       <PaymentPopup isOpen={pay} onClose={() => setPay(false)} />
     </div>
   );

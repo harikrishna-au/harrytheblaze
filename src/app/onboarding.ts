@@ -334,7 +334,7 @@ export interface Step {
   why: string;
   to: string;
 }
-export function firstSteps(a: Answers): Step[] {
+export function firstSteps(a: Answers, isPremium = false): Step[] {
   const out: Step[] = [];
   const byWorry: Record<string, Step> = {
     aptitude: {
@@ -343,30 +343,38 @@ export function firstSteps(a: Answers): Step[] {
       to: "/games",
     },
     coding: {
-      label: "Start with easy coding problems",
-      why: "Easy problems first, topic by topic, until the meters fill.",
-      to: "/coding-questions?d=Easy",
+      label: "Solve an Everyday India problem",
+      why: "Start with a guided problem in the free coding set.",
+      to: "/everyday-india-coding",
     },
     speaking: {
       label: "Try the communication tests",
       why: "Read aloud and answer on the clock. Fluency comes from reps.",
       to: "/game/communication-patterns",
     },
-    interview: {
-      label: "Do a mock interview",
-      why: "Answer an AI interviewer out loud and see how you score.",
-      to: "/ai-interview",
-    },
+    interview: isPremium
+      ? {
+          label: "Do a mock interview",
+          why: "Answer an AI interviewer out loud and see how you score.",
+          to: "/ai-interview",
+        }
+      : {
+          label: "Practise speaking answers",
+          why: "Build confidence with the free communication patterns.",
+          to: "/game/communication-patterns",
+        },
     start: {
       label: "Open your path",
       why: "A step-by-step route for exactly where you are.",
       to: "/path",
     },
-    resume: {
-      label: "Build your resume",
-      why: "A clean one-page PDF, made on your device.",
-      to: "/forge",
-    },
+    resume: isPremium
+      ? { label: "Build your resume", why: "Make a clean one-page PDF.", to: "/forge" }
+      : {
+          label: "Complete your profile",
+          why: "Add your skills and goals before building a resume.",
+          to: "/profile",
+        },
   };
   if (a.worry && byWorry[a.worry]) out.push(byWorry[a.worry]);
   if (a.timing === "2w" || a.timing === "1m" || a.timing === "3m") {
