@@ -58,7 +58,6 @@ Copy `.env.example` to `.env` and configure:
 - `CLERK_SECRET_KEY` - Clerk Secret Key (from Clerk Dashboard)
 - `CLERK_PUBLISHABLE_KEY` - Clerk Publishable Key
 
-- `JWT_SECRET` - Secret key for JWT tokens (min 32 characters)
 
 ### Optional Variables
 - `PORT` - Server port (default: 4000)
@@ -69,9 +68,8 @@ Copy `.env.example` to `.env` and configure:
 ## API Endpoints
 
 ### Authentication
-- `POST /api/session/login` - Login with Firebase token
-- `POST /api/session/logout` - Logout and invalidate session
-- `GET /api/validate-session` - Validate current session
+- Clerk manages sign-in and sign-out. Arena requests require a current Clerk bearer token.
+- `GET /api/auth/validate-session` - Validate the current Clerk session.
 
 ### User Management
 - `GET /api/active-users` - Get active users count

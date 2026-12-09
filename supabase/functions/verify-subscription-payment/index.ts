@@ -1,30 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { crypto } from "https://deno.land/std@0.168.0/crypto/mod.ts";
+import { verifyClerkToken } from "../_shared/clerk.ts";
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
-
-async function verifyClerkToken(token: string): Promise<string | null> {
-    try {
-        const clerkSecret = Deno.env.get('CLERK_SECRET_KEY');
-        if (!clerkSecret) return null;
-        const parts = token.split('.');
-        if (parts.length !== 3) return null;
-        const payloadJson = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-        const userId: string | undefined = payloadJson.sub;
-        if (!userId) return null;
-        const res = await fetch(`https://api.clerk.com/v1/users/${userId}`, {
-            headers: { 'Authorization': `Bearer ${clerkSecret}` },
-        });
-        if (!res.ok) return null;
-        return userId;
-    } catch {
-        return null;
-    }
-}
 
 async function hmacSha256(message: string, secret: string): Promise<string> {
     const encoder = new TextEncoder();
@@ -71,14 +53,35 @@ serve(async (req: Request) => {
             });
         }
 
-        // Set premium_expires_at to 31 days from now (first cycle)
-        const expiresAt = new Date();
-        expiresAt.setDate(expiresAt.getDate() + 31);
-
         const supabaseAdmin = createClient(
             Deno.env.get('SUPABASE_URL') ?? '',
             Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
         );
+
+        const { data: transaction, error: transactionError } = await supabaseAdmin
+            .from('payment_transactions')
+            .select('user_id, status, created_at')
+            .eq('txnid', subscription_id)
+            .maybeSingle();
+        if (transactionError) throw transactionError;
+        if (!transaction || transaction.user_id !== clerkUserId ||
+            !['subscription_created', 'subscription_active'].includes(transaction.status)) {
+            return new Response(JSON.stringify({ error: 'Subscription does not belong to this user' }), {
+                status: 403,
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+        }
+        // A retry after a successful checkout is safe, but must not extend premium again.
+        if (transaction.status === 'subscription_active') {
+            return new Response(JSON.stringify({ success: true }), {
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+        }
+
+        // Anchor the first period to this order so replay cannot extend access.
+        const expiresAt = new Date(transaction.created_at);
+        if (Number.isNaN(expiresAt.getTime())) throw new Error('Invalid subscription record');
+        expiresAt.setDate(expiresAt.getDate() + 31);
 
         const { error: profileError } = await supabaseAdmin.from('profiles').upsert({
             user_id: clerkUserId,
@@ -117,10 +120,11 @@ serve(async (req: Request) => {
         }
 
         // Update transaction log
-        await supabaseAdmin.from('payment_transactions').update({
+        const { error: updateError } = await supabaseAdmin.from('payment_transactions').update({
             status: 'subscription_active',
             provider_reference_id: payment_id,
-        }).eq('txnid', subscription_id).catch(() => {});
+        }).eq('txnid', subscription_id);
+        if (updateError) throw updateError;
 
         return new Response(JSON.stringify({ success: true }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },

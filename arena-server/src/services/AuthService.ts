@@ -94,28 +94,6 @@ export class AuthService {
     }
   }
 
-  // Logout user
-  static async logoutUser(userId: string): Promise<void> {
-    try {
-      // Update user state to inactive
-      await supabase.from('user_states').update({
-        is_active: false,
-        state: 'idle',
-        socket_id: null,
-        room_id: null,
-        mode: null,
-        difficulty: null,
-        queue_joined_at: null,
-        last_active: new Date().toISOString()
-      }).eq('user_id', userId);
-
-      logger.info('User logged out successfully', { userId });
-    } catch (error) {
-      logger.error('User logout failed:', error);
-      throw error;
-    }
-  }
-
   // Get user profile
   static async getUserProfile(userId: string): Promise<any> {
     try {

@@ -9,19 +9,22 @@ import { createHash } from 'crypto';
 import rateLimit from 'express-rate-limit';
 
 const clerkClient = createClerkClient({ secretKey: env.CLERK_SECRET_KEY });
+const authorizedParties = env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean);
+const verifySessionToken = async (token: string) => {
+  const payload = await clerkClient.verifyToken(token, { authorizedParties, issuer: env.CLERK_ISSUER });
+  if (typeof payload.sub !== 'string' || !payload.sub.startsWith('user_') ||
+      typeof payload.sid !== 'string' || !payload.sid.startsWith('sess_')) {
+    throw new AuthenticationError('Invalid session token');
+  }
+  return payload;
+};
 
-// Extract token from request
+// API sessions are bearer tokens only. The browser must never write a readable JWT cookie.
 const extractToken = (req: Request): string | null => {
   // Check Authorization header
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
     return authHeader.substring(7);
-  }
-
-  // Check cookies
-  const cookieToken = req.cookies?.sessionToken;
-  if (cookieToken) {
-    return cookieToken;
   }
 
   return null;
@@ -42,7 +45,7 @@ export const authenticateToken = async (
 
     try {
       // Verify token with Clerk
-      const tokenPayload = await clerkClient.verifyToken(token);
+      const tokenPayload = await verifySessionToken(token);
 
       // Get user details from our DB (sync if needed)
       // We pass the Clerk User ID (sub)
@@ -90,7 +93,7 @@ export const optionalAuth = async (
 
     if (token) {
       try {
-        const tokenPayload = await clerkClient.verifyToken(token);
+        const tokenPayload = await verifySessionToken(token);
         const { user, dbUser } = await AuthService.validateSession(tokenPayload.sub);
         req.user = user;
         req.dbUser = dbUser;
@@ -252,7 +255,11 @@ export const authenticateSocket = async (token: string): Promise<any> => {
       throw new AuthenticationError('No authentication token provided');
     }
 
-    const tokenPayload = await clerkClient.verifyToken(token);
+    const tokenPayload = await verifySessionToken(token);
+    const expiresAt = Number(tokenPayload.exp) * 1000;
+    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+      throw new AuthenticationError('Expired authentication token');
+    }
     const { user, dbUser } = await AuthService.validateSession(tokenPayload.sub);
 
     logger.debug('Socket authenticated successfully', {
@@ -260,7 +267,7 @@ export const authenticateSocket = async (token: string): Promise<any> => {
       email: user.email,
     });
 
-    return { user, dbUser };
+    return { user, dbUser, expiresAt };
   } catch (error) {
     logger.warn('Socket authentication failed', {
       error: error instanceof Error ? error.message : 'Unknown error',
@@ -268,4 +275,14 @@ export const authenticateSocket = async (token: string): Promise<any> => {
 
     throw error;
   }
+};
+
+/** Recheck a fresh Clerk token before extending an existing socket session. */
+export const verifySocketRefresh = async (token: string, userId: string): Promise<number> => {
+  const payload = await verifySessionToken(token);
+  const expiresAt = Number(payload.exp) * 1000;
+  if (payload.sub !== userId || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+    throw new AuthenticationError('Invalid socket session');
+  }
+  return expiresAt;
 };

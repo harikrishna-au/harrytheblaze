@@ -1,6 +1,5 @@
 /**
- * fetch() for the arena server. The sign-in token is sent as an Authorization header, because a cookie set on
- * youreselected.in is never sent to the arena server on another address.
+ * fetch() for the arena server. The sign-in token is sent only in an Authorization header.
  */
 let token: string | null = null;
 

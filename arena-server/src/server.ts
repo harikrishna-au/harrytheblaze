@@ -4,7 +4,6 @@ import { Server } from 'socket.io';
 import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
-import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 
 import { env, corsConfig, rateLimitConfig } from '@/config/env.js';
@@ -55,7 +54,6 @@ app.use(rateLimit(rateLimitConfig));
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-app.use(cookieParser());
 
 // Request logging
 app.use(requestLogger);

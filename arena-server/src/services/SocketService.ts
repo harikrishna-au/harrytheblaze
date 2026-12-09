@@ -1,6 +1,6 @@
 import { Server } from 'socket.io';
 import * as Y from 'yjs';
-import { authenticateSocket } from '@/middleware/auth.js';
+import { authenticateSocket, verifySocketRefresh } from '@/middleware/auth.js';
 import { env } from '@/config/env.js';
 import { supabase } from '@/config/supabase.js';
 import { logger } from '@/utils/logger.js';
@@ -70,6 +70,7 @@ export class SocketService {
         const authResult = await authenticateSocket(token);
         socket.user = authResult.user;
         socket.dbUser = authResult.dbUser;
+        socket.sessionExpiresAt = authResult.expiresAt;
 
         logger.debug('Socket authenticated successfully', {
           socketId: socket.id,
@@ -87,6 +88,25 @@ export class SocketService {
     });
 
     this.io.on('connection', (socket: AuthenticatedSocket) => {
+      let expiryTimer: NodeJS.Timeout | undefined;
+      const scheduleExpiry = (expiresAt: number) => {
+        if (expiryTimer) clearTimeout(expiryTimer);
+        expiryTimer = setTimeout(() => socket.disconnect(true), Math.max(0, expiresAt - Date.now()));
+      };
+      scheduleExpiry(socket.sessionExpiresAt!);
+      socket.on('auth:refresh', async (data, callback) => {
+        try {
+          if (typeof data?.token !== 'string' || !socket.user?.userId) throw new Error('Invalid session');
+          const expiresAt = await verifySocketRefresh(data.token, socket.user.userId);
+          socket.sessionExpiresAt = expiresAt;
+          scheduleExpiry(expiresAt);
+          callback?.({ success: true });
+        } catch {
+          callback?.({ success: false });
+          socket.disconnect(true);
+        }
+      });
+      socket.on('disconnect', () => { if (expiryTimer) clearTimeout(expiryTimer); });
       this.handleConnection(socket);
     });
   }

@@ -1,7 +1,7 @@
 import express from 'express';
 import { supabase } from '../config/supabase.js';
 import { AppError, asyncHandler } from '../utils/errors.js';
-import { requireAdmin } from '../middleware/auth.js';
+import { authenticateToken, requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -14,7 +14,7 @@ const toApi = (tc: any) => ({
 });
 
 // Visible test cases for a question. Hidden ones (the answer key) are never returned here, to anyone.
-router.get('/:questionId', asyncHandler(async (req: any, res: any) => {
+router.get('/:questionId', authenticateToken, asyncHandler(async (req: any, res: any) => {
     const { questionId } = req.params;
     const { data, error } = await supabase
         .from('test_cases')
