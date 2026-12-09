@@ -20,11 +20,7 @@ const envSchema = z.object({
   // Clerk
   CLERK_SECRET_KEY: z.string().min(1),
   CLERK_PUBLISHABLE_KEY: z.string().optional(),
-
-  // JWT (Legacy/Internal)
-  JWT_SECRET: z.string().min(32).optional(),
-  JWT_EXPIRES_IN: z.string().default('24h'),
-  JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
+  CLERK_ISSUER: z.string().url().default('https://clerk.harrytheblaze.site'),
 
   // Admins: comma-separated lists. With neither set, nobody is an admin (admin routes stay closed).
   ADMIN_EMAILS: z.string().default(''),
@@ -38,7 +34,6 @@ const envSchema = z.object({
   RATE_LIMIT_MAX_REQUESTS: z.string().default('300').transform(Number),
 
   // Timeouts
-  SESSION_TIMEOUT_MINUTES: z.string().default('60').transform(Number),
   ROOM_TIMEOUT_MINUTES: z.string().default('90').transform(Number),
   QUEUE_TIMEOUT_MINUTES: z.string().default('10').transform(Number),
   // Grace period before a disconnected player forfeits an active match (A4)
@@ -79,7 +74,7 @@ export const corsConfig = {
   origin: env.CORS_ORIGIN.split(',').map(origin => origin.trim()),
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'Cookie', 'x-admin-key'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-key'],
 };
 
 // Rate limiting configuration
@@ -93,7 +88,6 @@ export const rateLimitConfig = {
 
 // Session timeouts (in milliseconds)
 export const timeouts = {
-  session: env.SESSION_TIMEOUT_MINUTES * 60 * 1000,
   room: env.ROOM_TIMEOUT_MINUTES * 60 * 1000,
   queue: env.QUEUE_TIMEOUT_MINUTES * 60 * 1000,
 };

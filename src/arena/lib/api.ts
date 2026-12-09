@@ -8,8 +8,6 @@ const ARENA_ORIGIN: string = (import.meta.env.VITE_ARENA_URL ?? (import.meta.env
 const API_BASE_URL = `${ARENA_ORIGIN}/api`;
 
 export const API_ENDPOINTS = {
-  SESSION_LOGIN: `${API_BASE_URL}/session/login`,
-  SESSION_LOGOUT: `${API_BASE_URL}/session/logout`,
   QUEUE_COUNT: `${API_BASE_URL}/queue/count`,
   CANCEL_QUEUE: `${API_BASE_URL}/queue/cancel`,
   END_ROOM: `${API_BASE_URL}/session/end-room`,

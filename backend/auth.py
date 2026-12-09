@@ -62,7 +62,7 @@ def _load_jwks(force: bool = False) -> dict:
 
 
 def _authorized_parties() -> set:
-    raw = os.environ.get("CLERK_AUTHORIZED_PARTIES", "")
+    raw = os.environ.get("CLERK_AUTHORIZED_PARTIES", "https://www.youreselected.in,https://youreselected.in,https://www.harrytheblaze.site,https://harrytheblaze.site")
     return {p.strip().rstrip("/") for p in raw.split(",") if p.strip()}
 
 
@@ -84,7 +84,7 @@ def verify_clerk_token(token: str) -> Optional[str]:
             signing_key,
             algorithms=["RS256", "RS384", "RS512", "ES256", "ES384"],
             issuer=_issuer(),
-            options={"require": ["exp", "sub", "iss"], "verify_aud": False},
+            options={"require": ["exp", "sub", "sid", "iss"], "verify_aud": False},
             leeway=10,
         )
     except HTTPException:
@@ -93,8 +93,12 @@ def verify_clerk_token(token: str) -> Optional[str]:
         print(f"Auth: token rejected ({type(e).__name__})")
         return None
 
+    if not isinstance(claims.get("sub"), str) or not claims["sub"].startswith("user_"):
+        return None
+    if not isinstance(claims.get("sid"), str) or not claims["sid"].startswith("sess_"):
+        return None
     parties = _authorized_parties()
-    if parties and claims.get("azp") and claims["azp"].rstrip("/") not in parties:
+    if parties and (not isinstance(claims.get("azp"), str) or claims["azp"].rstrip("/") not in parties):
         print("Auth: token rejected (azp not allowed)")
         return None
     return claims.get("sub")
@@ -199,7 +203,9 @@ def _premium_from_supabase(user_id: str) -> Optional[bool]:
     )
     resp.raise_for_status()
     rows = resp.json()
-    if not rows or not rows[0].get("is_premium"):
+    if not rows:
+        return None  # Legacy users may have an entitlement only in Clerk.
+    if not rows[0].get("is_premium"):
         return False
     expires = rows[0].get("premium_expires_at")
     if not expires:
@@ -220,7 +226,16 @@ def _premium_from_clerk(user_id: str) -> Optional[bool]:
         timeout=HTTP_TIMEOUT_S,
     )
     resp.raise_for_status()
-    return bool((resp.json().get("public_metadata") or {}).get("isPremium"))
+    metadata = resp.json().get("public_metadata") or {}
+    if not metadata.get("isPremium"):
+        return False
+    expires = metadata.get("premiumExpiry")
+    if expires is None:
+        return True
+    try:
+        return datetime.fromisoformat(expires.replace("Z", "+00:00")) > datetime.now(timezone.utc)
+    except (AttributeError, TypeError, ValueError):
+        return False
 
 
 def is_premium(user_id: str) -> bool:
@@ -231,18 +246,25 @@ def is_premium(user_id: str) -> bool:
             return cached[0]
     try:
         from_db = _premium_from_supabase(user_id)
-        from_clerk = None if from_db else _premium_from_clerk(user_id)
+        from_clerk = _premium_from_clerk(user_id) if from_db is None else None
     except Exception as e:
         print(f"Premium check failed for {user_id}: {type(e).__name__}")
         # Fail closed, but don't cache the failure.
         raise HTTPException(status_code=503, detail="Could not confirm your Premium access. Try again.")
-    if from_db is None and from_clerk is None:
+    if from_db is None and from_clerk is None and not (
+        os.environ.get("SUPABASE_URL") and
+        (os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_ANON_KEY"))
+    ):
         print("AUTH CONFIG ERROR: no Premium source configured (SUPABASE_URL + key, or CLERK_SECRET_KEY).")
         raise HTTPException(status_code=503, detail="Could not confirm your Premium access. Try again.")
     result = bool(from_db or from_clerk)
-    ttl = 300 if result else 60  # a fresh purchase shows up within a minute
+    # A positive cache could keep granting access after premiumExpiry passes.
+    # Cache denials briefly; check entitlements again for each premium request.
     with _premium_lock:
-        _premium_cache[user_id] = (result, now + ttl)
+        if result:
+            _premium_cache.pop(user_id, None)
+        else:
+            _premium_cache[user_id] = (False, now + 60)
     return result
 
 

@@ -25,7 +25,7 @@ const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) =
     // Need both user and token to connect
     if (!userId || !sessionToken) {
       // If we lost the user (sign-out), tear down the socket
-      if (!userId && socketRef.current) {
+      if (socketRef.current) {
         socketRef.current.off();
         socketRef.current.disconnect();
         socketRef.current = null;
@@ -38,6 +38,12 @@ const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) =
     // (handles token refresh — no reconnect needed)
     if (socketRef.current && (socketRef.current.connected || socketRef.current.active)) {
       updateSocketToken(sessionToken);
+      if (socketRef.current.connected) {
+        const currentSocket = socketRef.current;
+        currentSocket.emit('auth:refresh', { token: sessionToken }, (response: { success: boolean }) => {
+          if (!response.success) currentSocket.disconnect();
+        });
+      }
       return;
     }
 

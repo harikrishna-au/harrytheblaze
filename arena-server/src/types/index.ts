@@ -21,6 +21,7 @@ export interface AuthenticatedRequest extends Request {
 export interface AuthenticatedSocket extends Socket {
   user?: JWTPayload;
   dbUser?: any;
+  sessionExpiresAt?: number;
 }
 
 // Question types
@@ -178,6 +179,7 @@ export interface RoundWinnerRatings {
 
 // Socket event types
 export interface ClientToServerEvents {
+  'auth:refresh': (data: { token: string }, callback?: (response: { success: boolean }) => void) => void;
   join: (data: { roomId: string }, callback?: (response: any) => void) => void;
   joinQueue: (data: { type: string; difficulty?: string }) => void;
   rejoinQueue: (data: { type: string }) => void;

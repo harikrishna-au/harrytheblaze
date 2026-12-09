@@ -210,7 +210,7 @@ const App = () => {
               {/* Every company is data: the index, each company page and the plan are built from lib/companies.ts */}
               <Route path="/companies" element={<CompaniesIndex />} />
               <Route path="/companies/:company" element={<CompanyPage />} />
-              <Route path="/plan" element={<PlanPage />} />
+              <Route path="/plan" element={<PrivateRoute><PlanPage /></PrivateRoute>} />
               <Route path="/coaches" element={<CoachesPage />} />
               <Route path="/coaches/guruji" element={<CoachPage who="guruji" />} />
               <Route path="/coaches/buddy" element={<CoachPage who="buddy" />} />
@@ -289,15 +289,15 @@ const App = () => {
 
               {/* Infosys System Engineer: public sales page, guide gated inside the page */}
               <Route path="/infosys-se" element={<InfosysSEPage />} />
-              <Route path="/infosys-se/mock" element={<InfosysSEMock />} />
+              <Route path="/infosys-se/mock" element={<PrivateRoute><InfosysSEMock /></PrivateRoute>} />
               <Route path="/infosys-sp-dse" element={<InfosysSPDSEPage />} />
 
               {/* Coding Questions — Premium */}
               <Route path="/coding-questions" element={<ProblemsPage />} />
               <Route path="/everyday-india-coding" element={<PrivateRoute><Suspense fallback={null}><EverydayIndiaPage /></Suspense></PrivateRoute>} />
               <Route path="/everyday-india-coding/:id" element={<PrivateRoute><Suspense fallback={null}><EverydayIndiaPage /></Suspense></PrivateRoute>} />
-              <Route path="/today" element={<TodayPage />} />
-              <Route path="/path" element={<PathPage />} />
+              <Route path="/today" element={<PrivateRoute><TodayPage /></PrivateRoute>} />
+              <Route path="/path" element={<PrivateRoute><PathPage /></PrivateRoute>} />
 
 
               <Route path="*" element={<NotFound />} />
