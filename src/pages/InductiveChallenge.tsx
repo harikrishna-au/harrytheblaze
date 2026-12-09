@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from "@/components/Header";
-import { ArrowLeft, Trophy, Play, ArrowDown, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Trophy, Play, CheckCircle } from 'lucide-react';
 import { useRecordOnFinish } from "@/hooks/useActivityResults";
 
 // ── Types ─────────────────────────────────────────────────────────────────────

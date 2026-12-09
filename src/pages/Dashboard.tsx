@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { SignedIn, SignedOut, SignInButton, useAuth } from "@clerk/clerk-react";
-import PageWrapper from "@/components/PageWrapper";
 import OutlineButton from "@/components/OutlineButton";
 import CompletionPopup from "@/components/CompletionPopup";
 import FeedbackPopup from "@/components/FeedbackPopup";
@@ -10,7 +9,6 @@ import SEO from "@/components/SEO";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { toast } from "sonner";
 import { START_TOUR_EVENT, TOUR_CLOSED_EVENT } from "@/app/GuidedTour";
-import { DashboardHero } from "@/components/dashboard/DashboardHero";
 import { DashboardFooter } from "@/components/dashboard/DashboardFooter";
 import { ExploreHub } from "@/components/dashboard/ExploreHub";
 import { TestimonialScroller } from "@/components/dashboard/TestimonialScroller";
@@ -34,7 +32,6 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
   const [feedbackType, setFeedbackType] = useState<"recruitment" | "platform">("recruitment");
   const { isPremium, loading: premiumLoading } = usePremiumStatus();
   const { isSignedIn } = useAuth();
-  // useRazorpay removed to force popup flow
   const [showTour, setShowTour] = useState(false);
 
   // Capture Referral Code

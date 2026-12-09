@@ -132,7 +132,7 @@ export class TimerService {
      * Clean up all timers
      */
     public cleanup(): void {
-        for (const [roomId, timeout] of this.timerChecks.entries()) {
+        for (const [_roomId, timeout] of this.timerChecks.entries()) {
             clearTimeout(timeout);
         }
         this.timerChecks.clear();

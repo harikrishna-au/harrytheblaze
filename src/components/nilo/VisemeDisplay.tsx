@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import * as sdk from "microsoft-cognitiveservices-speech-sdk";
 import { cartoonVisemes } from "./cartoonVisemes";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
 
 // Assets
 import cartoonAvatarVideo from "@/assets/nilo/AvatarImages/3.png";

@@ -1,4 +1,4 @@
-import { CheckCircle, AlertCircle, TrendingUp, Lightbulb } from "lucide-react";
+import { CheckCircle, TrendingUp, Lightbulb } from "lucide-react";
 import PageWrapper from "@/components/PageWrapper";
 import { useNavigate } from "react-router-dom";
 

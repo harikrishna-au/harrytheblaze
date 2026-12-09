@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
-import { ArrowRight, Check, ExternalLink } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import SEO from "@/components/SEO";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useCodingProgress } from "@/hooks/useCodingProgress";

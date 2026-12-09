@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { X, Coffee } from "lucide-react";
-import qrCode from "@/lib/qr-code.png";
 import BuntyClip from "@/components/BuntyClip";
 
 const CompletionPopup = () => {

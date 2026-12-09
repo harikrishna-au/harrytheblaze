@@ -45,7 +45,7 @@ export const logger = winston.createLogger({
     transports,
 });
 
-export const requestLogger = (req: any, res: any, next: any) => {
+export const requestLogger = (req: any, _res: any, next: any) => {
     logger.http(`${req.method} ${req.url}`);
     next();
 };

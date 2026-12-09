@@ -15,7 +15,7 @@ const selfOrAdmin = [
     },
 ];
 
-router.get('/', (req: Request, res: Response) => {
+router.get('/', (_req: Request, res: Response) => {
     res.json({ message: 'Users route' });
 });
 

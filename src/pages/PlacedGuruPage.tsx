@@ -1,7 +1,7 @@
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Pencil, BadgeCheck, TrendingUp, Clock, CalendarDays, CheckCircle2, XCircle, Hourglass, Loader2, Calendar, ArrowLeft, X, Video, MessageCircle, Mail, ShieldCheck } from 'lucide-react';
+import { Plus, Pencil, BadgeCheck, TrendingUp, Clock, CalendarDays, CheckCircle2, XCircle, Hourglass, Calendar, ArrowLeft, X, Video, MessageCircle, Mail, ShieldCheck } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import Header from '@/components/Header';
 import GuruProfileForm from './placed-guru/GuruProfileForm';

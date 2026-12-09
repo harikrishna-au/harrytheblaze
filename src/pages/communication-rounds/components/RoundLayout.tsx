@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, SkipForward } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useGame } from '../GameContext';
 
 interface RoundLayoutProps {

@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import PageWrapper from "@/components/PageWrapper";
 import { Button } from "@/components/ui/button";
 import {
   RotateCw,
@@ -18,7 +17,6 @@ import {
   Crosshair,
   Grid3X3
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { createShape } from "@/puzzle/matrix/createShape";
 import { generateLevel } from "@/puzzle/matrix/utils";
 import { TileState, EvaluationResult } from "@/puzzle/matrix/types";
@@ -26,7 +24,6 @@ import { evaluateBoard } from "@/puzzle/matrix/validation";
 import { FlowTile } from "@/components/matrix/FlowTile";
 import Header from "@/components/Header";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
-import { useRazorpay } from "@/hooks/useRazorpay";
 import PaymentPopup from "@/components/PaymentPopup";
 import { FREE_LEVELS, PREMIUM_LEVELS_QUOTE } from "@/lib/freeTier";
 import { useRecordOnFinish } from "@/hooks/useActivityResults";
@@ -60,7 +57,6 @@ export default function FindMin() {
   const [showPaymentPopup, setShowPaymentPopup] = useState(false);
 
   const { isPremium } = usePremiumStatus();
-  // const { initiatePayment, isLoading: isPaymentLoading } = useRazorpay();
 
   // Premium Modes State
   const [gameMode, setGameMode] = useState<'arcade' | 'practice'>('arcade');

@@ -1,5 +1,5 @@
 import { arenaFetch } from '@/arena/lib/arenaFetch';
-import { useState, useEffect, useRef, useContext, useCallback } from 'react';
+import { useState, useEffect, useRef, useContext } from 'react';
 import { useLocation, useParams, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { useSessionAuth } from '@/arena/context/SessionAuthContext';
@@ -18,7 +18,7 @@ import ActiveUserHeartbeat from '@/arena/components/ActiveUserHeartbeat';
 import { useYjsCollaboration } from '@/arena/hooks/useYjsCollaboration';
 import { Switch } from '@/components/ui/switch';
 import { useWebRTC } from '@/arena/hooks/useWebRTC';
-import { Users, Trophy, X, Swords, UserRound } from 'lucide-react';
+import { Trophy, X, Swords, UserRound } from 'lucide-react';
 import { UserButton, SignedIn } from '@clerk/clerk-react';
 import { Link } from 'react-router-dom';
 
@@ -234,8 +234,7 @@ const CodingSession = () => {
     const tryJoinRoom = () => {
       if (socket.connected && roomId && !joined) {
         joined = true;
-        socket.emit('join', { roomId }, (ack: any) => {
-          socket.emit('fetchChatHistory', { roomId }, () => { });
+        socket.emit('join', { roomId }, () => {
           socket.emit('getRoomQuestion', { roomId }, (res: any) => {
             if (res?.success && res.question?.id) {
               setQuestionId(prev => prev ?? res.question.id);

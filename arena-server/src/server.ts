@@ -181,7 +181,7 @@ process.on('SIGINT', () => {
 });
 
 // Handle unhandled promise rejections
-process.on('unhandledRejection', (reason, promise) => {
+process.on('unhandledRejection', (reason, _promise) => {
   const msg = reason instanceof Error ? reason.stack : String(reason);
   console.error('[UNHANDLED REJECTION]', msg);
   logger.error('Unhandled Rejection', { reason: msg });

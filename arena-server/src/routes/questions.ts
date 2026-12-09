@@ -6,7 +6,7 @@ import { requireAdmin } from '../middleware/auth.js';
 const router = express.Router();
 
 // Get all questions
-router.get('/', asyncHandler(async (req: any, res: any) => {
+router.get('/', asyncHandler(async (_req: any, res: any) => {
     const { data: questions, error } = await supabase
         .from('questions')
         .select('id, title, description, difficulty, examples, constraints, starter_code, tags, category, created_at, updated_at')
@@ -33,7 +33,7 @@ router.get('/', asyncHandler(async (req: any, res: any) => {
 }));
 
 // Count questions
-router.get('/count', asyncHandler(async (req: any, res: any) => {
+router.get('/count', asyncHandler(async (_req: any, res: any) => {
     const { count, error } = await supabase
         .from('questions')
         .select('*', { count: 'exact', head: true });
@@ -44,7 +44,7 @@ router.get('/count', asyncHandler(async (req: any, res: any) => {
 }));
 
 // Get next ID
-router.get('/next-id', asyncHandler(async (req: any, res: any) => {
+router.get('/next-id', asyncHandler(async (_req: any, res: any) => {
     // Generate a simple ID or fetch max
     res.json({ nextId: `q${Date.now()}` });
 }));
@@ -73,7 +73,7 @@ router.post('/', requireAdmin, asyncHandler(async (req: any, res: any) => {
 }));
 
 // Initialize sample
-router.post('/initialize', requireAdmin, asyncHandler(async (req: any, res: any) => {
+router.post('/initialize', requireAdmin, asyncHandler(async (_req: any, res: any) => {
     res.json({ totalQuestions: 0 });
 }));
 

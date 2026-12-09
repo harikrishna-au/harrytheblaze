@@ -1,11 +1,10 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Key, DoorOpen, User, UserCheck, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Timer, LogOut, Lock, Gamepad2, Crosshair, Grid3X3, Trophy } from 'lucide-react';
+import { Key, DoorOpen, User, UserCheck, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Timer, Lock, Gamepad2, Crosshair, Grid3X3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Header from "@/components/Header";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
-// import { useRazorpay } from "@/hooks/useRazorpay";
 import PaymentPopup from "@/components/PaymentPopup";
 import { FREE_LEVELS, PREMIUM_LEVELS_QUOTE } from "@/lib/freeTier";
 import { toast } from "sonner";
@@ -178,8 +177,6 @@ const HiddenMaze = () => {
 
     // Hooks
     const { isPremium } = usePremiumStatus();
-    // Removed direct useRazorpay usage for popup 
-    // const { initiatePayment, isLoading: isPaymentLoading } = useRazorpay();
 
     // Premium Modes
     const [gameMode, setGameMode] = useState<'arcade' | 'practice'>('arcade');

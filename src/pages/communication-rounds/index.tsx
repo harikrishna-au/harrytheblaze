@@ -13,8 +13,6 @@ import { SummaryRound } from './SummaryRound';
 import PageWrapper from '@/components/PageWrapper';
 import SEO from '@/components/SEO';
 import Header from '@/components/Header';
-import { RoundLayout } from './components/RoundLayout';
-import { useGame as useGameHook } from './GameContext';
 
 // Correct Accenture Assessment Round Order
 const ROUND_COMPONENTS = [

@@ -55,7 +55,6 @@ import ForgeProfilePage from "./pages/ForgeProfilePage";
 import InfosysSEPage from "./pages/infosys-se/InfosysSEPage";
 import InfosysSEMock from "./pages/infosys-se/InfosysSEMock";
 import InfosysSPDSEPage from "./pages/infosys-sp-dse/InfosysSPDSEPage";
-import CodingQuestionsPage from "./pages/coding-questions/CodingQuestionsPage";
 import PrivateRoute from "@/components/PrivateRoute";
 import RadarPage from "./pages/RadarPage";
 import GeoSudo from "./pages/GeoSudo";

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import PageWrapper from '@/components/PageWrapper';
 import Header from "@/components/Header";
-import { LogOut, Flag } from "lucide-react";
+import { Flag } from "lucide-react";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import PaymentPopup from "@/components/PaymentPopup";
 import { useRecordOnFinish } from "@/hooks/useActivityResults";

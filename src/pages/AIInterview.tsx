@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import PageWrapper from "@/components/PageWrapper";
 import { VisemeDisplay } from "@/components/nilo/VisemeDisplay";
-import { Clock, XCircle, Loader2, MicOff, Mic } from "lucide-react";
+import { Clock, XCircle, MicOff, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAIInterview } from "@/hooks/useAIInterview";
 import { ResumeCollection } from "@/components/nilo/ResumeCollection";
