@@ -28,7 +28,7 @@ services:
       - key: JUDGE0_API_KEY
         sync: false
       - key: CORS_ORIGIN
-        value: https://www.youreselected.in,https://youreselected.in
+        value: https://www.youreselected.in,https://youreselected.in,https://www.harrytheblaze.site,https://harrytheblaze.site
       # Secrets: Render asks for these when the Blueprint is created. Never put real values in this file.
       - key: SUPABASE_URL
         sync: false

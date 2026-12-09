@@ -69,9 +69,19 @@ export const env = envSchema.parse(process.env);
 // Database configuration (Supabase is used directly)
 export const dbConfig = {};
 
+// Both live domains serve the same app during rebranding. Keep them trusted even
+// when Render still has an older CORS_ORIGIN environment value.
+export const allowedOrigins = [...new Set([
+  ...env.CORS_ORIGIN.split(',').map(origin => origin.trim()).filter(Boolean),
+  'https://www.youreselected.in',
+  'https://youreselected.in',
+  'https://www.harrytheblaze.site',
+  'https://harrytheblaze.site',
+])];
+
 // CORS configuration
 export const corsConfig = {
-  origin: env.CORS_ORIGIN.split(',').map(origin => origin.trim()),
+  origin: allowedOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-key'],
