@@ -49,10 +49,15 @@ router.post(
     const difficulty: string = req.body.difficulty ?? "easy";
 
     // Pick a question
-    const { data: questions } = await supabase
+    const { data: questions, error: questionError } = await supabase
       .from("questions")
       .select("id, title, description, difficulty, examples, constraints, starter_code, tags")
       .ilike("difficulty", difficulty);
+
+    if (questionError) {
+      logger.error("Private room question lookup failed", { error: questionError });
+      return res.status(503).json({ error: "Could not load a question. Please try again." });
+    }
 
     const qs = questions && questions.length > 0 ? questions : [];
     const question = qs.length > 0 ? qs[Math.floor(Math.random() * qs.length)] : null;
@@ -65,11 +70,15 @@ router.post(
     let code = "";
     for (let attempt = 0; attempt < 5; attempt++) {
       code = generateCode();
-      const { data: existing } = await supabase
+      const { data: existing, error: codeError } = await supabase
         .from("rooms")
         .select("room_id")
         .eq("invite_code", code)
-        .single();
+        .maybeSingle();
+      if (codeError) {
+        logger.error("Private room code lookup failed", { error: codeError });
+        return res.status(503).json({ error: "Could not create an invite. Please try again." });
+      }
       if (!existing) break;
       code = "";
     }
@@ -78,7 +87,7 @@ router.post(
     const { v4: uuidv4 } = await import("uuid");
     const roomId = uuidv4();
 
-    await supabase.from("rooms").insert({
+    const { error: roomError } = await supabase.from("rooms").insert({
       room_id: roomId,
       participant1_id: creatorId,
       participant2_id: null,
@@ -89,9 +98,13 @@ router.post(
       invite_code: code,
       created_at: new Date().toISOString(),
     });
+    if (roomError) {
+      logger.error("Private room insert failed", { error: roomError });
+      return res.status(503).json({ error: "Could not save the room. Please try again." });
+    }
 
     // Mark creator as matched (waiting for opponent)
-    await supabase.from("user_states").upsert(
+    const { error: stateError } = await supabase.from("user_states").upsert(
       {
         user_id: creatorId,
         state: "matched",
@@ -103,6 +116,11 @@ router.post(
       },
       { onConflict: "user_id" },
     );
+    if (stateError) {
+      logger.error("Private room creator state failed", { error: stateError, roomId });
+      await supabase.from("rooms").delete().eq("room_id", roomId).eq("status", "pending");
+      return res.status(503).json({ error: "Could not prepare the room. Please try again." });
+    }
 
     logger.info("Private room created", { roomId, code, creatorId, mode, difficulty });
 
@@ -154,12 +172,16 @@ router.get(
   asyncHandler(async (req: any, res: any) => {
     const code: string = req.params.code.toUpperCase();
 
-    const { data: room } = await supabase
+    const { data: room, error: roomError } = await supabase
       .from("rooms")
       .select("room_id, mode, difficulty, status, participant1_id, participant2_id")
       .eq("invite_code", code)
-      .single();
+      .maybeSingle();
 
+    if (roomError) {
+      logger.error("Private invite lookup failed", { error: roomError });
+      return res.status(503).json({ error: "Could not check this invite. Please try again." });
+    }
     if (!room) return res.status(404).json({ error: "Invite code not found." });
     if (room.status !== "pending")
       return res.status(410).json({ error: "This invite has already been used." });
@@ -193,12 +215,16 @@ router.post(
     const joinerId: string = req.user.userId;
     const code: string = req.params.code.toUpperCase();
 
-    const { data: room } = await supabase
+    const { data: room, error: roomError } = await supabase
       .from("rooms")
       .select("room_id, mode, difficulty, status, participant1_id, question_id")
       .eq("invite_code", code)
-      .single();
+      .maybeSingle();
 
+    if (roomError) {
+      logger.error("Private invite join lookup failed", { error: roomError });
+      return res.status(503).json({ error: "Could not check this invite. Please try again." });
+    }
     if (!room) return res.status(404).json({ error: "Invite code not found." });
     if (room.status !== "pending")
       return res.status(410).json({ error: "This invite has already been used." });
@@ -212,10 +238,18 @@ router.post(
     };
 
     // Activate the room
-    await supabase
+    const { data: activated, error: activateError } = await supabase
       .from("rooms")
       .update({ participant2_id: joinerId, status: "active" })
-      .eq("room_id", roomId);
+      .eq("room_id", roomId)
+      .eq("status", "pending")
+      .select("room_id")
+      .maybeSingle();
+    if (activateError) {
+      logger.error("Private invite activation failed", { error: activateError, roomId });
+      return res.status(503).json({ error: "Could not join this room. Please try again." });
+    }
+    if (!activated) return res.status(410).json({ error: "This invite has already been used." });
 
     // Fetch the question
     const { data: question } = await supabase

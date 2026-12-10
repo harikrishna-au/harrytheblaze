@@ -93,6 +93,7 @@ CREATE TABLE IF NOT EXISTS rooms (
     status          TEXT NOT NULL DEFAULT 'active', -- active | ended
     mode            TEXT,
     difficulty      TEXT,
+    invite_code     VARCHAR(8) UNIQUE,
     end_reason      TEXT,                           -- submission | forfeit | timer | abandoned
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     ended_at        TIMESTAMPTZ
