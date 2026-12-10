@@ -4,22 +4,32 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f7f4ec" />
-  <title>You're offline | you’re selected</title>
+  <title>You’re offline | you’re selected</title>
   <style>
-    html,body{margin:0;height:100%;background:#f7f4ec;color:#1c1917;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-    main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
-    img{width:72px;height:72px}
-    h1{margin:0;font-size:26px}
-    p{margin:0;max-width:30ch;line-height:1.5;color:#57534e}
-    button{margin-top:8px;font:inherit;font-weight:600;padding:12px 22px;border:2px solid #1c1917;background:#fff;color:#1c1917;cursor:pointer}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:#f7f4ec;color:#1c1917;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    body{background-image:radial-gradient(circle at 1px 1px,#ded8cf 1px,transparent 1.5px);background-size:26px 26px}
+    main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 20px}
+    .bunty{width:min(240px,65vw);aspect-ratio:400/374;display:grid;place-items:center;background:radial-gradient(circle,#fff 10%,rgba(255,255,255,.85) 42%,transparent 74%)}
+    .bunty video,.bunty img{width:100%;height:auto;grid-area:1/1;mix-blend-mode:multiply}
+    .bunty img{display:none;animation:bob 1.5s ease-in-out infinite alternate}
+    h1{margin:8px 0 0;font-size:clamp(34px,8vw,54px);line-height:1.1;text-transform:uppercase;letter-spacing:-.04em}
+    p{margin:16px 0 0;max-width:36ch;line-height:1.55;color:#57534e}
+    button{margin-top:28px;font:inherit;font-weight:700;padding:13px 24px;border:2px solid #1c1917;background:#f4511e;color:#1c1917;box-shadow:4px 4px 0 #1c1917;cursor:pointer}
+    button:focus-visible{outline:3px solid #1c1917;outline-offset:5px}
+    @keyframes bob{to{transform:translateY(-7px) rotate(2deg)}}
+    @media(prefers-reduced-motion:reduce){.bunty video{display:none}.bunty img{display:block;animation:none}}
   </style>
 </head>
 <body>
   <main>
-    <img src="/icons/icon-192.png" alt="" />
-    <h1>You're offline</h1>
-    <p>Practice and Connect need an internet connection. Check your network and try again.</p>
-    <button onclick="location.reload()">Try again</button>
+    <div class="bunty">
+      <video src="/bunty/nervous.mp4" poster="/bunty/nervous.jpg" autoplay muted loop playsinline aria-hidden="true" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"></video>
+      <img src="/bunty/nervous.jpg" alt="Bunty waits for the connection to return" />
+    </div>
+    <h1>You’re offline</h1>
+    <p>Bunty is still here. Reconnect to load new pages and practice questions, then try again.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
   </main>
 </body>
 </html>

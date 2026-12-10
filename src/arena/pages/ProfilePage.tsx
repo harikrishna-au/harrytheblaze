@@ -7,9 +7,9 @@ import { StatCard } from "@/arena/components/profile/StatCard";
 import { SessionHistoryTable } from "@/arena/components/profile/SessionHistoryTable";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import BackgroundEffects from "@/arena/components/BackgroundEffects";
+import BuntyStatus from "@/components/BuntyStatus";
 
 interface UserStats {
   totalSessions: number;
@@ -46,9 +46,14 @@ const ProfilePage = ({ embedded = false }: { embedded?: boolean }) => {
   const [stats, setStats] = useState<UserStats | null>(null);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!user) return;
+    let active = true;
+    setLoading(true);
+    setError("");
 
     const fetchData = async () => {
       try {
@@ -64,18 +69,24 @@ const ProfilePage = ({ embedded = false }: { embedded?: boolean }) => {
         const statsData = await statsRes.json();
         const historyData = await historyRes.json();
 
-        setStats(statsData.stats);
-        setHistory(historyData.history);
-      } catch (err: any) {
+        if (active) {
+          setStats(statsData.stats);
+          setHistory(historyData.history);
+        }
+      } catch (err: unknown) {
         console.error("Error fetching profile:", err);
-        toast.error("Failed to load profile data");
+        if (active)
+          setError("Arena stats could not be loaded. Check your connection and try again.");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchData();
-  }, [user]);
+    return () => {
+      active = false;
+    };
+  }, [user, attempt]);
 
   const formatTime = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
@@ -89,6 +100,34 @@ const ProfilePage = ({ embedded = false }: { embedded?: boolean }) => {
     if (total === 0) return "0%";
     return `${Math.round((stats.winLossRecord.wins / total) * 100)}%`;
   };
+
+  if (loading)
+    return (
+      <BuntyStatus
+        state="loading"
+        title="Loading arena stats"
+        description="Bunty is checking your recent matches."
+        compact={embedded}
+      />
+    );
+  if (error)
+    return (
+      <BuntyStatus
+        state="error"
+        title="Arena stats are unavailable"
+        description={error}
+        compact={embedded}
+        action={
+          <button
+            type="button"
+            onClick={() => setAttempt((value) => value + 1)}
+            className="border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-4 py-2 font-semibold"
+          >
+            Try again
+          </button>
+        }
+      />
+    );
 
   return (
     <div className={embedded ? "relative" : "relative min-h-screen overflow-x-hidden"}>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import BuntyClip from "@/components/BuntyClip";
 
 // Same cream as the video's own background, so the video blends into the page with no visible edge.
 const GROUND = "#F1EDE2";
@@ -41,7 +42,7 @@ const SplashScreen = ({ onFinish }: { onFinish: () => void }) => {
       }}
     >
       {videoFailed ? (
-        <img src="/logo.svg" alt="" className="w-72 md:w-96" />
+        <BuntyClip mood="wave" label="Bunty welcomes you" className="w-52 md:w-72" />
       ) : (
         <video
           src="/logo-intro.mp4"

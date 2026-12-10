@@ -13,7 +13,6 @@ import {
   CheckCircle,
   XCircle,
   Zap,
-  Loader2,
   X,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
 import BackgroundEffects from "@/arena/components/BackgroundEffects";
+import BuntyStatus from "@/components/BuntyStatus";
 
 interface SessionResultsData {
   roomId: string;
@@ -141,12 +141,12 @@ const SessionResults = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[var(--ink)] flex items-center justify-center">
-        <div className="flex items-center gap-3 text-[var(--fg-dim)]">
-          <Loader2 className="w-5 h-5 animate-spin" />
-          <span className="text-sm">Loading results…</span>
-        </div>
-      </div>
+      <BuntyStatus
+        state="loading"
+        title="Loading your results"
+        description="Bunty is putting the match details together."
+        className="min-h-screen bg-[var(--color-paper)]"
+      />
     );
   }
 

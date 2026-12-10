@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
-import { Loader2 } from "lucide-react";
+import BuntyStatus from "@/components/BuntyStatus";
 import PaymentPopup from "@/components/PaymentPopup";
 
 interface PremiumRouteProps {
@@ -16,9 +16,12 @@ const PremiumRoute = ({ children }: PremiumRouteProps) => {
 
   if (!isUserLoaded || isPremiumLoading) {
     return (
-      <div className="h-screen w-full flex items-center justify-center bg-neutral-50">
-        <Loader2 className="h-8 w-8 animate-spin text-neutral-400" />
-      </div>
+      <BuntyStatus
+        state="loading"
+        title="Checking your access"
+        description="Bunty is getting this page ready."
+        className="min-h-screen bg-[var(--color-paper)]"
+      />
     );
   }
 

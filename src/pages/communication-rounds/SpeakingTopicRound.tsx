@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { RoundLayout } from "./components/RoundLayout";
-import { RoundLoadError } from "./components/RoundLoadError";
+import { RoundLoadError, RoundLoading } from "./components/RoundLoadError";
 import { Button } from "@/components/ui/button";
 import { Mic, Square, Clock } from "lucide-react";
 import { useGame } from "./GameContext";
@@ -117,9 +117,7 @@ export function SpeakingTopicRound() {
         description="Speak for 45 seconds"
         showNavigation={false}
       >
-        <div className="text-center py-12">
-          <p className="text-neutral-600">Loading questions...</p>
-        </div>
+        <RoundLoading />
       </RoundLayout>
     );
   }

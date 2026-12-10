@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { BadgeCheck, CalendarDays, Code2, Flame, Gamepad2, Swords, Target } from "lucide-react";
 import AppShell from "@/app/AppShell";
+import BuntyStatus from "@/components/BuntyStatus";
 import { usePractice, registerCells } from "@/app/practice";
 import { useCodingProgress } from "@/hooks/useCodingProgress";
 import { useActivityResults } from "@/hooks/useActivityResults";
@@ -240,9 +241,7 @@ export default function MyProfile() {
           >
             <Swords className="h-4 w-4" aria-hidden /> Code arena
           </h2>
-          <Suspense
-            fallback={<p className="text-[13px] text-[var(--ink-3)]">Loading arena stats…</p>}
-          >
+          <Suspense fallback={<BuntyStatus state="loading" title="Loading arena stats" compact />}>
             <ArenaProfileSection />
           </Suspense>
         </section>

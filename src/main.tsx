@@ -1,6 +1,6 @@
 // Polyfill for requestIdleCallback
 if (!window.requestIdleCallback) {
-  window.requestIdleCallback = function (cb) {
+  window.requestIdleCallback = function (cb: IdleRequestCallback) {
     const start = Date.now();
     return window.setTimeout(function () {
       cb({
@@ -10,17 +10,18 @@ if (!window.requestIdleCallback) {
         },
       });
     }, 1);
-  } as any;
+  };
 }
 
 if (!window.cancelIdleCallback) {
-  window.cancelIdleCallback = function (id) {
+  window.cancelIdleCallback = function (id: number) {
     clearTimeout(id);
-  } as any;
+  };
 }
 
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import "./index.css";
 import "./theme.css";
 
@@ -33,7 +34,9 @@ initConsentedTrackers(); // loads the ad pixel only if the visitor already accep
 
 createRoot(document.getElementById("root")!).render(
   <HelmetProvider>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </HelmetProvider>,
 );
 

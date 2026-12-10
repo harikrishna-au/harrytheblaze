@@ -1,7 +1,8 @@
+import BuntyStatus from "@/components/BuntyStatus";
 import { useState } from "react";
 import { P2Layout } from "./P2Layout";
 import { Button } from "@/components/ui/button";
-import { Mic, Square, ChevronRight, Loader2, AlertCircle } from "lucide-react";
+import { Mic, Square, ChevronRight } from "lucide-react";
 import { useGameP2 } from "./GameContextP2";
 import { useSpeechRecognition } from "../communication-rounds/hooks/useSpeechRecognition";
 import { useP2Questions } from "./hooks/useP2Questions";
@@ -47,10 +48,12 @@ export function ReadSentenceP2() {
   if (isLoading) {
     return (
       <P2Layout title="Read the Sentence" description="Loading questions..." accent="#0891b2">
-        <div className="flex flex-col items-center gap-3 py-12">
-          <Loader2 className="w-10 h-10 text-cyan-600 animate-spin" />
-          <p className="text-neutral-500 text-sm">Fetching questions...</p>
-        </div>
+        <BuntyStatus
+          state="loading"
+          title="Loading questions"
+          description="Bunty is getting this round ready."
+          compact
+        />
       </P2Layout>
     );
   }
@@ -58,13 +61,17 @@ export function ReadSentenceP2() {
   if (error || questions.length === 0) {
     return (
       <P2Layout title="Read the Sentence" description="" accent="#0891b2">
-        <div className="flex flex-col items-center gap-3 py-12 text-center">
-          <AlertCircle className="w-10 h-10 text-red-400" />
-          <p className="text-red-600 text-sm font-medium">{error ?? "No questions available."}</p>
-          <Button onClick={nextRound} variant="outline" size="sm">
-            Skip Section
-          </Button>
-        </div>
+        <BuntyStatus
+          state="error"
+          title="Questions did not load"
+          description={error ?? "No questions available."}
+          compact
+          action={
+            <Button onClick={nextRound} variant="outline" size="sm">
+              Skip Section
+            </Button>
+          }
+        />
       </P2Layout>
     );
   }

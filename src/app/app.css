@@ -3691,3 +3691,111 @@ button:hover > .htb-bar {
 .cp-foot p {
   margin: 0;
 }
+
+/* Welcome: Bunty stays with the questions without covering their controls. */
+.welcome-flow {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--color-rule) 55%, transparent) 1px,
+    transparent 1.5px
+  );
+  background-size: 26px 26px;
+}
+.welcome-guide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.welcome-stage {
+  width: 112px;
+  flex: 0 0 112px;
+  overflow: hidden;
+  background: radial-gradient(
+    circle,
+    white 13%,
+    rgba(255, 255, 255, 0.82) 40%,
+    rgba(255, 255, 255, 0) 72%
+  );
+}
+.welcome-speech {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  padding: 12px 14px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-paper-3);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.welcome-speech p {
+  margin: 3px 0 0;
+}
+.welcome-speech-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.welcome-primary,
+.welcome-step {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.welcome-primary:not(:disabled):hover,
+.welcome-step:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--color-ink);
+}
+.welcome-loading span {
+  width: 0;
+  animation: welcome-progress 1.2s ease-in-out forwards;
+}
+@keyframes welcome-progress {
+  to {
+    width: 100%;
+  }
+}
+@media (min-width: 1024px) {
+  .welcome-guide {
+    display: block;
+  }
+  .welcome-stage {
+    width: min(100%, 340px);
+    margin: 0 auto -6px;
+  }
+  .welcome-speech {
+    padding: 18px 20px;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .welcome-speech-name {
+    font-size: 22px;
+  }
+}
+@media (max-width: 480px) {
+  .welcome-stage {
+    width: 90px;
+    flex-basis: 90px;
+  }
+  .welcome-speech {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-loading span {
+    animation: none;
+    width: 100%;
+  }
+  .welcome-primary,
+  .welcome-step {
+    transition: none;
+  }
+  .welcome-primary:not(:disabled):hover,
+  .welcome-step:hover {
+    transform: none;
+  }
+}

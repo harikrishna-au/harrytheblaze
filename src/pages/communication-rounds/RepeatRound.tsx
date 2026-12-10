@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { RoundLayout } from "./components/RoundLayout";
-import { RoundLoadError } from "./components/RoundLoadError";
+import { RoundLoadError, RoundLoading } from "./components/RoundLoadError";
 import { AudioPlayer } from "./components/AudioPlayer";
 import { Button } from "@/components/ui/button";
 import { Mic, Square } from "lucide-react";
@@ -91,9 +91,7 @@ export function RepeatRound() {
         description="Listen carefully and repeat"
         showNavigation={false}
       >
-        <div className="text-center py-12">
-          <p className="text-neutral-600">Loading questions...</p>
-        </div>
+        <RoundLoading />
       </RoundLayout>
     );
   }

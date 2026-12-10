@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { RoundLayout } from "./components/RoundLayout";
-import { RoundLoadError } from "./components/RoundLoadError";
+import { RoundLoadError, RoundLoading } from "./components/RoundLoadError";
 import { Button } from "@/components/ui/button";
 import { useGame } from "./GameContext";
 import { Textarea } from "@/components/ui/textarea";
@@ -79,9 +79,7 @@ export function WrittenRound() {
         description="Demonstrate your professional email writing skills"
         showNavigation={false}
       >
-        <div className="text-center py-12">
-          <p className="text-neutral-600">Loading question...</p>
-        </div>
+        <RoundLoading />
       </RoundLayout>
     );
   }
