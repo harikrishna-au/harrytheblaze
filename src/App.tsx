@@ -23,6 +23,8 @@ import AboutUs from "./pages/AboutUs";
 import AIInterviewSelection from "./pages/AIInterviewSelection";
 import PremiumRoute from "@/components/PremiumRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import BuntyStatus from "@/components/BuntyStatus";
+import OfflineNotice from "@/components/OfflineNotice";
 import ConnectPage from "./pages/ConnectPage";
 import PlacedGuruPage from "./pages/PlacedGuruPage";
 import Campaign from "./pages/Campaign";
@@ -138,6 +140,7 @@ const App = () => {
           {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
           <Toaster />
           <Sonner />
+          <OfflineNotice />
           <CustomerSupport />
           <BrowserRouter
             future={{
@@ -547,7 +550,9 @@ const App = () => {
                   path="/everyday-india-coding"
                   element={
                     <PrivateRoute>
-                      <Suspense fallback={null}>
+                      <Suspense
+                        fallback={<BuntyStatus state="loading" title="Opening practice" description="Bunty is getting your questions ready." />}
+                      >
                         <EverydayIndiaPage />
                       </Suspense>
                     </PrivateRoute>
@@ -557,7 +562,9 @@ const App = () => {
                   path="/everyday-india-coding/:id"
                   element={
                     <PrivateRoute>
-                      <Suspense fallback={null}>
+                      <Suspense
+                        fallback={<BuntyStatus state="loading" title="Opening practice" description="Bunty is getting your challenge ready." />}
+                      >
                         <EverydayIndiaPage />
                       </Suspense>
                     </PrivateRoute>

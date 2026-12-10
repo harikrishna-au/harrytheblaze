@@ -5,10 +5,10 @@
  * the network, so a deploy is live immediately and payments/login are never served stale.
  * It never touches requests to other origins (Clerk, Supabase, Razorpay, fonts, analytics).
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL_CACHE = `hb-shell-${VERSION}`;
 const ASSET_CACHE = `hb-assets-${VERSION}`;
-const SHELL = ["/offline.html", "/favicon.svg", "/icons/icon-192.png"];
+const SHELL = ["/offline.html", "/favicon.svg", "/icons/icon-192.png", "/bunty/nervous.jpg", "/bunty/nervous.mp4"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -28,6 +28,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;            // third parties: leave alone
   if (url.pathname.startsWith("/api/")) return;                // our own API routes: leave alone
+
+  // The tiny offline Bunty clip and still are installed with the shell, so a
+  // disconnected navigation can still show the character's animation.
+  if (url.pathname === "/bunty/nervous.jpg" || url.pathname === "/bunty/nervous.mp4") {
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+    return;
+  }
 
   // Page loads: network first; only if the network is down, show the offline page.
   if (req.mode === "navigate") {

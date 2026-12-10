@@ -1,5 +1,5 @@
-import { Component, ReactNode } from "react";
-import BuntyClip from "@/components/BuntyClip";
+import { Component, type ReactNode } from "react";
+import BuntyStatus from "@/components/BuntyStatus";
 
 interface Props {
   children: ReactNode;
@@ -29,29 +29,30 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
       return (
-        <div
-          className="min-h-screen flex items-center justify-center"
-          style={{ background: "var(--color-paper)" }}
-        >
-          <div className="bg-white rounded-3xl p-8 shadow-sm border border-stone-100 max-w-md w-full text-center">
-            <BuntyClip
-              mood="sad"
-              loop
-              label="Bunty sighs: something went wrong"
-              className="mx-auto -mt-2 mb-2 w-32"
-            />
-            <p className="font-head text-xl font-bold text-stone-900 mb-2">Something went wrong</p>
-            <p className="font-['Inter'] text-sm text-stone-500 mb-6">
-              {this.state.error?.message || "An unexpected error occurred."}
-            </p>
-            <button
-              onClick={() => this.setState({ hasError: false, error: null })}
-              className="px-5 py-2.5 bg-stone-900 text-white rounded-xl font-['Inter'] text-sm hover:bg-stone-700 active:scale-95 transition-all"
-            >
-              Try again
-            </button>
-          </div>
-        </div>
+        <BuntyStatus
+          state="error"
+          title="Something went wrong"
+          description="Bunty hit a snag loading this page. Try again, or reload if the problem continues."
+          className="min-h-screen bg-[var(--color-paper)]"
+          action={
+            <>
+              <button
+                type="button"
+                onClick={() => this.setState({ hasError: false, error: null })}
+                className="border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-5 py-3 font-semibold shadow-[3px_3px_0_var(--color-ink)]"
+              >
+                Try again
+              </button>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] px-5 py-3 font-semibold"
+              >
+                Reload page
+              </button>
+            </>
+          }
+        />
       );
     }
     return this.props.children;

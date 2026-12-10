@@ -3,10 +3,10 @@ import { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "@/arena/context/AuthContext";
 import { API_ENDPOINTS } from "@/arena/lib/api";
-import { Trophy, Flame, ArrowLeft, Loader2 } from "lucide-react";
+import { Trophy, Flame, ArrowLeft } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { toast } from "sonner";
 import BackgroundEffects from "@/arena/components/BackgroundEffects";
+import BuntyStatus from "@/components/BuntyStatus";
 
 type Period = "all" | "month" | "week";
 
@@ -49,11 +49,14 @@ const Leaderboard = () => {
   const [period, setPeriod] = useState<Period>("all");
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     const fetchLeaderboard = async () => {
       setLoading(true);
+      setLoadError(false);
       try {
         const res = await arenaFetch(
           `${API_ENDPOINTS.LEADERBOARD}?scope=global&period=${period}&limit=50`,
@@ -63,7 +66,7 @@ const Leaderboard = () => {
         const data = await res.json();
         if (!cancelled) setEntries(data.entries ?? []);
       } catch {
-        if (!cancelled) toast.error("Failed to load leaderboard");
+        if (!cancelled) setLoadError(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -72,7 +75,7 @@ const Leaderboard = () => {
     return () => {
       cancelled = true;
     };
-  }, [period]);
+  }, [period, retry]);
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
@@ -126,14 +129,27 @@ const Leaderboard = () => {
               <span className="text-right">Streak</span>
             </div>
 
-            {loading && (
-              <div className="flex items-center justify-center gap-2 py-10 text-muted-foreground text-sm">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Loading rankings…
-              </div>
+            {loading && <BuntyStatus state="loading" title="Loading rankings" compact />}
+
+            {!loading && loadError && (
+              <BuntyStatus
+                state="error"
+                title="Rankings did not load"
+                description="Check your connection and try again."
+                compact
+                action={
+                  <button
+                    type="button"
+                    onClick={() => setRetry((value) => value + 1)}
+                    className="border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-4 py-2 font-semibold"
+                  >
+                    Try again
+                  </button>
+                }
+              />
             )}
 
-            {!loading && entries.length === 0 && (
+            {!loading && !loadError && entries.length === 0 && (
               <div className="py-10 text-center text-muted-foreground text-sm">
                 No rated matches {period !== "all" ? "in this period " : ""}yet — play a challenge
                 match to get ranked!
@@ -141,6 +157,7 @@ const Leaderboard = () => {
             )}
 
             {!loading &&
+              !loadError &&
               entries.map((entry) => {
                 const isMe = entry.userId === user?.id;
                 return (

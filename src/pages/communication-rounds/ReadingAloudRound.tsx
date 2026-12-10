@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { RoundLayout } from "./components/RoundLayout";
-import { RoundLoadError } from "./components/RoundLoadError";
+import { RoundLoadError, RoundLoading } from "./components/RoundLoadError";
 import { Button } from "@/components/ui/button";
 import { Mic, Square } from "lucide-react";
 import { useGame } from "./GameContext";
@@ -90,9 +90,7 @@ export function ReadingAloudRound() {
         description="Read the sentences clearly"
         showNavigation={false}
       >
-        <div className="text-center py-12">
-          <p className="text-neutral-600">Loading questions...</p>
-        </div>
+        <RoundLoading />
       </RoundLayout>
     );
   }

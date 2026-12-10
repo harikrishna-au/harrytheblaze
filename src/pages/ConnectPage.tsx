@@ -2,8 +2,9 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Search, CalendarDays, UserPlus, ArrowRight, ArrowDown, X } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import Header from "@/components/Header";
+import BuntyStatus from "@/components/BuntyStatus";
 import { supabase } from "@/integrations/supabase/client";
-import ExpertCard, { Expert, ExpertCardSkeleton } from "./connect/ExpertCard";
+import ExpertCard, { Expert } from "./connect/ExpertCard";
 import BookingScreen from "./connect/BookingScreen";
 import MyBookingsModal from "./connect/MyBookingsModal";
 import { trackMetaViewContent } from "@/lib/meta-pixel";
@@ -52,6 +53,8 @@ const ConnectPage = () => {
   const { expertId } = useParams<{ expertId?: string }>();
   const [experts, setExperts] = useState<Expert[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [selectedExpert, setSelectedExpert] = useState<Expert | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCompany, setSelectedCompany] = useState("All");
@@ -70,25 +73,27 @@ const ConnectPage = () => {
   useEffect(() => {
     const fetchExperts = async () => {
       setLoading(true);
+      setLoadError(false);
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 10_000);
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("experts")
           .select(EXPERT_COLUMNS)
           .eq("approved", true)
           .order("created_at", { ascending: false })
           .abortSignal(controller.signal);
+        if (error) throw error;
         if (data) setExperts(data as unknown as Expert[]);
       } catch {
-        // Network error or timeout — experts list stays empty
+        setLoadError(true);
       } finally {
         clearTimeout(timer);
         setLoading(false);
       }
     };
     fetchExperts();
-  }, []);
+  }, [retry]);
 
   // When navigating directly to /connect/:expertId, fetch and open that expert
   useEffect(() => {
@@ -365,11 +370,26 @@ const ConnectPage = () => {
           {/* Grid */}
           <div id="connect-seniors" className="mt-8">
             {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[0, 1, 2].map((i) => (
-                  <ExpertCardSkeleton key={i} />
-                ))}
-              </div>
+              <BuntyStatus
+                state="loading"
+                title="Loading seniors"
+                description="Bunty is finding people you can talk to."
+              />
+            ) : loadError ? (
+              <BuntyStatus
+                state="error"
+                title="Seniors did not load"
+                description="Check your connection and try again."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => setRetry((value) => value + 1)}
+                    className="border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-5 py-3 font-semibold"
+                  >
+                    Try again
+                  </button>
+                }
+              />
             ) : filteredExperts.length === 0 ? (
               <div className="bg-[var(--color-paper-3)] shadow-[var(--shadow-sheet)] px-6 py-16 text-center">
                 <CalendarDays className="w-10 h-10 text-[var(--color-ink)] mx-auto mb-5" />

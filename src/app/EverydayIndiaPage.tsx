@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@clerk/clerk-react";
-import { ArrowLeft, ArrowRight, Check, History, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, History } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import SEO from "@/components/SEO";
 import BuntyClip from "@/components/BuntyClip";
+import BuntyStatus from "@/components/BuntyStatus";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import ProblemPanel from "@/arena/components/session/ProblemPanel";
@@ -311,40 +312,61 @@ export default function EverydayIndiaPage() {
             A separate set of 50 coding challenges. Run the visible example, then submit to check
             all test cases.
           </p>
-          {error && (
+          {error && questions.length > 0 && (
             <p role="alert" className="ws-empty">
               {error}
             </p>
           )}
-          <div className="ws-bar-top">
-            <span>
-              <b>{Object.values(progressById).filter((item) => item.solved).length}</b> solved of{" "}
-              {questions.length} questions
-            </span>
-          </div>
-          <ProblemFilters
-            query={search}
-            onQueryChange={(value) => setFilter("q", value, "")}
-            topic={topic}
-            onTopicChange={(value) => setFilter("topic", value, "all")}
-            topics={topics}
-            difficulty={difficulty}
-            onDifficultyChange={(value) => setFilter("d", value, "All")}
-          />
-          <ProblemTable
-            label="Everyday India coding problems"
-            firstColumnLabel="Number"
-            rows={filteredRows}
-            emptyMessage={
-              loadingList
-                ? "Loading questions…"
-                : error
-                  ? "Questions could not be loaded."
-                  : questions.length === 0
-                    ? "No practice questions are available yet."
-                    : "No questions match these filters. Clear a filter or change the search."
-            }
-          />
+          {loadingList && questions.length === 0 ? (
+            <BuntyStatus
+              state="loading"
+              title="Loading your questions"
+              description="Bunty is getting the practice set ready."
+            />
+          ) : error && questions.length === 0 ? (
+            <BuntyStatus
+              state="error"
+              title="Questions did not load"
+              description={error}
+              action={
+                <button type="button" onClick={() => window.location.reload()} className="ws-btn">
+                  Try again
+                </button>
+              }
+            />
+          ) : (
+            <>
+              <div className="ws-bar-top">
+                <span>
+                  <b>{Object.values(progressById).filter((item) => item.solved).length}</b> solved
+                  of {questions.length} questions
+                </span>
+              </div>
+              <ProblemFilters
+                query={search}
+                onQueryChange={(value) => setFilter("q", value, "")}
+                topic={topic}
+                onTopicChange={(value) => setFilter("topic", value, "all")}
+                topics={topics}
+                difficulty={difficulty}
+                onDifficultyChange={(value) => setFilter("d", value, "All")}
+              />
+              <ProblemTable
+                label="Everyday India coding problems"
+                firstColumnLabel="Number"
+                rows={filteredRows}
+                emptyMessage={
+                  loadingList
+                    ? "Loading questions…"
+                    : error
+                      ? "Questions could not be loaded."
+                      : questions.length === 0
+                        ? "No practice questions are available yet."
+                        : "No questions match these filters. Clear a filter or change the search."
+                }
+              />
+            </>
+          )}
         </div>
       </AppShell>
     );
@@ -359,19 +381,22 @@ export default function EverydayIndiaPage() {
         />
         <div className="flex min-h-[calc(100dvh-112px)] flex-col items-center justify-center px-4 text-center">
           {error ? (
-            <div className="space-y-4">
-              <p role="alert" className="text-sm font-medium text-[var(--sindoor)]">
-                {error}
-              </p>
-              <Link to="/everyday-india-coding" className="ws-btn">
-                <ArrowLeft className="h-3.5 w-3.5" /> Back to Everyday India 50
-              </Link>
-            </div>
+            <BuntyStatus
+              state="error"
+              title="Challenge did not load"
+              description={error}
+              action={
+                <Link to="/everyday-india-coding" className="ws-btn">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back to all 50
+                </Link>
+              }
+            />
           ) : (
-            <div className="flex items-center gap-2 text-sm text-[var(--ink-3)]">
-              <Loader2 className="h-4 w-4 animate-spin text-[var(--agni)]" />
-              <span>Loading challenge…</span>
-            </div>
+            <BuntyStatus
+              state="loading"
+              title="Loading your challenge"
+              description="Bunty is getting the editor ready."
+            />
           )}
         </div>
       </AppShell>
@@ -528,11 +553,21 @@ export default function EverydayIndiaPage() {
             not saved.
           </DialogDescription>
           {historyLoading ? (
-            <p>Loading submissions…</p>
+            <BuntyStatus state="loading" title="Loading submissions" compact />
           ) : historyError ? (
-            <p role="alert">{historyError}</p>
+            <BuntyStatus
+              state="error"
+              title="Submissions did not load"
+              description={historyError}
+              compact
+            />
           ) : history.length === 0 ? (
-            <p>No submissions yet.</p>
+            <BuntyStatus
+              state="empty"
+              title="No submissions yet"
+              description="Your attempts will appear here after you submit a solution."
+              compact
+            />
           ) : (
             <div className="space-y-3">
               {history.map((item) => (

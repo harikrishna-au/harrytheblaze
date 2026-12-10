@@ -18,6 +18,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import SEO from "@/components/SEO";
+import BuntyStatus from "@/components/BuntyStatus";
 import { supabase } from "@/integrations/supabase/client";
 
 type Opportunity = {
@@ -159,22 +160,29 @@ export default function PlacementPage() {
       <main
         className={`flex-1 mx-auto w-full px-4 py-8 ${state === "found" ? "max-w-5xl pb-28 lg:pb-12" : "max-w-xl"}`}
       >
-        {state === "loading" && <p style={{ color: MUTED }}>Loading…</p>}
+        {state === "loading" && (
+          <BuntyStatus
+            state="loading"
+            title="Loading opportunity"
+            description="Bunty is opening the placement details."
+          />
+        )}
 
         {state === "error" && (
-          <div>
-            <h1 className="font-display  font-display text-4xl leading-tight">Couldn't load</h1>
-            <p className="mt-3 text-[15px]" style={{ color: MUTED }}>
-              Something went wrong while loading this opportunity. The link is probably fine.
-            </p>
-            <button
-              onClick={() => window.location.reload()}
-              className="mt-6 px-5 py-3 font-bold rounded-full"
-              style={{ background: ACCENT }}
-            >
-              Retry
-            </button>
-          </div>
+          <BuntyStatus
+            state="error"
+            title="Opportunity did not load"
+            description="Check your connection and try the link again."
+            action={
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-5 py-3 font-semibold"
+              >
+                Try again
+              </button>
+            }
+          />
         )}
 
         {(state === "idle" || state === "missing") && (
