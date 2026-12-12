@@ -42,7 +42,10 @@ const SplashScreen = ({ onFinish }: { onFinish: () => void }) => {
       }}
     >
       {videoFailed ? (
-        <BuntyClip mood="wave" label="Bunty welcomes you" className="w-52 md:w-72" />
+        <div className="flex flex-col items-center gap-5">
+          <BuntyClip mood="wave" label="Bunty welcomes you" className="w-52 md:w-72" />
+          <img src="/logo.svg" alt="" className="h-16 w-auto max-w-[70vw]" />
+        </div>
       ) : (
         <video
           src="/logo-intro.mp4"

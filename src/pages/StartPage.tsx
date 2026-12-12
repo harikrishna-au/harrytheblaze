@@ -147,7 +147,7 @@ export default function StartPage() {
 
       <header className="start-top wrap">
         <Link to="/" className="start-brand">
-          you’re selected
+          <img src="/logo.svg" alt="you’re selected" />
         </Link>
         <Link to={primaryTo} className="start-signin">
           {isSignedIn ? "Open my dashboard" : "Sign in"}

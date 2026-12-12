@@ -66,8 +66,7 @@ export default function Nav({ isSignedIn, primaryTo }: { isSignedIn: boolean; pr
     <>
       <header className={`nav${off && !open ? " off" : ""}`} onFocusCapture={() => setOff(false)}>
         <Link to="/" className="brand" onClick={shut}>
-          <img src="/favicon.svg" alt="" />
-          you’re selected
+          <img src="/logo.svg" alt="you’re selected" />
         </Link>
         <nav className="nav-links" aria-label="Main">
           {LINKS.map(([to, t]) => (
