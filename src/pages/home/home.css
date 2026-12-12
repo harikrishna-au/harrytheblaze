@@ -256,8 +256,8 @@
   white-space: nowrap;
 }
 .hx .brand img {
-  width: 30px;
-  height: 30px;
+  width: auto;
+  height: 34px;
 }
 .hx .nav-links {
   display: flex;

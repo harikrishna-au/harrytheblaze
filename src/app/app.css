@@ -136,9 +136,13 @@
   letter-spacing: -0.01em;
   min-height: 44px;
 }
-.ws-brand img {
-  width: 26px;
-  height: 26px;
+.ws-brand .ws-brand-wordmark {
+  display: block;
+  width: auto;
+  height: 34px;
+}
+.ws-brand .ws-brand-icon {
+  display: none;
 }
 .ws-brand small {
   font-family: var(--shastra);
@@ -1442,8 +1446,15 @@ a.ws-card:hover {
     min-width: 0;
   }
   .ws-brand {
-    font-size: 0;
     gap: 0;
+  }
+  .ws-brand .ws-brand-wordmark {
+    display: none;
+  }
+  .ws-brand .ws-brand-icon {
+    display: block;
+    width: 30px;
+    height: 30px;
   }
   .ws-streak {
     padding: 0 6px;

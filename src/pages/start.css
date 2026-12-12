@@ -8,14 +8,14 @@
   padding-block: 18px;
 }
 .hx.start .start-brand {
-  font-family: var(--disp);
-  font-stretch: 108%;
-  font-weight: 600;
-  font-size: 1.125rem;
-  letter-spacing: -0.01em;
   min-block-size: 44px;
   display: inline-flex;
   align-items: center;
+}
+.hx.start .start-brand img {
+  display: block;
+  width: auto;
+  height: 36px;
 }
 .hx.start .start-signin {
   min-block-size: 44px;

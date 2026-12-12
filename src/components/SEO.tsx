@@ -20,7 +20,7 @@ const SEO = ({
   type = "website",
   keywords = "you’re selected, cognitive assessment, MNC practice, aptitude training, game-based assessment, communication round, placement preparation",
   canonical,
-  image = "https://youreselected.in/og-image.png",
+  image = "https://youreselected.in/og-card-v2.png",
   publishedTime,
   authorName,
   jsonLd,

@@ -45,18 +45,14 @@ export const LandingDesktop = ({
   <div className="hidden lg:flex relative z-10 min-h-screen flex-row">
     {/* Left: brand + hero */}
     <div className="flex flex-col justify-between px-14 py-12 w-[54%] min-h-screen">
-      <Rise className="flex items-center gap-2.5">
+      <Rise>
         <motion.img
-          src="/favicon.svg"
+          src="/logo.svg"
           alt="you’re selected"
-          whileHover={{ scale: 1.08, rotate: 4 }}
+          whileHover={{ scale: 1.03 }}
           transition={{ type: "spring", stiffness: 400, damping: 20 }}
-          className="w-8 h-8 flex-shrink-0"
-          style={{ filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.22))" }}
+          className="block h-12 w-auto"
         />
-        <span className="font-display text-xl font-normal uppercase tracking-[0.005em] text-[var(--color-ink)]">
-          you’re selected
-        </span>
       </Rise>
 
       <div className="py-2">

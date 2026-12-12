@@ -247,9 +247,9 @@ function ShellFrame({ children }: { children: ReactNode }) {
         </a>
 
         <header className="ws-top">
-          <Link to="/today" className="ws-brand">
-            <img src="/favicon.svg" alt="" />
-            you’re selected
+          <Link to="/today" className="ws-brand" aria-label="you’re selected home">
+            <img src="/logo.svg" alt="" className="ws-brand-wordmark" />
+            <img src="/favicon.svg" alt="" className="ws-brand-icon" />
           </Link>
           <form
             className="ws-search"
