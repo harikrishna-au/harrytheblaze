@@ -142,12 +142,16 @@ export default function ProblemsPage() {
           Practice problems for the Infosys SP and DSE coding rounds, grouped by topic. Each one
           links to a public problem page.
         </p>
-        <p className="ws-sub">
-          <Link to="/everyday-india-coding" className="ws-link">
-            Try Everyday India Coding 50 →
-          </Link>{" "}
-          — a separate set with an in-site editor.
-        </p>
+        <section className="ws-panel ws-coding-feature" aria-label="Everyday India Coding 50">
+          <div>
+            <p className="ws-kicker">Code here, see your results</p>
+            <h2 className="ws-h2">Everyday India Coding 50</h2>
+            <p>Fifty original problems with an in-site editor, hints and submission history.</p>
+          </div>
+          <Link to="/everyday-india-coding" className="ws-btn primary">
+            Start coding →
+          </Link>
+        </section>
 
         <div className="ws-bar-top">
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 16px" }}>

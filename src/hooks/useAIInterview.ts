@@ -4,6 +4,7 @@ import { backendFetch, backendErrorMessage } from "@/lib/backendAuth";
 import { trackMetaCustom } from "@/lib/meta-pixel";
 
 const INTERVIEW_DURATION_SECONDS = 10 * 60; // 10 minutes
+export type InterviewType = "hr" | "technical" | "hackwithinfy" | "case_study" | "group_discussion";
 
 // API BASE URL - Adjust based on environment or Vite proxy
 // API BASE URL
@@ -108,7 +109,7 @@ export const useAIInterview = () => {
   const startInterview = async (
     resume: string,
     _userId?: string | null,
-    interviewType: "hr" | "technical" | "hackwithinfy" = "hr",
+    interviewType: InterviewType = "hr",
   ) => {
     if (phaseRef.current !== "setup") return; // already starting or started
 

@@ -307,6 +307,11 @@ export default function Home() {
                   <p className="mono f">{w.k}</p>
                   <h3 className="h3">{w.t}</h3>
                   <p className="small">{w.b}</p>
+                  {w.k === "02 Code" && (
+                    <Link to="/everyday-india-coding" className="more">
+                      Solve a free coding question <ArrowUpRight aria-hidden />
+                    </Link>
+                  )}
                 </div>
               </div>
             ))}

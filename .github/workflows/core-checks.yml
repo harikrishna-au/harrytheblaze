@@ -1,0 +1,55 @@
+name: Core checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+  arena:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: arena-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: arena-server/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test -- --runInBand
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest backend.test_interview_scenarios -q
+      - name: Check coding answers
+        run: |
+          python - <<'PY'
+          import json, sys
+          sys.path.insert(0, 'arena-server/src/scripts/everyday-india')
+          from oracle import answer
+          problems = json.load(open('arena-server/src/scripts/everyday-india/seed.json'))
+          assert len(problems) == 50
+          for number, problem in enumerate(problems, 1):
+              assert len(problem['tests']) == 50
+              for case in problem['tests']:
+                  assert answer(number, case['input']) == case['expected_output'], (problem['id'], case['id'])
+          print('Verified 2,500 reference answers')
+          PY

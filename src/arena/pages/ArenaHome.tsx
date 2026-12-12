@@ -9,6 +9,8 @@ import { LiveUserCounts } from "@/arena/components/LiveUserCounts";
 import { useSessionAuth } from "@/arena/context/SessionAuthContext";
 import { fetchUserState } from "@/arena/lib/userState";
 import BuntyClip from "@/components/BuntyClip";
+import { arenaFetch } from "@/arena/lib/arenaFetch";
+import { API_ENDPOINTS } from "@/arena/lib/api";
 
 type Mode = "friendly" | "challenge";
 type Level = "easy" | "medium" | "hard";
@@ -19,6 +21,29 @@ const ArenaHome = () => {
   const { user, sessionToken } = useSessionAuth();
   const [mode, setMode] = useState<Mode | null>(null);
   const [level, setLevel] = useState<Level | null>(null);
+  const [available, setAvailable] = useState<Record<Level, number> | null>(null);
+  const [availabilityError, setAvailabilityError] = useState(false);
+
+  useEffect(() => {
+    if (!sessionToken) return;
+    let active = true;
+    arenaFetch(API_ENDPOINTS.QUESTION_AVAILABILITY, {
+      headers: { Authorization: `Bearer ${sessionToken}` },
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Question availability is unavailable");
+        return response.json();
+      })
+      .then((payload) => {
+        if (active) setAvailable(payload.availability);
+      })
+      .catch(() => {
+        if (active) setAvailabilityError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [sessionToken]);
 
   // Rejoin a queue or a match that was already running (page refresh, second tab).
   useEffect(() => {
@@ -36,7 +61,8 @@ const ArenaHome = () => {
   }, [user, sessionToken, navigate]);
 
   const start = () => {
-    if (mode && level) navigate("/arena/matchmaking", { state: { mode, difficulty: level } });
+    if (mode && level && (!available || available[level] > 0))
+      navigate("/arena/matchmaking", { state: { mode, difficulty: level } });
   };
 
   return (
@@ -100,7 +126,22 @@ const ArenaHome = () => {
               selectedDifficulty={level}
               onDifficultySelect={setLevel}
               disabled={!mode}
+              unavailable={
+                available
+                  ? (["easy", "medium", "hard"] as Level[]).filter((d) => available[d] === 0)
+                  : []
+              }
             />
+            {availabilityError && (
+              <p className="mt-3 text-sm text-[var(--fg-dim)]">
+                We could not check question availability. You can still try to match.
+              </p>
+            )}
+            {available && Object.values(available).every((count) => count === 0) && (
+              <p className="mt-3 text-sm text-[var(--fg-dim)]">
+                Arena questions are temporarily unavailable.
+              </p>
+            )}
             {!mode && (
               <p className="mt-3 text-sm text-[var(--fg-dim)]">Choose how to play first.</p>
             )}
@@ -115,9 +156,14 @@ const ArenaHome = () => {
             <button
               type="button"
               onClick={start}
-              disabled={!mode || !level}
+              disabled={!mode || !level || (available !== null && available[level] === 0)}
               className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-lg border-2 border-[var(--fg)] bg-[var(--fg)] px-8 py-3 text-base font-bold text-[var(--panel)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--fg)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
-              style={{ boxShadow: mode && level ? "4px 4px 0 var(--coral)" : "none" }}
+              style={{
+                boxShadow:
+                  mode && level && (!available || available[level] > 0)
+                    ? "4px 4px 0 var(--coral)"
+                    : "none",
+              }}
             >
               <Zap className="h-5 w-5" />
               Find a match

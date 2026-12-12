@@ -1,24 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useUser } from "@clerk/clerk-react";
+import { useAuth } from "@clerk/clerk-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-
-const LEGACY_KEY = "cq_done_v1"; // progress used to live only in the browser
-
-// The generated Supabase types don't know this table yet.
-const table = () => (supabase as any).from("coding_progress");
+import { API_ENDPOINTS } from "@/arena/lib/api";
 
 /**
  * Ticked coding questions, stored in Supabase per signed-in user.
  * Signed-out visitors can tick items for the current visit only (nothing is kept).
  */
 export function useCodingProgress() {
-  const { user, isLoaded } = useUser();
-  const userId = user?.id;
+  const { userId, isLoaded, getToken } = useAuth();
   const [done, setDone] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const doneRef = useRef(done);
   doneRef.current = done;
+
+  const request = useCallback(
+    async (path: string, method = "GET", body?: unknown) => {
+      const token = await getToken({ skipCache: true });
+      if (!token) throw new Error("Session expired");
+      const response = await fetch(`${API_ENDPOINTS.CANDIDATE}${path}`, {
+        method,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(body ? { "Content-Type": "application/json" } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!response.ok) throw new Error("Could not save coding progress");
+      return response.json();
+    },
+    [getToken],
+  );
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -27,35 +39,22 @@ export function useCodingProgress() {
       setLoading(false);
       return;
     }
+    setDone(new Set());
+    setLoading(true);
     let cancelled = false;
     (async () => {
-      const { data, error } = await table().select("problem_id").eq("user_id", userId);
-      if (cancelled) return;
-      if (error) {
-        toast.error("Could not load your progress. Refresh to try again.");
-        setLoading(false);
+      let data: { ids: string[] };
+      try {
+        data = await request("/coding");
+      } catch {
+        if (!cancelled) {
+          toast.error("Could not load your progress. Refresh to try again.");
+          setLoading(false);
+        }
         return;
       }
-      const ids = new Set<string>((data ?? []).map((r: { problem_id: string }) => r.problem_id));
-
-      // One-time move of anything ticked before progress was saved to the account.
-      try {
-        const raw = localStorage.getItem(LEGACY_KEY);
-        const legacy: string[] = raw ? JSON.parse(raw) : [];
-        const fresh = legacy.filter((id) => !ids.has(id));
-        let moved = true;
-        if (fresh.length) {
-          const { error: upErr } = await table().upsert(
-            fresh.map((problem_id) => ({ user_id: userId, problem_id })),
-            { onConflict: "user_id,problem_id" },
-          );
-          if (upErr) moved = false;
-          else fresh.forEach((id) => ids.add(id));
-        }
-        if (moved) localStorage.removeItem(LEGACY_KEY);
-      } catch {
-        /* storage unavailable or bad JSON: nothing to move */
-      }
+      if (cancelled) return;
+      const ids = new Set<string>(data.ids ?? []);
 
       if (cancelled) return;
       setDone(ids);
@@ -64,7 +63,7 @@ export function useCodingProgress() {
     return () => {
       cancelled = true;
     };
-  }, [isLoaded, userId]);
+  }, [isLoaded, userId, request]);
 
   const toggle = useCallback(
     async (id: string) => {
@@ -77,14 +76,9 @@ export function useCodingProgress() {
       });
       if (!userId) return; // signed out: visit-only
 
-      const { error } = wasDone
-        ? await table().delete().eq("user_id", userId).eq("problem_id", id)
-        : await table().upsert(
-            { user_id: userId, problem_id: id },
-            { onConflict: "user_id,problem_id" },
-          );
-
-      if (error) {
+      try {
+        await request(`/coding/${encodeURIComponent(id)}`, wasDone ? "DELETE" : "PUT");
+      } catch {
         setDone((prev) => {
           const next = new Set(prev);
           if (wasDone) next.add(id);
@@ -94,7 +88,7 @@ export function useCodingProgress() {
         toast.error("Could not save that. Check your connection.");
       }
     },
-    [userId],
+    [userId, request],
   );
 
   const reset = useCallback(
@@ -102,13 +96,14 @@ export function useCodingProgress() {
       const prev = doneRef.current;
       setDone(new Set([...prev].filter((id) => !ids.includes(id))));
       if (!userId) return;
-      const { error } = await table().delete().eq("user_id", userId).in("problem_id", ids);
-      if (error) {
+      try {
+        await Promise.all(ids.map((id) => request(`/coding/${encodeURIComponent(id)}`, "DELETE")));
+      } catch {
         setDone(prev);
         toast.error("Could not reset. Check your connection.");
       }
     },
-    [userId],
+    [userId, request],
   );
 
   return { done, toggle, reset, loading, signedIn: !!userId };
