@@ -8,6 +8,7 @@ import {
   type TopicSection,
 } from "@/pages/coding-questions/data";
 import { addDays, streak as streakOf, todayISO } from "@/lib/companies";
+import { CANDIDATE_LOADED, saveCandidatePart } from "./candidateSync";
 
 const KEY = "htb_activity_v1";
 const PLAN_KEY = "htb_plan_v1";
@@ -60,9 +61,11 @@ export function usePractice() {
     const sync = () => setActivity(read());
     window.addEventListener(EVENT, sync);
     window.addEventListener("storage", sync);
+    window.addEventListener(CANDIDATE_LOADED, sync);
     return () => {
       window.removeEventListener(EVENT, sync);
       window.removeEventListener("storage", sync);
+      window.removeEventListener(CANDIDATE_LOADED, sync);
     };
   }, []);
 
@@ -72,11 +75,7 @@ export function usePractice() {
     const next = Math.max(0, (a[d] ?? 0) + delta);
     if (next === 0) delete a[d];
     else a[d] = next;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(a));
-    } catch {
-      /* private mode: this visit only */
-    }
+    saveCandidatePart("activity", a);
     setActivity(a);
     window.dispatchEvent(new Event(EVENT));
   }, []);

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import { Check, ExternalLink } from "lucide-react";
@@ -8,8 +8,10 @@ import { useCodingProgress } from "@/hooks/useCodingProgress";
 import { COMPANIES, buildPlan, daysBetween, getCompany, type Ratings } from "@/lib/companies";
 import { CODING_TOPICS, FREE_IDS } from "@/pages/coding-questions/data";
 import AppShell from "./AppShell";
+import { CANDIDATE_LOADED } from "./candidateSync";
 import Register from "./Register";
 import { dailyProblem, sourceName, usePractice } from "./practice";
+import { API_ENDPOINTS } from "@/arena/lib/api";
 import { useJourney } from "./journey";
 
 interface SavedPlan {
@@ -30,14 +32,40 @@ const loadPlan = (): SavedPlan | null => {
 };
 
 export default function TodayPage() {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, getToken } = useAuth();
+  const [editorSolved, setEditorSolved] = useState<number | null>(null);
+  useEffect(() => {
+    if (!isSignedIn) return;
+    let active = true;
+    void getToken({ skipCache: true })
+      .then((token) => {
+        if (!token) return null;
+        return fetch(API_ENDPOINTS.PRACTICE, { headers: { Authorization: `Bearer ${token}` } });
+      })
+      .then((response) => (response?.ok ? response.json() : null))
+      .then((payload) => {
+        if (active && payload)
+          setEditorSolved(
+            (payload.progress ?? []).filter((item: { solved: boolean }) => item.solved).length,
+          );
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isSignedIn, getToken]);
   const { isPremium } = usePremiumStatus();
   const { done, toggle } = useCodingProgress();
   const { dates, today, streak, longest, record, undo } = usePractice();
 
   const canSee = (id: string) => isPremium || FREE_IDS.has(id);
   const daily = useMemo(() => dailyProblem(today, canSee), [today, isPremium]); // eslint-disable-line react-hooks/exhaustive-deps
-  const plan = useMemo(loadPlan, []);
+  const [plan, setPlan] = useState(loadPlan);
+  useEffect(() => {
+    const sync = () => setPlan(loadPlan());
+    window.addEventListener(CANDIDATE_LOADED, sync);
+    return () => window.removeEventListener(CANDIDATE_LOADED, sync);
+  }, []);
   const journey = useJourney();
 
   const planInfo = useMemo(() => {
@@ -104,6 +132,20 @@ export default function TodayPage() {
             </>
           )}
         </p>
+
+        <section className="ws-panel ws-coding-feature" aria-label="Coding practice">
+          <div>
+            <p className="ws-kicker">Your coding practice</p>
+            <h2 className="ws-h2">Solve a problem in the editor</h2>
+            <p>
+              Pick one of the Everyday India 50, run an example and submit your solution.
+              {editorSolved !== null && <> You have solved {editorSolved} of 50.</>}
+            </p>
+          </div>
+          <Link to="/everyday-india-coding" className="ws-btn primary">
+            Open coding 50 →
+          </Link>
+        </section>
 
         <div className="ws-today">
           <div style={{ display: "grid", gap: 16 }}>

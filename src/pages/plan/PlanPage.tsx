@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check, Flame } from "lucide-react";
 import SEO from "@/components/SEO";
 import AppShell from "@/app/AppShell";
+import { CANDIDATE_LOADED, saveCandidatePart } from "@/app/candidateSync";
 import { useAuth } from "@clerk/clerk-react";
 import AiCoachCard from "./AiCoachCard";
 import { trackStudentEvent } from "@/lib/agents";
@@ -57,12 +58,7 @@ const load = (): Saved | null => {
 };
 
 const store = (s: Saved | null) => {
-  try {
-    if (s) localStorage.setItem(KEY, JSON.stringify(s));
-    else localStorage.removeItem(KEY);
-  } catch {
-    /* private mode: the plan still works for this visit */
-  }
+  saveCandidatePart("plan", s);
 };
 
 const fmt = (iso: string) =>
@@ -89,6 +85,21 @@ const PlanPage = () => {
   const [drive, setDrive] = useState(saved?.drive ?? "");
   const [ratings, setRatings] = useState<Ratings>(saved?.ratings ?? blank());
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const sync = () => {
+      const next = load();
+      setSaved(next);
+      setEditing(!next);
+      if (next) {
+        setCompany(next.company);
+        setDrive(next.drive);
+        setRatings(next.ratings);
+      }
+    };
+    window.addEventListener(CANDIDATE_LOADED, sync);
+    return () => window.removeEventListener(CANDIDATE_LOADED, sync);
+  }, []);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -164,8 +175,7 @@ const PlanPage = () => {
             </h1>
             <p className="ws-sub">
               Pick your company and drive date, then rate yourself honestly. We turn that into a
-              readiness estimate and a day-by-day plan. It is saved on this device, no account
-              needed.
+              readiness estimate and a day-by-day plan. Sign in to keep it across devices.
             </p>
 
             <form onSubmit={submit} className="ws-form" noValidate>

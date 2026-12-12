@@ -3,7 +3,7 @@ import PageWrapper from "@/components/PageWrapper";
 import { VisemeDisplay } from "@/components/nilo/VisemeDisplay";
 import { Clock, XCircle, MicOff, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useAIInterview } from "@/hooks/useAIInterview";
+import { useAIInterview, type InterviewType } from "@/hooks/useAIInterview";
 import { ResumeCollection } from "@/components/nilo/ResumeCollection";
 import { InterviewFeedback } from "@/components/nilo/InterviewFeedback";
 import { EndInterviewConfirmation } from "@/components/nilo/EndInterviewConfirmation";
@@ -14,8 +14,20 @@ import { useParams } from "react-router-dom";
 const AIInterview = () => {
   const { user } = useUser();
   const { type } = useParams<{ type?: string }>();
-  const interviewType: "hr" | "technical" | "hackwithinfy" =
-    type === "technical" ? "technical" : type === "hackwithinfy" ? "hackwithinfy" : "hr";
+  const interviewType: InterviewType =
+    type === "technical" ||
+    type === "hackwithinfy" ||
+    type === "case_study" ||
+    type === "group_discussion"
+      ? type
+      : "hr";
+  const interviewLabel: Record<InterviewType, string> = {
+    hr: "HR Interview",
+    technical: "Technical Interview",
+    hackwithinfy: "HackWithInfy Mock",
+    case_study: "Case Study Practice",
+    group_discussion: "Group Discussion Simulation",
+  };
   const {
     setResumeText,
     interviewStarted,
@@ -163,7 +175,7 @@ const AIInterview = () => {
                         interviewType === "technical" ? "bg-emerald-500" : "bg-rose-500",
                       )}
                     />
-                    {interviewType === "technical" ? "Technical Interview" : "HR Interview"}
+                    {interviewLabel[interviewType]}
                   </span>
                 </div>
 
@@ -182,7 +194,11 @@ const AIInterview = () => {
                   {[
                     interviewType === "hr"
                       ? "Use the STAR method for behavioral answers"
-                      : "Think aloud, explain your reasoning",
+                      : interviewType === "case_study"
+                        ? "State your assumptions and show your calculations"
+                        : interviewType === "group_discussion"
+                          ? "Respond to the fictional viewpoints respectfully"
+                          : "Think aloud, explain your reasoning",
                     "Speak clearly; the mic transcribes your voice",
                     "Use earphones to prevent echo",
                   ].map((tip, i) => (

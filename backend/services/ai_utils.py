@@ -73,10 +73,18 @@ def generate_interview_feedback(history: list, current_question_index: int = 0, 
     - Infosys Fit: Awareness of Infosys, genuine motivation, relocation readiness.
     """ if interview_type == "hackwithinfy" else ""
 
+    scenario_criteria = (
+        "Score numerical reasoning, assumptions, trade-offs and the clarity of the final recommendation."
+        if interview_type == "case_study" else
+        "Score listening to other viewpoints, respectful rebuttal, contribution and consensus-building. Treat the other voices as fictional."
+        if interview_type == "group_discussion" else ""
+    )
+
     prompt = f"""
     Analyze the following interview transcript between a candidate and an AI Interviewer.
     Provide a detailed evaluation in VALID JSON format.
     {infy_criteria}
+    {scenario_criteria}
     COMPLETENESS CONTEXT:
     - The interview was designed for {total_questions} questions.
     - The candidate reached question {current_question_index + 1} of {total_questions}.
@@ -239,3 +247,42 @@ def generate_interview_questions(resume_text: str) -> dict:
     )
     import json
     return json.loads(completion.choices[0].message.content)
+
+
+def generate_scenario_questions(resume_text: str, interview_type: str) -> dict:
+    """Prepare a focused solo case or simulated group discussion round."""
+    if interview_type not in {"case_study", "group_discussion"}:
+        raise ValueError("Unsupported scenario round")
+    if not openai_client:
+        raise Exception("OpenAI API Key not configured or Client Init Failed")
+
+    if interview_type == "case_study":
+        task = (
+            "Create one realistic entry-level business or operations case set in India. "
+            "Question 1 gives all facts, numbers and the decision to make. Questions 2-8 "
+            "are progressive follow-ups about assumptions, calculations, trade-offs, "
+            "communication and a final recommendation. Keep the case internally consistent."
+        )
+    else:
+        task = (
+            "Simulate a group discussion practice round. Question 1 states an accessible "
+            "campus or workplace topic and asks for an opening view. Questions 2-8 each "
+            "introduce a short, clearly labelled viewpoint from a fictional participant, "
+            "then ask the candidate to respond, build consensus or summarize. This is "
+            "a solo simulation; do not imply other real candidates are present."
+        )
+
+    completion = openai_client.chat.completions.create(
+        model="gpt-4o",
+        response_format={"type": "json_object"},
+        messages=[
+            {"role": "system", "content": task + " Return strict JSON with a questions array of exactly 8 concise strings. Avoid asking for private data."},
+            {"role": "user", "content": f"Candidate context (may be empty): {resume_text[:2000]}"},
+        ],
+    )
+    import json
+    result = json.loads(completion.choices[0].message.content)
+    questions = result.get("questions")
+    if not isinstance(questions, list) or len(questions) != 8 or not all(isinstance(q, str) and q.strip() for q in questions):
+        raise ValueError("Invalid scenario question set")
+    return {"questions": questions}

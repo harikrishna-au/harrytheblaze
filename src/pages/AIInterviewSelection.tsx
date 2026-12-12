@@ -46,21 +46,38 @@ const ACTIVE = [
     glow: "rgba(5,150,105,0.14)",
     Icon: Code2,
   },
-];
-
-const COMING_SOON = [
   {
     num: "03",
-    name: "Case Study Round",
-    desc: "Business case simulations and consulting-style problem-solving interviews.",
-    tag: "Business · Consulting",
+    name: "Case Study Practice",
+    path: "/ai-interview/case_study",
+    desc: "Work through a realistic case, explain your calculations and make a final recommendation.",
+    points: [
+      "One connected scenario",
+      "Assumptions and calculations",
+      "Trade-offs and recommendation",
+    ],
+    tag: "Case reasoning · Solo",
+    color: "#9a3412",
+    bg: "rgba(154,52,18,0.07)",
+    border: "rgba(154,52,18,0.2)",
+    glow: "rgba(154,52,18,0.14)",
     Icon: Briefcase,
   },
   {
     num: "04",
-    name: "Group Discussion Sim",
-    desc: "AI-moderated topic-based group discussion with participation and argument scoring.",
-    tag: "Communication · Leadership",
+    name: "Group Discussion Simulation",
+    path: "/ai-interview/group_discussion",
+    desc: "Practise responding to fictional viewpoints, building consensus and summarizing a discussion.",
+    points: [
+      "Solo practice with fictional voices",
+      "Respectful responses",
+      "Consensus and summary",
+    ],
+    tag: "Communication · Solo simulation",
+    color: "#4338ca",
+    bg: "rgba(67,56,202,0.07)",
+    border: "rgba(67,56,202,0.2)",
+    glow: "rgba(67,56,202,0.14)",
     Icon: Presentation,
   },
 ];
@@ -251,51 +268,6 @@ const AIInterviewSelection = () => {
                     />
                   </div>
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* ── Coming soon ── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {COMING_SOON.map((item) => (
-            <div
-              key={item.num}
-              className="relative rounded-2xl p-6 flex flex-col gap-4 overflow-hidden select-none"
-              style={{
-                background: "#f9f9f8",
-                border: "1px solid rgba(0,0,0,0.055)",
-                boxShadow: "0 2px 10px rgba(0,0,0,0.025)",
-              }}
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="text-xs font-bold tracking-[0.38em] uppercase font-['Inter'] mb-2 text-stone-300">
-                    {item.num}
-                  </div>
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-stone-100 border border-stone-200">
-                    <item.Icon className="w-5 h-5 text-stone-300" />
-                  </div>
-                </div>
-                <div className="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wider border border-stone-200 text-stone-300 font-['Inter']">
-                  Coming Soon
-                </div>
-              </div>
-
-              <div>
-                <h3
-                  className="text-[1.05rem] font-bold tracking-tight font-['Inter'] mb-1.5 text-stone-300"
-                  style={{ letterSpacing: "-0.015em" }}
-                >
-                  {item.name}
-                </h3>
-                <p className="text-stone-300 text-[12.5px] leading-relaxed font-['Inter']">
-                  {item.desc}
-                </p>
-              </div>
-
-              <div className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide border border-stone-200 text-stone-300 font-['Inter'] w-fit">
-                {item.tag}
               </div>
             </div>
           ))}

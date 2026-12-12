@@ -286,22 +286,15 @@ export class MatchmakingService {
   async pickQuestion(difficulty: string, userIds: string[]): Promise<any | null> {
     const norm = difficulty.toLowerCase();
 
-    const { data: questions } = await supabase
+    const { data: questions, error } = await supabase
       .from("questions")
       .select("id, title, description, difficulty, examples, constraints, starter_code, tags")
       .ilike("difficulty", norm);
-
-    const q = await this.selectUnsolved(questions || [], userIds);
-    if (q) return q;
-
-    const { data: all } = await supabase
-      .from("questions")
-      .select("id, title, description, difficulty, examples, constraints, starter_code, tags")
-      .limit(100);
-
-    return (
-      (await this.selectUnsolved(all || [], userIds)) ?? (all && all.length > 0 ? all[0] : null)
-    );
+    if (error) {
+      logger.error("Failed to load matchmaking questions", { difficulty: norm, error });
+      return null;
+    }
+    return this.selectUnsolved(questions || [], userIds);
   }
 
   private async selectUnsolved(questions: any[], userIds: string[]): Promise<any | null> {

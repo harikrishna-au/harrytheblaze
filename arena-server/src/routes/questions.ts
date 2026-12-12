@@ -40,6 +40,25 @@ router.get(
 
 // Count questions
 router.get(
+  "/availability",
+  authenticateToken,
+  asyncHandler(async (_req: any, res: any) => {
+    const levels = ["easy", "medium", "hard"];
+    const counts = await Promise.all(
+      levels.map(async (level) => {
+        const { count, error } = await supabase
+          .from("questions")
+          .select("id", { count: "exact", head: true })
+          .ilike("difficulty", level);
+        if (error) throw new AppError("Could not check question availability", 503);
+        return [level, count || 0] as const;
+      }),
+    );
+    res.json({ availability: Object.fromEntries(counts) });
+  }),
+);
+
+router.get(
   "/count",
   authenticateToken,
   asyncHandler(async (_req: any, res: any) => {

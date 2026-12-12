@@ -2,6 +2,7 @@ interface DifficultySelectorProps {
   selectedDifficulty: "easy" | "medium" | "hard" | null;
   onDifficultySelect: (difficulty: "easy" | "medium" | "hard") => void;
   disabled?: boolean;
+  unavailable?: Array<"easy" | "medium" | "hard">;
 }
 
 const levels = [
@@ -14,6 +15,7 @@ export const DifficultySelector = ({
   selectedDifficulty,
   onDifficultySelect,
   disabled = false,
+  unavailable = [],
 }: DifficultySelectorProps) => {
   return (
     <div
@@ -28,7 +30,10 @@ export const DifficultySelector = ({
             key={lvl.value}
             type="button"
             onClick={() => onDifficultySelect(lvl.value)}
-            disabled={disabled}
+            disabled={disabled || unavailable.includes(lvl.value)}
+            title={
+              unavailable.includes(lvl.value) ? "No Arena questions at this level yet" : undefined
+            }
             aria-pressed={active}
             className="relative flex min-h-12 items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fg)] disabled:cursor-not-allowed disabled:opacity-45"
             style={{

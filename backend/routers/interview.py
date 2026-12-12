@@ -3,7 +3,7 @@ try:
     from backend.schemas import (
         InterviewStartResponse, InterviewChatRequest, InterviewChatResponse, InterviewEndRequest
     )
-    from backend.services.ai_utils import openai_client, generate_openai_audio, generate_interview_feedback, generate_interview_questions, generate_hackwithinfy_questions
+    from backend.services.ai_utils import openai_client, generate_openai_audio, generate_interview_feedback, generate_interview_questions, generate_hackwithinfy_questions, generate_scenario_questions
     from backend.services.aws_utils import (
         save_session, get_session, mark_session_completed, update_session_progress, interview_table
     )
@@ -12,7 +12,7 @@ except ImportError:
     from schemas import (
         InterviewStartResponse, InterviewChatRequest, InterviewChatResponse, InterviewEndRequest
     )
-    from services.ai_utils import openai_client, generate_openai_audio, generate_interview_feedback, generate_interview_questions, generate_hackwithinfy_questions
+    from services.ai_utils import openai_client, generate_openai_audio, generate_interview_feedback, generate_interview_questions, generate_hackwithinfy_questions, generate_scenario_questions
     from services.aws_utils import (
         save_session, get_session, mark_session_completed, update_session_progress, interview_table
     )
@@ -62,7 +62,7 @@ def _ai_http_error(e: Exception) -> HTTPException:
         detail="Could not prepare your interview. Please try again.",
     )
 
-INTERVIEW_TYPES = {"hr", "technical", "hackwithinfy"}
+INTERVIEW_TYPES = {"hr", "technical", "hackwithinfy", "case_study", "group_discussion"}
 MAX_RESUME_CHARS = 10_000
 MAX_RESUME_BYTES = 5 * 1024 * 1024
 DAILY_INTERVIEW_LIMIT = int(os.environ.get("INTERVIEW_DAILY_LIMIT", "10"))
@@ -142,6 +142,7 @@ def start_interview(
 
     session_id = str(uuid.uuid4())
     is_infy = interview_type == "hackwithinfy"
+    is_scenario = interview_type in {"case_study", "group_discussion"}
 
     system_prompt = f"""
     You are {"Priya, an Infosys technical interviewer conducting the HackWithInfy Round 3 interview" if is_infy else "Devi, an AI Interviewer at a top tech company"}.
@@ -160,9 +161,9 @@ def start_interview(
         raise HTTPException(status_code=503, detail="The interview service is temporarily unavailable.")
     try:
         q_data = (
-            generate_hackwithinfy_questions(final_resume_text)
-            if is_infy
-            else generate_interview_questions(final_resume_text)
+            generate_scenario_questions(final_resume_text, interview_type)
+            if is_scenario else generate_hackwithinfy_questions(final_resume_text)
+            if is_infy else generate_interview_questions(final_resume_text)
         )
         question_queue = q_data.get("questions", [])
     except Exception as e:
@@ -173,8 +174,11 @@ def start_interview(
 
     intro_msg = (
         "Hello! I am Priya, your Infosys interviewer for the HackWithInfy Round 3 mock interview. "
-        if is_infy
-        else "Hello, I am Devi, your AI Interviewer taking a mock interview for you. "
+        if is_infy else
+        "Welcome to your case study practice. " if interview_type == "case_study" else
+        "Welcome to your solo group discussion simulation. The other viewpoints are fictional. "
+        if interview_type == "group_discussion" else
+        "Hello, I am Devi, your AI Interviewer taking a mock interview for you. "
     )
     initial_ai_text = intro_msg + question_queue[0]
 

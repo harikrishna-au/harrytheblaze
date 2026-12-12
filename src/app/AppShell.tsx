@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import LegalNote from "@/components/LegalNote";
 import { usePractice } from "./practice";
+import { useCandidateSync } from "./candidateSync";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
 import { START_TOUR_EVENT, TOUR_CLOSED_EVENT, TOUR_NAV_EVENT } from "./GuidedTour";
 import { onboardingSkipped, useOnboarding } from "./onboarding";
@@ -65,6 +66,7 @@ export function ShellLayout() {
 }
 
 function ShellFrame({ children }: { children: ReactNode }) {
+  useCandidateSync();
   const [native, setNative] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [full, setFull] = useState(false);

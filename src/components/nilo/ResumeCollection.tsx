@@ -2,11 +2,12 @@ import { useState, useRef, useCallback } from "react";
 import { FileText, Loader2, Play, Upload, X, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { extractTextFromPDF } from "@/utils/pdfUtils";
+import type { InterviewType } from "@/hooks/useAIInterview";
 
 interface ResumeCollectionProps {
   onSubmit: (resumeText: string) => Promise<void>;
   isSubmitting: boolean;
-  interviewType?: "hr" | "technical" | "hackwithinfy";
+  interviewType?: InterviewType;
 }
 
 const TYPE_STYLE = {
@@ -28,6 +29,18 @@ const TYPE_STYLE = {
     bg: "rgba(0,124,195,0.07)",
     border: "rgba(0,124,195,0.18)",
   },
+  case_study: {
+    label: "Case Study Practice",
+    color: "#9a3412",
+    bg: "rgba(154,52,18,0.07)",
+    border: "rgba(154,52,18,0.2)",
+  },
+  group_discussion: {
+    label: "Group Discussion Simulation",
+    color: "#4338ca",
+    bg: "rgba(67,56,202,0.07)",
+    border: "rgba(67,56,202,0.2)",
+  },
 };
 
 export const ResumeCollection = ({
@@ -43,6 +56,7 @@ export const ResumeCollection = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const style = TYPE_STYLE[interviewType] ?? TYPE_STYLE.hr;
+  const optionalContext = interviewType === "case_study" || interviewType === "group_discussion";
 
   // ── Core: extract text from File and populate textarea ────────────────────
   const handleFile = useCallback(async (file: File) => {
@@ -117,9 +131,13 @@ export const ResumeCollection = ({
           >
             <FileText className="w-7 h-7" style={{ color: style.color }} />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Add Your Resume</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {optionalContext ? "Add context if you like" : "Add Your Resume"}
+          </h1>
           <p className="text-gray-500 text-sm max-w-sm mx-auto">
-            Upload your PDF, text is extracted locally and never stored. Or paste it directly below.
+            {optionalContext
+              ? "You can start without a resume. Add one if you want the scenario tailored to you."
+              : "Upload a PDF or paste your resume text. It will be sent to the interview service to tailor your questions."}
           </p>
         </div>
 
@@ -213,15 +231,15 @@ export const ResumeCollection = ({
         {/* Start button */}
         <button
           onClick={() => onSubmit(resumeText)}
-          disabled={!resumeText.trim() || isSubmitting}
+          disabled={(!optionalContext && !resumeText.trim()) || isSubmitting}
           className={cn(
             "w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg active:scale-[0.98]",
-            !resumeText.trim() || isSubmitting
+            (!optionalContext && !resumeText.trim()) || isSubmitting
               ? "bg-gray-100 text-gray-400 cursor-not-allowed shadow-none"
               : "text-white hover:opacity-90 hover:shadow-xl",
           )}
           style={
-            resumeText.trim() && !isSubmitting
+            (optionalContext || resumeText.trim()) && !isSubmitting
               ? { background: `linear-gradient(135deg, ${style.color}, ${style.color}cc)` }
               : {}
           }
