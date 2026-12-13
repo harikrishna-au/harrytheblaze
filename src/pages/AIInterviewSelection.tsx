@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, Users, Code2, Briefcase, Presentation } from "
 import gsap from "gsap";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
+import { useScenarioInterviewAvailable } from "@/lib/interviewAvailability";
 import { useGSAP } from "@gsap/react";
 
 // ─── Interview types ──────────────────────────────────────────────────────────
@@ -86,6 +87,8 @@ const ACTIVE = [
 
 const AIInterviewSelection = () => {
   const navigate = useNavigate();
+  const { available: scenariosReady, checking: checkingScenarios } =
+    useScenarioInterviewAvailable();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -164,113 +167,126 @@ const AIInterviewSelection = () => {
 
         {/* ── Active interview types ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          {ACTIVE.map((item) => (
-            <div
-              key={item.num}
-              onClick={() => navigate(item.path)}
-              className="relative rounded-2xl p-7 flex flex-col gap-6 cursor-pointer group overflow-hidden"
-              style={{
-                background: "#ffffff",
-                border: `1px solid ${item.border}`,
-                boxShadow: "0 3px 16px rgba(0,0,0,0.04)",
-                transition: "box-shadow 0.22s ease, transform 0.22s ease",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.boxShadow =
-                  `0 16px 48px ${item.glow}, 0 0 0 1.5px ${item.border}`;
-                (e.currentTarget as HTMLElement).style.transform = "translateY(-5px)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.boxShadow = "0 3px 16px rgba(0,0,0,0.04)";
-                (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-              }}
-            >
-              {/* Accent wash */}
-              <div
-                className="absolute inset-0 pointer-events-none"
+          {ACTIVE.map((item) => {
+            const isScenario =
+              item.path.endsWith("case_study") || item.path.endsWith("group_discussion");
+            const ready = !isScenario || scenariosReady;
+            return (
+              <button
+                type="button"
+                key={item.num}
+                onClick={() => navigate(item.path)}
+                disabled={!ready}
+                className={`relative w-full rounded-2xl p-7 flex flex-col gap-6 text-left group overflow-hidden ${ready ? "cursor-pointer" : "cursor-not-allowed"}`}
                 style={{
-                  background: `radial-gradient(ellipse 90% 65% at 10% 0%, ${item.bg} 0%, transparent 68%)`,
+                  background: "#ffffff",
+                  border: `1px solid ${item.border}`,
+                  boxShadow: "0 3px 16px rgba(0,0,0,0.04)",
+                  transition: "box-shadow 0.22s ease, transform 0.22s ease",
                 }}
-              />
-              {/* Shimmer */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-              {/* Bottom accent */}
-              <div
-                className="absolute bottom-0 left-0 right-0 h-[1.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                style={{ background: `linear-gradient(90deg, ${item.color}, transparent 70%)` }}
-              />
+                onMouseEnter={(e) => {
+                  if (ready) {
+                    (e.currentTarget as HTMLElement).style.boxShadow =
+                      `0 16px 48px ${item.glow}, 0 0 0 1.5px ${item.border}`;
+                    (e.currentTarget as HTMLElement).style.transform = "translateY(-5px)";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.boxShadow = "0 3px 16px rgba(0,0,0,0.04)";
+                  (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
+                }}
+              >
+                {/* Accent wash */}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background: `radial-gradient(ellipse 90% 65% at 10% 0%, ${item.bg} 0%, transparent 68%)`,
+                  }}
+                />
+                {/* Shimmer */}
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+                {/* Bottom accent */}
+                <div
+                  className="absolute bottom-0 left-0 right-0 h-[1.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  style={{ background: `linear-gradient(90deg, ${item.color}, transparent 70%)` }}
+                />
 
-              <div className="relative z-10 flex flex-col gap-6 h-full">
-                {/* Header */}
-                <div>
-                  <div
-                    className="text-xs font-bold tracking-[0.38em] uppercase font-['Inter'] mb-2.5"
-                    style={{ color: item.color }}
-                  >
-                    {item.num}
-                  </div>
-                  <div
-                    className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                    style={{ background: item.bg, border: `1px solid ${item.border}` }}
-                  >
-                    <item.Icon className="w-5 h-5" style={{ color: item.color }} />
-                  </div>
-                  <h3
-                    className="text-[1.25rem] font-bold tracking-tight font-['Inter'] mb-2"
-                    style={{ color: "#1c1c1e", letterSpacing: "-0.015em" }}
-                  >
-                    {item.name}
-                  </h3>
-                  <p className="text-stone-500 text-[13px] leading-relaxed font-['Inter']">
-                    {item.desc}
-                  </p>
-                </div>
-
-                {/* What's covered */}
-                <div className="flex-1">
-                  <p
-                    className="text-[9.5px] font-bold tracking-[0.18em] uppercase font-['Inter'] mb-2.5"
-                    style={{ color: item.color, opacity: 0.7 }}
-                  >
-                    Covers
-                  </p>
-                  <ul className="flex flex-col gap-1.5">
-                    {item.points.map((pt) => (
-                      <li key={pt} className="flex items-center gap-2 font-['Inter']">
-                        <span
-                          className="w-1 h-1 rounded-full flex-shrink-0"
-                          style={{ background: item.color, opacity: 0.5 }}
-                        />
-                        <span className="text-[12.5px] text-stone-500">{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Footer */}
-                <div className="flex items-center justify-between">
-                  <div
-                    className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide border font-['Inter']"
-                    style={{ color: item.color, background: item.bg, borderColor: item.border }}
-                  >
-                    {item.tag}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <span
-                      className="text-[12px] font-semibold font-['Inter']"
+                <div className="relative z-10 flex flex-col gap-6 h-full">
+                  {/* Header */}
+                  <div>
+                    <div
+                      className="text-xs font-bold tracking-[0.38em] uppercase font-['Inter'] mb-2.5"
                       style={{ color: item.color }}
                     >
-                      Start now
-                    </span>
-                    <ArrowUpRight
-                      className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      style={{ color: item.color }}
-                    />
+                      {item.num}
+                    </div>
+                    <div
+                      className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
+                      style={{ background: item.bg, border: `1px solid ${item.border}` }}
+                    >
+                      <item.Icon className="w-5 h-5" style={{ color: item.color }} />
+                    </div>
+                    <h3
+                      className="text-[1.25rem] font-bold tracking-tight font-['Inter'] mb-2"
+                      style={{ color: "#1c1c1e", letterSpacing: "-0.015em" }}
+                    >
+                      {item.name}
+                    </h3>
+                    <p className="text-stone-500 text-[13px] leading-relaxed font-['Inter']">
+                      {item.desc}
+                    </p>
+                  </div>
+
+                  {/* What's covered */}
+                  <div className="flex-1">
+                    <p
+                      className="text-[9.5px] font-bold tracking-[0.18em] uppercase font-['Inter'] mb-2.5"
+                      style={{ color: item.color, opacity: 0.7 }}
+                    >
+                      Covers
+                    </p>
+                    <ul className="flex flex-col gap-1.5">
+                      {item.points.map((pt) => (
+                        <li key={pt} className="flex items-center gap-2 font-['Inter']">
+                          <span
+                            className="w-1 h-1 rounded-full flex-shrink-0"
+                            style={{ background: item.color, opacity: 0.5 }}
+                          />
+                          <span className="text-[12.5px] text-stone-500">{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Footer */}
+                  <div className="flex items-center justify-between">
+                    <div
+                      className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide border font-['Inter']"
+                      style={{ color: item.color, background: item.bg, borderColor: item.border }}
+                    >
+                      {item.tag}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span
+                        className="text-[12px] font-semibold font-['Inter']"
+                        style={{ color: item.color }}
+                      >
+                        {ready
+                          ? "Start now"
+                          : checkingScenarios
+                            ? "Checking availability"
+                            : "Coming soon"}
+                      </span>
+                      <ArrowUpRight
+                        className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        style={{ color: item.color }}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </div>
     </>

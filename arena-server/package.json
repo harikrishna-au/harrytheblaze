@@ -14,6 +14,7 @@
     "seed:everyday-india": "node --import tsx src/scripts/everyday-india/seed.ts",
     "test": "jest",
     "test:smoke": "node scripts/smoke-core.mjs",
+    "test:judge0-live": "node scripts/smoke-judge0-live.mjs",
     "test:watch": "jest --watch",
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix"

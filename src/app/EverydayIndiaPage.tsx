@@ -12,6 +12,8 @@ import ProblemPanel from "@/arena/components/session/ProblemPanel";
 import EditorPanel, { type SupportedLanguage } from "@/arena/components/session/EditorPanel";
 import ResultsPanel, { type ExecuteResult } from "@/arena/components/session/ResultsPanel";
 import { API_ENDPOINTS } from "@/arena/lib/api";
+import { track } from "@/lib/analytics";
+import { trackMetaCustom } from "@/lib/meta-pixel";
 import type { Difficulty } from "@/pages/coding-questions/data";
 import AppShell from "./AppShell";
 import { ProblemFilters, ProblemTable, type CatalogRow } from "./ProblemCatalog";
@@ -107,6 +109,10 @@ export default function EverydayIndiaPage() {
       .then((payload) => {
         if (live) {
           setQuestions(payload.questions);
+          track("coding_list_loaded", {
+            set: "everyday-india-50",
+            count: payload.questions.length,
+          });
           setProgressById(
             Object.fromEntries(
               ((payload.progress ?? []) as Progress[]).map((item) => [item.question_id, item]),
@@ -140,6 +146,7 @@ export default function EverydayIndiaPage() {
       .then((payload) => {
         if (live) {
           setQuestion(payload.question);
+          track("coding_problem_loaded", { set: "everyday-india-50", question_id: id });
           if (payload.progress)
             setProgressById((current) => ({ ...current, [id]: payload.progress }));
         }
@@ -195,6 +202,7 @@ export default function EverydayIndiaPage() {
 
   const execute = async (visibleOnly: boolean) => {
     if (!question || busy) return;
+    const wasSolved = progressById[question.id]?.solved ?? false;
     setBusy(true);
     setError("");
     setResult(null);
@@ -205,8 +213,19 @@ export default function EverydayIndiaPage() {
       });
       const execResult: ExecuteResult = payload.results;
       setResult(execResult);
+      track(visibleOnly ? "coding_run" : "coding_submit", {
+        set: "everyday-india-50",
+        question_id: question.id,
+        language,
+        passed: execResult.passed,
+        total: execResult.totalTests,
+      });
       if (!visibleOnly && payload.progress) {
         setProgressById((current) => ({ ...current, [question.id]: payload.progress }));
+        if (!wasSolved && payload.progress.solved && execResult.totalTests > 0) {
+          track("question_done", { set: "everyday-india-50", question_id: question.id });
+          trackMetaCustom("CodingProblemSolved", { set: "everyday-india-50" });
+        }
       }
       if (execResult.compilationError) {
         toast.error("Compilation error");

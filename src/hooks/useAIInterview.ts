@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { backendFetch, backendErrorMessage } from "@/lib/backendAuth";
 import { trackMetaCustom } from "@/lib/meta-pixel";
+import { track } from "@/lib/analytics";
 
 const INTERVIEW_DURATION_SECONDS = 10 * 60; // 10 minutes
 export type InterviewType = "hr" | "technical" | "hackwithinfy" | "case_study" | "group_discussion";
@@ -46,6 +47,9 @@ export const useAIInterview = () => {
   };
   const [timeLeft, setTimeLeft] = useState(INTERVIEW_DURATION_SECONDS);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const interviewTypeRef = useRef<InterviewType>("hr");
+  const startedAtRef = useRef<number | null>(null);
+  const completionTrackedRef = useRef(false);
   const [feedback, setFeedback] = useState<any>(null); // Store detailed feedback
   const [showEndConfirmation, setShowEndConfirmation] = useState(false);
 
@@ -142,6 +146,10 @@ export const useAIInterview = () => {
       const data = await response.json();
 
       trackMetaCustom("StartInterview", { interview_type: interviewType });
+      track("interview_start", { type: interviewType });
+      interviewTypeRef.current = interviewType;
+      startedAtRef.current = Date.now();
+      completionTrackedRef.current = false;
       setSessionId(data.session_id);
       setPhase("live");
       setTextToSpeak(data.ai_message);
@@ -186,6 +194,7 @@ export const useAIInterview = () => {
 
         if (response.ok) {
           const data = await response.json();
+          track("interview_ended_early", { type: interviewTypeRef.current });
           if (data.feedback) {
             // Robust check: Ensure feedback is nested as expected by component
             if (data.feedback.feedback) {
@@ -268,6 +277,15 @@ export const useAIInterview = () => {
         setStatus("idle");
         if (data.feedback) {
           setFeedback(data.feedback);
+        }
+        if (!completionTrackedRef.current) {
+          completionTrackedRef.current = true;
+          track("interview_complete", {
+            type: interviewTypeRef.current,
+            duration_s: startedAtRef.current
+              ? Math.round((Date.now() - startedAtRef.current) / 1000)
+              : null,
+          });
         }
         setPhase("ended");
       } else {

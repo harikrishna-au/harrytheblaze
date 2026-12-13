@@ -27,6 +27,12 @@ from boto3.dynamodb.conditions import Key, Attr
 router = APIRouter(prefix="/api/interview", tags=["interview"])
 
 
+@router.get("/capabilities")
+def interview_capabilities():
+    """Advertise only rounds the deployed interview service can start."""
+    return {"types": sorted(INTERVIEW_TYPES) if openai_client else []}
+
+
 def _ai_http_error(e: Exception) -> HTTPException:
     """Map an AI provider failure to a user-safe HTTP error.
 

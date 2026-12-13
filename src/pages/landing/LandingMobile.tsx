@@ -1,4 +1,4 @@
-import { seReturnPath } from "@/lib/sePremium";
+import { authReturnPath } from "@/lib/authReturn";
 import { motion, AnimatePresence } from "framer-motion";
 import { Rise } from "cube-motion/react";
 import { SignIn, SignUp, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
@@ -16,6 +16,7 @@ interface Feature {
 }
 
 interface LandingMobileProps {
+  codingEntry: boolean;
   view: AuthView;
   setView: (v: AuthView) => void;
   navigate: NavigateFunction;
@@ -26,6 +27,7 @@ interface LandingMobileProps {
 }
 
 export const LandingMobile = ({
+  codingEntry,
   view,
   setView,
   navigate,
@@ -98,14 +100,24 @@ export const LandingMobile = ({
             "Welcome back"
           ) : (
             <>
-              Practice the <em>placement rounds.</em>
+              {codingEntry ? (
+                <>
+                  Solve your first <em>coding question.</em>
+                </>
+              ) : (
+                <>
+                  Practice the <em>placement rounds.</em>
+                </>
+              )}
             </>
           )}
         </h1>
         <p className="font-['Inter'] text-[14px] text-[var(--color-ink)] mt-1.5 mb-5 leading-snug">
           {view === "sign-in"
             ? "Sign in to continue your prep."
-            : "Free account in under a minute. No credit card. Then book a 1:1 with someone who just got placed."}
+            : codingEntry
+              ? "Create a free account. The question you chose opens right after sign-up."
+              : "Free account in under a minute. No credit card. Then book a 1:1 with someone who just got placed."}
         </p>
 
         <div className="bg-[var(--color-paper-3)] p-4 shadow-[var(--shadow-sheet)]">
@@ -169,13 +181,13 @@ export const LandingMobile = ({
                   {view === "sign-in" ? (
                     <SignIn
                       routing="hash"
-                      forceRedirectUrl={seReturnPath() ?? "/dashboard"}
+                      forceRedirectUrl={authReturnPath(window.location.search)}
                       appearance={clerkAppearance}
                     />
                   ) : (
                     <SignUp
                       routing="hash"
-                      forceRedirectUrl={seReturnPath() ?? "/dashboard"}
+                      forceRedirectUrl={authReturnPath(window.location.search)}
                       appearance={clerkAppearance}
                     />
                   )}
