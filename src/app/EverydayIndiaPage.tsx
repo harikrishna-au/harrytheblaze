@@ -78,6 +78,7 @@ export default function EverydayIndiaPage() {
   const [history, setHistory] = useState<Submission[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState("");
+  const [questionRetry, setQuestionRetry] = useState(0);
   const [isWide, setIsWide] = useState(() =>
     typeof window === "undefined" ? true : window.innerWidth >= 900,
   );
@@ -99,21 +100,37 @@ export default function EverydayIndiaPage() {
   }, [isWide, mobileTab]);
 
   const getJson = useCallback(
-    async (url: string, options?: RequestInit) => {
+    async (url: string, options?: RequestInit, timeoutMs = 45_000) => {
       const token = await getToken({ skipCache: true });
       if (!token) throw new Error("Please sign in again.");
-      const response = await fetch(url, {
-        ...options,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-          ...options?.headers,
-        },
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok)
-        throw new Error(payload.error || payload.message || "Could not reach practice server");
-      return payload;
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, {
+          ...options,
+          signal: controller.signal,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            ...options?.headers,
+          },
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok)
+          throw new Error(payload.error || payload.message || "Could not reach practice server");
+        return payload;
+      } catch (err) {
+        if (controller.signal.aborted) {
+          throw new Error(
+            options?.method === "POST"
+              ? "The submission took too long. Your code is safe. Check Submissions before trying again."
+              : "The practice server took too long. Please try again.",
+          );
+        }
+        throw err;
+      } finally {
+        window.clearTimeout(timeout);
+      }
     },
     [getToken],
   );
@@ -175,7 +192,7 @@ export default function EverydayIndiaPage() {
     return () => {
       live = false;
     };
-  }, [getJson, id]);
+  }, [getJson, id, questionRetry]);
 
   useEffect(() => {
     if (!question) return;
@@ -211,6 +228,14 @@ export default function EverydayIndiaPage() {
     try {
       const payload = await getJson(`${API_ENDPOINTS.PRACTICE}/${question.id}/submissions`);
       setHistory(payload.submissions);
+      getJson(`${API_ENDPOINTS.PRACTICE}/${question.id}`)
+        .then((latest) => {
+          if (latest.progress)
+            setProgressById((current) => ({ ...current, [question.id]: latest.progress }));
+        })
+        .catch(() => {
+          /* Submission history is still useful if progress refresh fails. */
+        });
     } catch (err) {
       setHistoryError(err instanceof Error ? err.message : "Could not load submissions");
     } finally {
@@ -226,10 +251,14 @@ export default function EverydayIndiaPage() {
     setResult(null);
     if (!isWide) setMobileTab("results");
     try {
-      const payload = await getJson(`${API_ENDPOINTS.PRACTICE}/${question.id}/execute`, {
-        method: "POST",
-        body: JSON.stringify({ code, language, visibleOnly }),
-      });
+      const payload = await getJson(
+        `${API_ENDPOINTS.PRACTICE}/${question.id}/execute`,
+        {
+          method: "POST",
+          body: JSON.stringify({ code, language, visibleOnly }),
+        },
+        75_000,
+      );
       const execResult: ExecuteResult = payload.results;
       setResult(execResult);
       track(visibleOnly ? "coding_run" : "coding_submit", {
@@ -424,9 +453,18 @@ export default function EverydayIndiaPage() {
               title="Challenge did not load"
               description={error}
               action={
-                <Link to="/everyday-india-coding" className="ws-btn">
-                  <ArrowLeft className="h-3.5 w-3.5" /> Back to all 50
-                </Link>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    className="ws-btn primary"
+                    onClick={() => setQuestionRetry((attempt) => attempt + 1)}
+                  >
+                    Try again
+                  </button>
+                  <Link to="/everyday-india-coding" className="ws-btn">
+                    <ArrowLeft className="h-3.5 w-3.5" /> Back to all 50
+                  </Link>
+                </div>
               }
             />
           ) : (

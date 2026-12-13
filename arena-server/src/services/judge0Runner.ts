@@ -1,5 +1,6 @@
 import { env } from "../config/env.js";
 import { AppError } from "../utils/errors.js";
+import { logger } from "../utils/logger.js";
 
 export type Judge0Language = "javascript" | "python" | "java" | "cpp";
 
@@ -56,8 +57,13 @@ export class Judge0Runner {
           signal: AbortSignal.timeout(Math.min(remaining, 10_000)),
         });
         if (!response.ok) {
+          logger.warn("Judge0 request failed", {
+            status: response.status,
+            provider: env.JUDGE0_PROVIDER,
+            host: endpoint.hostname,
+          });
           throw new AppError(
-            `Judge0 returned HTTP ${response.status}. Check its URL, key and capacity.`,
+            "Code execution is temporarily unavailable. Please try again shortly.",
             503,
           );
         }

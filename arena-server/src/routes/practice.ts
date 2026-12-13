@@ -1,8 +1,11 @@
 import express from "express";
+import rateLimit from "express-rate-limit";
 import { supabase } from "../config/supabase.js";
-import { authenticateToken } from "../middleware/auth.js";
+import { env } from "../config/env.js";
+import { authenticateToken, requireAdmin } from "../middleware/auth.js";
 import { executeRateLimiter } from "../middleware/executeRateLimit.js";
 import { CodeRunner } from "../services/codeRunner.js";
+import { Judge0Runner } from "../services/judge0Runner.js";
 import { AppError, ValidationError, asyncHandler } from "../utils/errors.js";
 
 const router = express.Router();
@@ -10,6 +13,28 @@ const runner = new CodeRunner();
 const LANGUAGES = ["javascript", "python", "java", "cpp"] as const;
 const COLLECTION = "everyday-india-50";
 const ID_PATTERN = /^EIC-(0[1-9]|[1-4][0-9]|50)$/;
+const diagnosticLimiter = rateLimit({
+  windowMs: 5 * 60_000,
+  max: 3,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// The admin can test the deployed provider without exposing its key or consuming a student's submission.
+router.post(
+  "/admin/diagnostic",
+  diagnosticLimiter,
+  requireAdmin,
+  asyncHandler(async (_req, res) => {
+    if (env.EXECUTION_MODE !== "judge0")
+      throw new AppError("Code execution is not configured on this server.", 503);
+    const started = Date.now();
+    const result = await new Judge0Runner().run("javascript", 'console.log("JUDGE0_READY")');
+    if (result.status?.id !== 3 || result.stdout?.trim() !== "JUDGE0_READY")
+      throw new AppError("Code execution did not pass the live check.", 503);
+    res.json({ ready: true, checkedAt: new Date().toISOString(), latencyMs: Date.now() - started });
+  }),
+);
 
 router.use(authenticateToken);
 
