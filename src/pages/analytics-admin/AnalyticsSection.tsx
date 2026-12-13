@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { Loader2, RefreshCw } from "lucide-react";
 import { getAdminSecret } from "@/lib/admin-auth";
+import { API_ENDPOINTS } from "@/arena/lib/api";
 import FeedbackSection from "./FeedbackSection";
 
 type Range = 7 | 30 | 90;
@@ -141,6 +142,44 @@ export default function AnalyticsSection() {
   const [data, setData] = useState<Response | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [judgeCheck, setJudgeCheck] = useState<{
+    state: "ready" | "failed";
+    message: string;
+  } | null>(null);
+  const [checkingJudge, setCheckingJudge] = useState(false);
+
+  const checkCoding = async () => {
+    setCheckingJudge(true);
+    setJudgeCheck(null);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 45_000);
+    try {
+      const response = await fetch(`${API_ENDPOINTS.PRACTICE}/admin/diagnostic`, {
+        method: "POST",
+        headers: { "x-admin-key": getAdminSecret() },
+        signal: controller.signal,
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok)
+        throw new Error(body.message || body.error || `Check failed (${response.status})`);
+      setJudgeCheck({
+        state: "ready",
+        message: `Judge0 is responding through the deployed coding server (${body.latencyMs} ms).`,
+      });
+    } catch (error) {
+      setJudgeCheck({
+        state: "failed",
+        message: controller.signal.aborted
+          ? "The coding service took too long. Check Render and RapidAPI before a demo."
+          : error instanceof Error
+            ? error.message
+            : "Could not check the coding service.",
+      });
+    } finally {
+      window.clearTimeout(timeout);
+      setCheckingJudge(false);
+    }
+  };
 
   const load = useCallback(async (days: Range) => {
     setLoading(true);
@@ -224,6 +263,34 @@ export default function AnalyticsSection() {
           {error}
         </div>
       )}
+
+      <div className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="font-head text-lg font-bold text-stone-900">Coding service check</p>
+            <p className="font-['Inter'] text-xs text-stone-500">
+              Runs a tiny program through the live Judge0 connection. No student submission is
+              saved.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={checkCoding}
+            disabled={checkingJudge}
+            className="rounded-lg bg-stone-900 px-4 py-2 font-['Inter'] text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {checkingJudge ? "Checking…" : "Check coding now"}
+          </button>
+        </div>
+        {judgeCheck && (
+          <p
+            role="status"
+            className={`mt-3 font-['Inter'] text-sm ${judgeCheck.state === "ready" ? "text-green-700" : "text-red-700"}`}
+          >
+            {judgeCheck.message}
+          </p>
+        )}
+      </div>
 
       {empty && (
         <div className={`${card} text-center`}>

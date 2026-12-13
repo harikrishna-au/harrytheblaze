@@ -92,9 +92,10 @@ describe("Judge0 execution", () => {
   });
 
   it("rejects a failed Judge0 request instead of treating it as a failed test", async () => {
-    jest.spyOn(global, "fetch").mockResolvedValue({ ok: false, status: 401 } as Response);
+    jest.spyOn(global, "fetch").mockResolvedValue({ ok: false, status: 403 } as Response);
     await expect(new Judge0Runner().run("python", "print(1)")).rejects.toMatchObject({
       statusCode: 503,
+      message: "Code execution is temporarily unavailable. Please try again shortly.",
     });
   });
 
