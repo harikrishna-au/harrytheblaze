@@ -64,7 +64,7 @@ const STEPS: Step[] = [
     id: "search",
     chapter: "Find your way",
     title: "Need something? Search here",
-    body: "Look for a company, problem, game or tool from one place. Press slash on your keyboard to jump into search.",
+    body: "Look for a company, problem, game or tool from one place.",
     keys: "/",
     target: ".ws-search",
     placement: "below",
@@ -257,7 +257,7 @@ const STEPS: Step[] = [
     id: "support",
     chapter: "Help",
     title: "And I'm here too",
-    body: "Tap me in the corner when you need help, or use the Tour button to replay this guide.",
+    body: "Use the Tour button to play this guide again. I'm in the corner when you need a hand.",
     target: ".ws-tourbtn",
     placement: "below",
     mood: "thumbs",
@@ -275,6 +275,28 @@ const STEPS: Step[] = [
 const CARD_W = 440;
 const PAD = 10;
 const GAP = 18;
+const PHONE_EDGE = 12;
+const PHONE_HEADER = 64;
+const PHONE_TAB = 72;
+
+/** One sheet on phones: beside the spotlight when there is room, otherwise a bottom sheet above the tab bar. */
+function phoneCardStyle(
+  spot: { top: number; height: number } | null,
+  vp: { h: number },
+): React.CSSProperties {
+  const side = { left: PHONE_EDGE, right: PHONE_EDGE };
+  const bottom = "calc(8px + 56px + env(safe-area-inset-bottom))";
+  if (!spot) return { ...side, bottom, maxHeight: "min(70dvh, 480px)" };
+  const spaceAbove = spot.top - PHONE_HEADER;
+  const spaceBelow = vp.h - (spot.top + spot.height) - PHONE_TAB;
+  const cap = Math.round(vp.h * 0.46);
+  const fit = (room: number) => Math.min(room - 8, cap);
+  if (spaceAbove >= 220 && spaceAbove >= spaceBelow) {
+    return { ...side, top: PHONE_HEADER, maxHeight: fit(spaceAbove) };
+  }
+  if (spaceBelow >= 220) return { ...side, bottom, maxHeight: fit(spaceBelow) };
+  return { ...side, bottom, maxHeight: "min(46dvh, 360px)" };
+}
 
 interface Box {
   top: number;
@@ -552,58 +574,32 @@ export default function GuidedTour() {
       : null;
 
   let cardStyle: React.CSSProperties;
-  if (interactive) {
-    cardStyle =
-      vp.w < 640
-        ? {
-            left: 12,
-            right: 12,
-            bottom: "calc(68px + env(safe-area-inset-bottom))",
-            maxHeight: "min(52dvh, 380px)",
-          }
-        : {
-            right: 20,
-            bottom: narrow ? "calc(68px + env(safe-area-inset-bottom))" : 20,
-            width: Math.min(compact ? 360 : 410, vp.w - 32),
-            maxHeight: narrow
-              ? "calc(100dvh - 140px - env(safe-area-inset-bottom))"
-              : "calc(100dvh - 80px)",
-          };
-  } else if (centered || vp.w < 640) {
-    if (vp.w < 640) {
-      const spotInLowerHalf = Boolean(spot && spot.top + spot.height / 2 > vp.h * 0.45);
-      cardStyle = step.speaker
-        ? {
-            left: 12,
-            right: 12,
-            top: 12,
-            maxHeight: "calc(100dvh - 156px - env(safe-area-inset-bottom))",
-          }
-        : spotInLowerHalf
-          ? {
-              left: 12,
-              right: 12,
-              top: 12,
-              maxHeight: "calc(100dvh - 24px - env(safe-area-inset-bottom))",
-            }
-          : {
-              left: 12,
-              right: 12,
-              bottom: "calc(12px + env(safe-area-inset-bottom))",
-              maxHeight: "calc(100dvh - 24px - env(safe-area-inset-bottom))",
-            };
-    } else {
-      cardStyle = {
-        left: "50%",
-        top: "50%",
-        width: Math.min(step.kind ? 460 : CARD_W, vp.w - 32),
-        transform: "translate(-50%, -50%)",
-      };
-    }
+  if (narrow) {
+    cardStyle = compact
+      ? {
+          left: PHONE_EDGE,
+          right: PHONE_EDGE,
+          bottom: "calc(8px + 56px + env(safe-area-inset-bottom))",
+        }
+      : phoneCardStyle(spot, vp);
+  } else if (interactive) {
+    cardStyle = {
+      right: 20,
+      bottom: 20,
+      width: Math.min(compact ? 360 : 410, vp.w - 32),
+      maxHeight: "calc(100dvh - 80px)",
+    };
+  } else if (centered) {
+    cardStyle = {
+      left: "50%",
+      top: "50%",
+      width: Math.min(step.kind ? 460 : CARD_W, vp.w - 32),
+      transform: "translate(-50%, -50%)",
+    };
   } else {
     const w = Math.min(CARD_W, vp.w - 32);
     const cardH = step.speaker ? 340 : 500;
-    const usableH = narrow ? vp.h - 68 : vp.h;
+    const usableH = vp.h;
     const s = spot!;
     const fits: Record<Placement, React.CSSProperties | null> = {
       below:
@@ -675,7 +671,7 @@ export default function GuidedTour() {
 
       {step.kind === "finale" && <Confetti />}
 
-      {step.speaker && (
+      {step.speaker && !narrow && (
         <div className="htb-tour-character-stage">
           <TourCharacter key={step.speaker} step={step} />
         </div>
@@ -683,7 +679,7 @@ export default function GuidedTour() {
 
       <div
         key={step.id}
-        className={`htb-card fixed z-10 max-h-[calc(100dvh-24px)] overflow-y-auto border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-4 text-[var(--color-ink)] shadow-[6px_6px_0_var(--color-ink)] sm:p-6${interactive ? " htb-tour-visit pointer-events-auto" : ""}${compact ? " htb-tour-compact" : ""}`}
+        className={`htb-card fixed z-10 max-h-[calc(100dvh-24px)] overflow-y-auto border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-4 text-[var(--color-ink)] shadow-[6px_6px_0_var(--color-ink)] sm:p-6${narrow ? " htb-tour-phone" : ""}${interactive ? " htb-tour-visit pointer-events-auto" : ""}${compact ? " htb-tour-compact" : ""}`}
         style={cardStyle}
       >
         {interactive && compact ? (
@@ -726,16 +722,16 @@ export default function GuidedTour() {
               <button
                 onClick={() => close(false)}
                 aria-label="Close tour"
-                className="-m-1 p-1 hover:bg-[var(--color-paper-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+                className="htb-tour-close -m-1 inline-flex items-center justify-center p-1 hover:bg-[var(--color-paper-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
               >
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
 
-            <div className={step.speaker ? "" : "htb-tour-story"}>
-              {!step.speaker && (
+            <div className={step.speaker && !narrow ? "" : "htb-tour-story"}>
+              {(!step.speaker || narrow) && (
                 <div className="htb-tour-bunty">
-                  <TourCharacter step={step} />
+                  <TourCharacter key={step.speaker ?? step.id} step={step} />
                 </div>
               )}
               <div className="htb-tour-copy">
@@ -754,10 +750,10 @@ export default function GuidedTour() {
                 </p>
                 {interactive && (
                   <p className="relative mt-2.5 text-[12.5px] font-medium text-[var(--color-muted)] sm:mt-3 sm:text-[13px]">
-                    This page is open. Try it, then click Next on Bunty to continue.
+                    This page is open. Try it, then continue when you are ready.
                   </p>
                 )}
-                {step.keys && (
+                {step.keys && !narrow && (
                   <p className="relative mt-2.5 text-[12.5px] text-[var(--color-muted)] sm:mt-3 sm:text-[13px]">
                     Shortcut{" "}
                     <kbd className="ml-1 inline-flex h-6 min-w-6 items-center justify-center border-2 border-[var(--color-ink)] bg-[var(--color-paper-2)] px-1.5 font-mono text-xs font-bold text-[var(--color-ink)]">
@@ -769,7 +765,7 @@ export default function GuidedTour() {
             </div>
 
             {/* One segment per chapter, filling as you move through the tour. */}
-            <div className="relative mt-4 flex gap-1.5 sm:mt-5" aria-hidden>
+            <div className="htb-tour-progress relative mt-4 flex gap-1.5 sm:mt-5" aria-hidden>
               {chapters.map((c, n) => (
                 <span key={c} className="h-1.5 flex-1 bg-[var(--color-rule)]">
                   <span
@@ -780,7 +776,7 @@ export default function GuidedTour() {
               ))}
             </div>
 
-            <div className="relative mt-4 flex flex-wrap items-center justify-between gap-2.5 sm:mt-5 sm:gap-3">
+            <div className="htb-tour-actions relative mt-4 flex flex-wrap items-center justify-between gap-2.5 sm:mt-5 sm:gap-3">
               {interactive && (
                 <button
                   type="button"
@@ -801,7 +797,7 @@ export default function GuidedTour() {
               >
                 {step.kind === "finale" ? "Close" : "Skip tour"}
               </button>
-              <div className="ml-auto flex items-center gap-2">
+              <div className="htb-tour-actions-primary ml-auto flex items-center gap-2">
                 {i > 0 && step.kind !== "finale" && (
                   <button
                     onClick={back}

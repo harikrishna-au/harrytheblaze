@@ -2643,78 +2643,85 @@ a.ws-card:hover {
   height: 100%;
   animation: htb-actor-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@media (max-width: 639px) {
-  .htb-tour-story {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+@media (max-width: 1023px) {
+  .htb-tour-phone.htb-card {
+    padding: 16px;
   }
-  .htb-tour-bunty {
-    width: 88px;
-    height: 88px;
-    margin: 8px auto 0;
-  }
+  .htb-tour-story,
   .htb-tour-visit .htb-tour-story {
-    flex-direction: row-reverse;
+    display: flex;
+    flex-direction: row;
     align-items: flex-start;
-    gap: 10px;
+    gap: 12px;
   }
+  .htb-tour-bunty,
   .htb-tour-visit .htb-tour-bunty {
-    flex: none;
-    width: 58px;
-    height: 58px;
-    margin: 2px 0 0;
-  }
-  .htb-tour-visit .htb-tour-copy [role="heading"] {
-    font-size: 1.125rem;
-  }
-  .htb-tour-visit .htb-tour-copy p {
-    font-size: 13px;
-    line-height: 1.45;
-  }
-  .htb-tour-dock {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .htb-tour-dock-actor {
-    width: 36px;
-    height: 36px;
-  }
-  .htb-tour-dock-label strong {
-    font-size: 12px;
-  }
-  .htb-tour-dock button {
-    min-height: 36px;
-    padding: 0 7px;
-  }
-  .htb-tour-character-stage {
-    right: 16px;
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    width: 124px;
-    height: 124px;
-  }
-  .htb-tour-character-stage::before {
-    width: 248px;
-    height: 248px;
-    filter: blur(12px);
-  }
-}
-@media (max-width: 639px) and (max-height: 700px), (max-width: 389px) {
-  .htb-tour-bunty {
     width: 72px;
     height: 72px;
-    margin-top: 4px;
+    margin: 0;
+    flex: none;
+  }
+  .htb-tour-phone .htb-tour-copy [role="heading"],
+  .htb-tour-visit .htb-tour-copy [role="heading"] {
+    margin-top: 0;
+    font-size: 1.25rem;
+    line-height: 1.05;
+  }
+  .htb-tour-phone .htb-tour-copy p,
+  .htb-tour-visit .htb-tour-copy p {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.45;
   }
   .htb-tour-character-stage {
-    right: 14px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    width: 106px;
-    height: 106px;
+    display: none;
   }
-  .htb-tour-character-stage::before {
-    width: 212px;
-    height: 212px;
+  .htb-tour-progress {
+    margin-top: 12px;
+  }
+  .htb-tour-actions {
+    margin-top: 12px;
+    gap: 8px;
+  }
+  .htb-tour-actions button,
+  .htb-tour-close {
+    min-height: 44px;
+  }
+  .htb-tour-close {
+    min-width: 44px;
+    margin: -8px -4px -8px 0;
+  }
+  .htb-tour-actions-primary {
+    flex: 1 1 140px;
+    justify-content: flex-end;
+  }
+  .htb-tour-actions-primary button {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .htb-tour-dock {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .htb-tour-dock-actor {
+    width: 44px;
+    height: 44px;
+  }
+  .htb-tour-dock-label strong {
+    font-size: 14px;
+  }
+  .htb-tour-dock button {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 1023px) and (max-height: 700px) {
+  .htb-tour-bunty,
+  .htb-tour-visit .htb-tour-bunty {
+    width: 56px;
+    height: 56px;
   }
 }
 @keyframes htb-actor-in {
