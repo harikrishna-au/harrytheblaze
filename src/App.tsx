@@ -551,7 +551,13 @@ const App = () => {
                   element={
                     <PrivateRoute>
                       <Suspense
-                        fallback={<BuntyStatus state="loading" title="Opening practice" description="Bunty is getting your questions ready." />}
+                        fallback={
+                          <BuntyStatus
+                            state="loading"
+                            title="Opening practice"
+                            description="Bunty is getting your questions ready."
+                          />
+                        }
                       >
                         <EverydayIndiaPage />
                       </Suspense>
@@ -563,7 +569,13 @@ const App = () => {
                   element={
                     <PrivateRoute>
                       <Suspense
-                        fallback={<BuntyStatus state="loading" title="Opening practice" description="Bunty is getting your challenge ready." />}
+                        fallback={
+                          <BuntyStatus
+                            state="loading"
+                            title="Opening practice"
+                            description="Bunty is getting your challenge ready."
+                          />
+                        }
                       >
                         <EverydayIndiaPage />
                       </Suspense>
