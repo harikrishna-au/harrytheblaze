@@ -35,7 +35,7 @@ const CHIPS = [
     d: "0s",
   },
   {
-    t: `${TOTAL_PROBLEMS} coding questions`,
+    t: "Everyday India 50 · Live IDE",
     bg: "#15140f",
     c: "#fff",
     at: { left: "73%", top: "24%" },
@@ -81,8 +81,8 @@ const WHY = [
   },
   {
     k: "02 Code",
-    t: "Practice problems, by topic",
-    b: `${TOTAL_PROBLEMS} coding problems for the Infosys SP and DSE rounds, sorted into ${CQ.topics} topics and linked to public problem pages.`,
+    t: "Real coding, built-in IDE",
+    b: `Everyday India Coding 50 runs right inside our editor, alongside ${TOTAL_PROBLEMS} Infosys SP and DSE coding problems sorted into ${CQ.topics} topics.`,
   },
   {
     k: "03 People",
@@ -155,6 +155,13 @@ export default function Home() {
   const callPrice = connect?.minPrice ? `From ₹${connect.minPrice} a call` : "Priced per senior";
 
   const TESTS = [
+    {
+      to: "/everyday-india-coding",
+      n: "Everyday India Coding 50",
+      w: "50 real-world coding challenges in our built-in code editor",
+      f: "All 50 problems, free account",
+      p: "Run & submit live tests",
+    },
     {
       to: "/infosys-sp-dse",
       n: "Infosys SP and DSE",

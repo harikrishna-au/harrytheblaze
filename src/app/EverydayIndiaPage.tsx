@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@clerk/clerk-react";
-import { ArrowLeft, ArrowRight, Check, History } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Code2,
+  FileText,
+  History,
+  Loader2,
+  Terminal,
+} from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import SEO from "@/components/SEO";
@@ -70,6 +79,7 @@ export default function EverydayIndiaPage() {
   const [isWide, setIsWide] = useState(() =>
     typeof window === "undefined" ? true : window.innerWidth >= 900,
   );
+  const [mobileTab, setMobileTab] = useState<"problem" | "code" | "results">("problem");
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 900px)");
@@ -78,6 +88,13 @@ export default function EverydayIndiaPage() {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
+
+  useEffect(() => {
+    if (!isWide && mobileTab === "code") {
+      const idRaf = requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+      return () => cancelAnimationFrame(idRaf);
+    }
+  }, [isWide, mobileTab]);
 
   const getJson = useCallback(
     async (url: string, options?: RequestInit) => {
@@ -136,6 +153,7 @@ export default function EverydayIndiaPage() {
     setResult(null);
     setCelebrating(false);
     setHistoryOpen(false);
+    setMobileTab("problem");
     getJson(`${API_ENDPOINTS.PRACTICE}/${encodeURIComponent(id)}`)
       .then((payload) => {
         if (live) {
@@ -198,6 +216,7 @@ export default function EverydayIndiaPage() {
     setBusy(true);
     setError("");
     setResult(null);
+    if (!isWide) setMobileTab("results");
     try {
       const payload = await getJson(`${API_ENDPOINTS.PRACTICE}/${question.id}/execute`, {
         method: "POST",
@@ -425,6 +444,12 @@ export default function EverydayIndiaPage() {
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>All 50</span>
             </Link>
+            <span className="inline-flex sm:hidden items-center gap-1.5 text-xs">
+              <span className="font-mono font-bold text-[var(--agni-text)]">
+                #{question.position}
+              </span>
+              <span className={`ws-diff ${diffLabel}`}>{question.difficulty}</span>
+            </span>
             <span className="hidden sm:inline-flex items-center gap-2.5 text-xs">
               <span className="px-2 py-0.5 font-semibold border border-[var(--line)] bg-[var(--ground)] text-[var(--agni-text)]">
                 Everyday India 50
@@ -457,55 +482,154 @@ export default function EverydayIndiaPage() {
           </div>
         </div>
 
-        {/* ── Split-pane IDE in the global Gurukul paper theme ── */}
-        <div
-          className={
-            isWide ? "h-[calc(100dvh-105px)] min-h-[540px] flex min-w-0" : "h-[920px] flex min-w-0"
-          }
-        >
-          <ResizablePanelGroup direction={isWide ? "horizontal" : "vertical"} className="flex-1">
-            <ResizablePanel order={1} defaultSize={isWide ? 34 : 38} minSize={22}>
+        {/* ── Split-pane IDE on desktop, full-height tabbed workspace on mobile ── */}
+        {isWide ? (
+          <div className="h-[calc(100dvh-105px)] min-h-[540px] flex min-w-0">
+            <ResizablePanelGroup direction="horizontal" className="flex-1">
+              <ResizablePanel order={1} defaultSize={34} minSize={22}>
+                <ProblemPanel
+                  variant="global"
+                  difficulty={question.difficulty}
+                  initialQuestion={question}
+                  initialQuestionIndex={question.position - 1}
+                />
+              </ResizablePanel>
+
+              <ResizableHandle withHandle />
+
+              <ResizablePanel order={2} defaultSize={66}>
+                <div className="flex flex-col h-full">
+                  <div className="flex-1 overflow-hidden">
+                    <ResizablePanelGroup direction="vertical">
+                      <ResizablePanel defaultSize={70} minSize={42}>
+                        <EditorPanel
+                          variant="global"
+                          soloMode
+                          exitTitle="Back to Everyday India 50"
+                          code={code}
+                          setCode={updateCode}
+                          isSubmitting={busy}
+                          onRun={() => execute(true)}
+                          onSubmit={() => execute(false)}
+                          onLanguageChange={(lang) => setLanguage(lang)}
+                          language={language}
+                          handleExitSession={() => navigate("/everyday-india-coding")}
+                        />
+                      </ResizablePanel>
+
+                      <ResizableHandle withHandle />
+
+                      <ResizablePanel defaultSize={30} minSize={20}>
+                        <ResultsPanel variant="global" isSubmitting={busy} executeResult={result} />
+                      </ResizablePanel>
+                    </ResizablePanelGroup>
+                  </div>
+                </div>
+              </ResizablePanel>
+            </ResizablePanelGroup>
+          </div>
+        ) : (
+          <div className="flex flex-col h-[calc(100dvh-164px-env(safe-area-inset-bottom))] min-h-[440px] min-w-0">
+            <div
+              role="tablist"
+              aria-label="Coding workspace views"
+              className="grid grid-cols-3 border-b border-[var(--line)] bg-[var(--ground)] shrink-0"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileTab === "problem"}
+                onClick={() => setMobileTab("problem")}
+                className={`flex items-center justify-center gap-1.5 min-h-[42px] text-xs font-semibold transition-colors ${
+                  mobileTab === "problem"
+                    ? "bg-[var(--surface)] text-[var(--ink)] border-b-2 border-[var(--agni)]"
+                    : "text-[var(--ink-3)]"
+                }`}
+              >
+                <FileText className="h-3.5 w-3.5" />
+                Question
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileTab === "code"}
+                onClick={() => setMobileTab("code")}
+                className={`flex items-center justify-center gap-1.5 min-h-[42px] text-xs font-semibold transition-colors ${
+                  mobileTab === "code"
+                    ? "bg-[var(--surface)] text-[var(--ink)] border-b-2 border-[var(--agni)]"
+                    : "text-[var(--ink-3)]"
+                }`}
+              >
+                <Code2 className="h-3.5 w-3.5" />
+                Code
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileTab === "results"}
+                onClick={() => setMobileTab("results")}
+                className={`flex items-center justify-center gap-1.5 min-h-[42px] text-xs font-semibold transition-colors ${
+                  mobileTab === "results"
+                    ? "bg-[var(--surface)] text-[var(--ink)] border-b-2 border-[var(--agni)]"
+                    : "text-[var(--ink-3)]"
+                }`}
+              >
+                {busy ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--agni)]" />
+                ) : (
+                  <Terminal className="h-3.5 w-3.5" />
+                )}
+                Results
+                {!busy && result && !result.serviceError && (
+                  <span
+                    className={`px-1.5 py-0.5 text-[10px] font-mono font-bold ${
+                      result.passed === result.totalTests
+                        ? "bg-[var(--tulsi)]/15 text-[var(--tulsi)]"
+                        : "bg-[var(--sindoor)]/15 text-[var(--sindoor)]"
+                    }`}
+                  >
+                    {result.passed}/{result.totalTests}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <div className={mobileTab === "problem" ? "flex-1 min-h-0" : "hidden"}>
               <ProblemPanel
                 variant="global"
                 difficulty={question.difficulty}
                 initialQuestion={question}
                 initialQuestionIndex={question.position - 1}
+                onStartCoding={() => setMobileTab("code")}
               />
-            </ResizablePanel>
+            </div>
 
-            <ResizableHandle withHandle />
+            <div className={mobileTab === "code" ? "flex-1 min-h-0" : "hidden"}>
+              <EditorPanel
+                variant="global"
+                soloMode
+                exitTitle="Back to Everyday India 50"
+                code={code}
+                setCode={updateCode}
+                isSubmitting={busy}
+                onRun={() => execute(true)}
+                onSubmit={() => execute(false)}
+                onLanguageChange={(lang) => setLanguage(lang)}
+                language={language}
+                handleExitSession={() => navigate("/everyday-india-coding")}
+              />
+            </div>
 
-            <ResizablePanel order={2} defaultSize={isWide ? 66 : 62}>
-              <div className="flex flex-col h-full">
-                <div className="flex-1 overflow-hidden">
-                  <ResizablePanelGroup direction="vertical">
-                    <ResizablePanel defaultSize={70} minSize={42}>
-                      <EditorPanel
-                        variant="global"
-                        soloMode
-                        exitTitle="Back to Everyday India 50"
-                        code={code}
-                        setCode={updateCode}
-                        isSubmitting={busy}
-                        onRun={() => execute(true)}
-                        onSubmit={() => execute(false)}
-                        onLanguageChange={(lang) => setLanguage(lang)}
-                        language={language}
-                        handleExitSession={() => navigate("/everyday-india-coding")}
-                      />
-                    </ResizablePanel>
-
-                    <ResizableHandle withHandle />
-
-                    <ResizablePanel defaultSize={30} minSize={20}>
-                      <ResultsPanel variant="global" isSubmitting={busy} executeResult={result} />
-                    </ResizablePanel>
-                  </ResizablePanelGroup>
-                </div>
-              </div>
-            </ResizablePanel>
-          </ResizablePanelGroup>
-        </div>
+            <div className={mobileTab === "results" ? "flex-1 min-h-0" : "hidden"}>
+              <ResultsPanel
+                variant="global"
+                isSubmitting={busy}
+                executeResult={result}
+                onBackToCode={() => setMobileTab("code")}
+              />
+            </div>
+          </div>
+        )}
       </div>
       <Dialog open={celebrating} onOpenChange={setCelebrating}>
         <DialogContent className="max-w-md border-2 border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-widget)]">

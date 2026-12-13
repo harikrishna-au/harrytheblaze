@@ -21,7 +21,17 @@ import ActiveUserHeartbeat from "@/arena/components/ActiveUserHeartbeat";
 import { useYjsCollaboration } from "@/arena/hooks/useYjsCollaboration";
 import { Switch } from "@/components/ui/switch";
 import { useWebRTC } from "@/arena/hooks/useWebRTC";
-import { Trophy, X, Swords, UserRound } from "lucide-react";
+import {
+  Trophy,
+  X,
+  Swords,
+  UserRound,
+  FileText,
+  Code2,
+  Terminal,
+  MessageSquare,
+  Loader2,
+} from "lucide-react";
 import { UserButton, SignedIn } from "@clerk/clerk-react";
 import { Link } from "react-router-dom";
 
@@ -170,6 +180,7 @@ const CodingSession = () => {
   const [isWide, setIsWide] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 900 : true,
   );
+  const [mobileTab, setMobileTab] = useState<"problem" | "code" | "results" | "chat">("problem");
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 900px)");
     const update = () => setIsWide(mq.matches);
@@ -177,6 +188,12 @@ const CodingSession = () => {
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
+  useEffect(() => {
+    if (!isWide && mobileTab === "code") {
+      const idRaf = requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+      return () => cancelAnimationFrame(idRaf);
+    }
+  }, [isWide, mobileTab]);
 
   // Recover mode/difficulty from navigation state (first load) or sessionStorage (reload)
   const sessionMeta = (() => {
@@ -517,6 +534,7 @@ const CodingSession = () => {
     const visibleOnly = execMode === "run";
     setIsSubmitting(true);
     setExecuteResult(null);
+    if (!isWide) setMobileTab("results");
     try {
       const res = await arenaFetch(API_ENDPOINTS.EXECUTE, {
         method: "POST",
@@ -631,13 +649,7 @@ const CodingSession = () => {
         <WinOverlay data={winData} myId={user?.id ?? ""} onClose={() => setWinData(null)} />
       )}
 
-      <div
-        className={
-          isWide
-            ? "flex flex-col h-dvh bg-[#15140F]"
-            : "flex flex-col min-h-dvh bg-[#15140F] pb-[env(safe-area-inset-bottom)]"
-        }
-      >
+      <div className="flex flex-col h-dvh bg-[#15140F] pb-[env(safe-area-inset-bottom)]">
         {/* Opponent disconnected banner (A4 forfeit grace countdown) */}
         {opponentDeadline && !winData && (
           <div
@@ -764,86 +776,241 @@ const CodingSession = () => {
           </div>
         </div>
 
-        <div className={isWide ? "flex flex-1 min-h-0" : "flex h-[960px] min-h-0"}>
-          <ResizablePanelGroup direction={isWide ? "horizontal" : "vertical"} className="flex-1">
-            {/* Left Panel – Problem */}
-            <ResizablePanel order={1} defaultSize={isWide ? 30 : 34} minSize={22}>
+        {isWide ? (
+          <div className="flex flex-1 min-h-0">
+            <ResizablePanelGroup direction="horizontal" className="flex-1">
+              {/* Left Panel – Problem */}
+              <ResizablePanel order={1} defaultSize={30} minSize={22}>
+                <ProblemPanel
+                  difficulty={difficulty}
+                  roomId={roomId}
+                  initialQuestion={locationQuestion}
+                />
+              </ResizablePanel>
+
+              <ResizableHandle withHandle />
+
+              {/* Center Panel – Editor + Results */}
+              <ResizablePanel order={2} defaultSize={isChatOpen ? 48 : 70}>
+                <div className="flex flex-col h-full">
+                  <div className="flex-1 overflow-hidden">
+                    <ResizablePanelGroup direction="vertical">
+                      <ResizablePanel defaultSize={70} minSize={50}>
+                        <EditorPanel
+                          code={code}
+                          setCode={setCode}
+                          isSubmitting={isSubmitting}
+                          onRun={() => handleCodeExecution("run")}
+                          onSubmit={() => handleCodeExecution("submit")}
+                          onLanguageChange={handleLanguageChange}
+                          language={selectedLanguage}
+                          // Pass Yjs binding only when collaborative mode is active
+                          onEditorMount={isSynced ? bindToMonaco : undefined}
+                          unbind={unbind}
+                          partnerUsers={isSynced ? partnerUsers : []}
+                          partnerTyping={isSynced ? partnerTyping : false}
+                          isVideoOn={isVideoOn}
+                          setIsVideoOn={setIsVideoOn}
+                          isAudioOn={isAudioOn}
+                          setIsAudioOn={setIsAudioOn}
+                          isChatOpen={isChatOpen}
+                          setIsChatOpen={setIsChatOpen}
+                          handleExitSession={handleExitSession}
+                          roomId={roomId || ""}
+                        />
+                      </ResizablePanel>
+
+                      <ResizableHandle withHandle />
+
+                      <ResizablePanel defaultSize={30} minSize={20}>
+                        <ResultsPanel isSubmitting={isSubmitting} executeResult={executeResult} />
+                      </ResizablePanel>
+                    </ResizablePanelGroup>
+                  </div>
+                </div>
+              </ResizablePanel>
+
+              {/* Right Panel – Partner Rail (presence + chat, true side-by-side) */}
+              {isChatOpen && (
+                <>
+                  <ResizableHandle withHandle />
+                  <ResizablePanel order={3} defaultSize={22} minSize={16} maxSize={34}>
+                    <PartnerRail
+                      partnerName={
+                        partnerUsers[0]?.name || chatMessages.find((m) => m.user !== userName)?.user
+                      }
+                      partnerTyping={partnerTyping}
+                      partnerPresent={
+                        isWebRTCConnected ||
+                        partnerUsers.length > 0 ||
+                        chatMessages.some((m) => m.user !== userName)
+                      }
+                      setIsChatOpen={setIsChatOpen}
+                      chatMessage={chatMessage}
+                      setChatMessage={setChatMessage}
+                      chatMessages={chatMessages}
+                      handleSendMessage={handleSendMessage}
+                      currentUserName={userName}
+                    />
+                  </ResizablePanel>
+                </>
+              )}
+            </ResizablePanelGroup>
+          </div>
+        ) : (
+          <div className="flex flex-1 flex-col min-h-0">
+            <div
+              role="tablist"
+              aria-label="Coding arena workspace views"
+              className={`grid ${isChatOpen ? "grid-cols-4" : "grid-cols-3"} border-b border-white/[0.08] bg-[#12110c] shrink-0`}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileTab === "problem"}
+                onClick={() => setMobileTab("problem")}
+                className={`flex items-center justify-center gap-1.5 min-h-[42px] text-xs font-semibold transition-colors ${
+                  mobileTab === "problem"
+                    ? "bg-[#15140F] text-[#FFCB5C] border-b-2 border-[#F4B63F]"
+                    : "text-[#8a9099]"
+                }`}
+              >
+                <FileText className="h-3.5 w-3.5" />
+                Question
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileTab === "code"}
+                onClick={() => setMobileTab("code")}
+                className={`flex items-center justify-center gap-1.5 min-h-[42px] text-xs font-semibold transition-colors ${
+                  mobileTab === "code"
+                    ? "bg-[#15140F] text-[#FFCB5C] border-b-2 border-[#F4B63F]"
+                    : "text-[#8a9099]"
+                }`}
+              >
+                <Code2 className="h-3.5 w-3.5" />
+                Code
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobileTab === "results"}
+                onClick={() => setMobileTab("results")}
+                className={`flex items-center justify-center gap-1.5 min-h-[42px] text-xs font-semibold transition-colors ${
+                  mobileTab === "results"
+                    ? "bg-[#15140F] text-[#FFCB5C] border-b-2 border-[#F4B63F]"
+                    : "text-[#8a9099]"
+                }`}
+              >
+                {isSubmitting ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#F4B63F]" />
+                ) : (
+                  <Terminal className="h-3.5 w-3.5" />
+                )}
+                Results
+                {!isSubmitting && executeResult && !executeResult.serviceError && (
+                  <span
+                    className={`px-1.5 py-0.5 text-[10px] rounded font-mono font-bold ${
+                      executeResult.passed === executeResult.totalTests
+                        ? "bg-[#F4B63F]/15 text-[#FFCB5C]"
+                        : "bg-[#E5432D]/15 text-[#FF7A63]"
+                    }`}
+                  >
+                    {executeResult.passed}/{executeResult.totalTests}
+                  </span>
+                )}
+              </button>
+              {isChatOpen && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mobileTab === "chat"}
+                  onClick={() => setMobileTab("chat")}
+                  className={`flex items-center justify-center gap-1.5 min-h-[42px] text-xs font-semibold transition-colors ${
+                    mobileTab === "chat"
+                      ? "bg-[#15140F] text-[#FFCB5C] border-b-2 border-[#F4B63F]"
+                      : "text-[#8a9099]"
+                  }`}
+                >
+                  <MessageSquare className="h-3.5 w-3.5" />
+                  Chat
+                </button>
+              )}
+            </div>
+
+            <div className={mobileTab === "problem" ? "flex-1 min-h-0" : "hidden"}>
               <ProblemPanel
                 difficulty={difficulty}
                 roomId={roomId}
                 initialQuestion={locationQuestion}
+                onStartCoding={() => setMobileTab("code")}
               />
-            </ResizablePanel>
+            </div>
 
-            <ResizableHandle withHandle />
+            <div className={mobileTab === "code" ? "flex-1 min-h-0" : "hidden"}>
+              <EditorPanel
+                code={code}
+                setCode={setCode}
+                isSubmitting={isSubmitting}
+                onRun={() => handleCodeExecution("run")}
+                onSubmit={() => handleCodeExecution("submit")}
+                onLanguageChange={handleLanguageChange}
+                language={selectedLanguage}
+                onEditorMount={isSynced ? bindToMonaco : undefined}
+                unbind={unbind}
+                partnerUsers={isSynced ? partnerUsers : []}
+                partnerTyping={isSynced ? partnerTyping : false}
+                isVideoOn={isVideoOn}
+                setIsVideoOn={setIsVideoOn}
+                isAudioOn={isAudioOn}
+                setIsAudioOn={setIsAudioOn}
+                isChatOpen={isChatOpen}
+                setIsChatOpen={(next) => {
+                  const val = typeof next === "function" ? next(isChatOpen) : next;
+                  setIsChatOpen(val);
+                  if (val) setMobileTab("chat");
+                  else if (mobileTab === "chat") setMobileTab("code");
+                }}
+                handleExitSession={handleExitSession}
+                roomId={roomId || ""}
+              />
+            </div>
 
-            {/* Center Panel – Editor + Results */}
-            <ResizablePanel order={2} defaultSize={isWide ? (isChatOpen ? 48 : 70) : 66}>
-              <div className="flex flex-col h-full">
-                <div className="flex-1 overflow-hidden">
-                  <ResizablePanelGroup direction="vertical">
-                    <ResizablePanel defaultSize={70} minSize={50}>
-                      <EditorPanel
-                        code={code}
-                        setCode={setCode}
-                        isSubmitting={isSubmitting}
-                        onRun={() => handleCodeExecution("run")}
-                        onSubmit={() => handleCodeExecution("submit")}
-                        onLanguageChange={handleLanguageChange}
-                        language={selectedLanguage}
-                        // Pass Yjs binding only when collaborative mode is active
-                        onEditorMount={isSynced ? bindToMonaco : undefined}
-                        unbind={unbind}
-                        partnerUsers={isSynced ? partnerUsers : []}
-                        partnerTyping={isSynced ? partnerTyping : false}
-                        isVideoOn={isVideoOn}
-                        setIsVideoOn={setIsVideoOn}
-                        isAudioOn={isAudioOn}
-                        setIsAudioOn={setIsAudioOn}
-                        isChatOpen={isChatOpen}
-                        setIsChatOpen={setIsChatOpen}
-                        handleExitSession={handleExitSession}
-                        roomId={roomId || ""}
-                      />
-                    </ResizablePanel>
+            <div className={mobileTab === "results" ? "flex-1 min-h-0" : "hidden"}>
+              <ResultsPanel
+                isSubmitting={isSubmitting}
+                executeResult={executeResult}
+                onBackToCode={() => setMobileTab("code")}
+              />
+            </div>
 
-                    <ResizableHandle withHandle />
-
-                    <ResizablePanel defaultSize={30} minSize={20}>
-                      <ResultsPanel isSubmitting={isSubmitting} executeResult={executeResult} />
-                    </ResizablePanel>
-                  </ResizablePanelGroup>
-                </div>
-              </div>
-            </ResizablePanel>
-
-            {/* Right Panel – Partner Rail (presence + chat, true side-by-side) */}
             {isChatOpen && (
-              <>
-                <ResizableHandle withHandle />
-                <ResizablePanel order={3} defaultSize={22} minSize={16} maxSize={34}>
-                  <PartnerRail
-                    partnerName={
-                      partnerUsers[0]?.name || chatMessages.find((m) => m.user !== userName)?.user
-                    }
-                    partnerTyping={partnerTyping}
-                    partnerPresent={
-                      isWebRTCConnected ||
-                      partnerUsers.length > 0 ||
-                      chatMessages.some((m) => m.user !== userName)
-                    }
-                    setIsChatOpen={setIsChatOpen}
-                    chatMessage={chatMessage}
-                    setChatMessage={setChatMessage}
-                    chatMessages={chatMessages}
-                    handleSendMessage={handleSendMessage}
-                    currentUserName={userName}
-                  />
-                </ResizablePanel>
-              </>
+              <div className={mobileTab === "chat" ? "flex-1 min-h-0" : "hidden"}>
+                <PartnerRail
+                  partnerName={
+                    partnerUsers[0]?.name || chatMessages.find((m) => m.user !== userName)?.user
+                  }
+                  partnerTyping={partnerTyping}
+                  partnerPresent={
+                    isWebRTCConnected ||
+                    partnerUsers.length > 0 ||
+                    chatMessages.some((m) => m.user !== userName)
+                  }
+                  setIsChatOpen={(openVal) => {
+                    setIsChatOpen(openVal);
+                    if (!openVal && mobileTab === "chat") setMobileTab("code");
+                  }}
+                  chatMessage={chatMessage}
+                  setChatMessage={setChatMessage}
+                  chatMessages={chatMessages}
+                  handleSendMessage={handleSendMessage}
+                  currentUserName={userName}
+                />
+              </div>
             )}
-          </ResizablePanelGroup>
-        </div>
+          </div>
+        )}
 
         {/* Floating face bubbles — video presence that steals zero layout space */}
         {(isVideoOn || isAudioOn || remoteStream) && !winData && (

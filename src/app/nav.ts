@@ -1,8 +1,12 @@
 import {
   BookOpen,
   Brain,
+  Briefcase,
   Swords,
   Compass,
+  Dumbbell,
+  GraduationCap,
+  Headset,
   LayoutGrid,
   Building2,
   CalendarCheck,
@@ -15,6 +19,7 @@ import {
   Mic,
   ScrollText,
   Target,
+  Terminal,
   Timer,
   UserRound,
   Users,
@@ -34,6 +39,8 @@ export interface Dest {
   /** One line that says what you get there. Shown under the label in search and the mobile menu. */
   hint: string;
   icon: LucideIcon;
+  /** Optional short pill shown next to flagship destinations in the sidebar and menu. */
+  badge?: string;
   /** Other path prefixes that belong to this destination (for the "you are here" highlight). */
   match?: string[];
   /** Extra words people might type. */
@@ -42,6 +49,8 @@ export interface Dest {
 export interface Section {
   id: string;
   label: string;
+  /** Section mark. Kept separate from item icons so a header never repeats the first link. */
+  icon: LucideIcon;
   items: Dest[];
 }
 
@@ -49,6 +58,7 @@ export const SECTIONS: Section[] = [
   {
     id: "start",
     label: "Start here",
+    icon: Compass,
     items: [
       {
         to: "/dashboard",
@@ -83,13 +93,22 @@ export const SECTIONS: Section[] = [
   {
     id: "practice",
     label: "Practice",
+    icon: Dumbbell,
     items: [
+      {
+        to: "/everyday-india-coding",
+        label: "Everyday India 50",
+        hint: "50 real-world coding challenges with a built-in editor",
+        icon: Terminal,
+        badge: "IDE",
+        match: ["/everyday-india-coding"],
+        words: "everyday india 50 practice ide judge0 run code editor interactive",
+      },
       {
         to: "/coding-questions",
         label: "Coding problems",
         hint: "Every topic, easy to hard, with progress",
         icon: Code2,
-        match: ["/everyday-india-coding"],
         words: "dsa arrays strings dp trees leetcode",
       },
       {
@@ -128,6 +147,7 @@ export const SECTIONS: Section[] = [
   {
     id: "prepare",
     label: "Prepare for a company",
+    icon: Briefcase,
     items: [
       {
         to: "/companies",
@@ -170,6 +190,7 @@ export const SECTIONS: Section[] = [
   {
     id: "interview",
     label: "Interview",
+    icon: Headset,
     items: [
       {
         to: "/ai-interview",
@@ -191,6 +212,7 @@ export const SECTIONS: Section[] = [
   {
     id: "learn",
     label: "Learn",
+    icon: GraduationCap,
     items: [
       {
         to: "/blog",

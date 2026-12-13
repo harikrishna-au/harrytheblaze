@@ -115,6 +115,7 @@ export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
   const { access: hasSe, loading: seLoading } = useSeAccess();
 
   const tags: Record<string, string> = {
+    "/everyday-india-coding": "50 problems · In-site IDE",
     "/coding-questions": isPremium ? `All ${TOTAL_PROBLEMS} unlocked` : `${FREE_COUNT} free`,
     "/games": "12 games",
     "/companies": `${COMPANIES.length} companies`,
@@ -191,7 +192,29 @@ export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
           title="Practice"
           blurb="Coding problems, timed games, speaking rounds and full mocks."
         >
-          <Grid items={fromNav("practice")} />
+          <Link
+            to="/everyday-india-coding"
+            className="group mb-4 grid items-center gap-4 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] p-5 text-[var(--color-ink)] transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] sm:grid-cols-[1fr_auto]"
+          >
+            <span className="min-w-0">
+              <span className="inline-block bg-[var(--color-ink)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-paper)]">
+                Featured · Built-in IDE
+              </span>
+              <span className="mt-2 block font-['Inter'] text-[22px] font-extrabold leading-tight tracking-[-0.02em]">
+                Everyday India Coding 50
+              </span>
+              <span className="mt-1.5 block max-w-[60ch] text-[15px] leading-snug">
+                50 relatable Indian real-world challenges. Write code, run visible examples, and
+                submit all test cases directly inside our editor — no external tab needed.
+              </span>
+            </span>
+            <span className="inline-flex w-fit items-center gap-1.5 bg-[var(--color-ink)] px-4 py-2 text-sm font-semibold text-[var(--color-paper)]">
+              Open 50 challenges <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </span>
+          </Link>
+          <Grid
+            items={fromNav("practice").filter((item) => item.to !== "/everyday-india-coding")}
+          />
         </Group>
 
         <Group title="Company playbooks" blurb="Deep material for the companies we cover most.">

@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronRight,
   AlertTriangle,
+  Code2,
 } from "lucide-react";
 
 export interface TestCaseResult {
@@ -35,6 +36,7 @@ interface ResultsPanelProps {
   isSubmitting: boolean;
   executeResult: ExecuteResult | null;
   variant?: "arena" | "global";
+  onBackToCode?: () => void;
 }
 
 const TestCaseRow: React.FC<{
@@ -42,7 +44,7 @@ const TestCaseRow: React.FC<{
   index: number;
   variant?: "arena" | "global";
 }> = ({ result, index, variant = "arena" }) => {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(() => !result.passed && !result.isHidden);
   const isGlobal = variant === "global";
 
   if (isGlobal) {
@@ -70,12 +72,12 @@ const TestCaseRow: React.FC<{
               {result.isHidden ? `Hidden Test ${index + 1}` : `Test Case ${index + 1}`}
             </span>
             {result.error && (
-              <span className="text-xs text-[var(--sindoor)] truncate max-w-[200px]">
+              <span className="text-xs text-[var(--sindoor)] truncate max-w-[130px] sm:max-w-[200px]">
                 {result.error}
               </span>
             )}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <span className="text-xs text-[var(--ink-3)] flex items-center gap-1 font-mono">
               <Clock className="w-3 h-3" />
               {result.runtime}ms
@@ -90,16 +92,16 @@ const TestCaseRow: React.FC<{
         {expanded && !result.isHidden && (
           <div className="px-3 pb-2.5 space-y-1.5 text-xs border-t border-[var(--line)] pt-2 bg-[var(--surface)]">
             {result.input && (
-              <div>
+              <div className="break-words whitespace-pre-wrap">
                 <span className="text-[var(--ink-3)]">Input: </span>
                 <span className="text-[var(--ink)] font-mono">{JSON.stringify(result.input)}</span>
               </div>
             )}
-            <div>
+            <div className="break-words whitespace-pre-wrap">
               <span className="text-[var(--ink-3)]">Expected: </span>
               <span className="text-[var(--ink)] font-mono">{JSON.stringify(result.expected)}</span>
             </div>
-            <div>
+            <div className="break-words whitespace-pre-wrap">
               <span className="text-[var(--ink-3)]">Got: </span>
               <span
                 className={`font-mono ${result.passed ? "text-[var(--tulsi)]" : "text-[var(--sindoor)]"}`}
@@ -154,10 +156,12 @@ const TestCaseRow: React.FC<{
             {result.isHidden ? `Hidden Test ${index + 1}` : `Test Case ${index + 1}`}
           </span>
           {result.error && (
-            <span className="text-xs text-[#FF7A63]/80 truncate max-w-[200px]">{result.error}</span>
+            <span className="text-xs text-[#FF7A63]/80 truncate max-w-[130px] sm:max-w-[200px]">
+              {result.error}
+            </span>
           )}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <span className="text-xs text-[#5c636b] flex items-center gap-1 font-mono-ct">
             <Clock className="w-3 h-3" />
             {result.runtime}ms
@@ -172,16 +176,16 @@ const TestCaseRow: React.FC<{
       {expanded && !result.isHidden && (
         <div className="px-3 pb-2.5 space-y-1.5 text-xs border-t border-white/[0.06] pt-2">
           {result.input && (
-            <div>
+            <div className="break-words whitespace-pre-wrap">
               <span className="text-[#5c636b]">Input: </span>
               <span className="text-[#cfd3d6] font-mono-ct">{JSON.stringify(result.input)}</span>
             </div>
           )}
-          <div>
+          <div className="break-words whitespace-pre-wrap">
             <span className="text-[#5c636b]">Expected: </span>
             <span className="text-[#cfd3d6] font-mono-ct">{JSON.stringify(result.expected)}</span>
           </div>
-          <div>
+          <div className="break-words whitespace-pre-wrap">
             <span className="text-[#5c636b]">Got: </span>
             <span className={`font-mono-ct ${result.passed ? "text-[#FFCB5C]" : "text-[#FF7A63]"}`}>
               {JSON.stringify(result.actual)}
@@ -212,6 +216,7 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
   isSubmitting,
   executeResult,
   variant = "arena",
+  onBackToCode,
 }) => {
   const allPassed = executeResult && executeResult.passed === executeResult.totalTests;
   const isGlobal = variant === "global";
@@ -231,24 +236,36 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
             />
             test results
           </span>
-          {executeResult && !executeResult.serviceError && (
-            <div className="flex items-center gap-2">
-              <div className="w-20 h-1.5 bg-[var(--raised)] overflow-hidden border border-[var(--line)]">
-                <div
-                  className="h-full transition-all duration-500"
-                  style={{
-                    width: `${ratio * 100}%`,
-                    background: allPassed ? "var(--tulsi)" : "var(--sindoor)",
-                  }}
-                />
+          <div className="flex items-center gap-3">
+            {executeResult && !executeResult.serviceError && (
+              <div className="flex items-center gap-2">
+                <div className="w-16 sm:w-20 h-1.5 bg-[var(--raised)] overflow-hidden border border-[var(--line)]">
+                  <div
+                    className="h-full transition-all duration-500"
+                    style={{
+                      width: `${ratio * 100}%`,
+                      background: allPassed ? "var(--tulsi)" : "var(--sindoor)",
+                    }}
+                  />
+                </div>
+                <span
+                  className={`text-xs font-semibold tabular-nums ${allPassed ? "text-[var(--tulsi)]" : "text-[var(--sindoor)]"}`}
+                >
+                  {executeResult.passed}/{executeResult.totalTests}
+                </span>
               </div>
-              <span
-                className={`text-xs font-semibold tabular-nums ${allPassed ? "text-[var(--tulsi)]" : "text-[var(--sindoor)]"}`}
+            )}
+            {onBackToCode && (
+              <button
+                type="button"
+                onClick={onBackToCode}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--agni-text)] underline underline-offset-2"
               >
-                {executeResult.passed}/{executeResult.totalTests}
-              </span>
-            </div>
-          )}
+                <Code2 className="h-3.5 w-3.5" />
+                Edit code
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
@@ -325,26 +342,38 @@ const ResultsPanel: React.FC<ResultsPanelProps> = ({
           />
           test results
         </span>
-        {executeResult && !executeResult.serviceError && (
-          <div className="flex items-center gap-2">
-            <div className="w-20 h-1 rounded-full bg-white/[0.06] overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${ratio * 100}%`,
-                  background: allPassed
-                    ? "linear-gradient(90deg,#F4B63F,#FFCB5C)"
-                    : "linear-gradient(90deg,#E5432D,#FF7A63)",
-                }}
-              />
+        <div className="flex items-center gap-3">
+          {executeResult && !executeResult.serviceError && (
+            <div className="flex items-center gap-2">
+              <div className="w-16 sm:w-20 h-1 rounded-full bg-white/[0.06] overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{
+                    width: `${ratio * 100}%`,
+                    background: allPassed
+                      ? "linear-gradient(90deg,#F4B63F,#FFCB5C)"
+                      : "linear-gradient(90deg,#E5432D,#FF7A63)",
+                  }}
+                />
+              </div>
+              <span
+                className={`text-xs font-semibold tabular-nums ${allPassed ? "text-[#FFCB5C]" : "text-[#FF7A63]"}`}
+              >
+                {executeResult.passed}/{executeResult.totalTests}
+              </span>
             </div>
-            <span
-              className={`text-xs font-semibold tabular-nums ${allPassed ? "text-[#FFCB5C]" : "text-[#FF7A63]"}`}
+          )}
+          {onBackToCode && (
+            <button
+              type="button"
+              onClick={onBackToCode}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#FFCB5C] hover:underline"
             >
-              {executeResult.passed}/{executeResult.totalTests}
-            </span>
-          </div>
-        )}
+              <Code2 className="h-3.5 w-3.5" />
+              Edit code
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-3">

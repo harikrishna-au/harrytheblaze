@@ -2432,6 +2432,18 @@ a.ws-card:hover {
 .ws-nav a[aria-current="page"] svg {
   color: var(--agni-text);
 }
+.ws-nav-badge {
+  margin-left: auto;
+  padding: 1px 6px;
+  background: var(--agni);
+  color: var(--on-agni);
+  border: 1px solid var(--line-strong);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
 .ws-group + .ws-group {
   margin-top: 4px;
   padding-top: 4px;
@@ -2487,6 +2499,7 @@ a.ws-card:hover {
   height: 20px;
 }
 .ws[data-side="min"] .ws-nav a .lbl,
+.ws[data-side="min"] .ws-nav a .ws-nav-badge,
 .ws[data-side="min"] .ws-collapse .lbl {
   display: none;
 }

@@ -255,6 +255,36 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
   roomId = "",
 }) => {
   const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguage>("javascript");
+  const [isCompact, setIsCompact] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 640 : false,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsCompact(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const insertSnippet = (text: string, cursorBack = 0) => {
+    const editor = editorRef.current;
+    const monaco = monacoRef.current;
+    if (!editor || !monaco) return;
+    const selection = editor.getSelection();
+    if (!selection) return;
+    editor.executeEdits("mobile-bar", [{ range: selection, text, forceMoveMarkers: true }]);
+    if (cursorBack > 0) {
+      const nextPos = editor.getPosition();
+      if (nextPos) {
+        editor.setPosition({
+          lineNumber: nextPos.lineNumber,
+          column: Math.max(1, nextPos.column - cursorBack),
+        });
+      }
+    }
+    editor.focus();
+  };
+
   // Inject y-monaco cursor CSS once when the editor is first used
   const cssInjectedRef = useRef(false);
   if (!cssInjectedRef.current) {
@@ -506,8 +536,8 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
             variant="secondary"
             className={
               isGlobal
-                ? "rounded-none bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--ink)] text-xs h-7 px-3 border border-[var(--line-strong)] font-semibold"
-                : "bg-white/[0.04] hover:bg-white/[0.08] text-[#9aa1a9] hover:text-[#e8ebee] text-xs h-7 px-3 border border-white/[0.08] hover:border-[#F4B63F]/30"
+                ? "rounded-none bg-[var(--surface)] hover:bg-[var(--raised)] text-[var(--ink)] text-xs h-8 sm:h-7 px-3 border border-[var(--line-strong)] font-semibold"
+                : "bg-white/[0.04] hover:bg-white/[0.08] text-[#9aa1a9] hover:text-[#e8ebee] text-xs h-8 sm:h-7 px-3 border border-white/[0.08] hover:border-[#F4B63F]/30"
             }
           >
             <Play className="w-3 h-3 mr-1" />
@@ -520,8 +550,8 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
             disabled={isSubmitting}
             className={
               isGlobal
-                ? "rounded-none text-xs h-7 px-4 font-semibold border border-[var(--line-strong)] bg-[var(--agni)] text-[var(--on-agni)] hover:brightness-105 disabled:opacity-60"
-                : "text-xs h-7 px-4 font-semibold border-0 text-[#04201b] transition-all hover:brightness-110 disabled:opacity-60"
+                ? "rounded-none text-xs h-8 sm:h-7 px-3.5 sm:px-4 font-semibold border border-[var(--line-strong)] bg-[var(--agni)] text-[var(--on-agni)] hover:brightness-105 disabled:opacity-60"
+                : "text-xs h-8 sm:h-7 px-3.5 sm:px-4 font-semibold border-0 text-[#04201b] transition-all hover:brightness-110 disabled:opacity-60"
             }
             style={
               isGlobal
@@ -584,7 +614,47 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
           </button>
         </div>
       </div>
-      <div className="flex-1">
+      {isCompact && (
+        <div
+          className={`flex items-center gap-1.5 overflow-x-auto px-2.5 py-1.5 border-b shrink-0 ${
+            isGlobal
+              ? "border-[var(--line)] bg-[var(--surface)]"
+              : "border-white/[0.08] bg-[#12110c]"
+          }`}
+          role="toolbar"
+          aria-label="Quick code symbols"
+        >
+          {[
+            { label: "Tab", text: "  ", back: 0 },
+            { label: "( )", text: "()", back: 1 },
+            { label: "{ }", text: "{}", back: 1 },
+            { label: "[ ]", text: "[]", back: 1 },
+            { label: "=>", text: " => ", back: 0 },
+            { label: ";", text: ";", back: 0 },
+            { label: "=", text: " = ", back: 0 },
+            { label: ":", text: ":", back: 0 },
+            { label: '" "', text: '""', back: 1 },
+            { label: "<", text: "<", back: 0 },
+            { label: ">", text: ">", back: 0 },
+            { label: ".", text: ".", back: 0 },
+          ].map((k) => (
+            <button
+              key={k.label}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => insertSnippet(k.text, k.back)}
+              className={
+                isGlobal
+                  ? "shrink-0 min-w-[34px] h-8 px-2 font-mono text-xs font-semibold border border-[var(--line)] bg-[var(--ground)] text-[var(--ink)] active:bg-[var(--raised)]"
+                  : "shrink-0 min-w-[34px] h-8 px-2 font-mono text-xs font-semibold rounded border border-white/[0.12] bg-white/[0.05] text-[#f0ede6] active:bg-white/[0.14]"
+              }
+            >
+              {k.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="flex-1 min-h-0">
         <Editor
           height="100%"
           language={monacoLanguageMap[selectedLanguage]}
@@ -599,20 +669,28 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
           options={{
             minimap: { enabled: false },
             scrollBeyondLastLine: false,
-            fontSize: 14,
+            fontSize: isCompact ? 13 : 14,
             lineNumbers: "on",
             glyphMargin: false,
-            folding: true,
-            lineDecorationsWidth: 0,
-            lineNumbersMinChars: 3,
+            folding: !isCompact,
+            hover: { enabled: !isCompact },
+            padding: { top: isCompact ? 10 : 14, bottom: isCompact ? 48 : 16 },
+            lineDecorationsWidth: isCompact ? 4 : 0,
+            lineNumbersMinChars: isCompact ? 2 : 3,
             wordWrap: "on",
             automaticLayout: true,
+            scrollbar: {
+              verticalScrollbarSize: isCompact ? 6 : 10,
+              horizontalScrollbarSize: isCompact ? 6 : 10,
+              alwaysConsumeMouseWheel: false,
+            },
             suggestOnTriggerCharacters: true,
             quickSuggestions: {
               other: true,
               comments: false,
               strings: false,
             },
+            quickSuggestionsDelay: isCompact ? 350 : 10,
             parameterHints: {
               enabled: true,
             },

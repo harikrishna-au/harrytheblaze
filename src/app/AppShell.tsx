@@ -395,7 +395,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         <aside className="ws-side" aria-label="Sections">
           <nav className="ws-nav" aria-label="Main">
             {SECTIONS.map((sec) => {
-              const GroupIcon = sec.items[0].icon;
+              const GroupIcon = sec.icon;
               return (
                 <div key={sec.id} className="ws-group" data-expanded={expandedSection === sec.id}>
                   <button
@@ -425,6 +425,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
                       >
                         <d.icon aria-hidden />
                         <span className="lbl">{d.label}</span>
+                        {d.badge && <span className="ws-nav-badge">{d.badge}</span>}
                       </Link>
                     ))}
                   </div>
@@ -474,7 +475,10 @@ function ShellFrame({ children }: { children: ReactNode }) {
                   >
                     <d.icon aria-hidden />
                     <span>
-                      <b>{d.label}</b>
+                      <b className="inline-flex items-center gap-2">
+                        {d.label}
+                        {d.badge && <span className="ws-nav-badge">{d.badge}</span>}
+                      </b>
                       <small>{d.hint}</small>
                     </span>
                   </Link>
