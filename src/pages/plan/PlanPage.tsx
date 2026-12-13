@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Check, Flame } from "lucide-react";
+import { ArrowRight, Check, Flame, Share2, Sparkles } from "lucide-react";
 import SEO from "@/components/SEO";
 import AppShell from "@/app/AppShell";
 import { CANDIDATE_LOADED, saveCandidatePart } from "@/app/candidateSync";
+import { usePractice } from "@/app/practice";
 import { useAuth } from "@clerk/clerk-react";
 import AiCoachCard from "./AiCoachCard";
+import DiagnosticFlow from "./DiagnosticFlow";
+import WeeklyShareCard from "./WeeklyShareCard";
+import { summarizeReadiness, type DiagnosticRecord, type SavedPlan } from "./diagnostic";
 import { trackStudentEvent } from "@/lib/agents";
 import { track } from "@/lib/analytics";
 import {
@@ -17,7 +21,6 @@ import {
   daysBetween,
   gaps,
   getCompany,
-  readiness,
   streak,
   todayISO,
   type Ratings,
@@ -26,13 +29,7 @@ import {
 
 const KEY = "htb_plan_v1";
 
-interface Saved {
-  company: string;
-  drive: string;
-  start: string;
-  ratings: Ratings;
-  done: string[];
-}
+type Saved = SavedPlan;
 
 const blank = (): Ratings => Object.fromEntries(SKILL_IDS.map((s) => [s, 3])) as Ratings;
 
@@ -73,8 +70,11 @@ const RATING_WORDS = ["", "Not started", "Shaky", "Okay", "Good", "Strong"];
 const PlanPage = () => {
   const [params] = useSearchParams();
   const { getToken } = useAuth();
+  const { dates: activityDates } = usePractice();
   const [saved, setSaved] = useState<Saved | null>(load);
   const [editing, setEditing] = useState(() => !load());
+  const [runningDiagnostic, setRunningDiagnostic] = useState(false);
+  const [showShareCard, setShowShareCard] = useState(() => params.get("share") === "1");
 
   const today = todayISO();
   const tomorrow = addDays(today, 1);
@@ -85,6 +85,15 @@ const PlanPage = () => {
   const [drive, setDrive] = useState(saved?.drive ?? "");
   const [ratings, setRatings] = useState<Ratings>(saved?.ratings ?? blank());
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (params.get("share") === "1" && saved) {
+      setShowShareCard(true);
+    }
+    if (params.get("diagnostic") === "1" && saved && getCompany(saved.company)) {
+      setRunningDiagnostic(true);
+    }
+  }, [params, saved]);
 
   useEffect(() => {
     const sync = () => {
@@ -112,6 +121,7 @@ const PlanPage = () => {
       ratings,
       start: saved && saved.company === company && saved.drive === drive ? saved.start : today,
       done: saved && saved.company === company && saved.drive === drive ? saved.done : [],
+      diagnostic: saved && saved.company === company ? saved.diagnostic : undefined,
     };
     setError("");
     store(next);
@@ -121,14 +131,60 @@ const PlanPage = () => {
     window.scrollTo({ top: 0 });
   };
 
+  const startDiagnostic = () => {
+    const activeCompanyId = editing ? company : (saved?.company ?? company);
+    const activeDrive = editing ? drive : (saved?.drive ?? drive);
+    if (!getCompany(activeCompanyId)) {
+      setError("Choose a company first before starting the diagnostic.");
+      return;
+    }
+    if (!activeDrive || daysBetween(today, activeDrive) < 1) {
+      setError("Choose a drive date after today before starting the diagnostic.");
+      return;
+    }
+    setError("");
+    setRunningDiagnostic(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  const completeDiagnostic = (testedRatings: Ratings, diagnostic: DiagnosticRecord) => {
+    const activeCompanyId = editing ? company : (saved?.company ?? company);
+    const activeDrive = editing ? drive : (saved?.drive ?? drive);
+    const next: Saved = {
+      company: activeCompanyId,
+      drive: activeDrive,
+      ratings: testedRatings,
+      start:
+        saved && saved.company === activeCompanyId && saved.drive === activeDrive
+          ? saved.start
+          : today,
+      done:
+        saved && saved.company === activeCompanyId && saved.drive === activeDrive ? saved.done : [],
+      diagnostic,
+    };
+    setRatings(testedRatings);
+    store(next);
+    setSaved(next);
+    setEditing(false);
+    setRunningDiagnostic(false);
+    track("diagnostic_completed", {
+      company: activeCompanyId,
+      baseline_score: diagnostic.baselineReadiness,
+      accuracy: diagnostic.overallAccuracy,
+    });
+    window.scrollTo({ top: 0 });
+  };
+
   const view = useMemo(() => {
     if (!saved) return null;
     const c = getCompany(saved.company)!;
     const plan = buildPlan(c, saved.ratings, saved.start, saved.drive);
+    const summary = summarizeReadiness(c, saved, today);
     return {
       c,
       plan,
-      score: readiness(c, saved.ratings),
+      summary,
+      score: summary.current,
       gap: gaps(c, saved.ratings).slice(0, 3),
       daysLeft: daysBetween(today, saved.drive),
       streak: streak(saved.done, today),
@@ -167,15 +223,30 @@ const PlanPage = () => {
         description="Pick your company and drive date, rate your skills, and get a readiness estimate and a day-by-day 20-minute practice plan."
       />
       <div className="ws-page">
-        {editing || !view ? (
+        {runningDiagnostic && getCompany(editing ? company : (saved?.company ?? company)) ? (
+          <>
+            <p className="ws-kicker">
+              10-minute baseline diagnostic ·{" "}
+              {getCompany(editing ? company : (saved?.company ?? company))!.name}
+            </p>
+            <h1 className="ws-h1" style={{ marginBottom: 12 }}>
+              Test your current readiness
+            </h1>
+            <DiagnosticFlow
+              company={getCompany(editing ? company : (saved?.company ?? company))!}
+              onComplete={completeDiagnostic}
+              onCancel={() => setRunningDiagnostic(false)}
+            />
+          </>
+        ) : editing || !view ? (
           <>
             <p className="ws-kicker">Your starting assessment</p>
             <h1 className="ws-h1">
               Twenty minutes a day, <em>until the drive</em>
             </h1>
             <p className="ws-sub">
-              Pick your company and drive date, then rate yourself honestly. We turn that into a
-              readiness estimate and a day-by-day plan. Sign in to keep it across devices.
+              Pick your company and drive date, then run our 10-minute diagnostic or rate yourself
+              to get a readiness score and a day-by-day plan. Sign in to keep it across devices.
             </p>
 
             <form onSubmit={submit} className="ws-form" noValidate>
@@ -207,8 +278,30 @@ const PlanPage = () => {
                 </label>
               </div>
 
+              <section
+                aria-labelledby="diag-banner-h"
+                className="flex flex-col justify-between gap-4 border-2 border-[var(--line-strong)] bg-[var(--surface)] p-4 shadow-[var(--shadow-widget)] sm:flex-row sm:items-center sm:p-5"
+              >
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1.5 bg-[var(--agni)] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--on-agni)]">
+                    <Sparkles size={12} aria-hidden />
+                    Recommended · 10 mins
+                  </span>
+                  <h2 id="diag-banner-h" className="ws-h2 mt-2">
+                    Take the baseline diagnostic instead of guessing
+                  </h2>
+                  <p className="mt-1 text-[13.5px] leading-snug text-[var(--ink-2)]">
+                    15 fast questions across Aptitude, Reasoning, Cognitive speed, Coding &amp;
+                    Communication. Auto-fills your real Readiness Score and builds your daily plan.
+                  </p>
+                </div>
+                <button type="button" onClick={startDiagnostic} className="ws-btn primary shrink-0">
+                  Start 10-min Diagnostic <ArrowRight aria-hidden />
+                </button>
+              </section>
+
               <div style={{ display: "grid", gap: 12 }}>
-                <h2 className="ws-h2">How ready do you feel?</h2>
+                <h2 className="ws-h2">Or rate yourself manually (1–5)</h2>
                 {SKILL_IDS.map((s: SkillId) => (
                   <fieldset key={s} className="ws-rate">
                     <legend>{SKILLS[s].label}</legend>
@@ -276,7 +369,12 @@ const PlanPage = () => {
               <>
                 <section className="ws-trio" aria-label="Summary">
                   <div className="ws-card">
-                    <p className="ws-faint">Readiness estimate</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="ws-faint">Readiness score</p>
+                      <span className="border border-[var(--line-strong)] bg-[var(--agni)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--on-agni)]">
+                        {view.summary.tier}
+                      </span>
+                    </div>
                     <p className="big">
                       {view.score}
                       <small>/100</small>
@@ -285,12 +383,31 @@ const PlanPage = () => {
                       <i style={{ width: `${view.score}%` }} />
                     </span>
                     <p className="ws-faint" style={{ marginTop: 6 }}>
-                      Based on how you rated yourself, weighted by what {view.c.name} leans on. It
-                      is an estimate of how prepared you feel, not a test result or a prediction.
+                      {view.summary.baseline !== null ? (
+                        <>
+                          Tested baseline <b>{view.summary.baseline}%</b>
+                          {view.summary.earnedBonus > 0
+                            ? ` + ${view.summary.earnedBonus}% from consistency.`
+                            : "."}{" "}
+                          Independent prep score for {view.c.name}.
+                        </>
+                      ) : (
+                        <>
+                          Self-rated estimate for {view.c.name}.{" "}
+                          <button
+                            type="button"
+                            onClick={startDiagnostic}
+                            className="ws-link"
+                            style={{ fontWeight: 600 }}
+                          >
+                            Take 10-min diagnostic →
+                          </button>
+                        </>
+                      )}
                     </p>
                   </div>
                   <div className="ws-card">
-                    <p className="ws-faint">Biggest gaps</p>
+                    <p className="ws-faint">Biggest gaps &amp; next action</p>
                     {view.gap.length ? (
                       <ol style={{ margin: "4px 0 0", paddingLeft: 20, display: "grid", gap: 6 }}>
                         {view.gap.map((g) => (
@@ -302,7 +419,7 @@ const PlanPage = () => {
                         ))}
                       </ol>
                     ) : (
-                      <p>You rated yourself strong everywhere. Use the plan to stay sharp.</p>
+                      <p>You scored strong everywhere. Use the plan to stay sharp.</p>
                     )}
                   </div>
                   <div className="ws-card">
@@ -314,6 +431,17 @@ const PlanPage = () => {
                     <p className="ws-faint">
                       Days in a row you ticked off. Miss a day and it starts again.
                     </p>
+                    <div className="foot">
+                      <button
+                        type="button"
+                        onClick={() => setShowShareCard(true)}
+                        className="ws-btn w-full justify-center"
+                        style={{ minHeight: 38, fontSize: 13 }}
+                      >
+                        <Share2 size={14} aria-hidden />
+                        Share weekly card
+                      </button>
+                    </div>
                   </div>
                 </section>
 
@@ -390,6 +518,14 @@ const PlanPage = () => {
                 </section>
 
                 <div className="ws-acts" style={{ marginTop: 24 }}>
+                  <button type="button" onClick={startDiagnostic} className="ws-btn primary">
+                    <Sparkles size={15} aria-hidden />
+                    {saved?.diagnostic ? "Retake 10-min diagnostic" : "Take 10-min diagnostic"}
+                  </button>
+                  <button type="button" onClick={() => setShowShareCard(true)} className="ws-btn">
+                    <Share2 size={15} aria-hidden />
+                    Weekly card
+                  </button>
                   <button type="button" onClick={() => setEditing(true)} className="ws-btn">
                     Update my ratings
                   </button>
@@ -408,6 +544,19 @@ const PlanPage = () => {
           </>
         )}
       </div>
+      {showShareCard && view && saved && (
+        <WeeklyShareCard
+          company={view.c}
+          daysLeft={view.daysLeft}
+          today={today}
+          streakCount={view.streak}
+          doneDates={saved.done}
+          activityDates={activityDates}
+          summary={view.summary}
+          topGapSkill={view.gap[0]?.skill}
+          onClose={() => setShowShareCard(false)}
+        />
+      )}
     </AppShell>
   );
 };

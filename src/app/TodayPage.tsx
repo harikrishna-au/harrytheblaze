@@ -1,26 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
-import { Check, ExternalLink } from "lucide-react";
+import { Check, ExternalLink, Share2, Sparkles } from "lucide-react";
 import SEO from "@/components/SEO";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useCodingProgress } from "@/hooks/useCodingProgress";
-import { COMPANIES, buildPlan, daysBetween, getCompany, type Ratings } from "@/lib/companies";
+import { COMPANIES, buildPlan, daysBetween, getCompany } from "@/lib/companies";
 import { CODING_TOPICS, FREE_IDS } from "@/pages/coding-questions/data";
+import { summarizeReadiness, weakestActionSummary, type SavedPlan } from "@/pages/plan/diagnostic";
 import AppShell from "./AppShell";
 import { CANDIDATE_LOADED } from "./candidateSync";
 import Register from "./Register";
 import { dailyProblem, sourceName, usePractice } from "./practice";
 import { API_ENDPOINTS } from "@/arena/lib/api";
 import { useJourney } from "./journey";
-
-interface SavedPlan {
-  company: string;
-  drive: string;
-  start: string;
-  ratings: Ratings;
-  done: string[];
-}
 
 const loadPlan = (): SavedPlan | null => {
   try {
@@ -73,7 +66,9 @@ export default function TodayPage() {
     const c = getCompany(plan.company)!;
     const left = daysBetween(today, plan.drive);
     const task = buildPlan(c, plan.ratings, plan.start, plan.drive).find((d) => d.date === today);
-    return { c, left, task, doneToday: plan.done.includes(today) };
+    const summary = summarizeReadiness(c, plan, today);
+    const topGap = weakestActionSummary(c, plan.ratings)[0] ?? null;
+    return { c, left, task, doneToday: plan.done.includes(today), summary, topGap };
   }, [plan, today]);
 
   const topics = useMemo(
@@ -266,6 +261,85 @@ export default function TodayPage() {
           </div>
 
           <aside style={{ display: "grid", gap: 16 }} aria-label="Your progress">
+            {planInfo && planInfo.left > 0 ? (
+              <section className="ws-panel" aria-labelledby="ready-h">
+                <div className="ws-panel-h">
+                  <h2 id="ready-h" className="ws-h2">
+                    {planInfo.c.name} readiness
+                  </h2>
+                  <span className="border border-[var(--line-strong)] bg-[var(--agni)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--on-agni)]">
+                    {planInfo.summary.tier}
+                  </span>
+                </div>
+                <div className="ws-pad" style={{ display: "grid", gap: 10 }}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-display text-3xl leading-none">
+                      {planInfo.summary.current}
+                      <small className="text-sm font-normal text-[var(--ink-3)]">/100</small>
+                    </span>
+                    <span className="ws-faint">{planInfo.left}d to drive</span>
+                  </div>
+                  <div
+                    className="ws-bar"
+                    role="img"
+                    aria-label={`${planInfo.summary.current} out of 100 readiness`}
+                  >
+                    <i style={{ width: `${planInfo.summary.current}%` }} />
+                  </div>
+                  {planInfo.topGap && (
+                    <p className="ws-faint" style={{ margin: 0 }}>
+                      Next focus:{" "}
+                      <Link to={planInfo.topGap.to} className="ws-link">
+                        {planInfo.topGap.label}
+                      </Link>
+                    </p>
+                  )}
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {planInfo.summary.baseline === null && (
+                      <Link
+                        to="/plan?diagnostic=1"
+                        className="ws-btn primary flex-1 justify-center"
+                        style={{ minHeight: 38, fontSize: 13 }}
+                      >
+                        <Sparkles size={14} aria-hidden />
+                        10-min Diagnostic
+                      </Link>
+                    )}
+                    <Link
+                      to="/plan?share=1"
+                      className="ws-btn flex-1 justify-center"
+                      style={{ minHeight: 38, fontSize: 13 }}
+                    >
+                      <Share2 size={14} aria-hidden />
+                      Weekly card
+                    </Link>
+                  </div>
+                </div>
+              </section>
+            ) : (
+              <section className="ws-panel" aria-labelledby="ready-h">
+                <div className="ws-panel-h">
+                  <h2 id="ready-h" className="ws-h2">
+                    Readiness check
+                  </h2>
+                  <span className="ws-faint">10 mins</span>
+                </div>
+                <div className="ws-pad" style={{ display: "grid", gap: 10 }}>
+                  <p style={{ margin: 0, fontSize: 13.5 }} className="ws-muted">
+                    Pick your target company, test your baseline in 10 minutes, and get a daily
+                    20-minute plan + shareable scorecard.
+                  </p>
+                  <Link
+                    to="/plan"
+                    className="ws-btn primary w-full justify-center"
+                    style={{ minHeight: 40, fontSize: 13.5 }}
+                  >
+                    <Sparkles size={14} aria-hidden />
+                    Check my readiness
+                  </Link>
+                </div>
+              </section>
+            )}
             <section className="ws-panel" aria-labelledby="path-h">
               <div className="ws-panel-h">
                 <h2 id="path-h" className="ws-h2">
