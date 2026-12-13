@@ -1,4 +1,4 @@
-import { seReturnPath } from "@/lib/sePremium";
+import { authReturnPath } from "@/lib/authReturn";
 import { motion, AnimatePresence, SpringValue } from "framer-motion";
 import { Rise } from "cube-motion/react";
 import { SignIn, SignUp, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
@@ -16,6 +16,7 @@ interface Feature {
 }
 
 interface LandingDesktopProps {
+  codingEntry: boolean;
   view: AuthView;
   setView: (v: AuthView) => void;
   navigate: NavigateFunction;
@@ -30,6 +31,7 @@ interface LandingDesktopProps {
 }
 
 export const LandingDesktop = ({
+  codingEntry,
   view,
   setView,
   navigate,
@@ -62,7 +64,7 @@ export const LandingDesktop = ({
               <span className="absolute inline-flex w-full h-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
               <span className="relative inline-flex w-2 h-2 rounded-full bg-emerald-400" />
             </span>
-            Connect 1:1 is live
+            {codingEntry ? "Everyday India Coding 50" : "Connect 1:1 is live"}
           </span>
         </Rise>
 
@@ -72,13 +74,25 @@ export const LandingDesktop = ({
           className="font-display font-normal uppercase text-[var(--color-ink)] leading-[0.95] tracking-[0.005em] mb-6"
           style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
         >
-          Practice the real
-          <br />
-          Accenture rounds.
-          <br />
-          Then talk to someone
-          <br />
-          <em>who just got placed.</em>
+          {codingEntry ? (
+            <>
+              Solve your first
+              <br />
+              <em>coding question.</em>
+              <br />
+              Start free today.
+            </>
+          ) : (
+            <>
+              Practice the real
+              <br />
+              Accenture rounds.
+              <br />
+              Then talk to someone
+              <br />
+              <em>who just got placed.</em>
+            </>
+          )}
         </Rise>
 
         <Rise
@@ -87,19 +101,29 @@ export const LandingDesktop = ({
           className="font-['Inter'] text-[var(--color-ink)] leading-relaxed mb-8 max-w-md"
           style={{ fontSize: "0.96rem" }}
         >
-          Cognitive games and communication rounds modelled on the 2026 assessment, plus a 20-minute
-          Connect 1:1 with a senior who cleared them. We confirm the slot and send one meeting link
-          to both of you.
+          {codingEntry
+            ? "Create a free account and we’ll take you straight to the question you chose. Run an example, submit your code, and see your progress in the Coding 50 list."
+            : "Cognitive games and communication rounds modelled on the 2026 assessment, plus a 20-minute Connect 1:1 with a senior who cleared them. We confirm the slot and send one meeting link to both of you."}
         </Rise>
 
         <Rise delay={300} className="mb-8">
-          <Link
-            to="/connect"
-            className="group inline-flex items-center gap-2.5 px-6 py-3.5 bg-[var(--color-accent)] text-[var(--color-ink)] font-['Inter'] font-semibold text-[15px] rounded-full transition-[transform,box-shadow] duration-[120ms] active:scale-[0.97]"
-          >
-            Book a Connect 1:1
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-          </Link>
+          {codingEntry ? (
+            <a
+              href="#auth-section"
+              className="group inline-flex items-center gap-2.5 px-6 py-3.5 bg-[var(--color-accent)] text-[var(--color-ink)] font-['Inter'] font-semibold text-[15px] rounded-full transition-[transform,box-shadow] duration-[120ms] active:scale-[0.97]"
+            >
+              Start your free question
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </a>
+          ) : (
+            <Link
+              to="/connect"
+              className="group inline-flex items-center gap-2.5 px-6 py-3.5 bg-[var(--color-accent)] text-[var(--color-ink)] font-['Inter'] font-semibold text-[15px] rounded-full transition-[transform,box-shadow] duration-[120ms] active:scale-[0.97]"
+            >
+              Book a Connect 1:1
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
+          )}
           <Link
             to="/"
             className="ml-4 inline-flex items-center gap-2 px-5 py-3.5 bg-[var(--color-paper-3)] text-[var(--color-ink)] font-['Inter'] font-semibold text-[15px] rounded-full transition-[transform,box-shadow] duration-[120ms] active:scale-[0.97]"
@@ -202,7 +226,9 @@ export const LandingDesktop = ({
                         <p className="font-['Inter'] text-[13px] text-[var(--color-muted)]">
                           {view === "sign-in"
                             ? "Sign in to continue your prep."
-                            : "Create an account. Takes under a minute."}
+                            : codingEntry
+                              ? "Sign up free. Your coding question opens right after."
+                              : "Create an account. Takes under a minute."}
                         </p>
 
                         {view === "sign-up" && (
@@ -254,13 +280,13 @@ export const LandingDesktop = ({
                       {view === "sign-in" ? (
                         <SignIn
                           routing="hash"
-                          forceRedirectUrl={seReturnPath() ?? "/dashboard"}
+                          forceRedirectUrl={authReturnPath(window.location.search)}
                           appearance={clerkAppearance}
                         />
                       ) : (
                         <SignUp
                           routing="hash"
-                          forceRedirectUrl={seReturnPath() ?? "/dashboard"}
+                          forceRedirectUrl={authReturnPath(window.location.search)}
                           appearance={clerkAppearance}
                         />
                       )}

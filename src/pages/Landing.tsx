@@ -1,4 +1,4 @@
-import { seReturnPath } from "@/lib/sePremium";
+import { authReturnPath } from "@/lib/authReturn";
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
@@ -73,6 +73,7 @@ export default function Landing() {
   const { isPremium } = usePremiumStatus();
   const { isLoaded, isSignedIn } = useAuth();
   const isDesktop = useIsDesktop();
+  const codingEntry = authReturnPath(window.location.search).startsWith("/everyday-india-coding");
 
   useEffect(() => {
     const onHash = () => setClerkStep(window.location.hash);
@@ -82,7 +83,7 @@ export default function Landing() {
 
   useEffect(() => {
     if (isLoaded && isSignedIn) {
-      navigate(seReturnPath() ?? "/dashboard");
+      navigate(authReturnPath(window.location.search), { replace: true });
     }
   }, [isLoaded, isSignedIn, navigate]);
 
@@ -123,6 +124,7 @@ export default function Landing() {
   };
 
   const sharedProps = {
+    codingEntry,
     view,
     setView,
     navigate,

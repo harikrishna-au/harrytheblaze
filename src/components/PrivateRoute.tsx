@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import BuntyStatus from "@/components/BuntyStatus";
 
@@ -8,6 +8,7 @@ interface PrivateRouteProps {
 
 const PrivateRoute = ({ children }: PrivateRouteProps) => {
   const { isSignedIn, isLoaded } = useUser();
+  const location = useLocation();
 
   if (!isLoaded) {
     return (
@@ -21,7 +22,8 @@ const PrivateRoute = ({ children }: PrivateRouteProps) => {
   }
 
   if (!isSignedIn) {
-    return <Navigate to="/login" replace />;
+    const returnTo = `${location.pathname}${location.search}`;
+    return <Navigate to={`/login?return_to=${encodeURIComponent(returnTo)}`} replace />;
   }
 
   return <>{children}</>;

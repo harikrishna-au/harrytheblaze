@@ -20,6 +20,7 @@ interface Stats {
     visitors: number;
     signedInUsers: number;
     signups: number;
+    codingSolvers: number;
     pageViews: number;
     sessions: number;
     premiumSales: number;
@@ -31,6 +32,7 @@ interface Stats {
   };
   daily: { day: string; visitors: number; users: number; signups: number; pageViews: number }[];
   funnel: { label: string; users: number; ofPrevious: number | null }[];
+  codingFunnel: { label: string; users: number; ofPrevious: number | null }[];
   connectFunnel: { label: string; users: number; ofPrevious: number | null }[];
   retention: {
     newUsers: number;
@@ -40,6 +42,7 @@ interface Stats {
   };
   features: { event: string; what: string; opens: number; people: number }[];
   sources: { source: string; visitors: number; signups: number }[];
+  campaigns: { campaign: string; visitors: number; signups: number; solvers: number }[];
   devices: { mobile: number; desktop: number; installedAppUsers: number };
   installs: {
     cardShown: number;
@@ -247,6 +250,11 @@ export default function AnalyticsSection() {
             />
             <Kpi label="New sign-ups" value={s.totals.signups.toLocaleString("en-IN")} />
             <Kpi
+              label="Coding solvers"
+              value={s.totals.codingSolvers.toLocaleString("en-IN")}
+              sub="Solved a question in this period"
+            />
+            <Kpi
               label="Premium sales"
               value={s.totals.premiumSales}
               sub={`${inr(s.totals.premiumRevenue)} through the website`}
@@ -307,7 +315,14 @@ export default function AnalyticsSection() {
             </div>
           </div>
 
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid gap-3 lg:grid-cols-3">
+            <div className={card}>
+              <p className={`${h3} mb-3`}>Coding 50 journey</p>
+              <Funnel steps={s.codingFunnel} />
+              <p className="mt-3 font-['Inter'] text-xs text-stone-500">
+                Distinct students at each step in this period.
+              </p>
+            </div>
             <div className={card}>
               <p className={`${h3} mb-3`}>Premium funnel</p>
               <Funnel steps={s.funnel} />
@@ -319,6 +334,40 @@ export default function AnalyticsSection() {
                 Where this drops is where students lose interest or trust in Connect.
               </p>
             </div>
+          </div>
+
+          <div className={card}>
+            <p className={`${h3} mb-2`}>Campaigns and campus QR codes</p>
+            <div className="overflow-x-auto">
+              <table className="w-full font-['Inter'] text-[13px]">
+                <thead>
+                  <tr className="text-left text-xs text-stone-400">
+                    <th className="pb-1 font-medium">Campaign</th>
+                    <th className="pb-1 text-right font-medium">Visitors</th>
+                    <th className="pb-1 text-right font-medium">Sign-ups</th>
+                    <th className="pb-1 text-right font-medium">Coding solvers</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.campaigns.map((x) => (
+                    <tr key={x.campaign} className="border-t border-stone-100">
+                      <td className="py-1.5 text-stone-700">{x.campaign}</td>
+                      <td className="py-1.5 text-right">{x.visitors}</td>
+                      <td className="py-1.5 text-right">{x.signups}</td>
+                      <td className="py-1.5 text-right font-semibold">{x.solvers}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {!s.campaigns.length && (
+              <p className="text-sm text-stone-500">
+                Share a tagged link to see campus and ad campaigns here.
+              </p>
+            )}
+            <p className="mt-2 font-['Inter'] text-xs text-stone-500">
+              Counts use the same browser; switching devices can split a student across campaigns.
+            </p>
           </div>
 
           <div className={card}>

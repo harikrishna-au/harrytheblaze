@@ -58,6 +58,7 @@ import InfosysSEPage from "./pages/infosys-se/InfosysSEPage";
 import InfosysSEMock from "./pages/infosys-se/InfosysSEMock";
 import InfosysSPDSEPage from "./pages/infosys-sp-dse/InfosysSPDSEPage";
 import PrivateRoute from "@/components/PrivateRoute";
+import ScenarioInterviewGate from "@/components/ScenarioInterviewGate";
 import RadarPage from "./pages/RadarPage";
 import GeoSudo from "./pages/GeoSudo";
 import GridChallenge from "./pages/GridChallenge";
@@ -245,22 +246,24 @@ const App = () => {
                 <Route
                   path="/ai-interview/:type"
                   element={
-                    <PremiumRoute>
-                      <Suspense
-                        fallback={
-                          <div className="flex min-h-screen items-center justify-center bg-[var(--color-paper)]">
-                            <BuntyClip
-                              mood="think"
-                              loop
-                              label="Loading"
-                              className="w-[min(16rem,60vw)]"
-                            />
-                          </div>
-                        }
-                      >
-                        <AIInterview />
-                      </Suspense>
-                    </PremiumRoute>
+                    <ScenarioInterviewGate>
+                      <PremiumRoute>
+                        <Suspense
+                          fallback={
+                            <div className="flex min-h-screen items-center justify-center bg-[var(--color-paper)]">
+                              <BuntyClip
+                                mood="think"
+                                loop
+                                label="Loading"
+                                className="w-[min(16rem,60vw)]"
+                              />
+                            </div>
+                          }
+                        >
+                          <AIInterview />
+                        </Suspense>
+                      </PremiumRoute>
+                    </ScenarioInterviewGate>
                   }
                 />
                 <Route

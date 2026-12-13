@@ -61,3 +61,4 @@ samconfig.toml.user_backup
 
 # Razorpay earnings reports (contain customer emails)
 razorpay-earnings/
+docs/campus-qr/
