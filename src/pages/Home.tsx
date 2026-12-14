@@ -735,6 +735,10 @@ export default function Home() {
             </button>
             <Link to="/refund">Refund policy</Link>
           </nav>
+          <p className="text-xs leading-relaxed text-[var(--color-ink)]/70">
+            Formerly <b>Harry the Blaze</b> — we rebranded to <b>you’re selected</b> and migrated to{" "}
+            <b>youreselected.in</b>.
+          </p>
           <LegalNote />
         </div>
       </footer>

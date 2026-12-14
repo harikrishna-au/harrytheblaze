@@ -65,7 +65,8 @@ const AboutUs = () => (
           </h1>
           <p className="font-['Inter'] text-[15px] text-stone-500 leading-relaxed max-w-xl">
             you’re selected is a campus placement accelerator built for students who want to stop
-            guessing and start preparing with a real plan.
+            guessing and start preparing with a real plan. Formerly <b>Harry the Blaze</b> — we
+            rebranded and migrated to <b>youreselected.in</b>.
           </p>
         </div>
 

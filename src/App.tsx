@@ -25,6 +25,11 @@ import PremiumRoute from "@/components/PremiumRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import BuntyStatus from "@/components/BuntyStatus";
 import OfflineNotice from "@/components/OfflineNotice";
+import {
+  BrandMigrationGate,
+  BrandMigratedNotice,
+  isLegacyBrandHost,
+} from "@/components/BrandMigration";
 import ConnectPage from "./pages/ConnectPage";
 import PlacedGuruPage from "./pages/PlacedGuruPage";
 import Campaign from "./pages/Campaign";
@@ -114,11 +119,16 @@ const clerkLocalization = {
 };
 
 const App = () => {
+  const [legacyHost] = useState(() => isLegacyBrandHost());
   const [showSplash, setShowSplash] = useState(() => {
     // Only on the home page, and only once per session. Visitors who arrive on a landing page
     // (the Infosys page, login, a blog post) go straight to what they came for.
     return window.location.pathname === "/" && !sessionStorage.getItem("hasShownSplash");
   });
+
+  if (legacyHost) {
+    return <BrandMigrationGate />;
+  }
 
   const handleSplashFinish = () => {
     setShowSplash(false);
@@ -142,6 +152,7 @@ const App = () => {
           <Toaster />
           <Sonner />
           <OfflineNotice />
+          <BrandMigratedNotice />
           <CustomerSupport />
           <BrowserRouter
             future={{

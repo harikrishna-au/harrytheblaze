@@ -504,20 +504,13 @@ const MobileLink = ({
 };
 
 /**
- * Inside the app shell the sidebar is the navigation, so the old top header steps aside.
- * Only the dashboard tour button survives, as a quiet bar at the top of the page.
+ * Inside the app shell the sidebar and top bar handle all navigation (including Tour),
+ * so the standalone header steps aside completely.
  */
 const Header = (props: HeaderProps) => {
   const inShell = useInShell();
-  if (!inShell) return <HeaderBar {...props} />;
-  if (!props.onStartTour) return null;
-  return (
-    <div className="ws-pagebar">
-      <button type="button" className="ws-btn ghost" onClick={props.onStartTour}>
-        <HelpCircle aria-hidden /> Take the tour
-      </button>
-    </div>
-  );
+  if (inShell) return null;
+  return <HeaderBar {...props} />;
 };
 
 export default Header;
