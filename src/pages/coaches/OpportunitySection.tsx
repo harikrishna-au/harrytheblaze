@@ -4,7 +4,8 @@ import { useAuth } from "@clerk/clerk-react";
 import CoachFace from "@/components/coaches/CoachFace";
 import { gurujiReact } from "@/lib/guruji";
 import { sourceLine } from "./CoachNote";
-import { SKILL_IDS, SKILLS, type SkillId } from "@/lib/companies";
+import CoachRead from "@/components/coaches/CoachRead";
+import { SKILL_IDS, SKILLS, COMPANIES, readiness, gaps, type SkillId, type Ratings } from "@/lib/companies";
 import { COACHES } from "@/lib/coaches";
 import { fetchOpportunity, type OpportunityResult } from "@/lib/agents";
 import { track } from "@/lib/analytics";
@@ -34,25 +35,29 @@ const fromStorage = (key: string, pick: (o: Record<string, unknown>) => unknown)
   }
 };
 /** Your own edits here win. Otherwise start from the ratings on your plan, else "okay" everywhere. */
-const initial = (): { ratings: R; fromPlan: boolean } => {
+const initial = (): { ratings: R; fromPlan: boolean; known: boolean } => {
   const own = fromStorage(KEY, (o) => o);
-  if (own) return { ratings: own, fromPlan: false };
+  if (own) return { ratings: own, fromPlan: false, known: true };
   const plan = fromStorage(PLAN_KEY, (o) => o.ratings);
-  if (plan) return { ratings: plan, fromPlan: true };
-  return { ratings: Object.fromEntries(SKILL_IDS.map((s) => [s, 3])) as R, fromPlan: false };
+  if (plan) return { ratings: plan, fromPlan: true, known: true };
+  return {
+    ratings: Object.fromEntries(SKILL_IDS.map((s) => [s, 3])) as R,
+    fromPlan: false,
+    known: false,
+  };
 };
 
 /** Captain: ranks the companies from your own ratings. The ranking is plain code; AI only writes the reasons. */
 const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
   const { isSignedIn, getToken } = useAuth();
-  const [{ ratings, fromPlan }, setState] = useState(initial);
+  const [{ ratings, fromPlan, known }, setState] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [result, setResult] = useState<OpportunityResult | null>(null);
 
   const set = (s: SkillId, n: number) => {
     const next = { ...ratings, [s]: n };
-    setState({ ratings: next, fromPlan: false });
+    setState({ ratings: next, fromPlan: false, known: true });
     setResult(null);
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
@@ -102,8 +107,44 @@ const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
       )}
 
       <div className="ws-coach-body">
-        <fieldset className="ws-checks" style={{ gap: 12 }}>
-          <legend>How ready do you feel?{fromPlan ? " (starting from your plan)" : ""}</legend>
+        <CoachRead who="captain" />
+        {known &&
+          (() => {
+          const picks = COMPANIES.map((c) => ({
+            company: c.id,
+            name: c.name,
+            fit: readiness(c, ratings as Ratings),
+            focus: gaps(c, ratings as Ratings)[0]?.skill ?? null,
+          }))
+            .sort((a, b) => b.fit - a.fit || a.name.localeCompare(b.name))
+            .slice(0, 3);
+          const tiers = ["Closest fit now", "Close behind", "A stretch worth aiming at"];
+          return (
+            <div className="ws-picks3">
+              {picks.map((p, i) => (
+                <article key={p.company} className="ws-pick3">
+                  <p className="ws-faint">{tiers[i]}</p>
+                  <h4>{p.name}</h4>
+                  <span className="ws-bar" role="img" aria-label={`Fit ${p.fit} out of 100`}>
+                    <i style={{ width: `${p.fit}%` }} />
+                  </span>
+                  <p className="ws-faint">Fit {p.fit}/100</p>
+                  <p>
+                    {p.focus
+                      ? `The gap that matters here is ${SKILLS[p.focus].label.toLowerCase()}.`
+                      : "You rated yourself strong on what this company leans on."}
+                  </p>
+                </article>
+              ))}
+            </div>
+          );
+        })()}
+        <details className="ws-checks">
+          <summary>Adjust a rating, only if one of these feels wrong</summary>
+          <fieldset className="ws-checks" style={{ gap: 12, border: 0, padding: "12px 0 0" }}>
+            <legend className="sr">
+              How ready do you feel?{fromPlan ? " Starting from your plan." : ""}
+            </legend>
           <div className="ws-fields">
             {SKILL_IDS.map((s) => (
               <label key={s} className="ws-field">
@@ -123,19 +164,13 @@ const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
               </label>
             ))}
           </div>
-        </fieldset>
+          </fieldset>
+        </details>
 
-        {!isSignedIn ? (
-          <p>
-            <Link to="/login" className="ws-link">
-              Sign in
-            </Link>{" "}
-            to see where your ratings fit best.
-          </p>
-        ) : (
+        {isSignedIn && (
           <div className="ws-acts" style={{ marginTop: 0 }}>
-            <button type="button" onClick={ask} disabled={busy} className="ws-btn primary">
-              {busy ? "Captain is looking" : "Where should I aim?"}
+            <button type="button" onClick={ask} disabled={busy} className="ws-btn">
+              {busy ? "Captain is writing" : "Optional: one short line from Captain"}
             </button>
           </div>
         )}

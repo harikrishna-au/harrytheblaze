@@ -4,6 +4,7 @@ import { useAuth } from "@clerk/clerk-react";
 import CoachFace from "@/components/coaches/CoachFace";
 import { gurujiReact } from "@/lib/guruji";
 import CoachNote from "./CoachNote";
+import CoachRead from "@/components/coaches/CoachRead";
 import { COMPANIES } from "@/lib/companies";
 import { BLOCKERS, COACHES, MAX_BLOCKERS, OUTCOMES, ROUNDS } from "@/lib/coaches";
 import {
@@ -120,15 +121,24 @@ const RecoverySection = ({ hideHead = false }: { hideHead?: boolean }) => {
         </div>
       )}
 
+      <div className="ws-coach-body">
+        <CoachRead who="buddy" />
       {!isSignedIn ? (
         <p>
           <Link to="/login" className="ws-link">
             Sign in
           </Link>{" "}
-          to log drives and see your pattern.
+          to log a drive. The read above uses what is already on this device.
         </p>
       ) : (
-        <div className="ws-coach-body">
+        <>
+          {drives && drives.length > 0 && (
+            <p>
+              {drives.length} drive{drives.length === 1 ? "" : "s"} logged.{" "}
+              {drives.filter((d) => d.outcome === "not_cleared").length} did not clear. The latest
+              was {nameOf(drives[0].company)}.
+            </p>
+          )}
           <form
             onSubmit={submit}
             className="ws-form"
@@ -189,22 +199,25 @@ const RecoverySection = ({ hideHead = false }: { hideHead?: boolean }) => {
               ))}
             </fieldset>
 
-            <fieldset className="ws-checks">
-              <legend>What got in your way? Pick up to {MAX_BLOCKERS}, or none.</legend>
-              {Object.entries(BLOCKERS).map(([id, label]) => (
-                <label key={id}>
-                  <input
-                    type="checkbox"
-                    name="blockers"
-                    value={id}
-                    checked={blockers.includes(id)}
-                    disabled={!blockers.includes(id) && blockers.length >= MAX_BLOCKERS}
-                    onChange={() => toggle(id)}
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </fieldset>
+            <details className="ws-checks">
+              <summary>What got in the way? Optional, up to {MAX_BLOCKERS}.</summary>
+              <fieldset className="ws-checks" style={{ border: 0, padding: "12px 0 0" }}>
+                <legend className="sr">What got in your way</legend>
+                {Object.entries(BLOCKERS).map(([id, label]) => (
+                  <label key={id}>
+                    <input
+                      type="checkbox"
+                      name="blockers"
+                      value={id}
+                      checked={blockers.includes(id)}
+                      disabled={!blockers.includes(id) && blockers.length >= MAX_BLOCKERS}
+                      onChange={() => toggle(id)}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </fieldset>
+            </details>
 
             <p ref={errRef} tabIndex={-1} role="alert" className="ws-err" hidden={!error}>
               {error}
@@ -240,8 +253,8 @@ const RecoverySection = ({ hideHead = false }: { hideHead?: boolean }) => {
               )}
 
               <div className="ws-acts" style={{ marginTop: 0 }}>
-                <button type="button" onClick={ask} disabled={asking} className="ws-btn primary">
-                  {asking ? "Buddy is thinking" : "Show my pattern"}
+                <button type="button" onClick={ask} disabled={asking} className="ws-btn">
+                  {asking ? "Buddy is writing" : "Optional: one short note from Buddy"}
                 </button>
                 {confirmDelete ? (
                   <>
@@ -279,8 +292,9 @@ const RecoverySection = ({ hideHead = false }: { hideHead?: boolean }) => {
               No drives logged yet. Log the last one you attended, even a practice test.
             </p>
           )}
-        </div>
+        </>
       )}
+      </div>
     </section>
   );
 };
