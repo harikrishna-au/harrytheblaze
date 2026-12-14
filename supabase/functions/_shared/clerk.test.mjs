@@ -7,7 +7,7 @@ const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 20
 const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'test-key', alg: 'RS256', use: 'sig' };
 const now = Math.floor(Date.now() / 1000);
 const claims = {
-  sub: 'user_test', sid: 'sess_test', iss: 'https://clerk.harrytheblaze.site',
+  sub: 'user_test', sid: 'sess_test', iss: 'https://clerk.youreselected.in',
   iat: now, exp: now + 60, azp: 'https://www.youreselected.in',
 };
 

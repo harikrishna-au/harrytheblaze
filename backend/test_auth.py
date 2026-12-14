@@ -27,7 +27,7 @@ class SessionTokenTests(unittest.TestCase):
         now = int(time.time())
         claims = {
             "sub": "user_test", "sid": "sess_test",
-            "iss": "https://clerk.harrytheblaze.site",
+            "iss": "https://clerk.youreselected.in",
             "azp": "https://www.youreselected.in",
             "iat": now, "exp": now + 60,
         }

@@ -20,7 +20,7 @@ const envSchema = z.object({
   // Clerk
   CLERK_SECRET_KEY: z.string().min(1),
   CLERK_PUBLISHABLE_KEY: z.string().optional(),
-  CLERK_ISSUER: z.string().url().default("https://clerk.harrytheblaze.site"),
+  CLERK_ISSUER: z.string().url().default("https://clerk.youreselected.in"),
 
   // Admins: comma-separated lists. With neither set, nobody is an admin (admin routes stay closed).
   ADMIN_EMAILS: z.string().default(""),

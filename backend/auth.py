@@ -10,7 +10,7 @@ No secret is required. Tokens are verified against Clerk's public key set for th
 instance and must carry our issuer.
 
 Environment (all optional):
-  CLERK_ISSUER                default https://clerk.harrytheblaze.site
+  CLERK_ISSUER                default https://clerk.youreselected.in
   CLERK_JWKS_URL              default <issuer>/.well-known/jwks.json
   CLERK_AUTHORIZED_PARTIES    comma-separated origins; when set, `azp` must be one of them
   SUPABASE_URL                Premium is read from profiles.is_premium / premium_expires_at,
@@ -33,7 +33,7 @@ import requests
 from fastapi import Depends, HTTPException, Request
 
 CLERK_API = "https://api.clerk.com/v1"
-DEFAULT_ISSUER = "https://clerk.harrytheblaze.site"
+DEFAULT_ISSUER = "https://clerk.youreselected.in"
 JWKS_TTL_S = 60 * 60
 HTTP_TIMEOUT_S = 5
 

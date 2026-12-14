@@ -44,7 +44,7 @@ export async function verifyClerkToken(token: string): Promise<string | null> {
     const payload = decodeJson(parts[1]) as {
       sub?: string; sid?: string; iss?: string; exp?: number; nbf?: number; iat?: number; azp?: string;
     };
-    const issuer = (Deno.env.get("CLERK_ISSUER") ?? "https://clerk.harrytheblaze.site").replace(/\/$/, "");
+    const issuer = (Deno.env.get("CLERK_ISSUER") ?? "https://clerk.youreselected.in").replace(/\/$/, "");
     const now = Math.floor(Date.now() / 1000);
     if (typeof payload.sub !== "string" || !payload.sub.startsWith("user_") ||
         typeof payload.sid !== "string" || !payload.sid.startsWith("sess_") ||
