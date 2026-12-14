@@ -4,6 +4,7 @@ import { useUser } from "@clerk/clerk-react";
 import { BadgeCheck, CalendarDays, Code2, Flame, Gamepad2, Swords, Target } from "lucide-react";
 import AppShell from "@/app/AppShell";
 import BuntyStatus from "@/components/BuntyStatus";
+import ExternalCodingProfiles from "@/components/ExternalCodingProfiles";
 import { usePractice, registerCells } from "@/app/practice";
 import { useCodingProgress } from "@/hooks/useCodingProgress";
 import { useActivityResults } from "@/hooks/useActivityResults";
@@ -163,6 +164,8 @@ export default function MyProfile() {
             ))}
           </div>
         </section>
+
+        <ExternalCodingProfiles />
 
         <div className="grid gap-6 lg:grid-cols-2">
           <section className={`${card} p-5`} aria-label="Coding questions">
