@@ -1,10 +1,20 @@
 import express from "express";
 import { supabase } from "../config/supabase.js";
-import { authenticateToken } from "../middleware/auth.js";
+import { authenticateToken, rateLimitByUser } from "../middleware/auth.js";
 import { AppError, ValidationError, asyncHandler } from "../utils/errors.js";
+import { fetchExternalProfileStats, validateProfileRequest } from "../services/externalProfileStats.js";
 
 const router = express.Router();
 router.use(authenticateToken);
+
+router.get(
+  "/external-profile",
+  rateLimitByUser(30, 10 * 60 * 1000),
+  asyncHandler(async (req, res) => {
+    const { platform, handle } = validateProfileRequest(req.query.platform, req.query.handle);
+    res.json(await fetchExternalProfileStats(platform, handle));
+  }),
+);
 
 router.get(
   "/state",
