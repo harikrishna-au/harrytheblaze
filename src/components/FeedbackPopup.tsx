@@ -1,6 +1,8 @@
-import { useState } from "react";
-import { X, MessageSquare, Send, Lightbulb, Check } from "lucide-react";
+import { useEffect, useState } from "react";
+import { X, Send, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import BuntyClip from "@/components/BuntyClip";
+import type { BuntyMood } from "@/lib/bunty";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -54,9 +56,9 @@ const DISPLAY =
   "font-display font-normal uppercase leading-[0.95] tracking-[0.005em] [text-wrap:balance]";
 const fieldLabel = "text-xs font-semibold text-[var(--color-muted)] uppercase tracking-[0.12em]";
 const fieldInput =
-  "h-11 rounded-2xl bg-[var(--color-paper)] border-[var(--color-ink)] text-[var(--color-ink)]";
+  "h-11 rounded-2xl bg-[var(--color-paper)] border-[var(--color-ink)] text-base sm:text-sm text-[var(--color-ink)]";
 const areaClass =
-  "rounded-2xl bg-[var(--color-paper)] border-[var(--color-ink)] text-[var(--color-ink)] resize-none";
+  "rounded-2xl bg-[var(--color-paper)] border-[var(--color-ink)] text-base sm:text-sm text-[var(--color-ink)] resize-none";
 const optionBox =
   "flex items-center space-x-2 rounded-2xl border border-[var(--color-ink)] bg-[var(--color-paper)] px-4 py-2 hover:bg-[var(--color-paper-2)] cursor-pointer w-full";
 const SUBMIT =
@@ -109,36 +111,89 @@ const FeedbackPopup = ({ isOpen, onClose, feedbackType = "recruitment" }: Feedba
   const [otherFeature, setOtherFeature] = useState("");
   const [notifyMe, setNotifyMe] = useState(true);
 
+  const isPrep = feedbackType === "recruitment";
+  const [bunty, setBunty] = useState<{
+    mood: BuntyMood;
+    say: string;
+    loop: boolean;
+    n: number;
+  }>({
+    mood: "wave",
+    say: isPrep ? "Tell me what you’re preparing for!" : "What should we build next?",
+    loop: false,
+    n: 0,
+  });
+
+  const react = (mood: BuntyMood, say: string, loop = false) =>
+    setBunty((b) => ({ mood, say, loop, n: b.n + 1 }));
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setBunty((b) => ({
+      mood: "wave",
+      say: isPrep ? "Hey! Tell me about your drive prep." : "Hey! What should we build next?",
+      loop: false,
+      n: b.n + 1,
+    }));
+  }, [isOpen, isPrep]);
+
   if (!isOpen) return null;
 
-  const toggleRound = (r: string) =>
-    setRounds((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]));
+  const toggleRound = (r: string) => {
+    const adding = !rounds.includes(r);
+    setRounds((prev) => (adding ? [...prev, r] : prev.filter((x) => x !== r)));
+    react(adding ? "thumbs" : "think", adding ? `${r} — noted!` : `Took ${r} off.`);
+  };
 
-  const toggleFeature = (f: string) =>
-    setWantedFeatures((prev) => (prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]));
+  const toggleFeature = (f: string) => {
+    const adding = !wantedFeatures.includes(f);
+    setWantedFeatures((prev) => (adding ? [...prev, f] : prev.filter((x) => x !== f)));
+    react(adding ? "bounce" : "think", adding ? "Added to the list!" : "Removed that pick.");
+  };
+
+  const onTyping = (value: string, promptSay: string) => {
+    if (!value.trim()) {
+      if (bunty.mood === "write") react("listen", "Listening carefully!", true);
+      return;
+    }
+    if (bunty.mood !== "write") react("write", promptSay, true);
+  };
+
+  const pokeBunty = () => {
+    if (bunty.mood === "high-five") {
+      react("tickled", "Hehe — back to your picks!");
+    } else {
+      react("high-five", "High five! Your vote shapes what ships next.");
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (feedbackType === "recruitment") {
       if (!name.trim() || !college.trim()) {
+        react("nervous", "Add your name and college first!");
         toast.error("Please fill in your name and college.");
         return;
       }
       if (!targetCompany.trim()) {
+        react("point-up", "Pick or type your target company above!");
         toast.error("Tell us which company you are preparing for.");
         return;
       }
       if (!placementType) {
+        react("think", "Choose On-campus or Off-campus!");
         toast.error("Please select your placement type.");
         return;
       }
     } else if (!wantedFeatures.length && !otherFeature.trim() && !platformFeedback.trim()) {
+      react("nervous", "Pick a feature or type an idea first!");
       toast.error("Pick a feature you want, or tell us in your own words.");
       return;
     }
 
     setIsSubmitting(true);
+    react("talk", "Sending your note to the team...", true);
 
     try {
       const isPrep = feedbackType === "recruitment";
@@ -175,6 +230,7 @@ const FeedbackPopup = ({ isOpen, onClose, feedbackType = "recruitment" }: Feedba
 
       setIsSubmitting(false);
       setIsSent(true);
+      react("trophy", "Got it! Thank you for telling us.", false);
       toast.success("Thanks, we got it.");
 
       setTimeout(
@@ -189,20 +245,20 @@ const FeedbackPopup = ({ isOpen, onClose, feedbackType = "recruitment" }: Feedba
       );
     } catch (error: any) {
       console.error("Error sending feedback:", error);
+      react("sad", "Something slipped — try submitting once more.");
       toast.error("Failed to send. Please try again.");
       setIsSubmitting(false);
     }
   };
 
-  const isPrep = feedbackType === "recruitment";
-
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200 overflow-y-auto"
+      data-feedback-panel
+      className="fixed inset-0 z-[180] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200 overflow-y-auto"
     >
-      <div className="bg-[var(--color-paper-3)] text-[var(--color-ink)] shadow-[var(--shadow-sheet)] p-6 md:p-8 max-w-lg w-full relative animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div className="bg-[var(--color-paper-3)] text-[var(--color-ink)] shadow-[var(--shadow-sheet)] p-5 sm:p-8 max-w-lg w-full relative animate-in zoom-in-95 duration-200 max-h-[90dvh] overflow-y-auto custom-scrollbar">
         <button
           onClick={onClose}
           aria-label="Close"
@@ -211,18 +267,49 @@ const FeedbackPopup = ({ isOpen, onClose, feedbackType = "recruitment" }: Feedba
           <X className="w-5 h-5" />
         </button>
 
-        <div className="space-y-6">
-          <div className="space-y-2 pr-8">
-            <div className="w-11 h-11 bg-[var(--color-accent)] flex items-center justify-center">
-              {isPrep ? (
-                <MessageSquare className="w-5 h-5 text-[var(--color-ink)]" />
-              ) : (
-                <Lightbulb className="w-5 h-5 text-[var(--color-ink)]" />
-              )}
+        <div className="space-y-5 sm:space-y-6">
+          <div className="space-y-3 pr-10">
+            <div className="flex items-center gap-3.5">
+              <button
+                type="button"
+                onClick={pokeBunty}
+                aria-label="Tap Bunty"
+                title="Tap Bunty"
+                className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 border-2 border-[var(--color-ink)] bg-white shadow-[3px_3px_0_var(--color-ink)] overflow-hidden cursor-pointer select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+              >
+                <BuntyClip
+                  mood={bunty.mood}
+                  loop={bunty.loop}
+                  nonce={bunty.n}
+                  onEnd={() => {
+                    if (!isSent && !isSubmitting) {
+                      setBunty((b) =>
+                        b.mood === "write" || b.mood === "listen"
+                          ? b
+                          : { ...b, mood: "listen", loop: true },
+                      );
+                    }
+                  }}
+                  label="Bunty reacting inside feedback"
+                  className="w-full"
+                />
+              </button>
+              <div className="min-w-0">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="inline-block bg-[#15140F] text-[#F7F5EF] px-3 py-1.5 text-xs sm:text-[13px] font-medium leading-snug rounded-2xl rounded-bl-none"
+                >
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#F4B63F]">
+                    Bunty
+                  </span>
+                  {bunty.say}
+                </div>
+                <h2 className={`${DISPLAY} text-2xl sm:text-3xl mt-2`}>
+                  {isPrep ? "Tell us about your prep" : "Tell us what to build next"}
+                </h2>
+              </div>
             </div>
-            <h2 className={`${DISPLAY} text-4xl`}>
-              {isPrep ? "Tell us about your prep" : "Tell us what to build next"}
-            </h2>
             <p className="text-[var(--color-muted)] text-sm">
               {isPrep
                 ? "A minute of your time helps us build practice for the round you are actually facing."
@@ -297,7 +384,10 @@ const FeedbackPopup = ({ isOpen, onClose, feedbackType = "recruitment" }: Feedba
                       id="company"
                       placeholder="Type a company, or pick below"
                       value={targetCompany}
-                      onChange={(e) => setTargetCompany(e.target.value)}
+                      onChange={(e) => {
+                        setTargetCompany(e.target.value);
+                        onTyping(e.target.value, "Writing down your target company...");
+                      }}
                       className={fieldInput}
                     />
                     <div className="flex flex-wrap gap-2">
@@ -305,7 +395,10 @@ const FeedbackPopup = ({ isOpen, onClose, feedbackType = "recruitment" }: Feedba
                         <Chip
                           key={c}
                           active={targetCompany.trim().toLowerCase() === c.toLowerCase()}
-                          onClick={() => setTargetCompany(c)}
+                          onClick={() => {
+                            setTargetCompany(c);
+                            react("thumbs", `${c} prep — got it!`);
+                          }}
                         >
                           {c}
                         </Chip>
@@ -332,7 +425,15 @@ const FeedbackPopup = ({ isOpen, onClose, feedbackType = "recruitment" }: Feedba
                     </Label>
                     <RadioGroup
                       value={placementType}
-                      onValueChange={setPlacementType}
+                      onValueChange={(v) => {
+                        setPlacementType(v);
+                        react(
+                          "thumbs",
+                          v === "On-Campus"
+                            ? "On-campus timeline noted!"
+                            : "Off-campus prep noted!",
+                        );
+                      }}
                       className="flex gap-3"
                     >
                       <div className={optionBox}>
@@ -360,7 +461,10 @@ const FeedbackPopup = ({ isOpen, onClose, feedbackType = "recruitment" }: Feedba
                       placeholder="e.g. interview date, where you get stuck, what you want to practice"
                       className={`min-h-[80px] ${areaClass}`}
                       value={helpNeeded}
-                      onChange={(e) => setHelpNeeded(e.target.value)}
+                      onChange={(e) => {
+                        setHelpNeeded(e.target.value);
+                        onTyping(e.target.value, "Noting where you need help...");
+                      }}
                     />
                   </div>
                 </>
@@ -392,7 +496,10 @@ const FeedbackPopup = ({ isOpen, onClose, feedbackType = "recruitment" }: Feedba
                       placeholder="Describe the feature you wish this site had..."
                       className={`min-h-[80px] ${areaClass}`}
                       value={otherFeature}
-                      onChange={(e) => setOtherFeature(e.target.value)}
+                      onChange={(e) => {
+                        setOtherFeature(e.target.value);
+                        onTyping(e.target.value, "Taking notes on your idea...");
+                      }}
                     />
                   </div>
 
@@ -405,7 +512,10 @@ const FeedbackPopup = ({ isOpen, onClose, feedbackType = "recruitment" }: Feedba
                       placeholder="Something confusing, slow or broken? What do you like?"
                       className={`min-h-[80px] ${areaClass}`}
                       value={platformFeedback}
-                      onChange={(e) => setPlatformFeedback(e.target.value)}
+                      onChange={(e) => {
+                        setPlatformFeedback(e.target.value);
+                        onTyping(e.target.value, "Writing down your feedback...");
+                      }}
                     />
                   </div>
 
@@ -434,11 +544,13 @@ const FeedbackPopup = ({ isOpen, onClose, feedbackType = "recruitment" }: Feedba
               </button>
             </form>
           ) : (
-            <div className="bg-[var(--color-accent)] p-8 text-center space-y-2 animate-in fade-in slide-in-from-bottom-4">
-              <div className="w-12 h-12 bg-[var(--color-ink)] text-[var(--color-paper)] flex items-center justify-center mx-auto">
-                <Check className="w-6 h-6" />
+            <div className="bg-[var(--color-accent)] p-6 sm:p-8 text-center space-y-3 border-2 border-[var(--color-ink)] animate-in fade-in slide-in-from-bottom-4">
+              <div className="mx-auto w-28 sm:w-32 bg-white border-2 border-[var(--color-ink)] shadow-[3px_3px_0_var(--color-ink)] overflow-hidden">
+                <BuntyClip mood="sent" label="Bunty celebrates your feedback" className="w-full" />
               </div>
-              <h3 className={`${DISPLAY} text-3xl`}>Thank you</h3>
+              <h3 className={`${DISPLAY} text-3xl flex items-center justify-center gap-2`}>
+                <Check className="w-6 h-6" aria-hidden /> Thank you
+              </h3>
               <p className="text-[var(--color-ink)]">
                 {isPrep
                   ? "Your answers help us build better practice for you."

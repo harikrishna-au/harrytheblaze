@@ -375,8 +375,8 @@ h3 {
   letter-spacing: -0.03em !important;
 }
 
-/* Bunty steps aside while the support chat panel is open. */
-body:has([data-support-panel]) .bunty-companion {
+/* Bunty steps aside while the support chat or feedback panel is open. */
+body:has([data-support-panel], [data-feedback-panel]) .bunty-companion {
   display: none;
 }
 
@@ -427,7 +427,7 @@ body:has([data-support-panel]) .bunty-companion {
     bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }
-body:has([data-support-panel]) .coach-dock {
+body:has([data-support-panel], [data-feedback-panel]) .coach-dock {
   display: none;
 }
 
