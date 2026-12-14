@@ -108,8 +108,16 @@ export function ProblemTable({
       {rows.length === 0 ? (
         <p className="ws-empty">{emptyMessage}</p>
       ) : (
-        rows.map((row) => (
-          <div key={row.id} className="ws-row" role="row" data-done={row.done || undefined}>
+        rows.map((row, index) => {
+          const showTopic = index === 0 || rows[index - 1].topic !== row.topic;
+          return (
+            <div key={row.id} className="contents">
+              {showTopic && (
+                <div className="ws-topic" role="row">
+                  {row.topic}
+                </div>
+              )}
+              <div className="ws-row" role="row" data-done={row.done || undefined}>
             <span className="st" role="cell">
               {row.status}
             </span>
@@ -129,8 +137,8 @@ export function ProblemTable({
                 <span style={{ fontWeight: 500 }}>{row.title}</span>
               )}
               <small>
-                {row.topic}
-                {row.source ? ` · ${row.source}` : ""}
+                <span className="ws-row-topic">{row.topic}</span>
+                {row.source ? <span className="ws-row-source">{row.source}</span> : null}
               </small>
             </span>
             <span className="tp" role="cell">
@@ -142,8 +150,10 @@ export function ProblemTable({
             <span className="df" role="cell">
               <span className={`ws-diff ${row.difficulty}`}>{row.difficulty}</span>
             </span>
-          </div>
-        ))
+              </div>
+            </div>
+          );
+        })
       )}
       {children}
     </div>
