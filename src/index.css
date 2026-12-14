@@ -380,16 +380,18 @@ body:has([data-support-panel]) .bunty-companion {
   display: none;
 }
 
-/* The signed-in app has a bottom bar on phones. Keep Bunty clear of both the tab bar and the consent banner. */
+/* The signed-in app has a bottom bar on phones. Keep Bunty above it.
+   While the cookie notice is open, hide him: lifting him into the page covers the text. */
 @media (max-width: 1023px) {
   body.ws-active .bunty-companion {
     bottom: calc(76px + env(safe-area-inset-bottom));
+    width: 84px;
   }
   body:has([data-consent-banner]) .bunty-companion {
-    bottom: 250px;
+    visibility: hidden;
   }
-  body.ws-active:has([data-consent-banner]) .bunty-companion {
-    bottom: calc(256px + env(safe-area-inset-bottom));
+  body:has([data-consent-banner]) {
+    padding-bottom: 200px;
   }
 }
 .bunty-companion [role="status"],

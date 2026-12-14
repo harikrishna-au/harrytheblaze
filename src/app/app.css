@@ -3009,11 +3009,9 @@ body.htb-welcome [data-consent-banner] {
   }
 }
 @media (max-width: 1023px) {
-  body.ws-active:has([data-consent-banner]) [data-support-fab] {
-    bottom: 236px !important;
-  }
+  body.ws-active:has([data-consent-banner]) [data-support-fab],
   body.htb-welcome:has([data-consent-banner]) [data-support-fab] {
-    bottom: 280px !important;
+    visibility: hidden;
   }
 }
 
