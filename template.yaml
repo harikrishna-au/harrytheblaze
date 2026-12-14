@@ -56,8 +56,7 @@ Resources:
           RESUME_BUCKET_NAME: !Ref ResumeBucket
           ALLOWED_ORIGINS: "https://youreselected.in,https://www.youreselected.in,https://www.harrytheblaze.site,https://harrytheblaze.site,http://localhost:5173,http://localhost:3000,http://localhost:8080"
           # Session tokens are verified against Clerk's public key set for this issuer.
-          # TODO: move to https://clerk.youreselected.in once the production Clerk instance is on the new domain.
-          CLERK_ISSUER: "https://clerk.harrytheblaze.site"
+          CLERK_ISSUER: "https://clerk.youreselected.in"
           CLERK_AUTHORIZED_PARTIES: "https://youreselected.in,https://www.youreselected.in,https://www.harrytheblaze.site,https://harrytheblaze.site,http://localhost:5173,http://localhost:8080"
           # Premium lookup. The anon key is public (the website ships it), not a secret.
           SUPABASE_URL: "https://ixgusnrurhurhpezhzem.supabase.co"
