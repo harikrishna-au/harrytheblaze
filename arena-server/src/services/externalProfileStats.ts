@@ -12,7 +12,10 @@ export type ProfileStats = {
 
 const platforms = new Set<Platform>(["github", "leetcode", "geeksforgeeks", "codeforces"]);
 const cache = new Map<string, { value: ProfileStats; expires: number }>();
+const pending = new Map<string, Promise<ProfileStats>>();
 const CACHE_MS = 10 * 60 * 1000;
+let codeforcesQueue = Promise.resolve();
+let nextCodeforcesRequestAt = 0;
 
 function number(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
@@ -53,7 +56,7 @@ async function getJson(url: string, init?: RequestInit): Promise<any> {
   }
 }
 
-export async function fetchExternalProfileStats(platform: Platform, handle: string): Promise<ProfileStats> {
+async function loadExternalProfileStats(platform: Platform, handle: string): Promise<ProfileStats> {
   const key = `${platform}:${handle.toLowerCase()}`;
   const cached = cache.get(key);
   if (cached && cached.expires > Date.now()) return cached.value;
@@ -102,7 +105,21 @@ export async function fetchExternalProfileStats(platform: Platform, handle: stri
       { label: "Best streak", value: number(user.pod_solved_longest_streak) },
     ];
   } else {
-    const data = await getJson(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(handle)}`);
+    const previous = codeforcesQueue;
+    let release!: () => void;
+    codeforcesQueue = new Promise<void>((resolve) => { release = resolve; });
+    await previous;
+    let data: any;
+    try {
+      const wait = Math.max(0, nextCodeforcesRequestAt - Date.now());
+      if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+      nextCodeforcesRequestAt = Date.now() + 2100;
+      data = await getJson(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(handle)}`);
+    } finally {
+      release();
+    }
+    if (data?.status !== "OK" && /call limit exceeded/i.test(data?.comment ?? ""))
+      throw new AppError("Codeforces is busy. Try refreshing later.", 503);
     if (data?.status !== "OK" || !data?.result?.[0])
       throw new AppError("Profile not found. Check the handle.", 404);
     const user = data.result[0];
@@ -118,4 +135,13 @@ export async function fetchExternalProfileStats(platform: Platform, handle: stri
   if (cache.size >= 500) cache.delete(cache.keys().next().value!);
   cache.set(key, { value, expires: Date.now() + CACHE_MS });
   return value;
+}
+
+export function fetchExternalProfileStats(platform: Platform, handle: string): Promise<ProfileStats> {
+  const key = `${platform}:${handle.toLowerCase()}`;
+  const existing = pending.get(key);
+  if (existing) return existing;
+  const request = loadExternalProfileStats(platform, handle).finally(() => pending.delete(key));
+  pending.set(key, request);
+  return request;
 }
