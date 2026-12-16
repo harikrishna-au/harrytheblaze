@@ -17,6 +17,22 @@ const CACHE_MS = 10 * 60 * 1000;
 let codeforcesQueue = Promise.resolve();
 let nextCodeforcesRequestAt = 0;
 
+/** Codeforces allows about one call every 2 seconds: every Codeforces request goes through here. */
+export async function codeforcesJson(url: string): Promise<any> {
+  const previous = codeforcesQueue;
+  let release!: () => void;
+  codeforcesQueue = new Promise<void>((resolve) => { release = resolve; });
+  await previous;
+  try {
+    const wait = Math.max(0, nextCodeforcesRequestAt - Date.now());
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+    nextCodeforcesRequestAt = Date.now() + 2100;
+    return await getJson(url);
+  } finally {
+    release();
+  }
+}
+
 function number(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
@@ -36,7 +52,7 @@ export function validateProfileRequest(platformValue: unknown, handleValue: unkn
   return { platform, handle };
 }
 
-async function getJson(url: string, init?: RequestInit): Promise<any> {
+export async function getJson(url: string, init?: RequestInit): Promise<any> {
   let response: Response;
   try {
     response = await fetch(url, {
@@ -105,19 +121,7 @@ async function loadExternalProfileStats(platform: Platform, handle: string): Pro
       { label: "Best streak", value: number(user.pod_solved_longest_streak) },
     ];
   } else {
-    const previous = codeforcesQueue;
-    let release!: () => void;
-    codeforcesQueue = new Promise<void>((resolve) => { release = resolve; });
-    await previous;
-    let data: any;
-    try {
-      const wait = Math.max(0, nextCodeforcesRequestAt - Date.now());
-      if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
-      nextCodeforcesRequestAt = Date.now() + 2100;
-      data = await getJson(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(handle)}`);
-    } finally {
-      release();
-    }
+    const data = await codeforcesJson(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(handle)}`);
     if (data?.status !== "OK" && /call limit exceeded/i.test(data?.comment ?? ""))
       throw new AppError("Codeforces is busy. Try refreshing later.", 503);
     if (data?.status !== "OK" || !data?.result?.[0])

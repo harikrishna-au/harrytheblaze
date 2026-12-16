@@ -1,11 +1,16 @@
 import { lazy, Suspense, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
-import { BadgeCheck, CalendarDays, Code2, Flame, Gamepad2, Swords, Target } from "lucide-react";
+import { CalendarDays, Code2, Flame, Gamepad2, Swords, Target } from "lucide-react";
 import AppShell from "@/app/AppShell";
 import BuntyStatus from "@/components/BuntyStatus";
 import ExternalCodingProfiles from "@/components/ExternalCodingProfiles";
-import { usePractice, registerCells } from "@/app/practice";
+import PassBadge, { TIER_LOOK } from "@/components/PassBadge";
+import PlanCard from "@/components/PlanCard";
+import { usePractice, longestStreak } from "@/app/practice";
+import { streak as streakOf } from "@/lib/companies";
+import ActivityCalendar, { mergeActivity } from "@/components/ActivityCalendar";
+import { useExternalActivity } from "@/hooks/useExternalActivity";
 import { useCodingProgress } from "@/hooks/useCodingProgress";
 import { useActivityResults } from "@/hooks/useActivityResults";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
@@ -48,10 +53,17 @@ const prettyRoute = (r: string) => r.replace(/^\/(game\/)?/, "").replace(/[-/]/g
 /** One profile for everything: practice, coding questions, games, and the code arena. */
 export default function MyProfile() {
   const { user } = useUser();
-  const { dates, today, streak, longest } = usePractice();
+  const { dates, today } = usePractice();
+  const external = useExternalActivity();
+  // A day counts when there was activity here or on any connected coding site.
+  const byDay = useMemo(() => mergeActivity(dates, external.sources), [dates, external.sources]);
+  const allDates = useMemo(() => [...byDay.keys()], [byDay]);
+  const streak = streakOf(allDates, today);
+  const longest = longestStreak(allDates);
   const { done } = useCodingProgress();
   const results = useActivityResults();
-  const { isPremium } = usePremiumStatus();
+  const { tier, daysLeft } = usePremiumStatus();
+  const ring = TIER_LOOK[tier].ring;
 
   const problems = useMemo(() => CODING_TOPICS.flatMap((t) => t.problems), []);
   const byLevel = useMemo(() => {
@@ -62,7 +74,6 @@ export default function MyProfile() {
     }
     return out;
   }, [problems, done]);
-  const cells = useMemo(() => registerCells(dates, today, 20), [dates, today]);
   const played = Object.entries(results).filter(([, r]) => r.attempts > 0);
   const name = user?.fullName || user?.firstName || "You";
 
@@ -74,10 +85,14 @@ export default function MyProfile() {
             <img
               src={user.imageUrl}
               alt=""
-              className="h-16 w-16 rounded-full border border-[var(--line-strong)] object-cover"
+              className="h-16 w-16 rounded-full object-cover"
+              style={{ boxShadow: `0 0 0 3px var(--surface), 0 0 0 5px ${ring}` }}
             />
           ) : (
-            <div className="grid h-16 w-16 place-items-center rounded-full border border-[var(--line-strong)] text-xl font-semibold">
+            <div
+              className="grid h-16 w-16 place-items-center rounded-full text-xl font-semibold"
+              style={{ boxShadow: `0 0 0 3px var(--surface), 0 0 0 5px ${ring}` }}
+            >
               {name.charAt(0)}
             </div>
           )}
@@ -87,12 +102,9 @@ export default function MyProfile() {
               style={{ fontFamily: "var(--display)" }}
             >
               {name}
-              {isPremium && (
-                <span
-                  className="inline-flex items-center gap-1 border border-[var(--line-strong)] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ fontFamily: "Inter, sans-serif" }}
-                >
-                  <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> Premium
+              {tier !== "free" && (
+                <span style={{ fontFamily: "Inter, sans-serif" }}>
+                  <PassBadge tier={tier} daysLeft={daysLeft} />
                 </span>
               )}
             </h1>
@@ -133,7 +145,12 @@ export default function MyProfile() {
 
         <section aria-label="Overview" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Tile icon={Flame} label="Streak" value={streak} note={`Longest ${longest} days`} />
-          <Tile icon={CalendarDays} label="Active days" value={dates.length} />
+          <Tile
+            icon={CalendarDays}
+            label="Active days"
+            value={allDates.length}
+            note={external.connected.length ? "Here and on your coding sites" : undefined}
+          />
           <Tile
             icon={Code2}
             label="Questions solved"
@@ -143,27 +160,9 @@ export default function MyProfile() {
           <Tile icon={Gamepad2} label="Games played" value={played.length} />
         </section>
 
-        <section className={`${card} p-5`} aria-label="Practice calendar">
-          <h2
-            className="mb-3 flex items-center gap-2 text-lg"
-            style={{ fontFamily: "var(--display)" }}
-          >
-            <CalendarDays className="h-4 w-4" aria-hidden /> Last 20 weeks
-          </h2>
-          <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1">
-            {cells.map((c) => (
-              <span
-                key={c.date}
-                title={c.date}
-                className="h-3.5 w-3.5 border border-[var(--line)]"
-                style={{
-                  background: c.future ? "transparent" : c.count ? "var(--agni)" : "var(--raised)",
-                  outline: c.today ? "2px solid var(--line-strong)" : undefined,
-                }}
-              />
-            ))}
-          </div>
-        </section>
+        <ActivityCalendar byDay={byDay} today={today} external={external} />
+
+        <PlanCard />
 
         <ExternalCodingProfiles />
 

@@ -3,6 +3,7 @@ import { supabase } from "../config/supabase.js";
 import { authenticateToken, rateLimitByUser } from "../middleware/auth.js";
 import { AppError, ValidationError, asyncHandler } from "../utils/errors.js";
 import { fetchExternalProfileStats, validateProfileRequest } from "../services/externalProfileStats.js";
+import { fetchExternalActivity, validTimeZone } from "../services/externalActivity.js";
 
 const router = express.Router();
 router.use(authenticateToken);
@@ -13,6 +14,16 @@ router.get(
   asyncHandler(async (req, res) => {
     const { platform, handle } = validateProfileRequest(req.query.platform, req.query.handle);
     res.json(await fetchExternalProfileStats(platform, handle));
+  }),
+);
+
+// Daily activity on another coding site, for the profile's 20-week calendar.
+router.get(
+  "/external-activity",
+  rateLimitByUser(40, 10 * 60 * 1000),
+  asyncHandler(async (req, res) => {
+    const { platform, handle } = validateProfileRequest(req.query.platform, req.query.handle);
+    res.json(await fetchExternalActivity(platform, handle, validTimeZone(req.query.tz)));
   }),
 );
 
