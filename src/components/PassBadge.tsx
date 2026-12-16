@@ -6,9 +6,14 @@ import type { Tier } from "@/hooks/usePremiumStatus";
  * free     → an orange "Get a pass" call to action
  * drive    → green ticket with the days left (red in the last week)
  * season   → gold gem
- * founder  → gold crown on a dark chip ("Founding member": bought lifetime before passes)
+ * founder  → dark crown on a gold chip ("Founding member": bought lifetime before passes)
  * premium  → plain chip (old monthly plan or a manual unlock)
  */
+/** Founding members: real gold, the same in light and dark mode. */
+export const GOLD = "linear-gradient(135deg, #fdeeb5 0%, #f3cd63 45%, #dca935 100%)";
+export const GOLD_INK = "#4a3300";
+export const GOLD_EDGE = "#c8961f";
+
 export const TIER_LOOK: Record<
   Tier,
   { label: string; color: string; bg: string; ring: string; Icon: typeof Ticket }
@@ -36,9 +41,9 @@ export const TIER_LOOK: Record<
   },
   founder: {
     label: "Founding member",
-    color: "var(--haldi)",
-    bg: "var(--ink)",
-    ring: "var(--haldi)",
+    color: GOLD_INK,
+    bg: GOLD,
+    ring: GOLD_EDGE,
     Icon: Crown,
   },
   premium: {

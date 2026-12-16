@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import PaymentPopup from "@/components/PaymentPopup";
-import PassBadge, { TIER_LOOK } from "@/components/PassBadge";
+import PassBadge, { GOLD, GOLD_INK, TIER_LOOK } from "@/components/PassBadge";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { PASS_COPY, usePricing } from "@/lib/passes";
 
@@ -48,19 +48,16 @@ export default function PlanCard() {
       <div
         className="rounded-[20px] p-5"
         style={{
-          background: "var(--ink)",
-          color: "var(--ground)",
-          boxShadow: `inset 0 0 0 1px ${look.ring}`,
+          background: GOLD,
+          color: GOLD_INK,
+          boxShadow: `inset 0 0 0 1px ${look.ring}, 0 8px 24px -12px rgba(160, 110, 10, 0.55)`,
         }}
       >
         <PassBadge tier="founder" daysLeft={null} />
-        <p
-          className="mt-3 text-2xl"
-          style={{ fontFamily: "var(--display)", color: "var(--haldi)" }}
-        >
+        <p className="mt-3 text-2xl" style={{ fontFamily: "var(--display)", color: GOLD_INK }}>
           Season Pass, for good
         </p>
-        <p className="mt-1 text-[14px] opacity-80">
+        <p className="mt-1 text-[14px] opacity-90">
           You bought Premium before passes existed. Your Season Pass never ends, and new tools come
           to you first. Thank you for backing us early.
         </p>
