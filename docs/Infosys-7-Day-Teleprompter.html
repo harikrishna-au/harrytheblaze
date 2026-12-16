@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7-Day Infosys Teleprompter</title>
+<style>
+  :root{
+    --bg:#0b0d10; --fg:#f4f5f7; --dim:#5b6169; --accent:#ffb020; --panel:#14171c; --line:#252a31;
+    --size:64px; --width:900px; --read:34%;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+  body{overflow-x:hidden}
+
+  /* reading stage */
+  #stage{position:relative;padding:var(--read) 0 70vh;min-height:100vh}
+  #stage.mirror{transform:scaleX(-1)}
+  #text{max-width:var(--width);margin:0 auto;padding:0 32px}
+  #text p{font-size:var(--size);line-height:1.38;font-weight:600;margin:0 0 .75em;letter-spacing:.005em;
+          color:var(--dim);transition:color .25s}
+  #text p.near{color:#9aa0a8}
+  #text p.active{color:var(--fg)}
+  #text p.done{color:#3b4047}
+  #text .stage-head{margin:1.6em 0 .6em;display:flex;align-items:center;gap:16px}
+  #text .stage-head .chip{font-size:calc(var(--size)*.38);font-weight:800;letter-spacing:.14em;color:#111;background:var(--accent);
+          padding:.25em .7em;border-radius:999px;white-space:nowrap}
+  #text .stage-head .title{font-size:calc(var(--size)*.5);font-weight:800;color:var(--accent);letter-spacing:.04em}
+  #text .stage-head::after{content:"";flex:1;height:2px;background:var(--line)}
+
+  body.voice #text p,body.voice #text p.near,body.voice #text p.active,body.voice #text p.done{color:var(--dim)}
+  .w.said{color:var(--fg)} .w.cur{color:var(--accent);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:8px}
+  #mic{position:fixed;right:18px;top:44px;z-index:26;font-size:13px;color:#8b929b;text-align:right;display:none}
+  body.voice #mic{display:block} body.voice #help{top:84px}
+  #mic .heard{color:#cfd3d8;max-width:380px;margin-top:4px}
+  #mic .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#555;margin-right:6px}
+  #mic.live .dot{background:#ef4444;box-shadow:0 0 10px #ef4444}
+  /* reading line marker */
+  #marker{position:fixed;left:0;right:0;top:var(--read);height:0;pointer-events:none;z-index:5}
+  #marker::before{content:"";position:absolute;left:0;top:-3px;border-left:22px solid var(--accent);
+          border-top:12px solid transparent;border-bottom:12px solid transparent;transform:translateY(-9px)}
+  #marker::after{content:"";position:absolute;right:0;top:-3px;border-right:22px solid var(--accent);
+          border-top:12px solid transparent;border-bottom:12px solid transparent;transform:translateY(-9px)}
+  #fadeTop{position:fixed;left:0;right:0;top:0;height:calc(var(--read) - 6%);pointer-events:none;z-index:4;
+           background:linear-gradient(var(--bg) 25%,transparent)}
+
+  /* top HUD */
+  #hud{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 18px;
+       background:linear-gradient(rgba(11,13,16,.96),rgba(11,13,16,0));font-size:14px;color:#aab0b8}
+  #hud .now{font-weight:700;color:var(--accent);letter-spacing:.06em}
+  #bar{flex:1;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+  #bar i{display:block;height:100%;width:0;background:var(--accent)}
+  #hud .stat{font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
+  #status{font-weight:700}
+  #status.play{color:#4ade80}
+
+  /* control dock */
+  #dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+        justify-content:center;background:rgba(20,23,28,.94);border:1px solid var(--line);padding:10px 14px;border-radius:16px;
+        backdrop-filter:blur(8px);max-width:96vw;transition:opacity .3s}
+  #dock.hide{opacity:0;pointer-events:none}
+  button{font:inherit;color:var(--fg);background:#1c2027;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+  button:hover{background:#262c35}
+  button.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:800;min-width:96px}
+  label{font-size:12px;color:#99a0a9;display:flex;flex-direction:column;gap:2px}
+  input[type=range]{accent-color:var(--accent);width:130px}
+  kbd{background:#1c2027;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:11px}
+
+  /* stage drawer */
+  #drawer{position:fixed;top:0;left:0;bottom:0;width:320px;max-width:86vw;z-index:40;background:var(--panel);border-right:1px solid var(--line);
+          transform:translateX(-102%);transition:transform .25s;padding:16px;overflow:auto}
+  #drawer.open{transform:none}
+  #drawer h3{margin:4px 0 12px;font-size:13px;letter-spacing:.14em;color:#8b929b}
+  #drawer a{display:flex;gap:10px;padding:10px 10px;border-radius:10px;color:#cfd3d8;text-decoration:none;cursor:pointer;font-size:15px}
+  #drawer a:hover{background:#1c2027}
+  #drawer a.cur{background:#2a2110;color:var(--accent)}
+  #drawer a b{min-width:26px;color:var(--accent)}
+
+  /* countdown + editor */
+  #count{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;font-size:30vmin;font-weight:900;
+         color:var(--accent);background:rgba(11,13,16,.88)}
+  #editor{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;background:var(--bg);padding:20px;gap:12px}
+  #editor textarea{flex:1;background:#101317;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:16px;font:16px/1.6 ui-monospace,Menlo,monospace}
+  #editor .row{display:flex;gap:10px;align-items:center}
+  #help{position:fixed;right:16px;top:44px;z-index:25;font-size:12px;color:#7d848d;text-align:right;line-height:1.9}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <button id="btnStages" title="Stages (S)">☰ Stages</button>
+  <span class="now" id="now">READY</span>
+  <div id="bar"><i id="barfill"></i></div>
+  <span class="stat" id="elapsed">0:00</span>
+  <span class="stat" id="remain">-0:00</span>
+  <span class="stat" id="status">PAUSED</span>
+</div>
+
+<div id="help">
+  <kbd>Space</kbd> play/pause &nbsp; <kbd>↑</kbd><kbd>↓</kbd> speed<br>
+  <kbd>←</kbd><kbd>→</kbd> stage &nbsp; <kbd>+</kbd><kbd>−</kbd> font<br>
+  <kbd>M</kbd> mirror &nbsp; <kbd>F</kbd> fullscreen &nbsp; <kbd>E</kbd> edit<br>
+  <kbd>R</kbd> restart &nbsp; <kbd>H</kbd> hide controls
+</div>
+
+<div id="fadeTop"></div>
+<div id="marker"></div>
+
+<div id="stage"><div id="text"></div></div>
+
+<div id="drawer"><h3>STAGES</h3><div id="stageList"></div></div>
+
+<div id="dock">
+  <button class="primary" id="btnPlay">▶ Start</button>
+  <button id="btnRestart" title="Restart (R)">⟲</button>
+  <button id="btnPrev" title="Previous stage (←)">⏮</button>
+  <button id="btnNext" title="Next stage (→)">⏭</button>
+  <label>Speed <span id="speedVal"></span><input type="range" id="speed" min="20" max="260" step="5"></label>
+  <label>Font <span id="sizeVal"></span><input type="range" id="size" min="28" max="140" step="2"></label>
+  <label>Width <span id="widthVal"></span><input type="range" id="width" min="500" max="1500" step="20"></label>
+  <label>Reading line <span id="readVal"></span><input type="range" id="read" min="15" max="60" step="1"></label>
+  <button id="btnVoice" class="primary" title="Follow my voice (V)">🎙 Voice follow</button>
+  <button id="btnMirror">Mirror</button>
+  <button id="btnEdit">Edit</button>
+  <button id="btnFull">Fullscreen</button>
+</div>
+
+<div id="mic"><span class="dot"></span><span id="micState">Mic off</span><div class="heard" id="heard"></div></div>
+<div id="count"></div>
+
+<div id="editor">
+  <div class="row">
+    <b>Edit script</b>
+    <span style="color:#8b929b;font-size:13px">Lines starting with “STAGE 3. TITLE” become stage headings. Blank line = new paragraph.</span>
+    <span style="flex:1"></span>
+    <input type="file" id="file" accept=".txt,.md">
+    <button id="btnReset">Reset to original</button>
+    <button class="primary" id="btnSave">Save &amp; close</button>
+  </div>
+  <textarea id="ta" spellcheck="false"></textarea>
+</div>
+
+<script type="text/plain" id="original">
+STAGE 0. THE HOOK
+
+Imagine you wake up tomorrow morning, open your email, and see something you've been waiting for months.
+
+Infosys has shortlisted you.
+
+But there's a problem. Your assessment is in seven days.
+
+You haven't completed DSA. You're not confident in your communication skills. And when you open YouTube, someone tells you that you need to solve 450 coding questions.
+
+Someone else tells you to learn dynamic programming. And another person tells you that you need three months of preparation.
+
+But you have seven days.
+
+Now, having gone through the Infosys hiring process myself, there's something interesting I've realized about placement preparation.
+
+Preparing for a placement and preparing to clear a placement are two very different things.
+
+And understanding that difference completely changes what you should do with those seven days.
+
+So, in this video, let me take you through exactly how I would prepare if I had to start again.
+
+But before that, we need to understand why students who prepare for months can still end up failing.
+
+STAGE 1. THE PREPARATION PARADOX
+
+Imagine two people learning how to drive a car.
+
+The first person spends three months watching videos about driving. He understands how the engine works, how the gearbox works, and when to apply the brakes.
+
+The second person spends seven days actually driving a car.
+
+Now, if you had to choose one of them to drive you home, who would you choose? Probably the second person.
+
+But here's the strange part. When it comes to placements, many of us are behaving exactly like the first person.
+
+We watch coding tutorials. We understand solutions. We save roadmaps. We collect PDFs.
+
+And every time we understand a solution, we convince ourselves that we know how to solve that problem. Until someone gives us a blank code editor. And suddenly, we don't know where to start.
+
+See, recognizing a solution and independently discovering a solution are two completely different skills.
+
+Most students spend their preparation time developing the first one. But assessments often demand the second.
+
+And that's why, if I had seven days, I wouldn't start by learning DSA. I would start by finding out what is actually wrong with me.
+
+STAGE 2. DAY 1. FIND YOUR WEAKNESS
+
+Imagine going to a doctor and, without examining you, the doctor gives you ten different medicines. Would you take them? Probably not.
+
+But that's exactly what we do with placement roadmaps. We follow the same preparation plan as thousands of other students, without understanding whether we even have the same problem.
+
+Maybe you're good at coding but terrible at explaining your approach. Maybe you understand algorithms but struggle to identify which one to use. Maybe you know the answer but panic when there's a timer.
+
+These are completely different problems. And they require completely different solutions.
+
+So, on Day 1, I would first check the assessment pattern for my specific Infosys role. Then I would take a timed diagnostic assessment without any external help.
+
+No ChatGPT. No YouTube. No looking at solutions.
+
+Because the purpose isn't to get a good score. The purpose is to find out why I can't get a good score.
+
+And this is where I would use Guruji on YoureSelected. I need something that understands where I currently stand and helps me decide what to prepare next.
+
+Because with only six days remaining, spending time on something I already know is almost as bad as not preparing at all.
+
+By the end of Day 1, I don't need 450 questions. I need a clear understanding of my weaknesses.
+
+STAGE 3. DAYS 2 AND 3. STOP COLLECTING QUESTIONS
+
+Now, here's something fascinating about coding problems. On the surface, two questions can look completely different.
+
+One might talk about finding the longest sequence of characters. Another might talk about tracking transactions within a certain range. But underneath, they might require the exact same algorithmic pattern.
+
+Think of it like learning mathematics. You don't memorize the answer to every multiplication problem that could possibly exist. You learn multiplication. And suddenly, you can solve thousands of questions you've never seen before.
+
+Coding is similar. So instead of trying to memorize hundreds of problems, I would focus on a limited number of patterns, depending on my assessment level.
+
+Arrays and hashing. Two pointers. Sliding window. Sorting and searching. Prefix sums. And, where relevant, basic recursion, greedy algorithms and dynamic programming.
+
+But there's a catch. Simply knowing these patterns isn't enough. You also need to recognize when to use them.
+
+And this is where I would bring in Buddy. Instead of immediately asking for a solution, I would ask Buddy to challenge my thinking.
+
+Why did I choose this approach? Can I reduce the time complexity? What happens when the input becomes larger? What if there are duplicate elements?
+
+Because the moment an AI gives me the complete solution, it has solved the problem. I haven't.
+
+By the end of Day 3, my goal wouldn't be to say that I've completed DSA. My goal would be to look at an unfamiliar problem and know how to begin.
+
+But even that might not be enough. Because knowing how to solve a problem and solving it under pressure are two different things.
+
+STAGE 4. DAY 4. INTRODUCE PRESSURE
+
+There's a reason why pilots spend so much time inside flight simulators. You don't want the first time a pilot experiences an emergency to be when there are 200 people sitting behind them.
+
+You simulate the environment before the actual event happens.
+
+And yet, many students attempt their first serious timed assessment on the day of their actual placement examination. Think about that.
+
+You're already nervous. There's a countdown running. One question isn't working. Your code is passing only a few test cases. And suddenly, you're spending half your available time trying to fix one problem.
+
+So on Day 4, I would stop learning temporarily. And I would start simulating.
+
+I would attempt a complete mock assessment under conditions as close as possible to the actual examination. No interruptions. No external assistance. And most importantly, a strict time limit.
+
+After the assessment, I would investigate every mistake. Was it a knowledge problem? A time-management problem? An implementation problem? Or did I simply spend too much time on the wrong question?
+
+Because sometimes, the difference between clearing and failing an assessment isn't knowing one additional algorithm. It's knowing when to move on.
+
+STAGE 5. DAY 5. THE SKILL NOBODY TALKS ABOUT
+
+Now imagine you've cleared your assessment. You enter the interview. The interviewer opens your resume, points at one of your projects, and asks a very simple question. Why did you build this?
+
+You know everything about the project. You spent weeks building it. But somehow your explanation becomes: Actually, sir... basically... we used Python... and then, like...
+
+And the interesting thing is that your knowledge hasn't disappeared. You're simply struggling to communicate it.
+
+This is another problem I see in placement preparation. We spend so much time learning technical concepts that we rarely practice explaining them.
+
+So on Day 5, I would prepare my resume, projects, relevant technical fundamentals and common interview topics. But I wouldn't just read answers. I would speak. Out loud.
+
+I would explain my project without looking at my resume. I would explain a technical concept as if I were explaining it to someone who had never heard of it.
+
+And this is where Captain comes in. I would use Captain to practice communication, organize my thoughts and identify where my explanations become confusing.
+
+Because an interviewer cannot evaluate the knowledge that stays inside your head. They can only evaluate what you're able to demonstrate.
+
+STAGE 6. DAY 6. MEET THE INTERVIEWER
+
+One of the biggest problems with interview preparation is that we already know the questions we're preparing for.
+
+Tell me about yourself. What is object-oriented programming? What are your strengths and weaknesses?
+
+And because we know these questions, we prepare perfect answers. But actual interviews are conversations.
+
+You say something. The interviewer notices something interesting. And suddenly, you're answering a question that wasn't on your preparation sheet. That's where things get difficult.
+
+So, on Day 6, I would use the AI Interviewer to conduct a mock interview. I would give it my resume. Let it question my projects. Let it ask follow-up questions. Let it challenge my technical understanding.
+
+And I would deliberately avoid preparing the exact questions beforehand. Because I don't want to practice remembering answers. I want to practice thinking.
+
+And by now, you might have noticed why I need Guruji, Buddy, Captain and the AI Interviewer to survive the Indian placement landscape.
+
+Guruji helps me understand what I need to learn. Buddy challenges my problem-solving abilities. Captain helps me communicate. And the AI Interviewer prepares me for the unpredictable nature of interviews.
+
+Four different problems. Four different names. Because placement preparation isn't just one skill. It's a combination of skills that need to work together when it matters.
+
+STAGE 7. DAY 7. THE HARDEST THING TO DO
+
+Now there's only one day left. And this is when most students do something that could potentially undo the preparation they've already done.
+
+They panic. They open new tutorials. They try to learn an entirely new algorithm. They download another preparation sheet. They stay awake until three in the morning.
+
+But think about it. If an athlete has a major competition tomorrow, you don't suddenly introduce an entirely new training routine tonight. You prepare them to perform.
+
+So on Day 7, I wouldn't chase new topics. I would revisit my mistakes. Revise the patterns I already understand. Review my projects. Check my examination requirements. And get enough sleep.
+
+Because tomorrow, I don't need to know everything. I need to perform with everything I already know.
+
+STAGE 8. THE CONCLUSION
+
+Remember those two people learning how to drive a car? One spent three months learning everything about driving. The other spent seven days actually driving.
+
+Now, obviously, seven days cannot replace months of consistent practice. And there's no preparation strategy that can guarantee you a job at Infosys.
+
+But if seven days are all you have, the question isn't how much information you can consume. The question is how much better you can become at performing.
+
+And that's also one of the reasons I'm building YoureSelected.
+
+Because I wanted to create something that goes beyond giving students another collection of questions, another roadmap or another course.
+
+Something that helps them identify their weaknesses, practice independently, communicate effectively and prepare for actual interviews.
+
+If you want to explore it, I've left the link in the description.
+
+But whether you use my platform or not, I want you to remember one thing. The next time you sit down to prepare for a placement, ask yourself this question.
+
+Am I preparing to learn more, or am I preparing to perform better?
+
+Because the answer to that question might completely change how you prepare.
+
+And if you had only seven days left... Would you spend them watching someone else solve problems? Or would you start solving your own?
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const ORIGINAL = $('original').textContent.trim();
+  const safe = {
+    get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : v } catch(e){ return d } },
+    set(k, v){ try { localStorage.setItem(k, v) } catch(e){} }
+  };
+
+  let scriptText = safe.get('tp7day_named_script', ORIGINAL);
+  if (!scriptText.includes('Imagine you wake up tomorrow morning') || scriptText.includes('Same company. Same interview')) {
+    scriptText = ORIGINAL;
+    safe.set('tp7day_named_script', scriptText);
+  }
+  const cfg = {
+    speed: +safe.get('tp_speed', 85),   // pixels per second
+    size:  +safe.get('tp_size', 64),
+    width: +safe.get('tp_width', 900),
+    read:  +safe.get('tp_read', 34),
+    mirror: safe.get('tp_mirror', '0') === '1'
+  };
+
+  let playing = false, pos = 0, last = 0, startedAt = 0, elapsedMs = 0;
+  let paras = [], stages = [], words = [], vIdx = -1;
+  const norm = w => w.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  /* ---------- build ---------- */
+  function build(){
+    const box = $('text'); box.innerHTML = ''; paras = []; stages = []; words = []; vIdx = -1;
+    // max 2 sentences per paragraph
+    const chunk = b => {
+      const m = b.replace(/\n/g, ' ').split(/(?<=[.?!])\s+/).filter(Boolean);
+      const out = []; for (let i = 0; i < m.length; i += 2) out.push(m.slice(i, i + 2).join(' '));
+      return out;
+    };
+    const blocks = scriptText.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).flatMap(b => /^STAGE\s+\d+\./i.test(b) && !b.includes('\n') ? [b] : chunk(b));
+    blocks.forEach(b => {
+      const m = b.match(/^STAGE\s+(\d+)\.\s*(.+)$/i);
+      if (m && !b.includes('\n')) {
+        const h = document.createElement('div'); h.className = 'stage-head';
+        h.innerHTML = `<span class="chip">STAGE ${m[1]}</span><span class="title"></span>`;
+        h.querySelector('.title').textContent = m[2].replace(/\.$/, '');
+        box.appendChild(h);
+        stages.push({ n: m[1], title: m[2].replace(/\.$/, ''), el: h });
+      } else {
+        const p = document.createElement('p');
+        const startIdx = words.length;
+        b.replace(/\n/g, ' ').split(/\s+/).forEach((w, k, arr) => {
+          const s = document.createElement('span'); s.className = 'w'; s.textContent = w;
+          p.appendChild(s); if (k < arr.length - 1) p.appendChild(document.createTextNode(' '));
+          words.push({ el: s, n: norm(w) });
+        });
+        if (stages.length && stages[stages.length - 1].first === undefined) stages[stages.length - 1].first = startIdx;
+        box.appendChild(p); paras.push(p);
+      }
+    });
+    const list = $('stageList'); list.innerHTML = '';
+    stages.forEach((s, i) => {
+      const a = document.createElement('a');
+      a.innerHTML = `<b>${s.n}</b><span></span>`; a.lastChild.textContent = s.title;
+      a.onclick = () => { goStage(i); $('drawer').classList.remove('open'); };
+      list.appendChild(a); s.link = a;
+    });
+    applyCfg();
+  }
+
+  function applyCfg(){
+    const r = document.documentElement.style;
+    r.setProperty('--size', cfg.size + 'px'); r.setProperty('--width', cfg.width + 'px'); r.setProperty('--read', cfg.read + '%');
+    $('stage').classList.toggle('mirror', cfg.mirror);
+    $('speed').value = cfg.speed; $('size').value = cfg.size; $('width').value = cfg.width; $('read').value = cfg.read;
+    $('speedVal').textContent = cfg.speed + ' px/s'; $('sizeVal').textContent = cfg.size + 'px';
+    $('widthVal').textContent = cfg.width + 'px'; $('readVal').textContent = cfg.read + '%';
+    $('btnMirror').style.outline = cfg.mirror ? '2px solid var(--accent)' : 'none';
+    Object.entries(cfg).forEach(([k, v]) => safe.set('tp_' + k, k === 'mirror' ? (v ? '1' : '0') : v));
+  }
+
+  /* ---------- scrolling ---------- */
+  const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+  function setPos(y){ pos = Math.max(0, Math.min(maxScroll(), y)); scrollTo(0, pos); }
+
+  function tick(t){
+    if (!playing) return;
+    const dt = Math.min(0.1, (t - last) / 1000); last = t;
+    setPos(pos + cfg.speed * dt);
+    elapsedMs = performance.now() - startedAt;
+    if (pos >= maxScroll() - 1) pause();
+    update();
+    requestAnimationFrame(tick);
+  }
+
+  function play(){
+    if (playing) return;
+    if (pos <= 1 && elapsedMs === 0) { countdown(() => run()); } else run();
+  }
+  function run(){
+    playing = true; last = performance.now(); startedAt = performance.now() - elapsedMs;
+    $('btnPlay').textContent = '⏸ Pause'; $('status').textContent = 'PLAYING'; $('status').classList.add('play');
+    requestAnimationFrame(tick); hideLater();
+  }
+  function pause(){
+    playing = false; $('btnPlay').textContent = '▶ Resume'; $('status').textContent = 'PAUSED'; $('status').classList.remove('play');
+    $('dock').classList.remove('hide');
+  }
+  function toggle(){ playing ? pause() : play(); }
+  function restart(){ pause(); vIdx = -1; if (voiceOn) markWords(); elapsedMs = 0; setPos(0); $('btnPlay').textContent = '▶ Start'; update(); }
+
+  function countdown(done){
+    const c = $('count'); let n = 3; c.style.display = 'flex'; c.textContent = n;
+    const iv = setInterval(() => { n--; if (n <= 0) { clearInterval(iv); c.style.display = 'none'; done(); } else c.textContent = n; }, 1000);
+  }
+
+  /* ---------- stages ---------- */
+  function stageTop(i){ return stages[i].el.getBoundingClientRect().top + scrollY - innerHeight * (cfg.read / 100) + 20; }
+  function curStage(){
+    const line = scrollY + innerHeight * (cfg.read / 100);
+    let idx = -1;
+    stages.forEach((s, i) => { if (s.el.getBoundingClientRect().top + scrollY <= line + 10) idx = i; });
+    return idx;
+  }
+  function goStage(i){
+    i = Math.max(0, Math.min(stages.length - 1, i));
+    setPos(stageTop(i)); update();
+    if (voiceOn && stages[i].first !== undefined) { vIdx = stages[i].first - 1; markWords(); }
+  }
+
+  /* ---------- UI update ---------- */
+  function fmt(ms){ const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function update(){
+    const max = maxScroll() || 1;
+    $('barfill').style.width = Math.min(100, scrollY / max * 100) + '%';
+    $('elapsed').textContent = fmt(elapsedMs);
+    $('remain').textContent = '-' + fmt((max - scrollY) / cfg.speed * 1000);
+    const si = curStage();
+    $('now').textContent = si >= 0 ? `STAGE ${stages[si].n} · ${stages[si].title.toUpperCase()}` : 'READY';
+    stages.forEach((s, i) => s.link.classList.toggle('cur', i === si));
+    const lineY = innerHeight * (cfg.read / 100);
+    if (voiceOn) return;
+    paras.forEach(p => {
+      const r = p.getBoundingClientRect();
+      p.className = r.bottom < lineY - 4 ? 'done' : (r.top <= lineY + 4 ? 'active' : (r.top < lineY + innerHeight * .35 ? 'near' : ''));
+    });
+  }
+
+  /* manual scroll keeps position in sync */
+  addEventListener('scroll', () => { if (!playing) { pos = scrollY; } update(); }, { passive: true });
+  addEventListener('wheel', () => { if (playing) pos = scrollY; }, { passive: true });
+  addEventListener('resize', update);
+
+  /* ---------- auto-hide dock ---------- */
+  let hideT;
+  function hideLater(){ clearTimeout(hideT); hideT = setTimeout(() => { if (playing) $('dock').classList.add('hide'); }, 4000); }
+  addEventListener('mousemove', () => { $('dock').classList.remove('hide'); if (playing) hideLater(); });
+
+  /* ---------- controls ---------- */
+  const bump = (k, d, lo, hi) => { cfg[k] = Math.max(lo, Math.min(hi, cfg[k] + d)); applyCfg(); update(); };
+  $('btnPlay').onclick = toggle;
+  $('btnRestart').onclick = restart;
+  $('btnPrev').onclick = () => goStage(Math.max(0, curStage() - 1));
+  $('btnNext').onclick = () => goStage(curStage() + 1);
+  $('btnStages').onclick = () => $('drawer').classList.toggle('open');
+  $('btnMirror').onclick = () => { cfg.mirror = !cfg.mirror; applyCfg(); };
+  $('btnFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  [['speed', 'speed'], ['size', 'size'], ['width', 'width'], ['read', 'read']].forEach(([id, k]) =>
+    $(id).oninput = e => { cfg[k] = +e.target.value; applyCfg(); update(); });
+
+  /* ---------- editor ---------- */
+  $('btnEdit').onclick = openEditor;
+  function openEditor(){ pause(); $('ta').value = scriptText; $('editor').style.display = 'flex'; }
+  $('btnSave').onclick = () => { scriptText = $('ta').value.trim() || ORIGINAL; safe.set('tp7day_named_script', scriptText);
+    $('editor').style.display = 'none'; build(); restart(); };
+  $('btnReset').onclick = () => { if (confirm('Reset to the original script?')) { $('ta').value = ORIGINAL; } };
+  $('file').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => $('ta').value = t.trim()); };
+
+  /* ---------- voice follow ---------- */
+  let voiceOn = false, rec = null, vTarget = null, rafV = 0, heardAt = 0, vDrift = 0, vLast = 0;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function sameWord(a, b){
+    if (!a || !b) return false;
+    if (a === b) return true;
+    if (a.length >= 5 && b.length >= 5 && (a.startsWith(b.slice(0, 4)) && b.startsWith(a.slice(0, 4)))) return true;
+    return false;
+  }
+  const NUM = { '0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten' };
+
+  function matchSpoken(spoken){
+    // spoken: normalized words from the recogniser (latest ones last)
+    const tail = spoken.slice(-4).map(w => NUM[w] || w);
+    if (!tail.length) return;
+    let best = -1, bestScore = 0;
+    const from = Math.max(0, vIdx - 3), to = Math.min(words.length - 1, vIdx + 40);
+    for (let j = from; j <= to; j++) {
+      let sc = 0;
+      for (let k = 0; k < tail.length; k++) {
+        const wj = words[j - k]; if (!wj) break;
+        if (sameWord(wj.n, tail[tail.length - 1 - k])) sc++; else break;
+      }
+      const dist = Math.abs(j - (vIdx + 1));
+      const score = sc * 10 - dist * 0.1;
+      if (sc > 0 && score > bestScore) { bestScore = score; best = j; bestSc = sc; }
+    }
+    // accept: 2+ consecutive words, or a single long word right next to where we are
+    if (best >= 0 && (bestSc >= 2 || (words[best].n.length >= 4 && best - vIdx <= 4 && best - vIdx >= 0))) {
+      if (best > vIdx - 3) { vIdx = Math.max(vIdx, best); markWords(); }
+    }
+  }
+  let bestSc = 0;
+
+  function markWords(){
+    words.forEach((w, i) => { w.el.classList.toggle('said', i <= vIdx); w.el.classList.toggle('cur', i === vIdx + 1); });
+    const nxt = words[Math.min(words.length - 1, vIdx + 1)];
+    if (nxt) {
+      const r = nxt.el.getBoundingClientRect();
+      vTarget = r.top + scrollY - innerHeight * (cfg.read / 100) + r.height / 2;
+      vDrift = 0;
+    }
+    heardAt = performance.now();
+  }
+
+  function voiceLoop(){
+    if (!voiceOn) return;
+    const now = performance.now(), dt = Math.min(0.1, (now - (vLast || now)) / 1000); vLast = now;
+    if (vTarget !== null) {
+      // timed scroll at full Speed runs together with voice follow;
+      // capped to ~4 lines ahead of the next word, and re-synced each time a word is heard
+      const cap = cfg.size * 4.5;
+      if (vDrift < cap) { const step = cfg.speed * dt; vDrift += step; vTarget += step; }
+      const d = vTarget - scrollY;
+      if (Math.abs(d) > 0.5) { pos = scrollY + d * 0.10; scrollTo(0, pos); }
+    }
+    update();
+    rafV = requestAnimationFrame(voiceLoop);
+  }
+
+  function startVoice(){
+    if (!SR) { alert('Voice follow needs Chrome, Edge or Safari. Open this page in Chrome.'); return; }
+    pause(); voiceOn = true; document.body.classList.add('voice');
+    $('btnVoice').textContent = '🎙 Voice: ON'; $('btnPlay').style.display = 'none';
+    if (vIdx < 0) { const si = curStage(); vIdx = (si >= 0 && stages[si].first !== undefined) ? stages[si].first - 1 : -1; }
+    markWords();
+    rec = new SR(); rec.lang = 'en-IN'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.onstart = () => { $('mic').classList.add('live'); $('micState').textContent = 'Listening… start reading'; };
+    rec.onerror = e => { $('micState').textContent = 'Mic error: ' + e.error + (e.error === 'not-allowed' ? ' (allow the microphone)' : ''); };
+    rec.onend = () => { $('mic').classList.remove('live'); if (voiceOn) { try { rec.start(); } catch(e){} } };
+    rec.onresult = ev => {
+      let txt = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript + ' ';
+      const sp = txt.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+      $('heard').textContent = '“' + sp.slice(-8).join(' ') + '”';
+      matchSpoken(sp);
+    };
+    try { rec.start(); } catch(e){}
+    cancelAnimationFrame(rafV); vLast = 0; voiceLoop(); hideLater();
+  }
+  function stopVoice(){
+    voiceOn = false; document.body.classList.remove('voice');
+    try { rec && rec.stop(); } catch(e){}
+    cancelAnimationFrame(rafV);
+    $('btnVoice').textContent = '🎙 Voice follow'; $('btnPlay').style.display = '';
+    $('mic').classList.remove('live'); $('micState').textContent = 'Mic off'; $('heard').textContent = '';
+    paras.forEach(p => p.className = '');
+  }
+  $('btnVoice').onclick = () => voiceOn ? stopVoice() : startVoice();
+
+  /* ---------- keyboard ---------- */
+  addEventListener('keydown', e => {
+    if ($('editor').style.display === 'flex') { if (e.key === 'Escape') $('editor').style.display = 'none'; return; }
+    const k = e.key;
+    if (k === ' ') { e.preventDefault(); if (voiceOn) stopVoice(); else toggle(); }
+    else if (k === 'ArrowUp') { e.preventDefault(); bump('speed', 5, 20, 260); }
+    else if (k === 'ArrowDown') { e.preventDefault(); bump('speed', -5, 20, 260); }
+    else if (k === 'ArrowRight') { e.preventDefault(); goStage(curStage() + 1); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); goStage(Math.max(0, curStage() - 1)); }
+    else if (k === '+' || k === '=') bump('size', 4, 28, 140);
+    else if (k === '-' || k === '_') bump('size', -4, 28, 140);
+    else if (k === 'm' || k === 'M') { cfg.mirror = !cfg.mirror; applyCfg(); }
+    else if (k === 'f' || k === 'F') $('btnFull').click();
+    else if (k === 'e' || k === 'E') openEditor();
+    else if (k === 'v' || k === 'V') $('btnVoice').click();
+    else if (k === 'r' || k === 'R') restart();
+    else if (k === 's' || k === 'S') $('drawer').classList.toggle('open');
+    else if (k === 'h' || k === 'H') $('dock').classList.toggle('hide');
+  });
+
+  build(); update();
+  if (/[?&]play=1(?:&|$)/.test(location.search)) setTimeout(() => { if (!playing) play(); }, 500);
+})();
+</script>
+</body>
+</html>

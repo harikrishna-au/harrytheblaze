@@ -1,0 +1,183 @@
+STAGE 0. THE HOOK
+
+Imagine you wake up tomorrow morning, open your email, and see something you've been waiting for months.
+
+Infosys has shortlisted you.
+
+But there's a problem. Your assessment is in seven days.
+
+You haven't completed DSA. You're not confident in your communication skills. And when you open YouTube, someone tells you that you need to solve 450 coding questions.
+
+Someone else tells you to learn dynamic programming. And another person tells you that you need three months of preparation.
+
+But you have seven days.
+
+Now, having gone through the Infosys hiring process myself, there's something interesting I've realized about placement preparation.
+
+Preparing for a placement and preparing to clear a placement are two very different things.
+
+And understanding that difference completely changes what you should do with those seven days.
+
+So, in this video, let me take you through exactly how I would prepare if I had to start again.
+
+But before that, we need to understand why students who prepare for months can still end up failing.
+
+STAGE 1. THE PREPARATION PARADOX
+
+Imagine two people learning how to drive a car.
+
+The first person spends three months watching videos about driving. He understands how the engine works, how the gearbox works, and when to apply the brakes.
+
+The second person spends seven days actually driving a car.
+
+Now, if you had to choose one of them to drive you home, who would you choose? Probably the second person.
+
+But here's the strange part. When it comes to placements, many of us are behaving exactly like the first person.
+
+We watch coding tutorials. We understand solutions. We save roadmaps. We collect PDFs.
+
+And every time we understand a solution, we convince ourselves that we know how to solve that problem. Until someone gives us a blank code editor. And suddenly, we don't know where to start.
+
+See, recognizing a solution and independently discovering a solution are two completely different skills.
+
+Most students spend their preparation time developing the first one. But assessments often demand the second.
+
+And that's why, if I had seven days, I wouldn't start by learning DSA. I would start by finding out what is actually wrong with me.
+
+STAGE 2. DAY 1. FIND YOUR WEAKNESS
+
+Imagine going to a doctor and, without examining you, the doctor gives you ten different medicines. Would you take them? Probably not.
+
+But that's exactly what we do with placement roadmaps. We follow the same preparation plan as thousands of other students, without understanding whether we even have the same problem.
+
+Maybe you're good at coding but terrible at explaining your approach. Maybe you understand algorithms but struggle to identify which one to use. Maybe you know the answer but panic when there's a timer.
+
+These are completely different problems. And they require completely different solutions.
+
+So, on Day 1, I would first check the assessment pattern for my specific Infosys role. Then I would take a timed diagnostic assessment without any external help.
+
+No ChatGPT. No YouTube. No looking at solutions.
+
+Because the purpose isn't to get a good score. The purpose is to find out why I can't get a good score.
+
+And this is where I would use Guruji on YoureSelected. I need something that understands where I currently stand and helps me decide what to prepare next.
+
+Because with only six days remaining, spending time on something I already know is almost as bad as not preparing at all.
+
+By the end of Day 1, I don't need 450 questions. I need a clear understanding of my weaknesses.
+
+STAGE 3. DAYS 2 AND 3. STOP COLLECTING QUESTIONS
+
+Now, here's something fascinating about coding problems. On the surface, two questions can look completely different.
+
+One might talk about finding the longest sequence of characters. Another might talk about tracking transactions within a certain range. But underneath, they might require the exact same algorithmic pattern.
+
+Think of it like learning mathematics. You don't memorize the answer to every multiplication problem that could possibly exist. You learn multiplication. And suddenly, you can solve thousands of questions you've never seen before.
+
+Coding is similar. So instead of trying to memorize hundreds of problems, I would focus on a limited number of patterns, depending on my assessment level.
+
+Arrays and hashing. Two pointers. Sliding window. Sorting and searching. Prefix sums. And, where relevant, basic recursion, greedy algorithms and dynamic programming.
+
+But there's a catch. Simply knowing these patterns isn't enough. You also need to recognize when to use them.
+
+And this is where I would bring in Buddy. Instead of immediately asking for a solution, I would ask Buddy to challenge my thinking.
+
+Why did I choose this approach? Can I reduce the time complexity? What happens when the input becomes larger? What if there are duplicate elements?
+
+Because the moment an AI gives me the complete solution, it has solved the problem. I haven't.
+
+By the end of Day 3, my goal wouldn't be to say that I've completed DSA. My goal would be to look at an unfamiliar problem and know how to begin.
+
+But even that might not be enough. Because knowing how to solve a problem and solving it under pressure are two different things.
+
+STAGE 4. DAY 4. INTRODUCE PRESSURE
+
+There's a reason why pilots spend so much time inside flight simulators. You don't want the first time a pilot experiences an emergency to be when there are 200 people sitting behind them.
+
+You simulate the environment before the actual event happens.
+
+And yet, many students attempt their first serious timed assessment on the day of their actual placement examination. Think about that.
+
+You're already nervous. There's a countdown running. One question isn't working. Your code is passing only a few test cases. And suddenly, you're spending half your available time trying to fix one problem.
+
+So on Day 4, I would stop learning temporarily. And I would start simulating.
+
+I would attempt a complete mock assessment under conditions as close as possible to the actual examination. No interruptions. No external assistance. And most importantly, a strict time limit.
+
+After the assessment, I would investigate every mistake. Was it a knowledge problem? A time-management problem? An implementation problem? Or did I simply spend too much time on the wrong question?
+
+Because sometimes, the difference between clearing and failing an assessment isn't knowing one additional algorithm. It's knowing when to move on.
+
+STAGE 5. DAY 5. THE SKILL NOBODY TALKS ABOUT
+
+Now imagine you've cleared your assessment. You enter the interview. The interviewer opens your resume, points at one of your projects, and asks a very simple question. Why did you build this?
+
+You know everything about the project. You spent weeks building it. But somehow your explanation becomes: Actually, sir... basically... we used Python... and then, like...
+
+And the interesting thing is that your knowledge hasn't disappeared. You're simply struggling to communicate it.
+
+This is another problem I see in placement preparation. We spend so much time learning technical concepts that we rarely practice explaining them.
+
+So on Day 5, I would prepare my resume, projects, relevant technical fundamentals and common interview topics. But I wouldn't just read answers. I would speak. Out loud.
+
+I would explain my project without looking at my resume. I would explain a technical concept as if I were explaining it to someone who had never heard of it.
+
+And this is where Captain comes in. I would use Captain to practice communication, organize my thoughts and identify where my explanations become confusing.
+
+Because an interviewer cannot evaluate the knowledge that stays inside your head. They can only evaluate what you're able to demonstrate.
+
+STAGE 6. DAY 6. MEET THE INTERVIEWER
+
+One of the biggest problems with interview preparation is that we already know the questions we're preparing for.
+
+Tell me about yourself. What is object-oriented programming? What are your strengths and weaknesses?
+
+And because we know these questions, we prepare perfect answers. But actual interviews are conversations.
+
+You say something. The interviewer notices something interesting. And suddenly, you're answering a question that wasn't on your preparation sheet. That's where things get difficult.
+
+So, on Day 6, I would use the AI Interviewer to conduct a mock interview. I would give it my resume. Let it question my projects. Let it ask follow-up questions. Let it challenge my technical understanding.
+
+And I would deliberately avoid preparing the exact questions beforehand. Because I don't want to practice remembering answers. I want to practice thinking.
+
+And by now, you might have noticed why I need Guruji, Buddy, Captain and the AI Interviewer to survive the Indian placement landscape.
+
+Guruji helps me understand what I need to learn. Buddy challenges my problem-solving abilities. Captain helps me communicate. And the AI Interviewer prepares me for the unpredictable nature of interviews.
+
+Four different problems. Four different names. Because placement preparation isn't just one skill. It's a combination of skills that need to work together when it matters.
+
+STAGE 7. DAY 7. THE HARDEST THING TO DO
+
+Now there's only one day left. And this is when most students do something that could potentially undo the preparation they've already done.
+
+They panic. They open new tutorials. They try to learn an entirely new algorithm. They download another preparation sheet. They stay awake until three in the morning.
+
+But think about it. If an athlete has a major competition tomorrow, you don't suddenly introduce an entirely new training routine tonight. You prepare them to perform.
+
+So on Day 7, I wouldn't chase new topics. I would revisit my mistakes. Revise the patterns I already understand. Review my projects. Check my examination requirements. And get enough sleep.
+
+Because tomorrow, I don't need to know everything. I need to perform with everything I already know.
+
+STAGE 8. THE CONCLUSION
+
+Remember those two people learning how to drive a car? One spent three months learning everything about driving. The other spent seven days actually driving.
+
+Now, obviously, seven days cannot replace months of consistent practice. And there's no preparation strategy that can guarantee you a job at Infosys.
+
+But if seven days are all you have, the question isn't how much information you can consume. The question is how much better you can become at performing.
+
+And that's also one of the reasons I'm building YoureSelected.
+
+Because I wanted to create something that goes beyond giving students another collection of questions, another roadmap or another course.
+
+Something that helps them identify their weaknesses, practice independently, communicate effectively and prepare for actual interviews.
+
+If you want to explore it, I've left the link in the description.
+
+But whether you use my platform or not, I want you to remember one thing. The next time you sit down to prepare for a placement, ask yourself this question.
+
+Am I preparing to learn more, or am I preparing to perform better?
+
+Because the answer to that question might completely change how you prepare.
+
+And if you had only seven days left... Would you spend them watching someone else solve problems? Or would you start solving your own?

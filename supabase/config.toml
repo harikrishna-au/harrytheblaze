@@ -1,4 +1,4 @@
-project_id = "scerfpfizvzvylejyksv"
+project_id = "ixgusnrurhurhpezhzem"
 
 # ── New public edge functions (called without a user session) ──────────────
 # verify_jwt = false lets the Supabase gateway accept the anon key Bearer token
