@@ -228,7 +228,8 @@ serve(async (req: Request) => {
             // onto the payment entity, which used to leave paid users un-upgraded.
             let premiumUserId: string | undefined = undefined;
             let isLifetimeOrder = false;
-            let bought: ReturnType<typeof txnPass> = null;
+            let bought: ReturnType<typeof txnPass> | null = null;
+            let refused = false;
             if (orderId) {
                 const { data: txn } = await supabaseAdmin
                     .from('payment_transactions')
@@ -238,11 +239,21 @@ serve(async (req: Request) => {
                 if (txn?.user_id) {
                     premiumUserId = txn.user_id;
                     isLifetimeOrder = true;
-                    // A pass order grants that pass. Only rows from before passes (no plan) grant lifetime.
-                    bought = txnPass(txn);
+                    // A pass order grants that pass; a 'legacy' row (from before passes) grants
+                    // lifetime. No valid plan: grant nothing (fail closed), support can unlock.
+                    try {
+                        bought = txnPass(txn);
+                    } catch (e) {
+                        console.error('payment.captured: refusing to grant', orderId, e);
+                        refused = true;
+                    }
                 }
             }
-            if (!premiumUserId) premiumUserId = userId;
+            // Fail closed, like verify-razorpay-payment: only orders we created (a payment_transactions
+            // row) grant access. payment.notes.user_id alone is not trusted.
+            if (!premiumUserId && userId) {
+                console.error('payment.captured: no payment row for order, not granting', orderId, payment.id);
+            }
 
             if (orderId) {
                 await supabaseAdmin.from('payment_transactions').update({
@@ -252,14 +263,14 @@ serve(async (req: Request) => {
                 }).eq('txnid', orderId);
             }
 
-            if (premiumUserId) {
+            if (premiumUserId && !refused) {
                 const profile: Record<string, unknown> = {
                     user_id: premiumUserId,
                     is_premium: true,
                     updated_at: new Date().toISOString()
                 };
                 if (email) profile.email = email;
-                if (bought) {
+                if (bought && bought !== 'legacy') {
                     const { data: current, error: currentError } = await supabaseAdmin
                         .from('profiles')
                         .select('is_premium, plan_type, premium_expires_at')
@@ -292,7 +303,7 @@ serve(async (req: Request) => {
                     }
                 }
             } else {
-                console.error('payment.captured: could not resolve user for order', orderId, payment.id);
+                console.error('payment.captured: no granted access for order', orderId, payment.id);
             }
         }
 

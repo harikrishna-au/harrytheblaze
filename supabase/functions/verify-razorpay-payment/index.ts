@@ -81,11 +81,21 @@ serve(async (req: Request) => {
 
         // Grant premium in the DB. This is the source of truth; the client falls
         // back to it if the Clerk metadata sync below ever fails.
-        // A pass order grants that pass. Only rows from before passes (no plan) grant lifetime.
-        const bought = txnPass(txn);
+        // A pass order grants that pass; a 'legacy' row (from before passes) grants lifetime.
+        // A row with no valid plan grants nothing (fail closed); support can unlock by hand.
+        let bought: ReturnType<typeof txnPass>;
+        try {
+            bought = txnPass(txn);
+        } catch (e) {
+            console.error('verify: refusing to grant', order_id, e);
+            return new Response(JSON.stringify({ error: "We could not match this payment to a pass. Please contact support." }), {
+                status: 409,
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+        }
         let access: { is_premium: boolean; plan_type: string; premium_expires_at: string | null } =
             { is_premium: true, plan_type: 'lifetime', premium_expires_at: null };
-        if (bought) {
+        if (bought !== 'legacy') {
             const { data: current, error: currentError } = await supabaseAdmin
                 .from('profiles')
                 .select('is_premium, plan_type, premium_expires_at')

@@ -8,6 +8,16 @@ const corsHeaders = {
 };
 
 serve(async (req: Request) => {
+    if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+    // Retired: the site sells Drive and Season passes through create-razorpay-order. Monthly
+    // subscriptions are no longer sold, and their payment rows carry no plan.
+    if (Deno.env.get('SUBSCRIPTION_CHECKOUT_ENABLED') !== 'true') {
+        return new Response(JSON.stringify({ error: 'This checkout has moved. Please refresh the page.' }), {
+            status: 410,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+    }
+
     if (req.method === 'OPTIONS') {
         return new Response(null, { headers: corsHeaders });
     }
