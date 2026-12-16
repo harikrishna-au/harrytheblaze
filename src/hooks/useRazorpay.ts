@@ -27,8 +27,17 @@ export function useRazorpay() {
     });
   };
 
-  /** One-time payment (₹299 full access). */
-  const initiatePayment = async (amount: number = 299, rawCouponCode?: string) => {
+  /**
+   * Pay for access. With `plan` the server prices a pass (Drive or Season); without it this is
+   * the old one-time payment, used only while the server does not sell passes yet.
+   */
+  const initiatePayment = async (
+    amount: number = 299,
+    rawCouponCode?: string,
+    plan?: "drive" | "season",
+  ) => {
+    const productName =
+      plan === "drive" ? "Drive Pass" : plan === "season" ? "Season Pass" : "Lifetime Premium";
     const couponCode = normalizeCoupon(rawCouponCode) || undefined;
     if (!user) {
       toast.error("Please sign in to proceed");
@@ -53,7 +62,7 @@ export function useRazorpay() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${orderToken ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
-          body: JSON.stringify({ amount, coupon_code: couponCode }),
+          body: JSON.stringify({ amount, coupon_code: couponCode, ...(plan ? { plan } : {}) }),
         },
       );
 
@@ -63,10 +72,10 @@ export function useRazorpay() {
       }
 
       const order = await response.json();
-      track("payment_started", { amount, coupon: !!couponCode });
+      track("payment_started", { amount, coupon: !!couponCode, plan: plan ?? "lifetime" });
       trackMetaInitiateCheckout({
         value: amount,
-        contentName: "Lifetime Premium",
+        contentName: productName,
       });
 
       const options = {
@@ -74,7 +83,7 @@ export function useRazorpay() {
         amount: order.amount.toString(),
         currency: order.currency,
         name: "you’re selected",
-        description: "Lifetime Premium",
+        description: productName,
         order_id: order.id,
         handler: async function (response: any) {
           // The user has ALREADY been charged here, so never give up quietly:
@@ -129,11 +138,15 @@ export function useRazorpay() {
           if (verified) {
             trackMetaPurchase({
               value: amount,
-              contentName: "Lifetime Premium",
-              contentIds: ["premium"],
+              contentName: productName,
+              contentIds: [plan ?? "premium"],
               eventID: response.razorpay_payment_id,
             });
-            toast.success("Payment verified! Full access unlocked.");
+            toast.success(
+              plan
+                ? `Payment verified! Your ${productName} is active.`
+                : "Payment verified! Full access unlocked.",
+            );
             buntyReact("jump", "Payment done. Welcome aboard!");
             localStorage.removeItem("referral_coupon");
           } else {

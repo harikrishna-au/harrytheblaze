@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { crypto } from "https://deno.land/std@0.168.0/crypto/mod.ts";
 import { LATE_STATUSES, recoverLatePayment } from "../_shared/late-payment.ts";
 import { fulfilSePurchase } from "../_shared/se-premium.ts";
+import { grant, orderPass } from "../_shared/plans.ts";
 
 function escapeHtml(value: string) {
     return value
@@ -227,15 +228,18 @@ serve(async (req: Request) => {
             // onto the payment entity, which used to leave paid users un-upgraded.
             let premiumUserId: string | undefined = undefined;
             let isLifetimeOrder = false;
+            let bought: ReturnType<typeof orderPass> = null;
             if (orderId) {
                 const { data: txn } = await supabaseAdmin
                     .from('payment_transactions')
-                    .select('user_id')
+                    .select('user_id, raw_response')
                     .eq('txnid', orderId)
                     .maybeSingle();
                 if (txn?.user_id) {
                     premiumUserId = txn.user_id;
                     isLifetimeOrder = true;
+                    // A pass order (notes.plan) grants that pass instead of lifetime.
+                    bought = orderPass(txn.raw_response);
                 }
             }
             if (!premiumUserId) premiumUserId = userId;
@@ -255,7 +259,15 @@ serve(async (req: Request) => {
                     updated_at: new Date().toISOString()
                 };
                 if (email) profile.email = email;
-                if (isLifetimeOrder) {
+                if (bought) {
+                    const { data: current, error: currentError } = await supabaseAdmin
+                        .from('profiles')
+                        .select('is_premium, plan_type, premium_expires_at')
+                        .eq('user_id', premiumUserId)
+                        .maybeSingle();
+                    if (currentError) throw currentError;
+                    Object.assign(profile, grant(current, bought.pass, bought.createdAt));
+                } else if (isLifetimeOrder) {
                     profile.plan_type = 'lifetime';
                     profile.premium_expires_at = null;
                 }
@@ -272,7 +284,7 @@ serve(async (req: Request) => {
                             'Authorization': `Bearer ${clerkSecret}`,
                             'Content-Type': 'application/json',
                         },
-                        body: JSON.stringify({ public_metadata: { isPremium: true, planType: 'lifetime', premiumExpiry: null } }),
+                        body: JSON.stringify({ public_metadata: { isPremium: true, planType: profile.plan_type ?? 'lifetime', premiumExpiry: profile.premium_expires_at ?? null } }),
                     });
                     if (!clerkRes.ok) {
                         // Throw → Razorpay retries; the DB is already updated so the client fallback works meanwhile.

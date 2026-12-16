@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { usePricing } from "@/lib/passes";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import { Check, Lock } from "lucide-react";
@@ -6,7 +7,6 @@ import SEO from "@/components/SEO";
 import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useCodingProgress } from "@/hooks/useCodingProgress";
-import { PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE } from "@/lib/promo";
 import { takeSeUnlock } from "@/lib/sePremium";
 import {
   CODING_TOPICS,
@@ -52,7 +52,8 @@ export default function ProblemsPage() {
 
   const unlocked = isPremium;
   const canSee = (id: string) => unlocked || FREE_IDS.has(id);
-  const price = PROMO_ACTIVE ? PROMO_PRICE : REGULAR_PRICE;
+  const pricing = usePricing();
+  const price = pricing.fromPrice;
 
   const all = useMemo(() => CODING_TOPICS.flatMap((t) => t.problems.map((p) => ({ p, t }))), []);
   const needle = q.trim().toLowerCase();
@@ -220,7 +221,7 @@ export default function ProblemsPage() {
                 {lockedMatching === 1 ? "problem" : "problems"} in the full set
               </span>
               <button type="button" className="ws-btn primary" onClick={unlock}>
-                {isSignedIn ? `Unlock all ${TOTAL_PROBLEMS} for ₹${price}` : "Sign up to unlock"}
+                {isSignedIn ? `Unlock all ${TOTAL_PROBLEMS} from ₹${price}` : "Sign up to unlock"}
               </button>
             </div>
           )}

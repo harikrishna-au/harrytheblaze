@@ -1,16 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { usePricing } from "@/lib/passes";
 import { X } from "lucide-react";
 import { useAuth } from "@clerk/clerk-react";
 import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { track } from "@/lib/analytics";
-import {
-  LIST_PRICE,
-  PROMO_ACTIVE,
-  PROMO_PRICE,
-  REGULAR_PRICE,
-  SHOW_LIST_PRICES,
-} from "@/lib/promo";
+import { LIST_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 
 const SESSION_KEY = "hb_nudge_shown";
@@ -66,7 +61,8 @@ export default function PremiumNudge() {
     };
   }, []);
 
-  const price = PROMO_ACTIVE ? PROMO_PRICE : REGULAR_PRICE;
+  const pricing = usePricing();
+  const price = pricing.fromPrice;
 
   return (
     <>
@@ -90,16 +86,18 @@ export default function PremiumNudge() {
             Want the levels that decide it?
           </p>
           <p className="mt-3 text-[15px] leading-snug">
-            The free levels teach you the rules. Premium unlocks levels 3 to 6, the full
-            communication rounds, all {TOTAL_PROBLEMS} coding questions (not just {FREE_COUNT}) and
-            the AI mock interview.
+            The free levels teach you the rules. {pricing.live ? "A pass" : "Premium"} unlocks
+            levels 3 to 6, the full communication rounds, all {TOTAL_PROBLEMS} coding questions (not
+            just {FREE_COUNT}) and the AI mock interview.
           </p>
           <p className="mt-3 flex items-baseline gap-2">
             <span className="font-display text-4xl leading-none">₹{price}</span>
-            {SHOW_LIST_PRICES && price < LIST_PRICE && (
+            {!pricing.live && SHOW_LIST_PRICES && price < LIST_PRICE && (
               <span className="text-sm line-through opacity-60">₹{LIST_PRICE}</span>
             )}
-            <span className="text-sm text-[var(--color-muted)]">one time, no renewal</span>
+            <span className="text-sm text-[var(--color-muted)]">
+              {pricing.live ? "Drive Pass, 60 days" : "one time, no renewal"}
+            </span>
           </p>
           <div className="mt-4 flex gap-3">
             <button

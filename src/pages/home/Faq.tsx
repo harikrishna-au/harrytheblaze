@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { SE_PRICE } from "@/lib/sePremium";
 import { PREMIUM_PRICE } from "./facts";
+import { usePricing } from "@/lib/passes";
 import { Lines } from "./ui";
 
-const QA: Array<[string, ReactNode]> = [
+const qa = (passes: { drive: number; season: number } | null): Array<[string, ReactNode]> => [
   [
     "What can I use for free?",
     <>
@@ -19,10 +20,20 @@ const QA: Array<[string, ReactNode]> = [
     <>
       All {TOTAL_PROBLEMS} Infosys SP and DSE questions, levels 3 to 6 in Matrix Flow and Hidden
       Maze, every Balloon Math round, the full Accenture and Cognizant communication rounds, the AI
-      mock interview, the resume builder and job match. ₹{PREMIUM_PRICE}, once.
+      mock interview, the resume builder and job match.{" "}
+      {passes
+        ? `Drive Pass ₹${passes.drive} for 60 days, or Season Pass ₹${passes.season} for 6 months.`
+        : `₹${PREMIUM_PRICE}, once.`}
     </>,
   ],
-  ["Is it a subscription?", <>No. You pay once. Nothing renews.</>],
+  [
+    "Is it a subscription?",
+    passes ? (
+      <>No. A pass is one payment for a fixed time. Nothing renews or charges you again.</>
+    ) : (
+      <>No. You pay once. Nothing renews.</>
+    ),
+  ],
   [
     "Is this official Infosys, Accenture or Cognizant material?",
     <>
@@ -54,6 +65,12 @@ const QA: Array<[string, ReactNode]> = [
 ];
 
 export default function Faq() {
+  const pricing = usePricing();
+  const QA = qa(
+    pricing.live && pricing.drive && pricing.season
+      ? { drive: pricing.drive.price, season: pricing.season.price }
+      : null,
+  );
   const [open, setOpen] = useState<number | null>(0);
   return (
     <section id="faq" className="sec wrap faq" aria-labelledby="faq-title">

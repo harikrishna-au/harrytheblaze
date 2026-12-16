@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { usePricing } from "@/lib/passes";
 import { Link, useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
@@ -6,7 +7,6 @@ import BuntyClip from "@/components/BuntyClip";
 import type { BuntyMood } from "@/lib/bunty";
 import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
-import { PROMO_PRICE, REGULAR_PRICE, isPromoLive } from "@/lib/promo";
 import { useGroup } from "./journey";
 import {
   QUESTIONS,
@@ -416,7 +416,8 @@ export default function WelcomePage() {
 
   const first = user?.firstName;
   const steps = useMemo(() => firstSteps(answers, isPremium), [answers, isPremium]);
-  const price = isPromoLive() ? PROMO_PRICE : REGULAR_PRICE;
+  const pricing = usePricing();
+  const price = pricing.fromPrice;
   const progress = step < 0 ? 0 : Math.round((Math.min(step, total) / total) * 100);
   const moment = q ? buntyMoments[step] : null;
   const mood: BuntyMood =
@@ -641,7 +642,7 @@ export default function WelcomePage() {
                 <div className="mt-12 border-t border-[var(--color-rule)] pt-5">
                   <p className="text-sm text-[var(--color-muted)]">
                     Want more practice later? Premium unlocks the full question set, interviews, and
-                    resume tools for ₹{price}.
+                    resume tools {pricing.live ? "from" : "for"} ₹{price}.
                   </p>
                   <button
                     type="button"

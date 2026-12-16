@@ -3,6 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Razorpay from "npm:razorpay@2.9.2";
 import { verifyClerkToken } from "../_shared/clerk.ts";
+import { isPassId, passes, quote } from "../_shared/plans.ts";
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -24,23 +25,42 @@ serve(async (req: Request) => {
                 headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             });
         }
-        const { amount, coupon_code } = await req.json();
+        const { amount: requested, coupon_code, plan } = await req.json();
+        const code = typeof coupon_code === 'string' ? coupon_code.trim().toUpperCase() : '';
 
         // ── Server-side price enforcement ─────────────────────────────────────
-        // Never trust the client's amount: it must equal either the price of a valid
-        // coupon (COUPON_CODES_JSON, same source as validate-coupon) or one of the
-        // allowed base prices (PREMIUM_BASE_PRICES, comma-separated INR; default 99,299).
-        if (!Number.isInteger(amount) || amount <= 0) throw new Error('Invalid amount');
-        const basePrices = (Deno.env.get('PREMIUM_BASE_PRICES') ?? '99,299')
-            .split(',').map((n) => Number(n.trim())).filter((n) => n > 0);
-        let couponPrice: number | null = null;
-        if (typeof coupon_code === 'string' && coupon_code.trim()) {
-            const codes: Record<string, number> = JSON.parse(Deno.env.get('COUPON_CODES_JSON') ?? '{}');
-            const price = codes[coupon_code.trim().toUpperCase()];
-            if (typeof price === 'number' && price > 0) couponPrice = price;
-        }
-        if (amount !== couponPrice && !basePrices.includes(amount)) {
-            throw new Error('Invalid price. Please refresh the page and try again.');
+        // Never trust the client's amount.
+        let amount: number;
+        let couponUsed: string | null = null;
+        if (plan !== undefined) {
+            // Passes: the price comes from _shared/plans.ts. Coupons only lower the Drive Pass.
+            if (!isPassId(plan)) throw new Error('Unknown plan. Please refresh the page and try again.');
+            const pass = passes()[plan];
+            if (code && !pass.coupons) throw new Error('Coupons apply to the Drive Pass only.');
+            const q = quote(pass, code);
+            if (code && !q.coupon) throw new Error('This coupon is not valid.');
+            amount = q.amount;
+            couponUsed = q.coupon;
+            if (requested !== undefined && requested !== amount) {
+                throw new Error('The price has changed. Please refresh the page and try again.');
+            }
+        } else {
+            // Old checkout (pages loaded before passes went live): the amount must equal either
+            // the price of a valid coupon or one of PREMIUM_BASE_PRICES (default 99,299).
+            amount = requested;
+            if (!Number.isInteger(amount) || amount <= 0) throw new Error('Invalid amount');
+            const basePrices = (Deno.env.get('PREMIUM_BASE_PRICES') ?? '99,299')
+                .split(',').map((n) => Number(n.trim())).filter((n) => n > 0);
+            let couponPrice: number | null = null;
+            if (code) {
+                const codes: Record<string, number> = JSON.parse(Deno.env.get('COUPON_CODES_JSON') ?? '{}');
+                const price = codes[code];
+                if (typeof price === 'number' && price > 0) couponPrice = price;
+            }
+            if (amount !== couponPrice && !basePrices.includes(amount)) {
+                throw new Error('Invalid price. Please refresh the page and try again.');
+            }
+            if (couponPrice !== null) couponUsed = code;
         }
 
         const razorpay = new Razorpay({
@@ -54,7 +74,8 @@ serve(async (req: Request) => {
             receipt: `rcpt_${Date.now()}_${userId.slice(0, 5)}`,
             notes: {
                 user_id: userId,
-                ...(couponPrice !== null ? { coupon_code: coupon_code.trim().toUpperCase() } : {})
+                ...(plan !== undefined ? { plan } : {}),
+                ...(couponUsed ? { coupon_code: couponUsed } : {})
             }
         };
 

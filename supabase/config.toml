@@ -99,3 +99,6 @@ verify_jwt = false
 
 [functions.agent-opportunity]
 verify_jwt = false
+
+[functions.pricing]
+verify_jwt = false

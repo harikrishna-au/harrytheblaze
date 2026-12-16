@@ -12,6 +12,7 @@ import { LIST_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";
 import { SE_LIST_PRICE, SE_PRICE } from "@/lib/sePremium";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { CQ, GAMES, PREMIUM_PRICE, SHOW_LIST_PRICE, waveHeights } from "./home/facts";
+import { usePricing } from "@/lib/passes";
 import Faq from "./home/Faq";
 import Film from "./home/Film";
 import Gallery from "./home/Gallery";
@@ -131,6 +132,11 @@ export default function Home() {
   const primaryTo = isSignedIn ? "/dashboard" : "/login";
   const page = useRef<HTMLDivElement>(null);
   useHomeMotion(page);
+  const pricing = usePricing();
+  const passes = pricing.live && pricing.drive && pricing.season;
+  const premiumLine = passes
+    ? `From ₹${pricing.drive!.price}, Drive Pass`
+    : `₹${PREMIUM_PRICE} Premium, once`;
 
   // Live facts about the Connect seniors (totals only). If it fails, the page just uses the general wording.
   const [connect, setConnect] = useState<ConnectFacts | null>(null);
@@ -167,7 +173,7 @@ export default function Home() {
       n: "Infosys SP and DSE",
       w: `${TOTAL_PROBLEMS} coding questions in ${CQ.topics} topics`,
       f: `${FREE_COUNT} questions, no sign-up`,
-      p: `₹${PREMIUM_PRICE} Premium, once`,
+      p: premiumLine,
     },
     {
       to: "/infosys-se",
@@ -181,14 +187,14 @@ export default function Home() {
       n: "Accenture",
       w: "Matrix Flow, Balloon Math, Hidden Maze, communication round",
       f: "First levels, free account",
-      p: `₹${PREMIUM_PRICE} Premium, once`,
+      p: premiumLine,
     },
     {
       to: primaryTo,
       n: "Cognizant",
       w: "Nine cognitive games and a communication set",
       f: "The games, with a free account",
-      p: `₹${PREMIUM_PRICE} Premium, once`,
+      p: premiumLine,
     },
     {
       to: "/companies",
@@ -580,9 +586,15 @@ export default function Home() {
             <Lines
               id="price-title"
               lines={[
-                <>
-                  Pay once. <em>Keep it.</em>
-                </>,
+                passes ? (
+                  <>
+                    Pay for the time <em>you need.</em>
+                  </>
+                ) : (
+                  <>
+                    Pay once. <em>Keep it.</em>
+                  </>
+                ),
               ]}
             />
             <p className="lead" data-up>
@@ -593,15 +605,20 @@ export default function Home() {
           <div className="grid3" data-up-group>
             <div className="bez hot">
               <div className="in price">
-                <h3 className="mono f">Premium, lifetime</h3>
+                <h3 className="mono f">{passes ? "Drive Pass" : "Premium, lifetime"}</h3>
                 <p className="amt">
-                  {SHOW_LIST_PRICE && <s>₹{LIST_PRICE}</s>}
+                  {!passes && SHOW_LIST_PRICE && <s>₹{LIST_PRICE}</s>}
                   <b>
                     <small>₹</small>
-                    {PREMIUM_PRICE}
+                    {passes ? pricing.drive!.price : PREMIUM_PRICE}
                   </b>
-                  <span>once</span>
+                  <span>{passes ? "60 days" : "once"}</span>
                 </p>
+                {passes && (
+                  <p className="lead" style={{ marginTop: 4, fontSize: 14 }}>
+                    Facing several drives? <b>Season Pass ₹{pricing.season!.price}</b> for 6 months.
+                  </p>
+                )}
                 <ul className="ticks">
                   <li>
                     All {TOTAL_PROBLEMS} Infosys SP and DSE questions, each with a direct link
@@ -609,7 +626,11 @@ export default function Home() {
                   <li>Every level in the games</li>
                   <li>Full Accenture and Cognizant communication rounds</li>
                   <li>AI mock interview, resume builder and job match</li>
-                  <li>No subscription, no renewal</li>
+                  <li>
+                    {passes
+                      ? "One payment, never renews on its own"
+                      : "No subscription, no renewal"}
+                  </li>
                 </ul>
                 <Btn to="/coding-questions" wide>
                   Start with {FREE_COUNT} free

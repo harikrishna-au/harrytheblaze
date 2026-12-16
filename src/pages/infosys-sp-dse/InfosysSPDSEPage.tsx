@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { usePricing } from "@/lib/passes";
 import { Link } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import { ArrowRight, ArrowUpRight, Check, Lock } from "lucide-react";
@@ -12,13 +13,7 @@ import SEO from "@/components/SEO";
 import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
-import {
-  LIST_PRICE,
-  PROMO_ACTIVE,
-  PROMO_PRICE,
-  REGULAR_PRICE,
-  SHOW_LIST_PRICES,
-} from "@/lib/promo";
+import { LIST_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";
 import { rememberSeUnlock, takeSeUnlock } from "@/lib/sePremium";
 import HiringTaster from "./HiringTaster";
 import { FAQ, ROLES, ROUNDS, SCORING_NOTES, TIME_SPLIT, questionFacts } from "./data";
@@ -77,7 +72,8 @@ export default function InfosysSPDSEPage() {
   useGsapReveal(page);
 
   const facts = useMemo(() => questionFacts(), []);
-  const price = PROMO_ACTIVE ? PROMO_PRICE : REGULAR_PRICE;
+  const pricing = usePricing();
+  const price = pricing.fromPrice;
   const owned = !loading && isPremium;
   const maxTopic = facts.topics[0].count;
 
@@ -116,7 +112,7 @@ export default function InfosysSPDSEPage() {
   const Price = ({ className = "" }: { className?: string }) => (
     <span className={`inline-flex items-baseline gap-2 ${className}`}>
       <span className="font-display text-3xl leading-none tabular-nums">₹{price}</span>
-      {SHOW_LIST_PRICES && price < LIST_PRICE && (
+      {!pricing.live && SHOW_LIST_PRICES && price < LIST_PRICE && (
         <span className="text-sm line-through tabular-nums opacity-70">₹{LIST_PRICE}</span>
       )}
     </span>
@@ -519,7 +515,7 @@ export default function InfosysSPDSEPage() {
             <p className="mt-5 max-w-[52ch] text-lg leading-snug opacity-90">
               {owned
                 ? "All the questions are open on your account."
-                : `Start with the ${facts.free} that are free, or unlock all ${facts.total} with one payment. No subscription, no renewal.`}
+                : `Start with the ${facts.free} that are free, or unlock all ${facts.total} with one payment. ${pricing.live ? "A pass never renews on its own." : "No subscription, no renewal."}`}
             </p>
 
             <div className="mt-9 flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-center">

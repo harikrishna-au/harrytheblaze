@@ -2,7 +2,8 @@
  * validate-coupon
  * Server-side coupon validation for premium subscription.
  *
- * Accepts: { coupon_code: string }
+ * Accepts: { coupon_code: string, plan?: "drive" | "season" }
+ * Coupons lower the Drive Pass only: plan "season" is always { valid: false, reason }.
  * Returns: { valid: true, amount: number } | { valid: false }
  *
  * Required env var (set in Supabase Dashboard → Edge Functions → Secrets):
@@ -21,7 +22,13 @@ serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   try {
-    const { coupon_code } = await req.json();
+    const { coupon_code, plan } = await req.json();
+    if (plan === 'season') {
+      return new Response(
+        JSON.stringify({ valid: false, reason: 'Coupons apply to the Drive Pass only.' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
     if (!coupon_code || typeof coupon_code !== 'string') {
       return new Response(
         JSON.stringify({ valid: false }),

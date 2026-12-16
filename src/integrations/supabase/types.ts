@@ -90,6 +90,7 @@ export type Database = {
           email: string | null;
           id: string;
           is_premium: boolean;
+          plan_type: string | null;
           premium_expires_at: string | null;
           stripe_customer_id: string | null;
           updated_at: string;
@@ -100,6 +101,7 @@ export type Database = {
           email?: string | null;
           id?: string;
           is_premium?: boolean;
+          plan_type?: string | null;
           premium_expires_at?: string | null;
           stripe_customer_id?: string | null;
           updated_at?: string;
@@ -110,6 +112,7 @@ export type Database = {
           email?: string | null;
           id?: string;
           is_premium?: boolean;
+          plan_type?: string | null;
           premium_expires_at?: string | null;
           stripe_customer_id?: string | null;
           updated_at?: string;

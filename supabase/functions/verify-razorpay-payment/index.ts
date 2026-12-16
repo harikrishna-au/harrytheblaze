@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { crypto } from "https://deno.land/std@0.168.0/crypto/mod.ts";
 import { verifyClerkToken } from "../_shared/clerk.ts";
 import { normalizeCoupon } from "../_shared/coupon.ts";
+import { grant, orderPass } from "../_shared/plans.ts";
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -61,7 +62,7 @@ serve(async (req: Request) => {
         // valid signature for one of those must NOT upgrade the account.
         const { data: txn, error: txnError } = await supabaseAdmin
             .from('payment_transactions')
-            .select('user_id')
+            .select('user_id, raw_response')
             .eq('txnid', order_id)
             .maybeSingle();
         if (txnError) throw txnError;
@@ -80,11 +81,22 @@ serve(async (req: Request) => {
 
         // Grant premium in the DB. This is the source of truth; the client falls
         // back to it if the Clerk metadata sync below ever fails.
+        // A pass order (notes.plan) grants that pass; an old ₹299 order grants lifetime.
+        const bought = orderPass(txn.raw_response);
+        let access: { is_premium: boolean; plan_type: string; premium_expires_at: string | null } =
+            { is_premium: true, plan_type: 'lifetime', premium_expires_at: null };
+        if (bought) {
+            const { data: current, error: currentError } = await supabaseAdmin
+                .from('profiles')
+                .select('is_premium, plan_type, premium_expires_at')
+                .eq('user_id', verified_clerk_user_id)
+                .maybeSingle();
+            if (currentError) throw currentError;
+            access = grant(current, bought.pass, bought.createdAt);
+        }
         const { error: profileError } = await supabaseAdmin.from('profiles').upsert({
             user_id: verified_clerk_user_id,
-            is_premium: true,
-            plan_type: 'lifetime',
-            premium_expires_at: null,
+            ...access,
             updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' });
 
@@ -109,7 +121,7 @@ serve(async (req: Request) => {
                             'Authorization': `Bearer ${clerkSecret}`,
                             'Content-Type': 'application/json',
                         },
-                        body: JSON.stringify({ public_metadata: { isPremium: true, planType: 'lifetime', premiumExpiry: null } }),
+                        body: JSON.stringify({ public_metadata: { isPremium: true, planType: access.plan_type, premiumExpiry: access.premium_expires_at } }),
                     });
                     if (clerkRes.ok) clerkSynced = true;
                     else console.error(`Clerk metadata update failed (${clerkRes.status}): ${await clerkRes.text()}`);
@@ -136,7 +148,7 @@ serve(async (req: Request) => {
             }
         }
 
-        return new Response(JSON.stringify({ success: true, clerk_synced: clerkSynced }), {
+        return new Response(JSON.stringify({ success: true, clerk_synced: clerkSynced, plan: access.plan_type, expires_at: access.premium_expires_at }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         });
 

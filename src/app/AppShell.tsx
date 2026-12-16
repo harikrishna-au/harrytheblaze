@@ -1,5 +1,7 @@
 import {
   createContext,
+  lazy,
+  Suspense,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -25,6 +27,8 @@ import {
   X,
 } from "lucide-react";
 import LegalNote from "@/components/LegalNote";
+import PassBadge from "@/components/PassBadge";
+import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { usePractice } from "./practice";
 import { useCandidateSync } from "./candidateSync";
 import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
@@ -45,6 +49,31 @@ export const useInShell = () => useContext(ShellContext) !== null;
  * Pages built for the shell render <AppShell> themselves; when they are already inside one (the router
  * wraps every app route in ShellLayout), the inner call only marks the page as native and renders its children.
  */
+const PaymentPopup = lazy(() => import("@/components/PaymentPopup"));
+
+/** Top-bar badge: what plan this member is on, so each kind of member sees something different. */
+function ShellPass() {
+  const { tier, daysLeft, loading } = usePremiumStatus();
+  const nav = useNavigate();
+  const [open, setOpen] = useState(false);
+  if (loading) return null;
+  return (
+    <span className="ws-wide" style={{ display: "inline-flex", padding: "0 4px" }}>
+      <PassBadge
+        tier={tier}
+        daysLeft={daysLeft}
+        compact
+        onClick={() => (tier === "free" ? setOpen(true) : nav("/profile"))}
+      />
+      {open && (
+        <Suspense fallback={null}>
+          <PaymentPopup isOpen onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
+    </span>
+  );
+}
+
 export default function AppShell({ children }: { children: ReactNode }) {
   const outer = useContext(ShellContext);
   useLayoutEffect(() => {
@@ -372,6 +401,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
               {full ? <Minimize size={18} aria-hidden /> : <Maximize size={18} aria-hidden />}
             </button>
             <SignedIn>
+              <ShellPass />
               <span style={{ padding: "0 6px", display: "inline-flex" }}>
                 <UserButton afterSignOutUrl="/">
                   <UserButton.MenuItems>
