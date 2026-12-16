@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { crypto } from "https://deno.land/std@0.168.0/crypto/mod.ts";
 import { LATE_STATUSES, recoverLatePayment } from "../_shared/late-payment.ts";
 import { fulfilSePurchase } from "../_shared/se-premium.ts";
-import { grant, orderPass } from "../_shared/plans.ts";
+import { grant, txnPass } from "../_shared/plans.ts";
 
 function escapeHtml(value: string) {
     return value
@@ -228,18 +228,18 @@ serve(async (req: Request) => {
             // onto the payment entity, which used to leave paid users un-upgraded.
             let premiumUserId: string | undefined = undefined;
             let isLifetimeOrder = false;
-            let bought: ReturnType<typeof orderPass> = null;
+            let bought: ReturnType<typeof txnPass> = null;
             if (orderId) {
                 const { data: txn } = await supabaseAdmin
                     .from('payment_transactions')
-                    .select('user_id, raw_response')
+                    .select('user_id, plan, created_at')
                     .eq('txnid', orderId)
                     .maybeSingle();
                 if (txn?.user_id) {
                     premiumUserId = txn.user_id;
                     isLifetimeOrder = true;
-                    // A pass order (notes.plan) grants that pass instead of lifetime.
-                    bought = orderPass(txn.raw_response);
+                    // A pass order grants that pass. Only rows from before passes (no plan) grant lifetime.
+                    bought = txnPass(txn);
                 }
             }
             if (!premiumUserId) premiumUserId = userId;

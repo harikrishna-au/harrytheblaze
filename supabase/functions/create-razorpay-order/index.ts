@@ -28,39 +28,19 @@ serve(async (req: Request) => {
         const { amount: requested, coupon_code, plan } = await req.json();
         const code = typeof coupon_code === 'string' ? coupon_code.trim().toUpperCase() : '';
 
-        // ── Server-side price enforcement ─────────────────────────────────────
-        // Never trust the client's amount.
-        let amount: number;
-        let couponUsed: string | null = null;
-        if (plan !== undefined) {
-            // Passes: the price comes from _shared/plans.ts. Coupons only lower the Drive Pass.
-            if (!isPassId(plan)) throw new Error('Unknown plan. Please refresh the page and try again.');
-            const pass = passes()[plan];
-            if (code && !pass.coupons) throw new Error('Coupons apply to the Drive Pass only.');
-            const q = quote(pass, code);
-            if (code && !q.coupon) throw new Error('This coupon is not valid.');
-            amount = q.amount;
-            couponUsed = q.coupon;
-            if (requested !== undefined && requested !== amount) {
-                throw new Error('The price has changed. Please refresh the page and try again.');
-            }
-        } else {
-            // Old checkout (pages loaded before passes went live): the amount must equal either
-            // the price of a valid coupon or one of PREMIUM_BASE_PRICES (default 99,299).
-            amount = requested;
-            if (!Number.isInteger(amount) || amount <= 0) throw new Error('Invalid amount');
-            const basePrices = (Deno.env.get('PREMIUM_BASE_PRICES') ?? '99,299')
-                .split(',').map((n) => Number(n.trim())).filter((n) => n > 0);
-            let couponPrice: number | null = null;
-            if (code) {
-                const codes: Record<string, number> = JSON.parse(Deno.env.get('COUPON_CODES_JSON') ?? '{}');
-                const price = codes[code];
-                if (typeof price === 'number' && price > 0) couponPrice = price;
-            }
-            if (amount !== couponPrice && !basePrices.includes(amount)) {
-                throw new Error('Invalid price. Please refresh the page and try again.');
-            }
-            if (couponPrice !== null) couponUsed = code;
+        // ── Server-side price enforcement: never trust the client's amount ──
+        // Every order is a pass. A request without a plan (a page opened before passes went
+        // live) is priced as a Drive Pass, so the old one-time price can no longer be bought.
+        const planId = plan === undefined ? 'drive' : plan;
+        if (!isPassId(planId)) throw new Error('Unknown plan. Please refresh the page and try again.');
+        const pass = passes()[planId];
+        if (code && !pass.coupons) throw new Error('Coupons apply to the Drive Pass only.');
+        const q = quote(pass, code);
+        if (code && !q.coupon) throw new Error('This coupon is not valid.');
+        const amount = q.amount;
+        const couponUsed = q.coupon;
+        if (requested !== undefined && requested !== amount) {
+            throw new Error('The price has changed. Please refresh the page and try again.');
         }
 
         const razorpay = new Razorpay({
@@ -74,7 +54,7 @@ serve(async (req: Request) => {
             receipt: `rcpt_${Date.now()}_${userId.slice(0, 5)}`,
             notes: {
                 user_id: userId,
-                ...(plan !== undefined ? { plan } : {}),
+                plan: planId,
                 ...(couponUsed ? { coupon_code: couponUsed } : {})
             }
         };
@@ -91,6 +71,7 @@ serve(async (req: Request) => {
             user_id: userId,
             txnid: order.id, // Storing Razorpay Order ID as txnid
             amount: amount,
+            plan: planId,
             status: 'created',
             provider_reference_id: order.id,
             raw_response: order

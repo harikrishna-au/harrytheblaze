@@ -83,11 +83,16 @@ export function grant(current: ProfileAccess | null, pass: Pass, orderCreatedAt:
   };
 }
 
-/** The pass an order was created for, from the order kept in payment_transactions.raw_response. */
-export function orderPass(rawResponse: unknown): { pass: Pass; createdAt: Date } | null {
-  const order = rawResponse as { notes?: { plan?: unknown }; created_at?: unknown } | null;
-  const plan = order?.notes?.plan;
-  if (!isPassId(plan)) return null;
-  const created = typeof order?.created_at === "number" ? new Date(order.created_at * 1000) : new Date();
-  return { pass: passes()[plan], createdAt: created };
+/**
+ * The pass a payment row was created for. `plan` is its own column, written once by
+ * create-razorpay-order and never overwritten (the webhook replaces raw_response with the
+ * payment entity, so the plan must not live there). The row's created_at is the order time,
+ * which keeps the grant the same however many times verify and the webhook run.
+ * Returns null only for rows from before passes (plan is null): those were ₹299 lifetime orders.
+ */
+export function txnPass(row: { plan?: unknown; created_at?: unknown }): { pass: Pass; createdAt: Date } | null {
+  if (row.plan == null) return null;
+  if (!isPassId(row.plan)) throw new Error(`Unknown plan on payment row: ${String(row.plan)}`);
+  const t = typeof row.created_at === "string" ? Date.parse(row.created_at) : NaN;
+  return { pass: passes()[row.plan], createdAt: new Date(Number.isFinite(t) ? t : Date.now()) };
 }

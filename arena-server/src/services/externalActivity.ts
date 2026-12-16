@@ -17,8 +17,8 @@ export type Activity = {
 };
 
 export const ACTIVITY_DAYS = 150; // 20 weeks plus the current partial week, with room to spare
-const cache = new Map<string, { value: Activity; expires: number }>();
-const pending = new Map<string, Promise<Activity>>();
+const cache = new Map<string, { value: Raw; expires: number }>();
+const pending = new Map<string, Promise<Raw>>();
 const CACHE_MS = 15 * 60 * 1000;
 
 /** A time zone the client asked for, if it is a real one; otherwise India. */
@@ -95,9 +95,10 @@ async function leetcode(handle: string, from: string) {
   return days;
 }
 
-async function codeforces(handle: string, from: string, tz: string) {
-  const day = dayIn(tz);
-  const days: Record<string, number> = {};
+/** Codeforces submission times (ms) from the last ACTIVITY_DAYS + 1 days, newest first. */
+async function codeforces(handle: string) {
+  const since = Date.now() - (ACTIVITY_DAYS + 1) * 86_400_000;
+  const times: number[] = [];
   const PAGE = 500;
   for (let start = 1; start <= PAGE * 4; start += PAGE) {
     const data = await codeforcesJson(
@@ -111,13 +112,13 @@ async function codeforces(handle: string, from: string, tz: string) {
     let older = false;
     for (const s of subs) {
       if (typeof s.creationTimeSeconds !== "number") continue;
-      const d = day(s.creationTimeSeconds * 1000);
-      if (d < from) older = true;
-      else add(days, d, 1, from);
+      const ms = s.creationTimeSeconds * 1000;
+      if (ms < since) older = true;
+      else times.push(ms);
     }
     if (older || subs.length < PAGE) break; // newest first: once past the window, stop
   }
-  return days;
+  return times;
 }
 
 async function geeksforgeeks(handle: string, from: string) {
@@ -150,30 +151,45 @@ async function geeksforgeeks(handle: string, from: string) {
   return days;
 }
 
-async function load(platform: Platform, handle: string, tz: string): Promise<Activity> {
-  const key = `${platform}:${handle.toLowerCase()}:${tz}`;
+// What each site gave, before it is cut to a time zone: fixed dates (GitHub, LeetCode, GFG
+// already report calendar days) or raw times (Codeforces). Cached per handle only, so asking
+// with many time zones never costs more than one fetch per handle (Codeforces is shared and
+// rate-limited across all users).
+type Raw = { days: Record<string, number> } | { times: number[] };
+
+async function loadRaw(platform: Platform, handle: string): Promise<Raw> {
+  const key = `${platform}:${handle.toLowerCase()}`;
   const hit = cache.get(key);
   if (hit && hit.expires > Date.now()) return hit.value;
-  const from = dayIn(tz)(Date.now() - ACTIVITY_DAYS * 86_400_000);
-  const days =
+  const oldest = new Date(Date.now() - (ACTIVITY_DAYS + 1) * 86_400_000).toISOString().slice(0, 10);
+  const value: Raw =
     platform === "github"
-      ? await github(handle, from)
+      ? { days: await github(handle, oldest) }
       : platform === "leetcode"
-        ? await leetcode(handle, from)
+        ? { days: await leetcode(handle, oldest) }
         : platform === "codeforces"
-          ? await codeforces(handle, from, tz)
-          : await geeksforgeeks(handle, from);
-  const value = { platform, handle, days, from, fetchedAt: new Date().toISOString() };
+          ? { times: await codeforces(handle) }
+          : { days: await geeksforgeeks(handle, oldest) };
   if (cache.size >= 500) cache.delete(cache.keys().next().value!);
   cache.set(key, { value, expires: Date.now() + CACHE_MS });
   return value;
 }
 
-export function fetchExternalActivity(platform: Platform, handle: string, tz: string): Promise<Activity> {
-  const key = `${platform}:${handle.toLowerCase()}:${tz}`;
+function rawFor(platform: Platform, handle: string): Promise<Raw> {
+  const key = `${platform}:${handle.toLowerCase()}`;
   const existing = pending.get(key);
   if (existing) return existing;
-  const request = load(platform, handle, tz).finally(() => pending.delete(key));
+  const request = loadRaw(platform, handle).finally(() => pending.delete(key));
   pending.set(key, request);
   return request;
+}
+
+export async function fetchExternalActivity(platform: Platform, handle: string, tz: string): Promise<Activity> {
+  const raw = await rawFor(platform, handle);
+  const day = dayIn(tz);
+  const from = day(Date.now() - ACTIVITY_DAYS * 86_400_000);
+  const days: Record<string, number> = {};
+  if ("times" in raw) for (const t of raw.times) add(days, day(t), 1, from);
+  else for (const [d, n] of Object.entries(raw.days)) add(days, d, n, from);
+  return { platform, handle, days, from, fetchedAt: new Date().toISOString() };
 }

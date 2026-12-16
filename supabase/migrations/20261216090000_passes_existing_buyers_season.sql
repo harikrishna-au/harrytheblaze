@@ -18,3 +18,9 @@ set plan_type = 'season',
 where is_premium = true
   and premium_expires_at > now()
   and plan_type = 'monthly';
+
+-- Which pass each payment was for. Written once when the order is created; verify and the
+-- webhook read it from here because the webhook replaces raw_response with the payment.
+-- Run this BEFORE deploying the new edge functions: create-razorpay-order writes this column.
+alter table public.payment_transactions
+  add column if not exists plan text check (plan in ('drive', 'season'));

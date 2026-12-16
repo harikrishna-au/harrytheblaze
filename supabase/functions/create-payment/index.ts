@@ -14,6 +14,15 @@ serve(async (req: Request) => {
     if (req.method === 'OPTIONS') {
         return new Response(null, { headers: corsHeaders });
     }
+    // Retired: the site sells Drive and Season passes through create-razorpay-order. This old
+    // PayU checkout sold one-time Premium and, through payu-webhook, granted access that never
+    // ends, so it must not take new orders.
+    if (Deno.env.get('PAYU_CHECKOUT_ENABLED') !== 'true') {
+        return new Response(JSON.stringify({ error: 'This checkout has moved. Please refresh the page.' }), {
+            status: 410,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+    }
 
     try {
         const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
