@@ -2,6 +2,9 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Blog, BlogType, BlogStatus } from "@/lib/blog-utils";
 import { generateSlug, calcReadTime, generateExcerpt } from "@/lib/blog-utils";
+import { useAuth } from "@clerk/clerk-react";
+import { studentContent } from "@/lib/studentContent";
+import { adminRequest } from "@/lib/admin-auth";
 
 // ─── Published blogs (public) ─────────────────────────────────────────────────
 export function usePublishedBlogs(filterType?: BlogType | "all") {
@@ -70,7 +73,9 @@ export function useBlogBySlug(slug: string) {
 }
 
 // ─── Author's own blogs ───────────────────────────────────────────────────────
+// The server reads the author from the Clerk token, so authorId only gates the call.
 export function useMyBlogs(authorId: string) {
+  const { getToken } = useAuth();
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -81,14 +86,14 @@ export function useMyBlogs(authorId: string) {
       return;
     }
     setLoading(true);
-    const { data } = await (supabase as any)
-      .from("blogs")
-      .select("*")
-      .eq("author_id", authorId)
-      .order("created_at", { ascending: false });
-    setBlogs(data ?? []);
+    try {
+      const data = await studentContent<{ blogs: Blog[] }>(getToken, { action: "blogs_mine" });
+      setBlogs(data.blogs ?? []);
+    } catch {
+      setBlogs([]);
+    }
     setLoading(false);
-  }, [authorId]);
+  }, [authorId, getToken]);
 
   useEffect(() => {
     fetch();
@@ -98,23 +103,22 @@ export function useMyBlogs(authorId: string) {
 }
 
 // ─── Admin: all blogs by status ────────────────────────────────────────────────
+// Goes through connect-admin: the browser can no longer change or delete blog rows.
 export function useAdminBlogs(statusFilter: BlogStatus | "all" = "pending") {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetch = useCallback(async () => {
     setLoading(true);
-    let query = (supabase as any)
-      .from("blogs")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (statusFilter !== "all") {
-      query = query.eq("status", statusFilter);
+    try {
+      const data = await adminRequest<{ blogs: Blog[] }>({
+        action: "blogs_list",
+        status: statusFilter,
+      });
+      setBlogs(data.blogs ?? []);
+    } catch {
+      setBlogs([]);
     }
-
-    const { data } = await query;
-    setBlogs(data ?? []);
     setLoading(false);
   }, [statusFilter]);
 
@@ -123,25 +127,17 @@ export function useAdminBlogs(statusFilter: BlogStatus | "all" = "pending") {
   }, [fetch]);
 
   const approve = async (id: string) => {
-    await (supabase as any)
-      .from("blogs")
-      .update({ status: "published", published_at: new Date().toISOString() })
-      .eq("id", id)
-      .eq("status", "pending"); // moderation only moves pending posts (DB trigger enforces it too)
+    await adminRequest({ action: "blog_moderate", id, decision: "approve" }).catch(() => {});
     fetch();
   };
 
   const reject = async (id: string, reason: string) => {
-    await (supabase as any)
-      .from("blogs")
-      .update({ status: "rejected", reject_reason: reason })
-      .eq("id", id)
-      .eq("status", "pending"); // moderation only moves pending posts (DB trigger enforces it too)
+    await adminRequest({ action: "blog_moderate", id, decision: "reject", reason }).catch(() => {});
     fetch();
   };
 
   const deleteBlog = async (id: string) => {
-    await (supabase as any).from("blogs").delete().eq("id", id);
+    await adminRequest({ action: "blog_delete", id }).catch(() => {});
     fetch();
   };
 
@@ -180,36 +176,37 @@ export function useRelatedBlogs(type: string, excludeSlug: string, limit = 3) {
 }
 
 // ─── Submit a new blog ────────────────────────────────────────────────────────
-export async function submitBlog(params: {
-  title: string;
-  content: string;
-  type: BlogType;
-  tags: string[];
-  cover_emoji: string;
-  author_id: string;
-  author_name: string;
-  author_email?: string;
-}): Promise<{ data: Blog | null; error: string | null }> {
+// The server sets the author from the Clerk token and always saves the post as pending.
+export async function submitBlog(
+  params: {
+    title: string;
+    content: string;
+    type: BlogType;
+    tags: string[];
+    cover_emoji: string;
+    author_id: string;
+    author_name: string;
+    author_email?: string;
+  },
+  getToken: () => Promise<string | null>,
+): Promise<{ data: Blog | null; error: string | null }> {
   if (params.content.trim().length < 500) {
     return { data: null, error: "Content must be at least 500 characters" };
   }
 
-  const slug = generateSlug(params.title);
-  const read_time = calcReadTime(params.content);
-  const excerpt = generateExcerpt(params.content);
-
-  const { data, error } = await (supabase as any)
-    .from("blogs")
-    .insert({
-      ...params,
-      slug,
-      read_time,
-      excerpt,
-      status: "pending",
-    })
-    .select()
-    .single();
-
-  if (error) return { data: null, error: error.message };
-  return { data, error: null };
+  const { author_id: _ignored, ...rest } = params;
+  try {
+    const data = await studentContent<{ blog: Blog }>(getToken, {
+      action: "blog_submit",
+      blog: {
+        ...rest,
+        slug: generateSlug(params.title),
+        read_time: calcReadTime(params.content),
+        excerpt: generateExcerpt(params.content),
+      },
+    });
+    return { data: data.blog, error: null };
+  } catch (e) {
+    return { data: null, error: e instanceof Error ? e.message : "Could not submit" };
+  }
 }

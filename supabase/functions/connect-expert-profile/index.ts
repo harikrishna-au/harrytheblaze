@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { verifyClerkToken } from "../_shared/clerk.ts";
+import { storedProof, withSignedProofs } from "../_shared/proofs.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,7 +41,7 @@ serve(async (req: Request) => {
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return json({ experts: data ?? [] });
+      return json({ experts: await withSignedProofs(supabase, data ?? []) });
     }
 
     if (body.action === "messages" || body.action === "mark_read") {
@@ -96,7 +97,7 @@ serve(async (req: Request) => {
       company,
       interview_date: text(profile.interview_date, 10),
       package_lpa: profile.package_lpa == null ? null : Number(profile.package_lpa),
-      proof_url: text(profile.proof_url, 1000),
+      proof_url: storedProof(profile.proof_url, userId),
       user_id: userId,
     };
 

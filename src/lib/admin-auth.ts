@@ -38,3 +38,21 @@ export async function loginAdmin(password: string): Promise<boolean> {
 export function logoutAdmin(): void {
   sessionStorage.removeItem(SESSION_KEY);
 }
+
+/** Calls connect-admin with the saved admin secret. Throws on failure. */
+export async function adminRequest<T = Record<string, unknown>>(
+  body: Record<string, unknown>,
+): Promise<T> {
+  const response = await fetch(ADMIN_API, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      "x-admin-key": getAdminSecret(),
+    },
+    body: JSON.stringify(body),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Admin request failed");
+  return data as T;
+}

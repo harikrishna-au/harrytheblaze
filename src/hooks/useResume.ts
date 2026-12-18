@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
-import { useUser } from "@clerk/clerk-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth, useUser } from "@clerk/clerk-react";
+import { studentContent } from "@/lib/studentContent";
 import { ResumeData } from "@/pages/forge/types";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 export function useResume() {
   const { user, isLoaded } = useUser();
+  const { getToken } = useAuth();
   const [savedData, setSavedData] = useState<ResumeData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
@@ -19,27 +20,24 @@ export function useResume() {
       return;
     }
 
-    supabase
-      .from("resumes")
-      .select("data")
-      .eq("user_id", user.id)
-      .maybeSingle()
+    studentContent<{ data: ResumeData | null }>(getToken, { action: "resume_get" })
       .then(({ data }) => {
-        if (data?.data) setSavedData(data.data as ResumeData);
-        setLoading(false);
-      });
-  }, [user, isLoaded]);
+        if (data) setSavedData(data);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [user, isLoaded, getToken]);
 
   const save = useCallback(
     async (resumeData: ResumeData) => {
       if (!user) return;
       setSaveStatus("saving");
-      const { error } = await supabase
-        .from("resumes")
-        .upsert(
-          { user_id: user.id, data: resumeData, updated_at: new Date().toISOString() },
-          { onConflict: "user_id" },
-        );
+      let error: unknown = null;
+      try {
+        await studentContent(getToken, { action: "resume_save", data: resumeData });
+      } catch (e) {
+        error = e;
+      }
 
       if (error) {
         setSaveStatus("error");
@@ -49,7 +47,7 @@ export function useResume() {
         setTimeout(() => setSaveStatus("idle"), 2500);
       }
     },
-    [user],
+    [user, getToken],
   );
 
   return { savedData, loading, save, saveStatus, isSignedIn: !!user };

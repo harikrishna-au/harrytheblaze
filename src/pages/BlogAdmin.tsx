@@ -37,7 +37,13 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminBlogRow } from "@/components/blog/AdminBlogRow";
 import { useAdminBlogs } from "@/hooks/useBlogs";
-import { getAdminSecret, isAdminAuthenticated, loginAdmin, logoutAdmin } from "@/lib/admin-auth";
+import {
+  adminRequest,
+  getAdminSecret,
+  isAdminAuthenticated,
+  loginAdmin,
+  logoutAdmin,
+} from "@/lib/admin-auth";
 import type { BlogStatus } from "@/lib/blog-utils";
 import ConnectAdmin from "./ConnectAdmin";
 import AnalyticsSection from "./analytics-admin/AnalyticsSection";
@@ -275,20 +281,13 @@ function useBlogCounts() {
   });
   const load = async () => {
     try {
-      const statuses: BlogStatus[] = ["pending", "published", "rejected"];
-      const results = await Promise.all(
-        statuses.map((s) =>
-          (supabase as any)
-            .from("blogs")
-            .select("id", { count: "exact", head: true })
-            .eq("status", s),
-        ),
-      );
-      if (results.some((r: any) => r.error)) return;
+      const data = await adminRequest<{ counts: Record<BlogStatus, number> }>({
+        action: "blogs_counts",
+      });
       setCounts({
-        pending: results[0].count ?? 0,
-        published: results[1].count ?? 0,
-        rejected: results[2].count ?? 0,
+        pending: data.counts?.pending ?? 0,
+        published: data.counts?.published ?? 0,
+        rejected: data.counts?.rejected ?? 0,
       });
     } catch {}
   };
@@ -767,11 +766,12 @@ function JobsSection() {
 
   const loadJobs = async () => {
     setLoading(true);
-    const { data } = await (supabase as any)
-      .from("jobs")
-      .select("*")
-      .order("created_at", { ascending: false });
-    setJobs(data ?? []);
+    try {
+      const data = await adminRequest<{ jobs: Job[] }>({ action: "jobs_list" });
+      setJobs(data.jobs ?? []);
+    } catch {
+      setJobs([]);
+    }
     setLoading(false);
   };
 
@@ -866,12 +866,15 @@ function JobsSection() {
       ),
       active: true,
     };
-    const { error } = await (supabase as any).from("jobs").insert(payload);
+    let error: Error | null = null;
+    try {
+      await adminRequest({ action: "job_create", job: payload });
+    } catch (e) {
+      error = e instanceof Error ? e : new Error("Failed to save job.");
+    }
     setSaving(false);
     if (error) {
-      toast.error(
-        error.code === "23505" ? "That placement code is already used." : "Failed to save job.",
-      );
+      toast.error(error.message || "Failed to save job.");
       return;
     }
     toast.success("Job posted!");
@@ -880,12 +883,22 @@ function JobsSection() {
   };
 
   const toggleActive = async (job: Job) => {
-    await (supabase as any).from("jobs").update({ active: !job.active }).eq("id", job.id);
+    try {
+      await adminRequest({ action: "job_set_active", id: job.id, active: !job.active });
+    } catch {
+      toast.error("Could not update the job.");
+      return;
+    }
     setJobs((prev) => prev.map((j) => (j.id === job.id ? { ...j, active: !j.active } : j)));
   };
 
   const deleteJob = async (id: string) => {
-    await (supabase as any).from("jobs").delete().eq("id", id);
+    try {
+      await adminRequest({ action: "job_delete", id });
+    } catch {
+      toast.error("Could not remove the job.");
+      return;
+    }
     toast.success("Job removed.");
     setJobs((prev) => prev.filter((j) => j.id !== id));
   };

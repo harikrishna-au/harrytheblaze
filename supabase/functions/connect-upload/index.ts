@@ -52,6 +52,13 @@ serve(async (req: Request) => {
       .upload(path, file, { contentType: file.type, upsert: false });
     if (error) throw error;
 
+    if (bucket === "expert-proofs") {
+      // Private bucket: hand back a short-lived link for the preview. The profile
+      // save turns it back into the stored path.
+      const { data, error: signError } = await supabase.storage.from(bucket).createSignedUrl(path, 60 * 60);
+      if (signError || !data?.signedUrl) throw signError ?? new Error("Could not create a link");
+      return json({ url: data.signedUrl });
+    }
     const { data } = supabase.storage.from(bucket).getPublicUrl(path);
     return json({ url: data.publicUrl });
   } catch (error) {

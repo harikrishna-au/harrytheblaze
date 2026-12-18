@@ -102,3 +102,6 @@ verify_jwt = false
 
 [functions.pricing]
 verify_jwt = false
+
+[functions.student-content]
+verify_jwt = false

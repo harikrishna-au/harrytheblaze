@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useUser, SignedOut, SignInButton } from "@clerk/clerk-react";
+import { useAuth, useUser, SignedOut, SignInButton } from "@clerk/clerk-react";
 import { Send, X, Plus, PenLine } from "lucide-react";
 import { toast } from "sonner";
 import Header from "@/components/Header";
@@ -12,6 +12,7 @@ import { BLOG_TYPES, type BlogType } from "@/lib/blog-utils";
 
 export default function BlogWrite() {
   const { user } = useUser();
+  const { getToken } = useAuth();
   const navigate = useNavigate();
 
   const [title, setTitle] = useState("");
@@ -50,7 +51,7 @@ export default function BlogWrite() {
         user.primaryEmailAddress?.emailAddress?.split("@")[0] ??
         "Community Member",
       author_email: user.primaryEmailAddress?.emailAddress,
-    });
+    }, getToken);
     setSubmitting(false);
 
     if (error) {

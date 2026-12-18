@@ -16,6 +16,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { verifyClerkToken } from "../_shared/clerk.ts";
+import { storedProof } from "../_shared/proofs.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -65,7 +66,7 @@ serve(async (req: Request) => {
         company: expertData.company?.trim() || null,
         interview_date: expertData.interview_date || null,
         package_lpa: expertData.package_lpa ?? null,
-        proof_url: expertData.proof_url || null,
+        proof_url: storedProof(expertData.proof_url, userId),
         user_id: userId,
         approved: false,
       })

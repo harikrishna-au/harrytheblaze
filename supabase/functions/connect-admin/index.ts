@@ -7,6 +7,7 @@ import {
   CAN_SEND_MEETING_DETAILS,
   SLOT_HOLDING,
 } from "../_shared/booking-status.ts";
+import { withSignedProofs } from "../_shared/proofs.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -155,6 +156,96 @@ serve(async (req: Request) => {
       return json({ authenticated: true });
     }
 
+    // ── Blog moderation and job posts (the browser can no longer write these tables) ──
+    if (action === "blogs_list") {
+      let query = supabase.from("blogs").select("*").order("created_at", { ascending: false });
+      if (["pending", "published", "rejected"].includes(body.status)) query = query.eq("status", body.status);
+      const { data, error } = await query;
+      if (error) throw error;
+      return json({ blogs: data ?? [] });
+    }
+
+    if (action === "blogs_counts") {
+      const counts: Record<string, number> = {};
+      for (const status of ["pending", "published", "rejected"]) {
+        const { count, error } = await supabase
+          .from("blogs")
+          .select("id", { count: "exact", head: true })
+          .eq("status", status);
+        if (error) throw error;
+        counts[status] = count ?? 0;
+      }
+      return json({ counts });
+    }
+
+    if (action === "blog_moderate") {
+      if (typeof body.id !== "string") return json({ error: "id is required" }, 400);
+      const approve = body.decision === "approve";
+      if (!approve && body.decision !== "reject") return json({ error: "Unknown decision" }, 400);
+      const patch = approve
+        ? { status: "published", published_at: new Date().toISOString() }
+        : { status: "rejected", reject_reason: cleanText(body.reason, 500) ?? null };
+      const { error } = await supabase.from("blogs").update(patch).eq("id", body.id).eq("status", "pending");
+      if (error) throw error;
+      return json({ ok: true });
+    }
+
+    if (action === "blog_delete") {
+      if (typeof body.id !== "string") return json({ error: "id is required" }, 400);
+      const { error } = await supabase.from("blogs").delete().eq("id", body.id);
+      if (error) throw error;
+      return json({ ok: true });
+    }
+
+    if (action === "jobs_list") {
+      const { data, error } = await supabase.from("jobs").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return json({ jobs: data ?? [] });
+    }
+
+    if (action === "job_create") {
+      const j = body.job ?? {};
+      const title = cleanText(j.title, 200);
+      if (!title) return json({ error: "Title is required." }, 400);
+      const num = Number(j.package_lpa);
+      const { error } = await supabase.from("jobs").insert({
+        title,
+        company: cleanText(j.company, 200) || null,
+        type: cleanText(j.type, 40) || "full-time",
+        location: cleanText(j.location, 200) || null,
+        description: cleanText(j.description, 20000) || null,
+        apply_url: cleanText(j.apply_url, 1000) || null,
+        package_lpa: j.package_lpa == null || !Number.isFinite(num) ? null : num,
+        skills_required: Array.isArray(j.skills_required)
+          ? j.skills_required.slice(0, 40).map((x: unknown) => cleanText(x, 60)).filter(Boolean)
+          : [],
+        code: typeof j.code === "string" ? j.code.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 80) || null : null,
+        details: j.details && typeof j.details === "object" && !Array.isArray(j.details) ? j.details : {},
+        active: j.active !== false,
+      });
+      if (error) {
+        if (error.code === "23505") return json({ error: "That placement code is already used." }, 409);
+        throw error;
+      }
+      return json({ ok: true });
+    }
+
+    if (action === "job_set_active") {
+      if (typeof body.id !== "string" || typeof body.active !== "boolean") {
+        return json({ error: "id and active are required" }, 400);
+      }
+      const { error } = await supabase.from("jobs").update({ active: body.active }).eq("id", body.id);
+      if (error) throw error;
+      return json({ ok: true });
+    }
+
+    if (action === "job_delete") {
+      if (typeof body.id !== "string") return json({ error: "id is required" }, 400);
+      const { error } = await supabase.from("jobs").delete().eq("id", body.id);
+      if (error) throw error;
+      return json({ ok: true });
+    }
+
     if (action === "list") {
       const { data, error } = await supabase
         .from("bookings")
@@ -173,7 +264,7 @@ serve(async (req: Request) => {
         .eq("approved", approved)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return json({ experts: data ?? [] });
+      return json({ experts: await withSignedProofs(supabase, data ?? []) });
     }
 
     if (action === "set_expert_approval") {

@@ -24,7 +24,8 @@ const PhotoUploader = ({
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const isPdf = value?.toLowerCase().endsWith(".pdf");
+  // Proof links are signed (they end in ?token=…), so check the path, not the whole URL.
+  const isPdf = (value?.split("?")[0] ?? "").toLowerCase().endsWith(".pdf");
   const isProof = bucket === "expert-proofs";
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
