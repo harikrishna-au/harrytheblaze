@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SignInButton, useClerk, useUser } from "@clerk/clerk-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -16,7 +17,11 @@ import {
   Radar,
   Gamepad2,
   Sparkles,
+  Lock,
+  X,
+  Bell,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import SEO from "@/components/SEO";
 import BuntyStatus from "@/components/BuntyStatus";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,6 +47,7 @@ type Related = {
   location: string | null;
   package_lpa: number | null;
   code: string | null;
+  type?: string | null;
 };
 
 const INK = "#15140f";
@@ -69,10 +75,10 @@ export default function PlacementPage() {
   useEffect(() => {
     (supabase as any)
       .from("jobs")
-      .select("id,title,company,location,package_lpa,code")
+      .select("id,title,company,location,package_lpa,code,type")
       .eq("active", true)
       .order("created_at", { ascending: false })
-      .limit(7)
+      .limit(13)
       .then(({ data }: { data: Related[] | null }) => setRelated(data ?? []));
   }, []);
 
@@ -150,15 +156,19 @@ export default function PlacementPage() {
         }
       />
 
-      <header style={{ background: INK }} className="px-5 py-4">
-        <Link to="/" className="font-display text-white font-display tracking-wider text-xl">
+      <header
+        style={{ background: INK }}
+        className="px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between gap-3"
+      >
+        <Link to="/" className="font-display text-white tracking-wider text-lg sm:text-xl">
           <span style={{ color: ACCENT }}>●</span>&nbsp; you’re selected
         </Link>
+        <HeaderAuth />
       </header>
       <div style={{ background: ACCENT, height: 6 }} />
 
       <main
-        className={`flex-1 mx-auto w-full px-4 py-8 ${state === "found" ? "max-w-5xl pb-28 lg:pb-12" : "max-w-xl"}`}
+        className={`flex-1 mx-auto w-full px-3 sm:px-4 py-4 sm:py-8 ${state === "found" ? "max-w-5xl pb-10 lg:pb-12" : "max-w-xl"}`}
       >
         {state === "loading" && (
           <BuntyStatus
@@ -187,7 +197,7 @@ export default function PlacementPage() {
 
         {(state === "idle" || state === "missing") && (
           <div>
-            <h1 className="font-display  font-display text-4xl leading-tight">
+            <h1 className="font-display text-4xl leading-tight">
               {state === "missing" ? "Code not found" : "Enter placement code"}
             </h1>
             <p className="mt-3 text-[15px]" style={{ color: MUTED }}>
@@ -218,7 +228,10 @@ export default function PlacementPage() {
         {state === "found" && job && (
           <JobView
             job={job}
-            related={related.filter((r) => (r.code ?? r.id) !== (job.code ?? code)).slice(0, 3)}
+            related={related
+              .filter((r) => (r.code ?? r.id) !== (job.code ?? code))
+              .sort((a, b) => Number(b.type === job.type) - Number(a.type === job.type))
+              .slice(0, 6)}
             share={share}
             copied={copied}
           />
@@ -226,10 +239,13 @@ export default function PlacementPage() {
       </main>
 
       {/* Site ad strip */}
-      <footer style={{ background: INK }} className="px-5 py-6">
+      <footer
+        style={{ background: INK }}
+        className={`px-5 py-6 ${state === "found" && job?.apply_url ? "pb-28 lg:pb-6" : ""}`}
+      >
         <div className="mx-auto max-w-xl flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
           <p className="text-white text-[15px] leading-snug">
-            <span className="font-display  font-display text-xl block">Interview coming up?</span>
+            <span className="font-display text-xl block">Interview coming up?</span>
             <span style={{ color: "#bdb4a8" }}>
               Practice the cognitive and communication rounds, then talk to someone who just got
               placed.
@@ -288,7 +304,7 @@ function Block({
   if (!hasBullets && !text) return null;
   return (
     <section style={card} className="p-5 sm:p-6">
-      <h2 className="font-display  font-display text-2xl">{title}</h2>
+      <h2 className="font-display text-2xl">{title}</h2>
       {hasBullets ? (
         <ul className="mt-3 space-y-2.5">
           {bullets!.map((t, i) => (
@@ -315,6 +331,37 @@ function toPoints(text: string) {
     .filter((t) => t.length > 3);
 }
 
+const chip = { border: "1px solid var(--color-rule)", borderRadius: 999 } as const;
+const SKIP_KEY = "ys_apply_skip_signup";
+
+/** Sign-in link in the dark header, only for visitors who are not signed in. */
+function HeaderAuth() {
+  const { isLoaded, isSignedIn } = useUser();
+  if (!isLoaded) return null;
+  if (isSignedIn)
+    return (
+      <Link
+        to="/radar"
+        className="shrink-0 text-xs sm:text-sm font-bold px-3.5 py-2"
+        style={{ ...chip, borderColor: "#3b342c", color: "#f7f5ef" }}
+      >
+        More jobs
+      </Link>
+    );
+  const back = typeof window !== "undefined" ? window.location.pathname : "/";
+  return (
+    <SignInButton mode="modal" forceRedirectUrl={back} signUpForceRedirectUrl={back}>
+      <button
+        type="button"
+        className="shrink-0 text-xs sm:text-sm font-bold px-3.5 py-2"
+        style={{ ...chip, background: ACCENT, color: INK, borderColor: ACCENT }}
+      >
+        Sign up free
+      </button>
+    </SignInButton>
+  );
+}
+
 function JobView({
   job,
   related,
@@ -326,6 +373,11 @@ function JobView({
   share: () => void;
   copied: boolean;
 }) {
+  const { isLoaded, isSignedIn } = useUser();
+  const clerk = useClerk();
+  const sheet = useRef<HTMLDialogElement>(null);
+  const signedOut = isLoaded && !isSignedIn;
+
   const d = job.details ?? {};
   const points = job.description ? toPoints(job.description).slice(0, 8) : [];
   const faqs = lines(d.faqs)
@@ -342,89 +394,261 @@ function JobView({
   ).filter(([, v]) => !!v) as [string, string][];
   const ago = postedAgo(job.created_at);
   const url = typeof window !== "undefined" ? window.location.href : "";
+  const path = typeof window !== "undefined" ? window.location.pathname : "/";
   const text = encodeURIComponent(
     `${job.title}${job.company ? ` at ${job.company}` : ""}, apply here: `,
   );
   const facts = [
-    { icon: Briefcase, label: "Job type", value: job.type },
-    job.package_lpa
-      ? { icon: IndianRupee, label: "Package", value: `₹${job.package_lpa} LPA` }
-      : null,
-    job.location ? { icon: MapPin, label: "Location", value: job.location } : null,
-    ago ? { icon: Clock, label: "Status", value: ago } : null,
-  ].filter(Boolean) as { icon: any; label: string; value: string }[];
+    { icon: Briefcase, value: job.type },
+    job.package_lpa ? { icon: IndianRupee, value: `${job.package_lpa} LPA` } : null,
+    job.location ? { icon: MapPin, value: job.location } : null,
+    ago ? { icon: Clock, value: ago } : null,
+  ].filter((f) => f && f.value) as { icon: LucideIcon; value: string }[];
 
-  const ApplyButton = ({ className = "" }: { className?: string }) =>
+  /** Visitors who are not signed in get one quick, skippable sign-up offer before leaving to apply. */
+  const onApply = (e: React.MouseEvent) => {
+    if (!signedOut) return;
+    try {
+      if (sessionStorage.getItem(SKIP_KEY)) return;
+    } catch {
+      /* storage blocked: still show the offer */
+    }
+    e.preventDefault();
+    const el = sheet.current;
+    if (el && typeof el.showModal === "function") el.showModal();
+    else window.open(job.apply_url!, "_blank", "noopener,noreferrer");
+  };
+
+  const signUp = () => {
+    sheet.current?.close();
+    clerk.openSignUp({ forceRedirectUrl: path, signInForceRedirectUrl: path });
+  };
+
+  const skip = () => {
+    try {
+      sessionStorage.setItem(SKIP_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+    sheet.current?.close();
+  };
+
+  const ApplyButton = ({
+    className = "",
+    label = "Apply now",
+  }: {
+    className?: string;
+    label?: string;
+  }) =>
     job.apply_url ? (
       <a
         href={job.apply_url}
         target="_blank"
         rel="noopener noreferrer"
-        className={`flex items-center justify-center gap-2 py-4 font-bold text-[15px] ${className}`}
-        style={applyBtn}
+        onClick={onApply}
+        className={`flex items-center justify-center gap-2 font-bold text-[15px] active:scale-[.98] transition-transform ${className}`}
+        style={{ ...applyBtn, color: INK }}
       >
-        Apply now <ExternalLink size={16} aria-hidden />
+        {label} <ExternalLink size={16} aria-hidden />
       </a>
+    ) : null;
+
+  const ShareRow = () => (
+    <div className="grid grid-cols-3 gap-2">
+      <a
+        href={`https://wa.me/?text=${text}${encodeURIComponent(url)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="py-2.5 flex items-center justify-center gap-1.5 bg-white text-xs font-bold"
+        style={chip}
+      >
+        <MessageCircle size={16} aria-hidden /> WhatsApp
+      </a>
+      <a
+        href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="py-2.5 flex items-center justify-center gap-1.5 bg-white text-xs font-bold"
+        style={chip}
+      >
+        <Linkedin size={16} aria-hidden /> LinkedIn
+      </a>
+      <button
+        type="button"
+        onClick={share}
+        className="py-2.5 flex items-center justify-center gap-1.5 bg-white text-xs font-bold"
+        style={chip}
+      >
+        {copied ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />}
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+
+  // Signed-out visitors see a couple of openings, the rest sit behind the 5-second sign-up.
+  const openCount = signedOut ? 2 : related.length;
+
+  const MoreJobs = () =>
+    related.length > 0 ? (
+      <section style={card} className="p-5 sm:p-6">
+        <h2 className="font-display text-2xl">More jobs like this</h2>
+        <ul className="mt-3 divide-y" style={{ borderColor: "#e5dfd2" }}>
+          {related.slice(0, openCount).map((r) => (
+            <li key={r.id}>
+              <Link
+                to={`/placement/${r.code || r.id}`}
+                className="flex items-center justify-between gap-3 py-3 group"
+              >
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-bold leading-snug group-hover:underline">
+                    {r.title}
+                  </span>
+                  <span className="block text-xs mt-0.5 truncate" style={{ color: MUTED }}>
+                    {[r.company, r.location, r.package_lpa ? `₹${r.package_lpa} LPA` : null]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </span>
+                <ArrowRight size={16} className="shrink-0" style={{ color: ACCENT }} aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {signedOut && related.length > openCount && (
+          <div className="relative mt-1">
+            <ul aria-hidden className="divide-y select-none pointer-events-none blur-[5px]">
+              {related.slice(openCount, openCount + 3).map((r) => (
+                <li key={r.id} className="py-3">
+                  <p className="text-[15px] font-bold">{r.title}</p>
+                  <p className="text-xs" style={{ color: MUTED }}>
+                    {r.company}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+              <button
+                type="button"
+                onClick={signUp}
+                className="inline-flex items-center gap-2 px-5 py-3 font-bold text-sm shadow-lg active:scale-[.98] transition-transform"
+                style={{ ...applyBtn, color: INK }}
+              >
+                <Lock size={15} aria-hidden /> Unlock {related.length - openCount}+ more jobs
+              </button>
+              <p className="mt-2 text-xs font-semibold" style={{ color: MUTED }}>
+                Free sign-up · takes 5 seconds
+              </p>
+            </div>
+          </div>
+        )}
+        {!signedOut && (
+          <Link
+            to="/radar"
+            className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold"
+            style={{ color: ACCENT }}
+          >
+            See all jobs on Job Radar <ArrowRight size={14} aria-hidden />
+          </Link>
+        )}
+      </section>
     ) : null;
 
   return (
     <>
       {/* Hero */}
-      <section style={card} className="p-6 sm:p-8">
-        <div className="flex items-start gap-4">
+      <section style={card} className="p-5 sm:p-8">
+        <div className="flex items-start gap-3 sm:gap-4">
           <div
-            className="shrink-0 w-16 h-16 flex items-center justify-center text-3xl rounded-2xl"
+            className="shrink-0 w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center text-2xl sm:text-3xl rounded-2xl font-display"
             style={{ background: INK, color: ACCENT }}
             aria-hidden
           >
-            {(job.company || job.title).charAt(0)}
+            {(job.company || job.title).charAt(0).toUpperCase()}
           </div>
-          <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[.16em]" style={{ color: ACCENT }}>
-              Now hiring{ago ? ` · ${ago.replace("Posted ", "")}` : ""}
+          <div className="min-w-0 flex-1">
+            <p
+              className="text-[11px] sm:text-xs font-bold uppercase tracking-[.16em]"
+              style={{ color: ACCENT }}
+            >
+              Now hiring
             </p>
-            <h1 className="font-display mt-1 font-display text-4xl sm:text-5xl leading-[1.05]">
+            <h1 className="font-display mt-1 text-[1.75rem] sm:text-5xl leading-[1.08] break-words">
               {job.title}
             </h1>
-            {job.company && <p className="mt-2 text-lg font-bold">{job.company}</p>}
+            {job.company && <p className="mt-1.5 text-base sm:text-lg font-bold">{job.company}</p>}
           </div>
         </div>
 
-        <dl className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {facts.map(({ icon: Icon, label, value }) => (
-            <div
-              key={label}
-              className="p-3 bg-white"
-              style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
+        <ul className="mt-4 sm:mt-6 flex flex-wrap gap-2">
+          {facts.map(({ icon: Icon, value }) => (
+            <li
+              key={value}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] sm:text-sm font-semibold bg-white"
+              style={chip}
             >
-              <dt
-                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[.14em]"
-                style={{ color: MUTED }}
-              >
-                <Icon size={12} aria-hidden /> {label}
-              </dt>
-              <dd className="mt-1 text-sm font-bold leading-snug">{value}</dd>
-            </div>
+              <Icon size={14} style={{ color: ACCENT }} aria-hidden /> {value}
+            </li>
           ))}
-        </dl>
+        </ul>
+
+        {/* Inline actions (mobile + tablet; desktop has the sidebar) */}
+        <div className="mt-5 flex gap-2 lg:hidden">
+          <ApplyButton className="flex-1 py-3.5" />
+          <button
+            type="button"
+            onClick={share}
+            aria-label="Share this job"
+            className="shrink-0 w-[52px] flex items-center justify-center bg-white"
+            style={chip}
+          >
+            {copied ? <Check size={18} /> : <Share2 size={18} />}
+          </button>
+        </div>
       </section>
 
-      <div className="mt-4 grid lg:grid-cols-[1fr_320px] gap-4 items-start">
-        <div className="space-y-4">
-          {/* Overview table */}
+      {/* 5-second sign-up nudge for visitors who are not signed in */}
+      {signedOut && (
+        <button
+          type="button"
+          onClick={signUp}
+          className="mt-3 w-full flex items-center gap-3 p-4 text-left active:scale-[.99] transition-transform"
+          style={{ ...card, boxShadow: "none", border: `1.5px dashed ${ACCENT}` }}
+        >
+          <span
+            className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
+            style={{ background: "#fde7dc", color: ACCENT }}
+            aria-hidden
+          >
+            <Bell size={18} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold">Get more jobs like this</span>
+            <span className="block text-xs mt-0.5" style={{ color: MUTED }}>
+              Free account, 5 seconds with Google. No spam.
+            </span>
+          </span>
+          <ArrowRight size={18} className="shrink-0" style={{ color: ACCENT }} aria-hidden />
+        </button>
+      )}
+
+      <div className="mt-3 sm:mt-4 grid lg:grid-cols-[1fr_320px] gap-3 sm:gap-4 items-start">
+        <div className="space-y-3 sm:space-y-4 min-w-0">
           {overview.length > 0 && (
             <section style={card} className="p-5 sm:p-6">
-              <h2 className="font-display  font-display text-2xl">Job overview</h2>
+              <h2 className="font-display text-2xl">Job overview</h2>
               <dl className="mt-3 divide-y" style={{ borderColor: "#e5dfd2" }}>
                 {overview.map(([k, v]) => (
-                  <div key={k} className="py-2 grid grid-cols-[130px_1fr] gap-3 text-sm">
+                  <div
+                    key={k}
+                    className="py-2.5 grid grid-cols-[100px_1fr] sm:grid-cols-[130px_1fr] gap-3 text-sm"
+                  >
                     <dt
-                      className="font-bold uppercase text-xs tracking-[.12em] pt-0.5"
+                      className="font-bold uppercase text-[11px] tracking-[.12em] pt-0.5"
                       style={{ color: MUTED }}
                     >
                       {k}
                     </dt>
-                    <dd className="font-semibold">{v}</dd>
+                    <dd className="font-semibold break-words">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -434,23 +658,22 @@ function JobView({
           <Block title="About the company" text={d.about_company} />
           <Block
             title="Role summary"
-            text={d.role_summary || (points.length ? "" : "")}
+            text={d.role_summary}
             bullets={d.role_summary ? undefined : points}
           />
           <Block title="Key responsibilities" bullets={lines(d.responsibilities)} />
           <Block title="Minimum qualifications" bullets={lines(d.min_qualifications)} />
           <Block title="Preferred qualifications" bullets={lines(d.preferred_qualifications)} />
 
-          {/* Skills */}
           {!!job.skills_required?.length && (
             <section style={card} className="p-5 sm:p-6">
-              <h2 className="font-display  font-display text-2xl">Skills they look for</h2>
+              <h2 className="font-display text-2xl">Skills they look for</h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {job.skills_required.map((sk) => (
                   <span
                     key={sk}
-                    className="px-3 py-1.5 text-sm font-semibold bg-white"
-                    style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
+                    className="px-3 py-1.5 text-[13px] sm:text-sm font-semibold bg-white"
+                    style={chip}
                   >
                     {sk}
                   </span>
@@ -463,27 +686,28 @@ function JobView({
 
           {d.how_to_apply && (
             <section style={card} className="p-5 sm:p-6">
-              <h2 className="font-display  font-display text-2xl">How to apply</h2>
+              <h2 className="font-display text-2xl">How to apply</h2>
               <ul className="mt-3 space-y-2.5">
                 {lines(d.how_to_apply).map((t, i) => (
                   <Bullet key={i}>{t}</Bullet>
                 ))}
               </ul>
-              <ApplyButton className="mt-5 w-full sm:w-auto sm:px-10" />
+              <ApplyButton className="mt-5 w-full sm:w-auto sm:px-10 py-3.5" />
             </section>
           )}
 
           {faqs.length > 0 && (
             <section style={card} className="p-5 sm:p-6">
-              <h2 className="font-display  font-display text-2xl">FAQs</h2>
+              <h2 className="font-display text-2xl">FAQs</h2>
               <div className="mt-3 divide-y" style={{ borderColor: "#e5dfd2" }}>
                 {faqs.map(([q, a], i) => (
                   <details key={i} className="py-3 group">
-                    <summary className="cursor-pointer font-bold text-[15px] list-none flex justify-between gap-3">
+                    <summary className="cursor-pointer font-bold text-[15px] list-none flex justify-between gap-3 py-1">
                       {q}
                       <span
                         style={{ color: ACCENT }}
-                        className="group-open:rotate-45 transition-transform"
+                        className="text-xl leading-none group-open:rotate-45 transition-transform"
+                        aria-hidden
                       >
                         +
                       </span>
@@ -497,13 +721,24 @@ function JobView({
             </section>
           )}
 
+          {/* Mobile: share + more jobs sit in the flow, before the prep tools */}
+          <section style={card} className="p-5 lg:hidden">
+            <p className="font-bold text-sm">Know someone who fits? Share it</p>
+            <div className="mt-3">
+              <ShareRow />
+            </div>
+          </section>
+          <div className="lg:hidden">
+            <MoreJobs />
+          </div>
+
           {/* Prep tools */}
           <section>
-            <h2 className="font-display  font-display text-2xl mb-3 flex items-center gap-2">
+            <h2 className="font-display text-2xl mb-3 flex items-center gap-2">
               <Sparkles size={20} style={{ color: ACCENT }} aria-hidden /> Get ready with you’re
               selected
             </h2>
-            <div className="grid sm:grid-cols-3 gap-3">
+            <div className="-mx-3 px-3 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto snap-x snap-mandatory pb-1">
               {[
                 {
                   to: "/dashboard",
@@ -527,7 +762,7 @@ function JobView({
                 <Link
                   key={to}
                   to={to}
-                  className="p-4 bg-white hover:-translate-y-0.5 transition-transform"
+                  className="snap-start shrink-0 w-[70%] sm:w-auto p-4 bg-white hover:-translate-y-0.5 transition-transform"
                   style={{ border: "1px solid var(--color-rule)", borderRadius: 18 }}
                 >
                   <Icon size={22} style={{ color: ACCENT }} aria-hidden />
@@ -541,92 +776,118 @@ function JobView({
           </section>
         </div>
 
-        {/* Sidebar */}
-        <aside className="space-y-4 lg:sticky lg:top-6">
+        {/* Desktop sidebar */}
+        <aside className="hidden lg:block space-y-4 lg:sticky lg:top-6">
           <div style={card} className="p-5">
             <p className="font-bold text-sm">Interested?</p>
             <p className="text-xs mt-1" style={{ color: MUTED }}>
               Applications open on the company's official page.
             </p>
-            <ApplyButton className="mt-4 w-full" />
+            <ApplyButton className="mt-4 w-full py-3.5" />
             <p
-              className="mt-5 text-xs font-bold uppercase tracking-[.14em]"
+              className="mt-5 mb-2 text-xs font-bold uppercase tracking-[.14em]"
               style={{ color: MUTED }}
             >
               Share with friends
             </p>
-            <div className="mt-2 grid grid-cols-4 gap-2">
-              <a
-                href={`https://wa.me/?text=${text}${encodeURIComponent(url)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Share on WhatsApp"
-                className="py-2.5 flex justify-center bg-white"
-                style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
-              >
-                <MessageCircle size={18} />
-              </a>
-              <a
-                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Share on LinkedIn"
-                className="py-2.5 flex justify-center bg-white"
-                style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
-              >
-                <Linkedin size={18} />
-              </a>
-              <button
-                onClick={share}
-                aria-label="Copy link"
-                className="py-2.5 flex justify-center bg-white"
-                style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
-              >
-                {copied ? <Check size={18} /> : <Link2 size={18} />}
-              </button>
-              <button
-                onClick={share}
-                aria-label="Share"
-                className="py-2.5 flex justify-center bg-white"
-                style={{ border: "1px solid var(--color-rule)", borderRadius: 16 }}
-              >
-                <Share2 size={18} />
-              </button>
-            </div>
+            <ShareRow />
           </div>
-
-          {related.length > 0 && (
-            <div style={card} className="p-5">
-              <p className="font-bold text-sm">More openings</p>
-              <ul className="mt-3 divide-y" style={{ borderColor: "#e5dfd2" }}>
-                {related.map((r) => (
-                  <li key={r.id}>
-                    <Link to={`/placement/${r.code || r.id}`} className="block py-3 group">
-                      <p className="text-sm font-bold leading-snug group-hover:underline">
-                        {r.title}
-                      </p>
-                      <p className="text-xs mt-0.5" style={{ color: MUTED }}>
-                        {[r.company, r.location, r.package_lpa ? `₹${r.package_lpa} LPA` : null]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <MoreJobs />
         </aside>
       </div>
 
       {/* Mobile sticky apply bar */}
       {job.apply_url && (
         <div
-          className="lg:hidden fixed bottom-0 inset-x-0 z-20 p-3"
-          style={{ background: SHEET, borderTop: "1px solid var(--color-rule)" }}
+          className="lg:hidden fixed bottom-0 inset-x-0 z-20 px-3 pt-3 flex items-center gap-3"
+          style={{
+            background: "rgba(255,255,255,.96)",
+            backdropFilter: "blur(8px)",
+            borderTop: "1px solid var(--color-rule)",
+            paddingBottom: "max(12px, env(safe-area-inset-bottom))",
+          }}
         >
-          <ApplyButton className="w-full py-3.5" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold truncate">{job.title}</p>
+            <p className="text-xs truncate" style={{ color: MUTED }}>
+              {[job.company, job.package_lpa ? `₹${job.package_lpa} LPA` : null]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+          <ApplyButton className="shrink-0 px-6 py-3" label="Apply" />
         </div>
+      )}
+
+      {/* Skippable sign-up offer before leaving to apply */}
+      {signedOut && job.apply_url && (
+        <dialog
+          ref={sheet}
+          onClick={(e) => e.target === sheet.current && sheet.current?.close()}
+          className="p-0 m-0 mt-auto sm:m-auto w-full max-w-full sm:max-w-md backdrop:bg-black/55 bg-transparent"
+          aria-labelledby="apply-sheet-title"
+        >
+          <div
+            className="p-6 pt-5 rounded-t-[26px] sm:rounded-[26px]"
+            style={{
+              background: SHEET,
+              color: INK,
+              paddingBottom: "max(24px, env(safe-area-inset-bottom))",
+            }}
+          >
+            <div
+              className="mx-auto mb-4 h-1.5 w-10 rounded-full sm:hidden"
+              style={{ background: "#e5dfd2" }}
+            />
+            <div className="flex items-start justify-between gap-3">
+              <h2 id="apply-sheet-title" className="font-display text-[1.7rem] leading-tight">
+                Want more jobs like this?
+              </h2>
+              <button
+                type="button"
+                onClick={() => sheet.current?.close()}
+                aria-label="Close"
+                className="shrink-0 w-9 h-9 flex items-center justify-center rounded-full"
+                style={{ background: "#f3efe8" }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="mt-2 text-[15px] leading-relaxed" style={{ color: MUTED }}>
+              Sign up free in 5 seconds. We'll show you fresh openings that match you, plus practice
+              rounds for the interview.
+            </p>
+            <ul className="mt-4 space-y-2 text-sm font-semibold">
+              {[
+                "New jobs like this one, every day",
+                "Free mock tests for the hiring rounds",
+                "Your applications in one place",
+              ].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Check size={16} style={{ color: ACCENT }} aria-hidden /> {t}
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={signUp}
+              className="mt-6 w-full py-4 font-bold text-[15px] active:scale-[.98] transition-transform"
+              style={{ ...applyBtn, color: INK }}
+            >
+              Sign up free, 5 seconds
+            </button>
+            <a
+              href={job.apply_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={skip}
+              className="mt-3 w-full py-3 flex items-center justify-center gap-1.5 text-sm font-bold"
+              style={{ color: MUTED }}
+            >
+              No thanks, take me to the application <ExternalLink size={14} aria-hidden />
+            </a>
+          </div>
+        </dialog>
       )}
     </>
   );
