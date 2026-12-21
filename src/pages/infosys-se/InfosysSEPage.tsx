@@ -102,6 +102,8 @@ export default function InfosysSEPage() {
   useGsapReveal(page);
 
   const owned = !loading && access;
+  // Still asking the server whether a signed-in visitor bought this: hold the buy buttons back instead of flashing the price.
+  const checking = loading && !!isSignedIn;
 
   // Landing on /infosys-se#guide (after sign-up, or from a shared link): scroll to the buy section.
   useEffect(() => {
@@ -233,7 +235,11 @@ export default function InfosysSEPage() {
               Who can apply, what happens at each stage, what the test and the interview ask. Then
               the {SE_GUIDE.pages}-page guide that drills all of it.
             </p>
-            <div data-intro className="mt-9 flex flex-col gap-5 sm:flex-row">
+            <div
+              data-intro
+              aria-busy={checking}
+              className={`mt-9 flex flex-col gap-5 sm:flex-row ${checking ? "invisible" : ""}`}
+            >
               {owned ? (
                 <a href="#guide" className={BTN_FLAME}>
                   Open your guide <ArrowRight className="h-4 w-4" aria-hidden />
@@ -790,7 +796,7 @@ export default function InfosysSEPage() {
               </div>
 
               {/* Buy sheet */}
-              <div className="lg:sticky lg:top-20 lg:col-span-5">
+              <div className={`lg:sticky lg:top-20 lg:col-span-5 ${checking ? "invisible" : ""}`}>
                 <div
                   data-drop="1"
                   className="bg-[var(--color-accent)] p-6 text-[var(--color-ink)] shadow-[var(--shadow-sheet)] sm:p-8"

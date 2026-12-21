@@ -25,7 +25,7 @@ const DIFFS: Array<"All" | Difficulty> = ["All", "Easy", "Medium", "Hard"];
 export default function ProblemsPage() {
   const { isSignedIn } = useAuth();
   const { isPremium, loading: premiumLoading } = usePremiumStatus();
-  const { done, toggle, reset, signedIn } = useCodingProgress();
+  const { done, toggle, reset, signedIn, loading: progressLoading } = useCodingProgress();
   const { record, undo } = usePractice();
   const [params, setParams] = useSearchParams();
   const [showPayment, setShowPayment] = useState(false);
@@ -146,9 +146,16 @@ export default function ProblemsPage() {
 
         <div className="ws-bar-top">
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 16px" }}>
-            <span>
-              <b>{totalDone}</b> of {visibleTotal} done
-            </span>
+            {/* Wait for the plan and saved ticks before counting, so the number does not jump from 0/50 to the real one. */}
+            {premiumLoading || progressLoading ? (
+              <span className="ws-faint" aria-busy="true">
+                Loading your progress…
+              </span>
+            ) : (
+              <span>
+                <b>{totalDone}</b> of {visibleTotal} done
+              </span>
+            )}
             <span
               className="ws-bar"
               style={{ flex: 1, minWidth: 120 }}
@@ -158,7 +165,7 @@ export default function ProblemsPage() {
               aria-valuemax={100}
               aria-label="Progress"
             >
-              <i style={{ width: `${pct}%` }} />
+              <i style={{ width: `${premiumLoading || progressLoading ? 0 : pct}%` }} />
             </span>
             <span className="ws-faint">
               {signedIn ? (

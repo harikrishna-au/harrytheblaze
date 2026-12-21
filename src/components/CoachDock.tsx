@@ -4,7 +4,8 @@ import GurujiClip from "@/components/GurujiClip";
 import CoachPanel from "@/components/coaches/CoachPanel";
 import { useCoachSnapshot } from "@/hooks/useCoachSnapshot";
 import { briefFor } from "@/lib/coachBrains";
-import { territoryOf } from "@/lib/coachTerritory";
+import { isPhoneQuietPath, territoryOf } from "@/lib/coachTerritory";
+import { usePhoneLayout } from "@/hooks/use-mobile";
 import {
   COACH_NAME,
   HAS_SLIDE,
@@ -43,7 +44,8 @@ const mark = (k: string) => {
  */
 const CoachDock = () => {
   const { pathname } = useLocation();
-  const target = territoryOf(pathname);
+  const phone = usePhoneLayout();
+  const target = phone && isPhoneQuietPath(pathname) ? null : territoryOf(pathname);
   const snap = useCoachSnapshot();
   const reduced =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

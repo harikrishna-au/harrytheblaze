@@ -4,7 +4,8 @@ import BuntyClip from "@/components/BuntyClip";
 import type { BuntyMood } from "@/lib/bunty";
 import { openSupport } from "@/lib/support";
 import { coachIsOnScreen, setBuntyGone } from "@/lib/guruji";
-import { buntyStepsAside, isQuietPath } from "@/lib/coachTerritory";
+import { buntyStepsAside, isPhoneQuietPath, isQuietPath } from "@/lib/coachTerritory";
+import { usePhoneLayout } from "@/hooks/use-mobile";
 import { preloadBunty } from "@/lib/buntyAssets";
 
 type Beat = { mood: BuntyMood; say?: string };
@@ -67,7 +68,8 @@ const BuntyCompanion = () => {
   const { pathname } = useLocation();
   const reduced =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const quiet = quietPath(pathname);
+  const phone = usePhoneLayout();
+  const quiet = quietPath(pathname) || (phone && isPhoneQuietPath(pathname));
 
   const [act, setAct] = useState<Act>(() =>
     !reduced && !sessionStorage.getItem("bunty_peeked") ? { mood: "peek-in", loop: false } : IDLE,

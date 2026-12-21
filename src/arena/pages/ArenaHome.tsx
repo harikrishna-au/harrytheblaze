@@ -68,7 +68,7 @@ const ArenaHome = () => {
   return (
     <>
       {user && <ActiveUserHeartbeat userId={user.id} />}
-      <div className="relative min-h-[calc(100dvh-56px)] overflow-x-hidden px-4 pb-16 pt-6">
+      <div className="relative min-h-[calc(100dvh-56px)] overflow-x-hidden px-4 pb-16 pt-3 sm:pt-6">
         <BackgroundEffects />
 
         <nav className="mx-auto flex max-w-5xl items-center justify-between">
@@ -76,46 +76,48 @@ const ArenaHome = () => {
           <div className="flex items-center gap-2">
             <Link
               to="/arena/leaderboard"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm font-semibold text-[var(--fg)] hover:bg-[var(--wash-2)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-3 py-2 text-sm font-semibold text-[var(--fg)] hover:bg-[var(--wash-2)] sm:px-4"
             >
-              <Trophy className="h-4 w-4 text-[var(--amber)]" /> Leaderboard
+              <Trophy className="h-4 w-4 text-[var(--amber)]" aria-hidden />
+              <span className="sr-only sm:not-sr-only">Leaderboard</span>
             </Link>
             <Link
               to="/profile"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm font-semibold text-[var(--fg)] hover:bg-[var(--wash-2)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-3 py-2 text-sm font-semibold text-[var(--fg)] hover:bg-[var(--wash-2)] sm:px-4"
             >
-              <UserRound className="h-4 w-4" /> Profile
+              <UserRound className="h-4 w-4" aria-hidden />
+              <span className="sr-only sm:not-sr-only">Profile</span>
             </Link>
           </div>
         </nav>
 
-        <header className="mx-auto mt-8 grid max-w-4xl items-center gap-6 md:grid-cols-[1.3fr_0.7fr]">
-          <div className="text-center md:text-left">
+        <header className="mx-auto mt-2 grid max-w-4xl grid-cols-[1fr_auto] items-center gap-4 sm:mt-8 sm:grid-cols-1 sm:gap-6 md:grid-cols-[1.3fr_0.7fr]">
+          <div className="text-left sm:text-center md:text-left">
             <span className="inline-block rounded-full border border-[var(--line-strong)] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--teal-bright)]">
               1v1 coding arena
             </span>
-            <h1 className="mt-4 text-[clamp(2.4rem,6vw,4.2rem)] leading-[0.98] text-[var(--fg)]">
+            <h1 className="mt-3 text-[clamp(2rem,6vw,4.2rem)] sm:mt-4 leading-[0.98] text-[var(--fg)]">
               Practice together.
               <br />
               <span className="ct-text-duel">Or compete.</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-[var(--fg-dim)] md:mx-0">
+            <p className="mx-auto mt-3 hidden max-w-lg md:mx-0 text-base leading-relaxed text-[var(--fg-dim)] sm:block">
               Choose a mode and difficulty. We’ll find a partner for a shared coding problem.
             </p>
           </div>
           <div
-            className="mx-auto w-40 rounded-[28px] border-2 border-[var(--fg)] bg-[#F0EDE6] p-2 md:w-52"
+            className="w-20 rounded-[20px] border-2 border-[var(--fg)] bg-[#F0EDE6] p-1.5 sm:mx-auto sm:w-40 sm:rounded-[28px] sm:p-2 md:w-52"
             style={{ boxShadow: "5px 5px 0 var(--coral)" }}
           >
             <BuntyClip mood="stopwatch" loop className="w-full" label="Bunty is ready for a duel" />
           </div>
         </header>
 
-        <section className="mx-auto mt-8 max-w-4xl text-center" aria-labelledby="arena-setup-title">
+        <section className="mx-auto mt-5 max-w-4xl text-center sm:mt-8" aria-labelledby="arena-setup-title">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--coral-bright)]">
             Set up your match
           </p>
-          <h2 id="arena-setup-title" className="mb-6 mt-1 text-3xl text-[var(--fg)]">
+          <h2 id="arena-setup-title" className="mb-4 mt-1 text-2xl sm:mb-6 sm:text-3xl text-[var(--fg)]">
             1. How do you want to play?
           </h2>
           <ModeSelector selectedMode={mode} onModeSelect={setMode} />

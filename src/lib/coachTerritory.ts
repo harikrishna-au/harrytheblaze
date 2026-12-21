@@ -53,3 +53,31 @@ export function territoryOf(pathname: string): CoachId | null {
 /** Bunty steps aside whenever a coach owns the page (or is the page). */
 export const buntyStepsAside = (p: string): boolean =>
   territoryOf(p) !== null || isCoachPage(p) || p === "/coaches";
+
+/**
+ * On phones the corner character covers real content on busy screens (lists, forms, guides, assessments), so it
+ * stays away there. On a wide screen it has room and keeps its normal territory.
+ */
+const PHONE_QUIET = [
+  "/dashboard",
+  "/games",
+  "/game",
+  "/coding-questions",
+  "/everyday-india-coding",
+  "/forge",
+  "/radar",
+  "/placement",
+  "/infosys-se",
+  "/infosys-sp-dse",
+  "/hackwithinfy",
+  "/path",
+  "/ai-interview",
+  "/arena",
+  "/blog/write",
+  "/welcome",
+  "/companies",
+];
+export const isPhoneQuietPath = (pathname: string): boolean => {
+  const p = pathname.split("?")[0].replace(/\/+$/, "") || "/";
+  return isQuietPath(p) || PHONE_QUIET.some((prefix) => under(p, prefix));
+};

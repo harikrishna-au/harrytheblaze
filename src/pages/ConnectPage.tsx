@@ -157,6 +157,37 @@ const ConnectPage = () => {
     setSearchQuery("");
   };
 
+  const howItWorks = (
+    <>
+    <ol className="mt-5 relative">
+      {STEPS.map((step, i) => (
+        <li key={step.title} className="relative pl-12 pb-6 last:pb-0">
+          {i < STEPS.length - 1 && (
+            <span
+              className="absolute left-[15px] top-9 bottom-1 w-px bg-[var(--color-ink)]"
+              aria-hidden
+            />
+          )}
+          <span className="absolute left-0 top-0 w-8 h-8 bg-[var(--color-accent)] text-[var(--color-ink)] flex items-center justify-center text-xl font-display">
+            {i + 1}
+          </span>
+          <p className="font-['Inter'] text-[16px] font-bold text-foreground leading-snug pt-1">
+            {step.title}
+          </p>
+          <p className="font-['Inter'] text-sm text-[var(--color-muted)] leading-relaxed mt-1">
+            {step.body}
+          </p>
+        </li>
+      ))}
+    </ol>
+    <p className="mt-6 pt-5 border-t border-[var(--color-rule)] font-['Inter'] text-[13px] text-[var(--color-muted)] leading-relaxed">
+      Calls are scheduled by our team, not auto-booked, so you will see your request as
+      <span className="text-[var(--color-ink)] font-semibold"> pending </span>
+      until the link arrives in My bookings and your inbox.
+    </p>
+    </>
+  );
+
   return (
     <div
       ref={page}
@@ -166,7 +197,7 @@ const ConnectPage = () => {
 
       <main className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* ── Hero ── */}
-        <section className="pt-16 sm:pt-20 pb-12 sm:pb-14 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-14 items-start">
+        <section className="pt-20 pb-6 sm:pt-20 sm:pb-14 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-14 items-start">
           <div>
             <p
               data-intro
@@ -176,19 +207,19 @@ const ConnectPage = () => {
             </p>
             <h1
               data-intro
-              className="font-display uppercase tracking-tight text-foreground text-[clamp(2.25rem,5vw,3.5rem)] leading-[1] mt-4"
+              className="font-display uppercase tracking-tight text-foreground text-[clamp(1.875rem,5vw,3.5rem)] leading-[1] mt-2 sm:mt-4"
             >
               Talk to someone who <em>just got placed.</em>
             </h1>
             <p
               data-intro
-              className="font-['Inter'] text-base sm:text-lg text-[var(--color-ink)] leading-relaxed mt-5 max-w-xl"
+              className="font-['Inter'] text-[15px] sm:text-lg text-[var(--color-ink)] leading-relaxed mt-3 sm:mt-5 max-w-xl"
             >
               Practice gets you ready for the round. A senior who went through a similar interview
               tells you what it was like, and what they would do differently.
             </p>
 
-            <ul className="flex flex-wrap gap-2 mt-6" aria-label="What students ask about">
+            <ul className="hidden sm:flex flex-wrap gap-2 mt-6" aria-label="What students ask about">
               {TOPICS.map((t) => (
                 <li
                   key={t}
@@ -199,7 +230,7 @@ const ConnectPage = () => {
               ))}
             </ul>
 
-            <div className="flex flex-wrap items-center gap-3 mt-8">
+            <div className="flex flex-wrap items-center gap-3 mt-5 sm:mt-8">
               <a
                 href="#seniors"
                 className="inline-flex items-center gap-2 px-6 py-3.5 bg-[var(--color-accent)] text-[var(--color-ink)] rounded-full text-[15px] font-semibold font-['Inter'] rounded-full active:scale-[0.97] transition-[transform,box-shadow] duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-foreground"
@@ -222,37 +253,12 @@ const ConnectPage = () => {
           <aside
             id="connect-how"
             data-drop="1"
-            className="bg-[var(--color-paper-3)] p-6 sm:p-7 border-2 border-[var(--color-ink)] shadow-[var(--shadow-sheet)]"
+            className="hidden sm:block bg-[var(--color-paper-3)] p-6 sm:p-7 border-2 border-[var(--color-ink)] shadow-[var(--shadow-sheet)]"
           >
             <h2 className="font-display text-2xl uppercase tracking-tight text-foreground">
               How your call works
             </h2>
-            <ol className="mt-5 relative">
-              {STEPS.map((step, i) => (
-                <li key={step.title} className="relative pl-12 pb-6 last:pb-0">
-                  {i < STEPS.length - 1 && (
-                    <span
-                      className="absolute left-[15px] top-9 bottom-1 w-px bg-[var(--color-ink)]"
-                      aria-hidden
-                    />
-                  )}
-                  <span className="absolute left-0 top-0 w-8 h-8 bg-[var(--color-accent)] text-[var(--color-ink)] flex items-center justify-center text-xl font-display">
-                    {i + 1}
-                  </span>
-                  <p className="font-['Inter'] text-[16px] font-bold text-foreground leading-snug pt-1">
-                    {step.title}
-                  </p>
-                  <p className="font-['Inter'] text-sm text-[var(--color-muted)] leading-relaxed mt-1">
-                    {step.body}
-                  </p>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-6 pt-5 border-t border-[var(--color-rule)] font-['Inter'] text-[13px] text-[var(--color-muted)] leading-relaxed">
-              Calls are scheduled by our team, not auto-booked, so you will see your request as
-              <span className="text-[var(--color-ink)] font-semibold"> pending </span>
-              until the link arrives in My bookings and your inbox.
-            </p>
+            {howItWorks}
           </aside>
         </section>
 
@@ -441,6 +447,15 @@ const ConnectPage = () => {
             )}
           </div>
         </section>
+
+        {/* On a phone the seniors come first; how a call works folds away below them. */}
+        <details className="sm:hidden mb-10 bg-[var(--color-paper-3)] border-2 border-[var(--color-ink)] p-4 [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-display text-xl uppercase tracking-tight text-foreground">
+            How your call works
+            <ArrowDown className="w-4 h-4" aria-hidden />
+          </summary>
+          {howItWorks}
+        </details>
 
         {/* ── Seniors who want to share ── */}
         <section className="pb-20">

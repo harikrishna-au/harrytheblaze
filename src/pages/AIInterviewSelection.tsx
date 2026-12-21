@@ -112,7 +112,7 @@ const AIInterviewSelection = () => {
 
       <div
         ref={containerRef}
-        className="w-full max-w-4xl mx-auto px-4 sm:px-6 pb-12 pt-24 opacity-0 min-h-screen"
+        className="w-full max-w-4xl mx-auto px-4 sm:px-6 pb-12 pt-20 sm:pt-24 opacity-0 min-h-screen"
       >
         {/* Back */}
         <Button
@@ -125,7 +125,7 @@ const AIInterviewSelection = () => {
         </Button>
 
         {/* Hero */}
-        <div className="mb-10">
+        <div className="mb-6 sm:mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 text-stone-500 text-xs font-semibold tracking-[0.2em] uppercase font-['Inter'] mb-4">
             <span className="relative flex h-1.5 w-1.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -133,17 +133,17 @@ const AIInterviewSelection = () => {
             </span>
             Live AI Interviewer
           </div>
-          <h1 className="text-4xl md:text-6xl font-head text-stone-900 leading-[1.05] mb-4">
+          <h1 className="text-[2rem] sm:text-4xl md:text-6xl font-head text-stone-900 leading-[1.05] mb-2 sm:mb-4">
             AI Mock <em>Interview</em>
           </h1>
-          <p className="text-stone-400 text-[0.88rem] font-['Inter'] font-light">
+          <p className="text-stone-500 text-[15px] sm:text-[0.88rem] font-['Inter'] sm:font-light">
             Choose your interview type. The AI adapts its questions and feedback style to match.
           </p>
           <MascotVideo
             name="interview"
             mode="loop"
             label="A friendly AI interviewer talks with a student across a desk"
-            className="mt-6 w-full max-w-2xl"
+            className="mt-6 hidden w-full max-w-2xl sm:block"
             hotspots={[
               {
                 label: "Start an HR interview",
@@ -177,7 +177,7 @@ const AIInterviewSelection = () => {
                 key={item.num}
                 onClick={() => navigate(item.path)}
                 disabled={!ready}
-                className={`relative w-full rounded-2xl p-7 flex flex-col gap-6 text-left group overflow-hidden ${ready ? "cursor-pointer" : "cursor-not-allowed"}`}
+                className={`relative w-full rounded-2xl p-5 sm:p-7 flex flex-col gap-4 sm:gap-6 text-left group overflow-hidden ${ready ? "cursor-pointer" : "cursor-not-allowed"}`}
                 style={{
                   background: "#ffffff",
                   border: `1px solid ${item.border}`,
@@ -211,7 +211,7 @@ const AIInterviewSelection = () => {
                   style={{ background: `linear-gradient(90deg, ${item.color}, transparent 70%)` }}
                 />
 
-                <div className="relative z-10 flex flex-col gap-6 h-full">
+                <div className="relative z-10 flex flex-col gap-4 sm:gap-6 h-full">
                   {/* Header */}
                   <div>
                     <div
@@ -237,8 +237,8 @@ const AIInterviewSelection = () => {
                     </p>
                   </div>
 
-                  {/* What's covered */}
-                  <div className="flex-1">
+                  {/* What's covered: on a phone the card stays short so all types fit on one screen */}
+                  <div className="hidden flex-1 sm:block">
                     <p
                       className="text-[9.5px] font-bold tracking-[0.18em] uppercase font-['Inter'] mb-2.5"
                       style={{ color: item.color, opacity: 0.7 }}

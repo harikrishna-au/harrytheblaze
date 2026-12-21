@@ -66,25 +66,25 @@ export default function Blog() {
       />
       <Header />
 
-      <main className="relative z-10 mx-auto max-w-[1360px] px-4 pb-24 pt-28 sm:px-8 lg:px-12">
-        <div className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <main className="relative z-10 mx-auto max-w-[1360px] px-4 pb-24 pt-20 sm:px-8 sm:pt-28 lg:px-12">
+        <div className="mb-5 flex flex-row items-end justify-between gap-4 sm:mb-8 sm:gap-6 sm:items-end sm:justify-between">
           <div>
             <p
               data-intro
-              className="mb-3 text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]"
+              className="mb-2 text-[12px] font-bold uppercase tracking-[0.14em] sm:mb-3 sm:text-[13px] text-[var(--color-agni-text)]"
             >
               Community blogs
             </p>
             <h1
               data-intro
               className="font-display font-normal uppercase leading-[0.92] tracking-[0.005em]"
-              style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
+              style={{ fontSize: "clamp(1.75rem, 5vw, 3.5rem)" }}
             >
               Placement insights, <em>from students like you.</em>
             </h1>
             <p
               data-intro
-              className="mt-4 max-w-[52ch] text-[17px] leading-snug text-[var(--color-muted)]"
+              className="mt-4 hidden max-w-[52ch] text-[17px] leading-snug text-[var(--color-muted)] sm:block"
             >
               Interview experiences, aptitude strategies, and success stories, shared by the
               community.
@@ -95,19 +95,21 @@ export default function Blog() {
             <SignedIn>
               <button onClick={() => navigate("/blog/write")} className={BTN}>
                 <PenLine className="h-4 w-4" aria-hidden />
-                Write a Blog
+                <span className="sm:hidden">Write</span>
+                <span className="hidden sm:inline">Write a Blog</span>
               </button>
             </SignedIn>
             <SignedOut>
               <Link to="/login" className={BTN}>
                 <PenLine className="h-4 w-4" aria-hidden />
-                Sign in to Write
+                <span className="sm:hidden">Write</span>
+                <span className="hidden sm:inline">Sign in to Write</span>
               </Link>
             </SignedOut>
           </div>
         </div>
 
-        <div data-intro className="mb-8 space-y-5">
+        <div data-intro className="mb-6 space-y-3 sm:mb-8 sm:space-y-5">
           <div className="relative max-w-md">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted)]"

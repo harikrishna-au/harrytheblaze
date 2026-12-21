@@ -36,19 +36,19 @@ const Tile = ({ item }: { item: Item }) => {
   const body = (
     <>
       <span className="flex items-start justify-between gap-3">
-        <span className="font-['Inter'] text-[17px] font-bold leading-tight tracking-[-0.01em]">
+        <span className="font-['Inter'] text-[15px] font-bold leading-tight tracking-[-0.01em] sm:text-[17px]">
           {item.label}
         </span>
         <ArrowUpRight
-          className="h-5 w-5 flex-none transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+          className="h-4 w-4 flex-none transition-transform sm:h-5 sm:w-5 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
           aria-hidden
         />
       </span>
-      <span className="mt-1.5 block text-[14px] leading-relaxed text-[var(--color-muted)]">
+      <span className="mt-1.5 hidden text-[14px] leading-relaxed text-[var(--color-muted)] sm:block">
         {item.hint}
       </span>
       {item.tag && (
-        <span className="mt-auto inline-flex w-fit items-center gap-1 pt-3 text-[12px] font-bold uppercase tracking-[0.1em] text-[var(--color-agni-text)]">
+        <span className="mt-auto inline-flex w-fit items-center gap-1 pt-2 text-[11px] font-bold uppercase tracking-[0.1em] sm:pt-3 sm:text-[12px] text-[var(--color-agni-text)]">
           {item.locked && <Lock className="h-3 w-3" aria-hidden />}
           {item.tag}
         </span>
@@ -56,7 +56,7 @@ const Tile = ({ item }: { item: Item }) => {
     </>
   );
   const cls =
-    "group flex h-full flex-col border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-5 text-left transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]";
+    "group flex h-full min-h-[76px] flex-col border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-3 text-left sm:p-5 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]";
   const id = item.to ? TOUR_ID[item.to] : undefined;
   return item.to ? (
     <Link id={id} to={item.to} className={cls}>
@@ -80,11 +80,11 @@ const Group = ({
 }) => (
   <section
     data-reveal
-    className="grid gap-5 border-t-2 border-[var(--color-ink)] pt-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10"
+    className="grid gap-3 border-t-2 border-[var(--color-ink)] pt-4 sm:gap-5 sm:pt-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10"
   >
     <div>
-      <h2 className="font-display text-[1.75rem] font-normal uppercase leading-none">{title}</h2>
-      <p className="mt-2 max-w-[28ch] text-[14px] leading-relaxed text-[var(--color-muted)]">
+      <h2 className="font-display text-[1.375rem] font-normal sm:text-[1.75rem] uppercase leading-none">{title}</h2>
+      <p className="mt-2 hidden max-w-[28ch] text-[14px] leading-relaxed text-[var(--color-muted)] sm:block">
         {blurb}
       </p>
     </div>
@@ -93,7 +93,7 @@ const Group = ({
 );
 
 const Grid = ({ items }: { items: Item[] }) => (
-  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+  <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-3">
     {items.map((it) => (
       <Tile key={it.label} item={it} />
     ))}
@@ -157,8 +157,8 @@ export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
   );
 
   return (
-    <div ref={page} className="mx-auto w-full max-w-[1240px] px-1 py-6 sm:px-6 sm:py-8">
-      <header className="mb-10">
+    <div ref={page} className="mx-auto w-full max-w-[1240px] px-1 py-4 sm:px-6 sm:py-8">
+      <header className="mb-6 sm:mb-10">
         <p
           data-intro
           className="text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]"
@@ -167,20 +167,20 @@ export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
         </p>
         <h1
           data-intro
-          className="mt-2 font-display text-[clamp(2.25rem,4.6vw,3.5rem)] font-normal uppercase leading-none"
+          className="mt-1 font-display text-[clamp(1.875rem,4.6vw,3.5rem)] sm:mt-2 font-normal uppercase leading-none"
         >
           Everything in <em>one place</em>
         </h1>
         <p
           data-intro
-          className="mt-3 max-w-[56ch] text-[17px] leading-snug text-[var(--color-muted)]"
+          className="mt-3 hidden max-w-[56ch] text-[17px] leading-snug text-[var(--color-muted)] sm:block"
         >
           Practice, company playbooks, interviews and reading, grouped by what you are trying to do.
           Start with Today, or pick a tool.
         </p>
       </header>
 
-      <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-7 sm:gap-12">
         <Group
           title="Start here"
           blurb="Your daily problem and a route for where you are right now."

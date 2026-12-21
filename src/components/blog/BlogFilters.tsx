@@ -18,7 +18,7 @@ export function BlogFilters({ active, onChange }: BlogFiltersProps) {
     <div
       role="tablist"
       aria-label="Blog category"
-      className="-mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+      className="-mx-4 flex gap-1 overflow-x-auto px-4 [mask-image:linear-gradient(to_right,#000_85%,transparent)] [scrollbar-width:none] sm:mx-0 sm:px-0 sm:[mask-image:none]"
     >
       {ALL_FILTERS.map(({ key, label }) => {
         const isActive = active === key;
@@ -29,7 +29,7 @@ export function BlogFilters({ active, onChange }: BlogFiltersProps) {
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(key)}
-            className={`flex-shrink-0 whitespace-nowrap border-b-4 px-4 py-3 text-[15px] transition-colors ${
+            className={`flex-shrink-0 whitespace-nowrap border-b-4 px-3 py-3 text-[15px] transition-colors sm:px-4 ${
               isActive
                 ? "border-[var(--color-accent)] font-bold text-[var(--color-ink)]"
                 : "border-[var(--color-rule)] font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)]"

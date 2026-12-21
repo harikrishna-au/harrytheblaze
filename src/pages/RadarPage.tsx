@@ -2,7 +2,6 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Radar,
-  Loader2,
   ExternalLink,
   TrendingUp,
   AlertCircle,
@@ -344,8 +343,11 @@ export default function RadarPage() {
 
         <SignedIn>
           {profileLoading ? (
-            <div className="flex justify-center py-20">
-              <Loader2 className="w-6 h-6 text-stone-400 animate-spin" />
+            <div className="max-w-2xl mx-auto space-y-4 py-8" aria-busy="true" aria-label="Loading your profile">
+              <div className="h-9 w-3/4 rounded-lg bg-stone-200/70 animate-pulse" />
+              <div className="h-4 w-2/3 rounded bg-stone-200/70 animate-pulse" />
+              <div className="h-24 rounded-2xl bg-stone-200/60 animate-pulse" />
+              <div className="h-12 w-56 rounded-2xl bg-stone-200/70 animate-pulse" />
             </div>
           ) : !hasProfile ? (
             <div className="max-w-2xl mx-auto text-center py-16 space-y-4">
@@ -373,31 +375,36 @@ export default function RadarPage() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="max-w-2xl mx-auto text-center space-y-6 py-8"
+                  className="max-w-2xl mx-auto text-left sm:text-center space-y-5 sm:space-y-6 py-4 sm:py-8"
                 >
                   <div>
-                    <h1 className="font-head font-bold text-stone-900 text-4xl mb-3">
+                    <h1 className="font-head font-bold text-stone-900 text-[1.875rem] leading-tight sm:text-4xl mb-2 sm:mb-3">
                       Find your <em>best-fit roles</em>
                     </h1>
-                    <p className="font-['Inter'] text-stone-400 text-sm max-w-sm mx-auto leading-relaxed">
+                    <p className="font-['Inter'] text-stone-600 text-[15px] sm:text-sm max-w-sm sm:mx-auto leading-relaxed">
                       Radar matches your skills and education against real openings and ranks them
                       by how well you fit.
                     </p>
                   </div>
 
                   <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-4 text-left">
-                    <p className="text-xs font-semibold font-['Inter'] text-stone-400 uppercase tracking-widest mb-2">
+                    <p className="text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
                       Scanning from your profile
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {userSkills.slice(0, 12).map((s, i) => (
                         <span
                           key={i}
-                          className="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-['Inter']"
+                          className={`px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 text-xs font-['Inter'] ${i >= 6 ? "hidden sm:inline" : ""}`}
                         >
                           {s}
                         </span>
                       ))}
+                      {userSkills.length > 6 && (
+                        <span className="px-2.5 py-1 rounded-full text-stone-500 text-xs font-['Inter'] sm:hidden">
+                          +{userSkills.length - 6} more
+                        </span>
+                      )}
                       {savedData?.education[0]?.degree && (
                         <span className="px-2.5 py-0.5 rounded-full bg-stone-900 text-white text-xs font-['Inter']">
                           {savedData.education[0].degree}
@@ -408,13 +415,9 @@ export default function RadarPage() {
 
                   <button
                     onClick={runScan}
-                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl text-white font-semibold font-['Inter'] text-sm hover:opacity-90 active:scale-95 transition-all"
-                    style={{
-                      background: "linear-gradient(135deg,#1c1917,#44403c)",
-                      boxShadow: "0 4px 20px rgba(0,0,0,0.18)",
-                    }}
+                    className="inline-flex w-full sm:w-auto min-h-12 items-center justify-center gap-2 px-7 py-3.5 rounded-2xl border-2 border-[#171510] bg-[#FF5A1F] text-[#171510] font-semibold font-['Inter'] text-[15px] shadow-[3px_3px_0_#171510] hover:-translate-y-px active:translate-y-0 active:shadow-none transition-all"
                   >
-                    <Radar className="w-4 h-4" /> Scan for Opportunities
+                    <Radar className="w-4 h-4" aria-hidden /> Find matching jobs
                   </button>
                 </motion.div>
               )}

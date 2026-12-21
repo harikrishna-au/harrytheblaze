@@ -384,8 +384,17 @@ body:has([data-support-panel], [data-feedback-panel]) .bunty-companion {
    While the cookie notice is open, hide him: lifting him into the page covers the text. */
 @media (max-width: 1023px) {
   body.ws-active .bunty-companion {
-    bottom: calc(76px + env(safe-area-inset-bottom));
-    width: 84px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  /* Phones: a small companion you tap on purpose. No speech bubbles over the page; tapping opens the sheet. */
+  .bunty-companion,
+  .coach-dock {
+    width: 56px !important;
+    right: 8px !important;
+  }
+  .bunty-companion [role="status"],
+  .coach-dock .coach-say {
+    display: none !important;
   }
   body:has([data-consent-banner]) .bunty-companion {
     visibility: hidden;
@@ -424,7 +433,7 @@ body:has([data-support-panel], [data-feedback-panel]) .bunty-companion {
 }
 @media (max-width: 1023px) {
   body.ws-active .coach-dock {
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    bottom: calc(68px + env(safe-area-inset-bottom));
   }
 }
 body:has([data-support-panel], [data-feedback-panel]) .coach-dock {

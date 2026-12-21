@@ -882,8 +882,38 @@ export default function ForgePage() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
             >
+              {/* ── Phone stepper: step count, section jump and a progress bar instead of the icon row ── */}
+              <div className="mb-5 sm:hidden">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-['Inter'] text-[13px] font-semibold text-stone-500">
+                    Step {step + 1} of {STEPS.length}
+                  </p>
+                  <label className="relative">
+                    <span className="sr-only">Jump to section</span>
+                    <select
+                      value={step}
+                      onChange={(e) => goTo(Number(e.target.value))}
+                      className="h-11 appearance-none rounded-xl border border-stone-300 bg-white pl-3 pr-8 font-['Inter'] text-[15px] font-semibold text-stone-900"
+                    >
+                      {STEPS.map((s, i) => (
+                        <option key={s.id} value={i}>
+                          {i + 1}. {s.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronRight className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 rotate-90 text-stone-500" />
+                  </label>
+                </div>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-200">
+                  <div
+                    className="h-full rounded-full bg-[#FF5A1F] transition-[width] duration-300"
+                    style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
+                  />
+                </div>
+              </div>
+
               {/* ── Roadmap ── */}
-              <div className="flex items-center justify-between mb-8 overflow-x-auto pb-1 gap-1">
+              <div className="hidden sm:flex items-center justify-between mb-8 overflow-x-auto pb-1 gap-1">
                 {STEPS.map((s, i) => {
                   const Icon = s.icon;
                   const done = i < step;
@@ -921,7 +951,7 @@ export default function ForgePage() {
               </div>
 
               {/* ── Connector line ── */}
-              <div className="relative h-0.5 bg-stone-100 rounded-full mb-8 -mt-4">
+              <div className="relative hidden sm:block h-0.5 bg-stone-100 rounded-full mb-8 -mt-4">
                 <div
                   className="absolute inset-y-0 left-0 bg-stone-800 rounded-full transition-all duration-500"
                   style={{ width: `${(step / (STEPS.length - 1)) * 100}%` }}
@@ -929,9 +959,9 @@ export default function ForgePage() {
               </div>
 
               {/* ── Section card ── */}
-              <div className="bg-white rounded-3xl border border-stone-100 shadow-sm overflow-hidden">
+              <div className="bg-white rounded-3xl border border-stone-100 shadow-sm overflow-clip">
                 {/* Card header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100">
+                <div className="flex items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4 border-b border-stone-100">
                   <div className="flex items-center gap-2.5">
                     {(() => {
                       const Icon = STEPS[step].icon;
@@ -950,7 +980,7 @@ export default function ForgePage() {
                 </div>
 
                 {/* Animated step content */}
-                <div className="p-6 min-h-[280px]">
+                <div className="p-4 sm:p-6 min-h-[280px]">
                   <AnimatePresence mode="wait" custom={dir}>
                     <motion.div
                       key={step}
@@ -967,7 +997,7 @@ export default function ForgePage() {
                 </div>
 
                 {/* Navigation footer */}
-                <div className="flex items-center justify-between px-6 py-4 border-t border-stone-100 bg-stone-50/50">
+                <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-2 px-4 py-3 sm:static sm:px-6 sm:py-4 border-t border-stone-100 bg-stone-50 sm:bg-stone-50/50">
                   <button
                     onClick={back}
                     disabled={step === 0}
@@ -976,16 +1006,17 @@ export default function ForgePage() {
                     <ChevronLeft className="w-4 h-4" /> Back
                   </button>
 
-                  <span className="text-xs font-['Inter'] text-stone-400">
+                  <span className="hidden sm:inline text-xs font-['Inter'] text-stone-400">
                     {step + 1} / {STEPS.length}
                   </span>
 
                   {step < STEPS.length - 1 ? (
                     <button
                       onClick={next}
-                      className="flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-['Inter'] font-semibold text-white bg-stone-900 hover:bg-stone-700 active:scale-95 transition-all"
+                      className="flex min-h-11 items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-['Inter'] font-semibold text-white bg-stone-900 hover:bg-stone-700 active:scale-95 transition-all"
                     >
-                      Next <ChevronRight className="w-4 h-4" />
+                      <span className="sm:hidden">Save and continue</span>
+                      <span className="hidden sm:inline">Next</span> <ChevronRight className="w-4 h-4" />
                     </button>
                   ) : (
                     <div className="flex items-center gap-2">

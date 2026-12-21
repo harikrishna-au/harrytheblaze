@@ -3861,3 +3861,121 @@ button:hover > .htb-bar {
     transform: none;
   }
 }
+
+/* ── Mobile header (audit P0): logo · search icon · streak · avatar. 56px tall. ── */
+.ws-search-btn,
+.ws-search-close {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .ws-search kbd {
+    display: none;
+  }
+  .ws-search input {
+    padding-right: 12px;
+  }
+}
+@media (max-width: 639px) {
+  .ws-top {
+    gap: 4px;
+    padding: 0 8px 0 12px;
+  }
+  .ws-search-btn {
+    display: inline-flex;
+    margin-left: auto;
+  }
+  .ws-end {
+    margin-left: auto;
+  }
+  .ws-search {
+    display: none;
+  }
+  .ws-search[data-open="true"] {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    max-width: none;
+    margin: 0;
+    padding: 8px 52px 8px 12px;
+    background: var(--surface);
+  }
+  .ws-search[data-open="true"] > svg {
+    left: 23px;
+    top: 20px;
+  }
+  .ws-search[data-open="true"] input {
+    height: 40px;
+  }
+  .ws-search[data-open="true"] .ws-search-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    right: 4px;
+    top: 6px;
+    width: 44px;
+    height: 44px;
+    color: var(--ink-2);
+  }
+  .ws-search[data-open="true"] .ws-search-close svg {
+    position: static;
+    width: 20px;
+    height: 20px;
+    color: inherit;
+  }
+  .ws-search[data-open="true"] .ws-results {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 56px;
+    width: auto;
+    border-width: 2px 0;
+    max-height: calc(100dvh - 56px - 56px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  /* Personalise and Tour live in the profile menu on phones. */
+  .ws-personal,
+  .ws-tourbtn {
+    display: none !important;
+  }
+}
+
+/* ── Phones: shared page rhythm. Intros stay short so the first real thing is on the first screen. ── */
+@media (max-width: 639px) {
+  .ws-page > .ws-sub {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .ws-acts {
+    margin-top: 14px;
+    gap: 10px;
+  }
+  .ws-acts > .ws-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .ws-sec {
+    margin-top: 24px;
+  }
+  .ws-card {
+    padding: 14px;
+  }
+  .ws-card h3 {
+    font-size: 18px;
+    line-height: 22px;
+  }
+}
+
+/* Phones, game screens: no tab bar under the board; the header still has the way back. */
+@media (max-width: 1023px) {
+  .ws[data-focus] .ws-tabs {
+    display: none;
+  }
+  .ws[data-focus] .ws-main {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+}

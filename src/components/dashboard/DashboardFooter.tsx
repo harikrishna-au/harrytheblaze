@@ -3,7 +3,6 @@ import { Coffee, Linkedin, Mail, MessageSquare, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { InstallAppButton } from "@/components/InstallAppButton";
-import LegalNote from "@/components/LegalNote";
 
 interface DashboardFooterProps {
   onFeedbackClick: () => void;
@@ -77,7 +76,6 @@ export const DashboardFooter = ({ onFeedbackClick, onSupportClick }: DashboardFo
           >
             <Link to="/hackwithinfy">Preparing for Infosys? Start here</Link>
           </Button>
-          <LegalNote className="max-w-xs md:text-right" />
           <div className="flex gap-2">
             {SOCIALS.map(({ label, href, icon: Icon, external }) => (
               <Button key={label} asChild variant="outline" size="icon" className="h-11 w-11">

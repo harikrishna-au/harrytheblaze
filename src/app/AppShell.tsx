@@ -86,6 +86,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
 }
 
 /** Route element: every app route renders inside one shared shell. */
+/** Game screens: on a phone the tab bar steps away so the board and its start button get the whole screen. */
+const focusScreen = (path: string) =>
+  path.startsWith("/game/") && !path.startsWith("/game/communication-patterns");
+
 export function ShellLayout() {
   return (
     <ShellFrame>
@@ -101,6 +105,8 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const [full, setFull] = useState(false);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
+  // Phones: search is an icon that opens a full-width search bar over the header.
+  const [searchOpen, setSearchOpen] = useState(false);
   const [min, setMin] = useState<boolean>(() => {
     try {
       return localStorage.getItem(SIDE_KEY) === "min";
@@ -133,6 +139,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setSheet(false);
+    setSearchOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -237,6 +244,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
     : [];
   const choose = (to: string) => {
     setOpen(false);
+    setSearchOpen(false);
     setQ("");
     search.current?.blur();
     nav(to);
@@ -248,6 +256,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const onKeys = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
       setOpen(false);
+      setSearchOpen(false);
       search.current?.blur();
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -272,7 +281,12 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
   return (
     <ShellContext.Provider value={ctx}>
-      <div className="ws" data-theme="light" data-side={min ? "min" : "full"}>
+      <div
+        className="ws"
+        data-theme="light"
+        data-side={min ? "min" : "full"}
+        data-focus={focusScreen(pathname) ? "" : undefined}
+      >
         <a href="#main" className="skip">
           Skip to content
         </a>
@@ -284,6 +298,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
           </Link>
           <form
             className="ws-search"
+            data-open={searchOpen}
             role="search"
             onSubmit={go}
             onKeyDown={onKeys}
@@ -311,6 +326,18 @@ function ShellFrame({ children }: { children: ReactNode }) {
               aria-controls="ws-results"
             />
             <kbd aria-hidden>/</kbd>
+            <button
+              type="button"
+              className="ws-search-close"
+              aria-label="Close search"
+              onClick={() => {
+                setSearchOpen(false);
+                setOpen(false);
+                setQ("");
+              }}
+            >
+              <X aria-hidden />
+            </button>
             {open && (
               <div className="ws-results" id="ws-results" role="listbox">
                 {rows.length ? (
@@ -363,6 +390,18 @@ function ShellFrame({ children }: { children: ReactNode }) {
             )}
           </form>
           <div className="ws-end">
+            <button
+              type="button"
+              className="ws-ibtn ws-search-btn"
+              aria-label="Search"
+              onClick={() => {
+                setSearchOpen(true);
+                setOpen(true);
+                requestAnimationFrame(() => search.current?.focus());
+              }}
+            >
+              <Search size={20} aria-hidden />
+            </button>
             <Link
               to="/today"
               className="ws-streak"
@@ -409,6 +448,16 @@ function ShellFrame({ children }: { children: ReactNode }) {
                       label="My profile"
                       labelIcon={<UserRound size={16} />}
                       href="/profile"
+                    />
+                    <UserButton.Link
+                      label="Personalise my plan"
+                      labelIcon={<Compass size={16} />}
+                      href="/welcome"
+                    />
+                    <UserButton.Action
+                      label="Take the tour"
+                      labelIcon={<HelpCircle size={16} />}
+                      onClick={() => window.dispatchEvent(new CustomEvent(START_TOUR_EVENT))}
                     />
                   </UserButton.MenuItems>
                 </UserButton>
