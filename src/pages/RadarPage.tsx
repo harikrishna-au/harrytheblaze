@@ -343,7 +343,11 @@ export default function RadarPage() {
 
         <SignedIn>
           {profileLoading ? (
-            <div className="max-w-2xl mx-auto space-y-4 py-8" aria-busy="true" aria-label="Loading your profile">
+            <div
+              className="max-w-2xl mx-auto space-y-4 py-8"
+              aria-busy="true"
+              aria-label="Loading your profile"
+            >
               <div className="h-9 w-3/4 rounded-lg bg-stone-200/70 animate-pulse" />
               <div className="h-4 w-2/3 rounded bg-stone-200/70 animate-pulse" />
               <div className="h-24 rounded-2xl bg-stone-200/60 animate-pulse" />
@@ -375,50 +379,85 @@ export default function RadarPage() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="max-w-2xl mx-auto text-left sm:text-center space-y-5 sm:space-y-6 py-4 sm:py-8"
+                  className="max-w-2xl lg:max-w-5xl mx-auto text-left sm:text-center lg:text-left py-4 sm:py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-start lg:gap-10"
                 >
-                  <div>
-                    <h1 className="font-head font-bold text-stone-900 text-[1.875rem] leading-tight sm:text-4xl mb-2 sm:mb-3">
-                      Find your <em>best-fit roles</em>
-                    </h1>
-                    <p className="font-['Inter'] text-stone-600 text-[15px] sm:text-sm max-w-sm sm:mx-auto leading-relaxed">
-                      Radar matches your skills and education against real openings and ranks them
-                      by how well you fit.
-                    </p>
-                  </div>
-
-                  <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-4 text-left">
-                    <p className="text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
-                      Scanning from your profile
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {userSkills.slice(0, 12).map((s, i) => (
-                        <span
-                          key={i}
-                          className={`px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 text-xs font-['Inter'] ${i >= 6 ? "hidden sm:inline" : ""}`}
-                        >
-                          {s}
-                        </span>
-                      ))}
-                      {userSkills.length > 6 && (
-                        <span className="px-2.5 py-1 rounded-full text-stone-500 text-xs font-['Inter'] sm:hidden">
-                          +{userSkills.length - 6} more
-                        </span>
-                      )}
-                      {savedData?.education[0]?.degree && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-stone-900 text-white text-xs font-['Inter']">
-                          {savedData.education[0].degree}
-                        </span>
-                      )}
+                  <div className="space-y-5 sm:space-y-6">
+                    <div>
+                      <h1 className="font-head font-bold text-stone-900 text-[1.875rem] leading-tight sm:text-4xl mb-2 sm:mb-3">
+                        Find your <em>best-fit roles</em>
+                      </h1>
+                      <p className="font-['Inter'] text-stone-600 text-[15px] sm:text-sm max-w-sm sm:mx-auto lg:mx-0 leading-relaxed">
+                        Radar matches your skills and education against real openings and ranks them
+                        by how well you fit.
+                      </p>
                     </div>
+
+                    <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-4 text-left">
+                      <p className="text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest mb-2">
+                        Scanning from your profile
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {userSkills.slice(0, 12).map((s, i) => (
+                          <span
+                            key={i}
+                            className={`px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 text-xs font-['Inter'] ${i >= 6 ? "hidden sm:inline" : ""}`}
+                          >
+                            {s}
+                          </span>
+                        ))}
+                        {userSkills.length > 6 && (
+                          <span className="px-2.5 py-1 rounded-full text-stone-500 text-xs font-['Inter'] sm:hidden">
+                            +{userSkills.length - 6} more
+                          </span>
+                        )}
+                        {savedData?.education[0]?.degree && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-stone-900 text-white text-xs font-['Inter']">
+                            {savedData.education[0].degree}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={runScan}
+                      className="inline-flex w-full sm:w-auto min-h-12 items-center justify-center gap-2 px-7 py-3.5 rounded-2xl border-2 border-[#171510] bg-[#FF5A1F] text-[#171510] font-semibold font-['Inter'] text-[15px] shadow-[3px_3px_0_#171510] hover:-translate-y-px active:translate-y-0 active:shadow-none transition-all"
+                    >
+                      <Radar className="w-4 h-4" aria-hidden /> Find matching jobs
+                    </button>
                   </div>
 
-                  <button
-                    onClick={runScan}
-                    className="inline-flex w-full sm:w-auto min-h-12 items-center justify-center gap-2 px-7 py-3.5 rounded-2xl border-2 border-[#171510] bg-[#FF5A1F] text-[#171510] font-semibold font-['Inter'] text-[15px] shadow-[3px_3px_0_#171510] hover:-translate-y-px active:translate-y-0 active:shadow-none transition-all"
-                  >
-                    <Radar className="w-4 h-4" aria-hidden /> Find matching jobs
-                  </button>
+                  {/* Desktop: the empty right half explains what a scan gives you. */}
+                  <aside className="hidden lg:block rounded-2xl border-2 border-[#171510] bg-white p-6 shadow-[4px_4px_0_#171510]">
+                    <p className="text-xs font-semibold font-['Inter'] text-stone-500 uppercase tracking-widest">
+                      How matching works
+                    </p>
+                    <ol className="mt-4 space-y-4 font-['Inter'] text-sm text-stone-700">
+                      {[
+                        [
+                          "Reads your profile",
+                          "The skills on your Forge resume.",
+                        ],
+                        [
+                          "Checks open roles",
+                          "Compares them with the skills each open role asks for.",
+                        ],
+                        [
+                          "Ranks by fit",
+                          "Each role gets a match score and the skills you are missing.",
+                        ],
+                      ].map(([t, b], i) => (
+                        <li key={t} className="flex gap-3">
+                          <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-[#FF5A1F] text-xs font-bold text-[#171510]">
+                            {i + 1}
+                          </span>
+                          <span>
+                            <b className="block text-stone-900">{t}</b>
+                            {b}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </aside>
                 </motion.div>
               )}
 

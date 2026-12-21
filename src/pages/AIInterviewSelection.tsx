@@ -125,25 +125,27 @@ const AIInterviewSelection = () => {
         </Button>
 
         {/* Hero */}
-        <div className="mb-6 sm:mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 text-stone-500 text-xs font-semibold tracking-[0.2em] uppercase font-['Inter'] mb-4">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-            </span>
-            Live AI Interviewer
+        <div className="mb-6 sm:mb-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center lg:gap-10">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 text-stone-500 text-xs font-semibold tracking-[0.2em] uppercase font-['Inter'] mb-4">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+              </span>
+              Live AI Interviewer
+            </div>
+            <h1 className="text-[2rem] sm:text-4xl md:text-5xl xl:text-6xl font-head text-stone-900 leading-[1.05] mb-2 sm:mb-4">
+              AI Mock <em>Interview</em>
+            </h1>
+            <p className="text-stone-500 text-[15px] sm:text-[0.88rem] font-['Inter'] sm:font-light">
+              Choose your interview type. The AI adapts its questions and feedback style to match.
+            </p>
           </div>
-          <h1 className="text-[2rem] sm:text-4xl md:text-6xl font-head text-stone-900 leading-[1.05] mb-2 sm:mb-4">
-            AI Mock <em>Interview</em>
-          </h1>
-          <p className="text-stone-500 text-[15px] sm:text-[0.88rem] font-['Inter'] sm:font-light">
-            Choose your interview type. The AI adapts its questions and feedback style to match.
-          </p>
           <MascotVideo
             name="interview"
             mode="loop"
             label="A friendly AI interviewer talks with a student across a desk"
-            className="mt-6 hidden w-full max-w-2xl sm:block"
+            className="mt-6 hidden w-full max-w-md sm:block lg:mt-0 lg:max-w-[320px]"
             hotspots={[
               {
                 label: "Start an HR interview",

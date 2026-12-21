@@ -398,10 +398,17 @@
   gap: 34px;
 }
 @media (min-width: 1000px) {
+  /* Headline, lead and CTA read as one block on the left; the floating
+     chips keep the right half to themselves, so they never sit on a button. */
   .hx .hero-b {
-    grid-template-columns: minmax(0, 1.15fr) auto;
-    align-items: end;
-    gap: 64px;
+    grid-template-columns: minmax(0, 40rem);
+    align-items: start;
+    gap: 28px;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .hx .hero-b {
+    grid-template-columns: minmax(0, 32rem);
   }
 }
 .hx .cta {

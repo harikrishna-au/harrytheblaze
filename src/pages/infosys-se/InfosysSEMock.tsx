@@ -301,117 +301,137 @@ export default function InfosysSEMock() {
             time runs out it closes, and you cannot go back, just like the test.
           </p>
 
-          <div className={`${SHEET} mt-10`}>
-            <div className="flex items-baseline justify-between gap-3 border-b-2 border-[var(--color-ink)] px-4 py-3 sm:px-5">
-              <h2 className={`${DISPLAY} text-3xl leading-none`}>Sections</h2>
-              <p className="text-sm text-[var(--color-muted)]">
-                {totalQs} questions · {totalMin} minutes
+          <div className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+            {/* Summary + start: beside the sections on desktop, above them on phones. */}
+            <aside className={`${SHEET} p-5 sm:p-6 lg:sticky lg:top-6 lg:order-2`}>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+                Full mock
               </p>
-            </div>
-            <ul>
-              {SECTION_INFO.map((s, i) => {
-                const open = access;
-                return (
-                  <li
-                    key={s.id}
-                    className="flex items-start gap-4 border-b border-[var(--color-rule)] px-4 py-4 last:border-b-0 sm:px-5"
-                  >
-                    <span className={`${DISPLAY} w-9 flex-shrink-0 text-4xl leading-none`}>
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-lg font-semibold leading-tight">{s.name}</p>
-                      <p className="mt-1 text-sm text-[var(--color-muted)]">{s.blurb}</p>
-                    </div>
-                    <div className="flex-shrink-0 text-right text-sm tabular-nums">
-                      <p className="font-semibold">
-                        {s.count} Q · {s.minutes} min
-                      </p>
-                      {open ? (
-                        <p className="mt-1 inline-block bg-[var(--color-accent)] px-1.5 text-xs font-semibold">
-                          Open
-                        </p>
-                      ) : (
-                        <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-muted)]">
-                          <Lock className="h-3 w-3" aria-hidden /> SE pack
-                        </p>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          <div className="mt-6 grid gap-5 md:grid-cols-2">
-            <div className={`${SHEET} p-5 sm:p-6`}>
-              <h3 className="text-lg font-semibold">The rules</h3>
-              <ul className="mt-3 text-[15px] leading-snug">
-                {[
-                  "Each section has its own timer. Unused time does not carry over.",
-                  "When time ends, or you submit, the section closes for good.",
-                  "No negative marking has been reported for the SE test, so answer everything.",
-                  "Mark questions for review inside a section, and clear an answer by tapping it again.",
-                ].map((r) => (
-                  <li key={r} className="flex gap-3 border-t border-[var(--color-rule)] py-2.5">
-                    <Check className="mt-0.5 h-4 w-4 flex-shrink-0" strokeWidth={3} aria-hidden />
-                    {r}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-[var(--color-accent)] p-5 shadow-[var(--shadow-sheet)] sm:p-6">
-              <h3 className={`${DISPLAY} text-3xl leading-none`}>Be honest with yourself</h3>
-              <p className="mt-3 text-[15px] leading-snug">
-                Find a quiet spot, keep a rough sheet and a pen, and do not pause. Reported cut-offs
-                sit between 60 % and 75 % in
-                <b> every</b> section, so your weakest section matters most.
+              <p className={`${DISPLAY} mt-1 text-4xl leading-none`}>
+                {totalQs} Q · {totalMin} min
               </p>
-              {last && (
-                <p className="mt-4 border-t border-[var(--color-ink)]/30 pt-3 text-sm">
-                  Last attempt on this device:{" "}
-                  <b>
-                    {last.score}/{last.total}
-                  </b>{" "}
-                  on {new Date(last.date).toLocaleDateString()}.
+              <p className="mt-2 text-sm leading-snug text-[var(--color-muted)]">
+                {SECTION_INFO.length} timed sections. Sit it in one go.
+              </p>
+              <div className="mt-4 flex flex-col gap-3">
+                {access ? (
+                  <button disabled={loading || fetching} onClick={begin} className={BTN_FLAME}>
+                    {fetching ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading the mock
+                      </>
+                    ) : (
+                      <>
+                        Start the full mock <ArrowRight className="h-4 w-4" aria-hidden />
+                      </>
+                    )}
+                  </button>
+                ) : (
+                  <button disabled={loading} onClick={unlock} className={BTN_FLAME}>
+                    <Lock className="h-4 w-4" aria-hidden /> Unlock the mock · ₹{SE_PRICE}
+                    {SHOW_LIST_PRICES && (
+                      <span className="text-sm line-through opacity-60">₹{SE_LIST_PRICE}</span>
+                    )}
+                  </button>
+                )}
+                {!access && !loading && (
+                  <p className="max-w-[40ch] text-sm leading-snug text-[var(--color-muted)]">
+                    Included with the SE Playbook: the PDF is emailed to you when you pay, and this
+                    mock opens straight away.
+                  </p>
+                )}
+              </div>
+              {loadError && (
+                <p role="alert" className="mt-4 text-sm font-semibold">
+                  {loadError}
                 </p>
               )}
+            </aside>
+            <div className="min-w-0 lg:order-1">
+              <div className={SHEET}>
+                <div className="flex items-baseline justify-between gap-3 border-b-2 border-[var(--color-ink)] px-4 py-3 sm:px-5">
+                  <h2 className={`${DISPLAY} text-3xl leading-none`}>Sections</h2>
+                  <p className="text-sm text-[var(--color-muted)]">
+                    {totalQs} questions · {totalMin} minutes
+                  </p>
+                </div>
+                <ul>
+                  {SECTION_INFO.map((s, i) => {
+                    const open = access;
+                    return (
+                      <li
+                        key={s.id}
+                        className="flex items-start gap-4 border-b border-[var(--color-rule)] px-4 py-4 last:border-b-0 sm:px-5"
+                      >
+                        <span className={`${DISPLAY} w-9 flex-shrink-0 text-4xl leading-none`}>
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-lg font-semibold leading-tight">{s.name}</p>
+                          <p className="mt-1 text-sm text-[var(--color-muted)]">{s.blurb}</p>
+                        </div>
+                        <div className="flex-shrink-0 text-right text-sm tabular-nums">
+                          <p className="font-semibold">
+                            {s.count} Q · {s.minutes} min
+                          </p>
+                          {open ? (
+                            <p className="mt-1 inline-block bg-[var(--color-accent)] px-1.5 text-xs font-semibold">
+                              Open
+                            </p>
+                          ) : (
+                            <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-muted)]">
+                              <Lock className="h-3 w-3" aria-hidden /> SE pack
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-1">
+                <div className={`${SHEET} p-5 sm:p-6`}>
+                  <h3 className="text-lg font-semibold">The rules</h3>
+                  <ul className="mt-3 text-[15px] leading-snug">
+                    {[
+                      "Each section has its own timer. Unused time does not carry over.",
+                      "When time ends, or you submit, the section closes for good.",
+                      "No negative marking has been reported for the SE test, so answer everything.",
+                      "Mark questions for review inside a section, and clear an answer by tapping it again.",
+                    ].map((r) => (
+                      <li key={r} className="flex gap-3 border-t border-[var(--color-rule)] py-2.5">
+                        <Check
+                          className="mt-0.5 h-4 w-4 flex-shrink-0"
+                          strokeWidth={3}
+                          aria-hidden
+                        />
+                        {r}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="bg-[var(--color-accent)] p-5 shadow-[var(--shadow-sheet)] sm:p-6">
+                  <h3 className={`${DISPLAY} text-3xl leading-none`}>Be honest with yourself</h3>
+                  <p className="mt-3 text-[15px] leading-snug">
+                    Find a quiet spot, keep a rough sheet and a pen, and do not pause. Reported
+                    cut-offs sit between 60 % and 75 % in
+                    <b> every</b> section, so your weakest section matters most.
+                  </p>
+                  {last && (
+                    <p className="mt-4 border-t border-[var(--color-ink)]/30 pt-3 text-sm">
+                      Last attempt on this device:{" "}
+                      <b>
+                        {last.score}/{last.total}
+                      </b>{" "}
+                      on {new Date(last.date).toLocaleDateString()}.
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-            {access ? (
-              <button disabled={loading || fetching} onClick={begin} className={BTN_FLAME}>
-                {fetching ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading the mock
-                  </>
-                ) : (
-                  <>
-                    Start the full mock <ArrowRight className="h-4 w-4" aria-hidden />
-                  </>
-                )}
-              </button>
-            ) : (
-              <button disabled={loading} onClick={unlock} className={BTN_FLAME}>
-                <Lock className="h-4 w-4" aria-hidden /> Unlock the mock · ₹{SE_PRICE}
-                {SHOW_LIST_PRICES && (
-                  <span className="text-sm line-through opacity-60">₹{SE_LIST_PRICE}</span>
-                )}
-              </button>
-            )}
-            {!access && !loading && (
-              <p className="max-w-[40ch] text-sm leading-snug text-[var(--color-muted)]">
-                Included with the SE Playbook: the PDF is emailed to you when you pay, and this mock
-                opens straight away.
-              </p>
-            )}
-          </div>
-          {loadError && (
-            <p role="alert" className="mt-4 text-sm font-semibold">
-              {loadError}
-            </p>
-          )}
           <p className="mt-6 max-w-[70ch] text-xs leading-relaxed text-[var(--color-muted)]">
             Original practice questions written to match reported SE test types. Independent
             practice platform, not affiliated with or endorsed by Infosys.

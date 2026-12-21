@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useRef } from "react";
 import { ArrowUpRight, Lock } from "lucide-react";
+import { useUser } from "@clerk/clerk-react";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { useSeAccess } from "@/hooks/useSeAccess";
 import { SE_LIST_PRICE, SE_PRICE } from "@/lib/sePremium";
@@ -44,7 +45,7 @@ const Tile = ({ item }: { item: Item }) => {
           aria-hidden
         />
       </span>
-      <span className="mt-1.5 hidden text-[14px] leading-relaxed text-[var(--color-muted)] sm:block">
+      <span className="mt-1.5 hidden text-[14px] leading-snug text-[var(--color-muted)] sm:line-clamp-2">
         {item.hint}
       </span>
       {item.tag && (
@@ -56,7 +57,7 @@ const Tile = ({ item }: { item: Item }) => {
     </>
   );
   const cls =
-    "group flex h-full min-h-[76px] flex-col border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-3 text-left sm:p-5 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]";
+    "group flex h-full min-h-[76px] flex-col border-2 border-[var(--color-ink)] bg-[var(--color-paper-3)] p-3 text-left sm:p-4 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]";
   const id = item.to ? TOUR_ID[item.to] : undefined;
   return item.to ? (
     <Link id={id} to={item.to} className={cls}>
@@ -80,20 +81,20 @@ const Group = ({
 }) => (
   <section
     data-reveal
-    className="grid gap-3 border-t-2 border-[var(--color-ink)] pt-4 sm:gap-5 sm:pt-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10"
+    className="grid gap-3 border-t-2 border-[var(--color-ink)] pt-4 sm:gap-4 sm:pt-5"
   >
-    <div>
-      <h2 className="font-display text-[1.375rem] font-normal sm:text-[1.75rem] uppercase leading-none">{title}</h2>
-      <p className="mt-2 hidden max-w-[28ch] text-[14px] leading-relaxed text-[var(--color-muted)] sm:block">
-        {blurb}
-      </p>
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <h2 className="font-display text-[1.375rem] font-normal sm:text-[1.625rem] uppercase leading-none">
+        {title}
+      </h2>
+      <p className="hidden text-[14px] leading-snug text-[var(--color-muted)] sm:block">{blurb}</p>
     </div>
     <div className="min-w-0">{children}</div>
   </section>
 );
 
 const Grid = ({ items }: { items: Item[] }) => (
-  <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-3">
+  <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-4">
     {items.map((it) => (
       <Tile key={it.label} item={it} />
     ))}
@@ -113,6 +114,8 @@ export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
   const page = useRef<HTMLDivElement>(null);
   useGsapReveal(page);
   const { access: hasSe, loading: seLoading } = useSeAccess();
+  const { user } = useUser();
+  const firstName = user?.firstName?.trim();
 
   const tags: Record<string, string> = {
     "/everyday-india-coding": "50 problems · In-site IDE",
@@ -157,17 +160,17 @@ export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
   );
 
   return (
-    <div ref={page} className="mx-auto w-full max-w-[1240px] px-1 py-4 sm:px-6 sm:py-8">
-      <header className="mb-6 sm:mb-10">
+    <div ref={page} className="mx-auto w-full max-w-[1240px] px-1 py-4 sm:px-6 sm:py-6">
+      <header className="mb-6 sm:mb-8">
         <p
           data-intro
           className="text-[13px] font-bold uppercase tracking-[0.14em] text-[var(--color-agni-text)]"
         >
-          All tools
+          {firstName ? `Hi ${firstName}` : "All tools"}
         </p>
         <h1
           data-intro
-          className="mt-1 font-display text-[clamp(1.875rem,4.6vw,3.5rem)] sm:mt-2 font-normal uppercase leading-none"
+          className="mt-1 font-display text-[clamp(1.875rem,4vw,2.75rem)] sm:mt-2 font-normal uppercase leading-none"
         >
           Everything in <em>one place</em>
         </h1>
@@ -175,12 +178,18 @@ export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
           data-intro
           className="mt-3 hidden max-w-[56ch] text-[17px] leading-snug text-[var(--color-muted)] sm:block"
         >
-          Practice, company playbooks, interviews and reading, grouped by what you are trying to do.
-          Start with Today, or pick a tool.
+          Not sure where to start? Open{" "}
+          <Link
+            to="/today"
+            className="font-semibold text-[var(--color-ink)] underline underline-offset-4"
+          >
+            Today
+          </Link>{" "}
+          for your plan, or pick a tool below.
         </p>
       </header>
 
-      <div className="flex flex-col gap-7 sm:gap-12">
+      <div className="flex flex-col gap-7 sm:gap-9">
         <Group
           title="Start here"
           blurb="Your daily problem and a route for where you are right now."

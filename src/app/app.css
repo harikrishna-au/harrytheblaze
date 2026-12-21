@@ -1288,8 +1288,25 @@ a.ws-card:hover {
   margin-top: 12px;
 }
 @media (min-width: 760px) {
+  /* Wrap instead of squeezing: the search never drops below 240px;
+     filters move to a second row when the row runs out of room. */
   .ws-filters {
-    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .ws-filters > .ws-input {
+    flex: 1 1 280px;
+    min-width: 240px;
+    width: auto;
+  }
+  .ws-filters > .ws-select {
+    flex: 0 1 220px;
+    width: auto;
+    min-width: 160px;
+  }
+  .ws-filters > :not(.ws-input):not(.ws-select) {
+    flex: 0 0 auto;
   }
 }
 .ws-input,
@@ -2869,7 +2886,7 @@ body.htb-tour-open .coach-dock {
 /* The most populated section and all five headers fit without sidebar scrolling. */
 @media (min-width: 1024px) {
   .ws-side {
-    width: 248px;
+    width: 236px;
     padding: 0;
     overflow: hidden;
     background: linear-gradient(
@@ -2879,7 +2896,7 @@ body.htb-tour-open .coach-dock {
     );
   }
   .ws-main {
-    margin-left: 248px;
+    margin-left: 236px;
   }
   .ws-nav {
     min-height: 0;
@@ -3977,5 +3994,23 @@ button:hover > .htb-bar {
   }
   .ws[data-focus] .ws-main {
     padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ─── Desktop audit pass ─── */
+/* Coaches live in a reserved gutter on desktop instead of sitting on cards and buttons. */
+@media (min-width: 1024px) {
+  body:has(.coach-dock.is-in, .bunty-companion) .ws-page {
+    padding-right: 132px;
+    max-width: 1300px;
+  }
+  body:has(.coach-dock.is-in, .bunty-companion) .ws-main {
+    padding-bottom: 96px;
+  }
+}
+@media (min-width: 1800px) {
+  /* Wide screens already have empty margins beside the page. */
+  body:has(.coach-dock.is-in, .bunty-companion) .ws-page {
+    padding-right: 24px;
   }
 }

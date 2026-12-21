@@ -109,7 +109,10 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [min, setMin] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(SIDE_KEY) === "min";
+      const saved = localStorage.getItem(SIDE_KEY);
+      if (saved) return saved === "min";
+      // Compact laptops (1024–1279px) start on the icon rail so content gets the width.
+      return window.matchMedia("(min-width: 1024px) and (max-width: 1279px)").matches;
     } catch {
       return false;
     }
@@ -411,25 +414,14 @@ function ShellFrame({ children }: { children: ReactNode }) {
               <Flame aria-hidden />
               {streak}
             </Link>
-            <SignedIn>
-              <Link
-                to="/welcome"
-                className="ws-personal"
-                title="Answer six questions again for a fresh plan"
-                aria-label="Personalise your plan"
-              >
-                <Compass size={18} aria-hidden />
-                <span>Personalise</span>
-              </Link>
-            </SignedIn>
             <button
               type="button"
               className="ws-ibtn ws-tourbtn"
               onClick={() => window.dispatchEvent(new CustomEvent(START_TOUR_EVENT))}
               aria-label="Take the tour"
+              title="Take the tour"
             >
               <HelpCircle size={18} aria-hidden />
-              <span>Tour</span>
             </button>
             <button
               type="button"

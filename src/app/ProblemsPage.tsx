@@ -23,7 +23,7 @@ type Status = "all" | "todo" | "done";
 const DIFFS: Array<"All" | Difficulty> = ["All", "Easy", "Medium", "Hard"];
 
 export default function ProblemsPage() {
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, isLoaded: authLoaded } = useAuth();
   const { isPremium, loading: premiumLoading } = usePremiumStatus();
   const { done, toggle, reset, signedIn, loading: progressLoading } = useCodingProgress();
   const { record, undo } = usePractice();
@@ -168,7 +168,7 @@ export default function ProblemsPage() {
               <i style={{ width: `${premiumLoading || progressLoading ? 0 : pct}%` }} />
             </span>
             <span className="ws-faint">
-              {signedIn ? (
+              {!authLoaded ? null : signedIn ? (
                 "Saved to your account"
               ) : (
                 <>

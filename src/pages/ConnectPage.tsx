@@ -10,6 +10,7 @@ import MyBookingsModal from "./connect/MyBookingsModal";
 import { trackMetaViewContent } from "@/lib/meta-pixel";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { START_TOUR_EVENT } from "@/app/GuidedTour";
+import { useInShell } from "@/app/AppShell";
 
 type SortKey = "recent" | "price";
 
@@ -49,6 +50,7 @@ const sortExperts = (list: Expert[], sort: SortKey) => {
 };
 
 const ConnectPage = () => {
+  const inShell = useInShell();
   const navigate = useNavigate();
   const { expertId } = useParams<{ expertId?: string }>();
   const [experts, setExperts] = useState<Expert[]>([]);
@@ -159,32 +161,32 @@ const ConnectPage = () => {
 
   const howItWorks = (
     <>
-    <ol className="mt-5 relative">
-      {STEPS.map((step, i) => (
-        <li key={step.title} className="relative pl-12 pb-6 last:pb-0">
-          {i < STEPS.length - 1 && (
-            <span
-              className="absolute left-[15px] top-9 bottom-1 w-px bg-[var(--color-ink)]"
-              aria-hidden
-            />
-          )}
-          <span className="absolute left-0 top-0 w-8 h-8 bg-[var(--color-accent)] text-[var(--color-ink)] flex items-center justify-center text-xl font-display">
-            {i + 1}
-          </span>
-          <p className="font-['Inter'] text-[16px] font-bold text-foreground leading-snug pt-1">
-            {step.title}
-          </p>
-          <p className="font-['Inter'] text-sm text-[var(--color-muted)] leading-relaxed mt-1">
-            {step.body}
-          </p>
-        </li>
-      ))}
-    </ol>
-    <p className="mt-6 pt-5 border-t border-[var(--color-rule)] font-['Inter'] text-[13px] text-[var(--color-muted)] leading-relaxed">
-      Calls are scheduled by our team, not auto-booked, so you will see your request as
-      <span className="text-[var(--color-ink)] font-semibold"> pending </span>
-      until the link arrives in My bookings and your inbox.
-    </p>
+      <ol className="mt-5 relative">
+        {STEPS.map((step, i) => (
+          <li key={step.title} className="relative pl-12 pb-6 last:pb-0">
+            {i < STEPS.length - 1 && (
+              <span
+                className="absolute left-[15px] top-9 bottom-1 w-px bg-[var(--color-ink)]"
+                aria-hidden
+              />
+            )}
+            <span className="absolute left-0 top-0 w-8 h-8 bg-[var(--color-accent)] text-[var(--color-ink)] flex items-center justify-center text-xl font-display">
+              {i + 1}
+            </span>
+            <p className="font-['Inter'] text-[16px] font-bold text-foreground leading-snug pt-1">
+              {step.title}
+            </p>
+            <p className="font-['Inter'] text-sm text-[var(--color-muted)] leading-relaxed mt-1">
+              {step.body}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-6 pt-5 border-t border-[var(--color-rule)] font-['Inter'] text-[13px] text-[var(--color-muted)] leading-relaxed">
+        Calls are scheduled by our team, not auto-booked, so you will see your request as
+        <span className="text-[var(--color-ink)] font-semibold"> pending </span>
+        until the link arrives in My bookings and your inbox.
+      </p>
     </>
   );
 
@@ -197,7 +199,7 @@ const ConnectPage = () => {
 
       <main className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* ── Hero ── */}
-        <section className="pt-20 pb-6 sm:pt-20 sm:pb-14 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-14 items-start">
+        <section className={`${inShell ? "pt-4 sm:pt-6" : "pt-20"} pb-6 sm:pb-8`}>
           <div>
             <p
               data-intro
@@ -219,7 +221,10 @@ const ConnectPage = () => {
               tells you what it was like, and what they would do differently.
             </p>
 
-            <ul className="hidden sm:flex flex-wrap gap-2 mt-6" aria-label="What students ask about">
+            <ul
+              className="hidden sm:flex flex-wrap gap-2 mt-6"
+              aria-label="What students ask about"
+            >
               {TOPICS.map((t) => (
                 <li
                   key={t}
@@ -248,18 +253,6 @@ const ConnectPage = () => {
               </button>
             </div>
           </div>
-
-          {/* How the call works */}
-          <aside
-            id="connect-how"
-            data-drop="1"
-            className="hidden sm:block bg-[var(--color-paper-3)] p-6 sm:p-7 border-2 border-[var(--color-ink)] shadow-[var(--shadow-sheet)]"
-          >
-            <h2 className="font-display text-2xl uppercase tracking-tight text-foreground">
-              How your call works
-            </h2>
-            {howItWorks}
-          </aside>
         </section>
 
         {/* ── Seniors ── */}
@@ -448,8 +441,8 @@ const ConnectPage = () => {
           </div>
         </section>
 
-        {/* On a phone the seniors come first; how a call works folds away below them. */}
-        <details className="sm:hidden mb-10 bg-[var(--color-paper-3)] border-2 border-[var(--color-ink)] p-4 [&_summary::-webkit-details-marker]:hidden">
+        {/* The seniors come first; how a call works folds away below them. */}
+        <details className="mb-10 max-w-3xl bg-[var(--color-paper-3)] border-2 border-[var(--color-ink)] p-4 [&_summary::-webkit-details-marker]:hidden">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-display text-xl uppercase tracking-tight text-foreground">
             How your call works
             <ArrowDown className="w-4 h-4" aria-hidden />

@@ -825,7 +825,7 @@ export default function ForgePage() {
     <div className="min-h-screen" style={{ background: "var(--color-paper)" }}>
       <Header />
 
-      <div className="pt-20 pb-16 px-4 max-w-2xl mx-auto">
+      <div className="pt-20 pb-16 px-4 max-w-2xl lg:max-w-3xl mx-auto">
         {/* ── Brand pill ── */}
         <div className="flex justify-center mt-6 mb-8">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-100 border border-stone-200">
@@ -927,21 +927,21 @@ export default function ForgePage() {
                       <div
                         className={`
                         w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200
-                        ${active ? "bg-stone-900 shadow-md scale-110" : ""}
-                        ${done ? "bg-stone-800" : ""}
-                        ${!active && !done ? "bg-stone-100 group-hover:bg-stone-200" : ""}
+                        ${active ? "bg-[#f25820] border-2 border-stone-900 shadow-[2px_2px_0_#1c1917]" : ""}
+                        ${done ? "bg-stone-900" : ""}
+                        ${!active && !done ? "bg-white border border-stone-300 group-hover:border-stone-500" : ""}
                       `}
                       >
                         {done ? (
                           <Check className="w-3.5 h-3.5 text-white" />
                         ) : (
                           <Icon
-                            className={`w-3.5 h-3.5 ${active ? "text-white" : "text-stone-400 group-hover:text-stone-600"}`}
+                            className={`w-3.5 h-3.5 ${active ? "text-white" : "text-stone-600 group-hover:text-stone-900"}`}
                           />
                         )}
                       </div>
                       <span
-                        className={`text-xs font-semibold font-['Inter'] tracking-wide transition-colors ${active ? "text-stone-900" : done ? "text-stone-500" : "text-stone-300 group-hover:text-stone-500"}`}
+                        className={`text-xs font-semibold font-['Inter'] tracking-wide transition-colors ${active ? "text-stone-900 underline decoration-[#f25820] decoration-2 underline-offset-4" : done ? "text-stone-700" : "text-stone-500 group-hover:text-stone-800"}`}
                       >
                         {s.label}
                       </span>
@@ -951,9 +951,9 @@ export default function ForgePage() {
               </div>
 
               {/* ── Connector line ── */}
-              <div className="relative hidden sm:block h-0.5 bg-stone-100 rounded-full mb-8 -mt-4">
+              <div className="relative hidden sm:block h-1 bg-stone-200 rounded-full mb-8 -mt-4">
                 <div
-                  className="absolute inset-y-0 left-0 bg-stone-800 rounded-full transition-all duration-500"
+                  className="absolute inset-y-0 left-0 bg-[#f25820] rounded-full transition-all duration-500"
                   style={{ width: `${(step / (STEPS.length - 1)) * 100}%` }}
                 />
               </div>
@@ -973,7 +973,7 @@ export default function ForgePage() {
                   </div>
                   <button
                     onClick={handleReset}
-                    className="flex items-center gap-1 text-xs font-['Inter'] text-stone-300 hover:text-stone-500 transition-colors"
+                    className="flex items-center gap-1 text-xs font-semibold font-['Inter'] text-stone-600 underline-offset-2 hover:text-stone-900 hover:underline transition-colors"
                   >
                     <RefreshCw className="w-3 h-3" /> Upload again
                   </button>
@@ -1016,7 +1016,8 @@ export default function ForgePage() {
                       className="flex min-h-11 items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-['Inter'] font-semibold text-white bg-stone-900 hover:bg-stone-700 active:scale-95 transition-all"
                     >
                       <span className="sm:hidden">Save and continue</span>
-                      <span className="hidden sm:inline">Next</span> <ChevronRight className="w-4 h-4" />
+                      <span className="hidden sm:inline">Next</span>{" "}
+                      <ChevronRight className="w-4 h-4" />
                     </button>
                   ) : (
                     <div className="flex items-center gap-2">

@@ -110,7 +110,7 @@ const BuntyCompanion = () => {
       if (beat.say) {
         setSay(beat.say);
         window.clearTimeout(sayTimer.current);
-        sayTimer.current = window.setTimeout(() => setSay(null), 6500);
+        sayTimer.current = window.setTimeout(() => setSay(null), 4500);
       }
     },
     [reduced, playOnce],
@@ -391,7 +391,7 @@ const BuntyCompanion = () => {
   return (
     <div
       ref={box}
-      className="bunty-companion pointer-events-none fixed bottom-5 right-3 z-[150] w-[108px] sm:right-5 sm:w-[136px]"
+      className="bunty-companion pointer-events-none fixed bottom-5 right-3 z-[150] w-[108px] sm:right-4 sm:w-[96px] xl:w-[112px]"
       style={pos ? { right: pos.right, bottom: pos.bottom } : undefined}
     >
       {say && (

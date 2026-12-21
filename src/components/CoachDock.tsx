@@ -76,7 +76,7 @@ const CoachDock = () => {
     if (text) {
       setSay(text);
       window.clearTimeout(sayTimer.current);
-      sayTimer.current = window.setTimeout(() => setSay(null), 7000);
+      sayTimer.current = window.setTimeout(() => setSay(null), 4500);
     }
   }, []);
 
@@ -95,7 +95,7 @@ const CoachDock = () => {
         after.current = firstTime
           ? { mood: b.mood, say: INTRO[c] }
           : fresh
-            ? { mood: b.mood, say: b.nudge }
+            ? { mood: b.mood, say: null }
             : null;
         play("slide-in");
       } else if (firstTime) {
@@ -104,8 +104,9 @@ const CoachDock = () => {
         after.current = { mood: b.mood, say: b.nudge };
         play(greeting(c), INTRO[c]);
       } else if (!seen(KEY_SEEN(c, page))) {
+        // New page: react, but keep the nudge inside the panel instead of a bubble over the page.
         mark(KEY_SEEN(c, page));
-        play(b.mood, b.nudge);
+        play(b.mood);
       } else if (c === "guruji" && page.startsWith("/everyday-india-coding/")) {
         play(b.mood, b.nudge);
       } else {
@@ -284,14 +285,14 @@ const CoachDock = () => {
   return (
     <>
       <div
-        className={`coach-dock pointer-events-none fixed bottom-5 right-3 z-[150] w-[106px] sm:right-5 sm:w-[140px]${shown ? " is-in" : ""}${HAS_SLIDE[who] && !reduced ? " has-slide" : ""}`}
+        className={`coach-dock pointer-events-none fixed bottom-5 right-3 z-[150] w-[106px] sm:right-4 sm:w-[96px] xl:w-[112px]${shown ? " is-in" : ""}${HAS_SLIDE[who] && !reduced ? " has-slide" : ""}`}
         data-open={open ? "1" : undefined}
       >
         {say && !open && (
           <div
             role="status"
             aria-live="polite"
-            className="coach-say pointer-events-auto absolute bottom-full right-0 mb-1 w-[220px] rounded-2xl rounded-br-md bg-[#15140F] px-3.5 py-2.5 text-[13px] leading-snug text-[#F7F5EF] shadow-lg"
+            className="coach-say pointer-events-auto absolute bottom-full right-0 mb-1 w-[200px] rounded-2xl rounded-br-md bg-[#15140F] px-3.5 py-2.5 text-[13px] leading-snug text-[#F7F5EF] shadow-lg"
           >
             <span className="mb-0.5 block text-[11px] font-semibold uppercase tracking-wide text-[#E2B659]">
               {name}

@@ -237,7 +237,7 @@ function GameCard({
         ) : (
           <span className="text-[var(--color-muted)]">Not played yet</span>
         )}
-        <span className="inline-flex flex-none items-center gap-1 font-semibold">
+        <span className="inline-flex min-h-9 flex-none items-center gap-1 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] px-3 font-semibold transition-shadow group-hover:shadow-[2px_2px_0_var(--color-ink)]">
           {result ? "Play again" : "Play"}
           <ArrowUpRight
             className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -251,14 +251,19 @@ function GameCard({
 
 function GroupHeading({ name, count, blurb }: { name: string; count: number; blurb: string }) {
   return (
-    <div data-reveal className="mb-3 mt-8 border-b-2 sm:mb-5 sm:mt-12 border-[var(--color-ink)] pb-3 first:mt-0">
+    <div
+      data-reveal
+      className="mb-3 mt-8 border-b-2 sm:mb-5 sm:mt-12 border-[var(--color-ink)] pb-3 first:mt-0"
+    >
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="font-display text-2xl font-normal uppercase leading-none sm:text-4xl">
           {name}
         </h2>
         <span className="text-sm text-[var(--color-muted)]">{count} games</span>
       </div>
-      <p className="mt-2 line-clamp-2 max-w-[60ch] text-[14px] sm:line-clamp-none sm:text-[15px]">{blurb}</p>
+      <p className="mt-2 line-clamp-2 max-w-[60ch] text-[14px] sm:line-clamp-none sm:text-[15px]">
+        {blurb}
+      </p>
     </div>
   );
 }
@@ -285,7 +290,7 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
     <div ref={page} className="mx-auto w-full max-w-[1240px] px-1 pb-16 pt-2 sm:px-4">
       <Link
         to="/dashboard"
-        className="mb-2 hidden min-h-[44px] items-center gap-2 text-[15px] underline sm:mb-6 sm:inline-flex decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]"
+        className="mb-2 hidden min-h-[44px] items-center gap-2 text-[15px] underline sm:mb-3 sm:inline-flex decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
         Back
@@ -301,7 +306,7 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
         <h1
           data-intro
           className="mt-2 font-display font-normal uppercase leading-[0.95] tracking-[0.005em]"
-          style={{ fontSize: "clamp(1.875rem, 5vw, 3.5rem)" }}
+          style={{ fontSize: "clamp(1.875rem, 4vw, 2.75rem)" }}
         >
           Cognitive <em>games</em>
         </h1>
@@ -332,7 +337,7 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
         )}
       </header>
 
-      <div className="mt-6 sm:mt-10">
+      <div className="mt-6 sm:mt-7">
         <GroupHeading
           name={COMPANIES.accenture.name}
           count={ACCENTURE_GAMES.length}

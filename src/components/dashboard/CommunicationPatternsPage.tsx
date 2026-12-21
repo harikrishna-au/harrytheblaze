@@ -27,6 +27,7 @@ import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useActivityResults } from "@/hooks/useActivityResults";
 import { formatAttempts, formatBestScore, type ActivityResult } from "@/lib/activityResults";
 import PageWrapper from "@/components/PageWrapper";
+import { useInShell } from "@/app/AppShell";
 import SEO from "@/components/SEO";
 import Header from "@/components/Header";
 import PaymentPopup from "@/components/PaymentPopup";
@@ -682,18 +683,21 @@ function PatternsContent() {
         isPremium={!!isPremium}
       />
 
-      <div ref={containerRef} className="w-full max-w-5xl mx-auto px-6 py-10 opacity-0">
+      <div
+        ref={containerRef}
+        className="w-full max-w-5xl mx-auto px-2 py-4 sm:px-6 sm:py-6 opacity-0"
+      >
         {/* Back */}
         <button
           onClick={() => navigate("/dashboard")}
-          className="flex items-center gap-1.5 text-stone-400 hover:text-stone-700 text-[13px] font-medium font-['Inter'] transition-colors mb-10 group"
+          className="flex items-center gap-1.5 text-stone-400 hover:text-stone-700 text-[13px] font-medium font-['Inter'] transition-colors mb-5 group"
         >
           <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
           Back
         </button>
 
         {/* Hero */}
-        <div className="mb-10">
+        <div className="mb-6 sm:mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 text-stone-500 text-xs font-semibold tracking-[0.2em] uppercase font-['Inter'] mb-4">
             <span className="relative flex h-1.5 w-1.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-stone-400 opacity-75" />
@@ -1018,11 +1022,12 @@ function PatternsContent() {
 }
 
 export function CommunicationPatternsPage() {
+  const inShell = useInShell();
   return (
     <PageWrapper>
       <SEO title="Communication Round. Select Company" />
       <Header />
-      <div className="pt-20 flex justify-center">
+      <div className={inShell ? "flex justify-center" : "pt-20 flex justify-center"}>
         <PatternsContent />
       </div>
     </PageWrapper>

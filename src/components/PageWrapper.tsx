@@ -20,8 +20,12 @@ const PageWrapper = ({ children, showHeader = true, showFooter = true }: PageWra
       }
     >
       {showHeader && <Header />}
-      <main className="flex-1 flex items-center justify-center">
-        <div className="container mx-auto px-4 py-12">{children}</div>
+      {/* Inside the app shell, pages start at the top: centring them vertically pushed
+          the real content below the first screen on laptops. */}
+      <main className={inShell ? "flex-1" : "flex-1 flex items-center justify-center"}>
+        <div className={inShell ? "container mx-auto px-4 py-2" : "container mx-auto px-4 py-12"}>
+          {children}
+        </div>
       </main>
       {showFooter && <Footer />}
     </div>

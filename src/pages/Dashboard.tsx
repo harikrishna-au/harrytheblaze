@@ -17,8 +17,11 @@ import PaymentPopup from "@/components/PaymentPopup";
 import { PromoBanner } from "@/components/PromoBanner";
 
 import { useSearchParams, useParams, useNavigate } from "react-router-dom";
+import { useInShell } from "@/app/AppShell";
 
 const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
+  // Inside the app shell there is no floating header to clear, so no top gap.
+  const inShell = useInShell();
   const [searchParams] = useSearchParams();
   const params = useParams();
   // /games shows the games page without naming a company in the URL.
@@ -158,7 +161,7 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
       />
       <PaymentPopup isOpen={showPaymentPopup} onClose={() => setShowPaymentPopup(false)} />
       <div
-        className={`relative z-10 flex-1 flex flex-col items-center w-full transition-[padding] duration-500 ${companyId ? "justify-start pt-16 p-3 sm:p-4" : `p-3 sm:p-4 md:p-8 ${showBanner ? "pt-6 md:pt-8" : "pt-20 md:pt-24"}`}`}
+        className={`relative z-10 flex-1 flex flex-col items-center w-full transition-[padding] duration-500 ${companyId ? `justify-start p-3 sm:p-4 ${inShell ? "pt-2" : "pt-16"}` : `p-3 sm:p-4 md:p-8 ${showBanner || inShell ? "pt-2 md:pt-4" : "pt-20 md:pt-24"}`}`}
       >
         <SignedIn>
           <div
