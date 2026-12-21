@@ -122,7 +122,87 @@ const PATTERN_2_SECTIONS = [
   },
 ];
 
-const COMING_SOON_PATTERNS = [{ num: "03", name: "More companies" }];
+const PATTERN_3 = {
+  num: "03",
+  name: "Capgemini",
+  path: "/game/communication-capgemini",
+  desc: "Spoken English round as Capgemini runs it, read aloud, listen and repeat, sentence completion, error correction, a timed topic, and a business email, with AI feedback.",
+  tag: "6 Sections · AI Feedback",
+  color: "#1c1917",
+  bg: "rgba(28,25,23,0.05)",
+  border: "rgba(28,25,23,0.14)",
+  glow: "rgba(28,25,23,0.10)",
+  dark: "#0c0a09",
+};
+
+const PATTERN_3_SECTIONS = [
+  {
+    label: "Microphone Setup",
+    detail: "Quick device check before the assessment begins",
+    icon: MonitorCheck,
+    tag: "Pre-check",
+    tagColor: "text-stone-400",
+    tagBg: "bg-stone-100",
+  },
+  {
+    label: "Section A. Read Aloud",
+    detail: "Read each sentence on screen clearly and at a steady pace",
+    icon: BookOpen,
+    tag: "Reading",
+    tagColor: "text-emerald-600",
+    tagBg: "bg-emerald-50",
+  },
+  {
+    label: "Section B. Listen & Repeat",
+    detail: "Each sentence plays once · Repeat it exactly",
+    icon: Repeat2,
+    tag: "Speaking",
+    tagColor: "text-stone-900",
+    tagBg: "bg-stone-50",
+  },
+  {
+    label: "Section C. Sentence Completion",
+    detail: "Hear a sentence with a gap · Say it with the right word",
+    icon: PencilLine,
+    tag: "Vocabulary",
+    tagColor: "text-amber-600",
+    tagBg: "bg-amber-50",
+  },
+  {
+    label: "Section D. Error Correction",
+    detail: "Spot the grammar mistake and say the corrected sentence",
+    icon: AlertCircle,
+    tag: "Grammar",
+    tagColor: "text-rose-600",
+    tagBg: "bg-rose-50",
+  },
+  {
+    label: "Section E. Speak on a Topic",
+    detail: "30 seconds to think · 45 seconds to speak",
+    icon: Radio,
+    tag: "Speaking",
+    tagColor: "text-stone-900",
+    tagBg: "bg-stone-50",
+  },
+  {
+    label: "Business Email",
+    detail: "1 task · Write a short professional email",
+    icon: Mail,
+    tag: "Writing",
+    tagColor: "text-sky-600",
+    tagBg: "bg-sky-50",
+  },
+  {
+    label: "AI Score Analysis",
+    detail: "Fluency · Grammar · Vocabulary · Pronunciation breakdown",
+    icon: BarChart2,
+    tag: "Feedback",
+    tagColor: "text-stone-500",
+    tagBg: "bg-stone-100",
+  },
+];
+
+const COMING_SOON_PATTERNS = [{ num: "04", name: "More companies" }];
 
 // ─── Exam sections shown inside the modal ─────────────────────────────────────
 
@@ -400,15 +480,25 @@ function PatternDetailModal({
   );
 }
 
-// ─── Cognizant Detail Modal ───────────────────────────────────────────────────
+// ─── Company Detail Modal (Cognizant, Capgemini) ───────────────────────────────────────────────────
 
 function Pattern2Modal({
+  pattern = PATTERN_2,
+  sections = PATTERN_2_SECTIONS,
+  stats = [
+    { val: "5", label: "Sections" },
+    { val: "19+", label: "Questions" },
+    { val: "AI", label: "Graded" },
+  ],
   isOpen,
   onClose,
   onStart,
   onUnlock,
   isPremium,
 }: {
+  pattern?: typeof PATTERN_2;
+  sections?: typeof PATTERN_2_SECTIONS;
+  stats?: { val: string; label: string }[];
   isOpen: boolean;
   onClose: () => void;
   onStart: () => void;
@@ -430,15 +520,15 @@ function Pattern2Modal({
         style={{
           maxHeight: "90dvh",
           boxShadow: "0 32px 80px rgba(0,0,0,0.2)",
-          border: `1px solid ${PATTERN_2.border}`,
+          border: `1px solid ${pattern.border}`,
         }}
       >
         {/* Header */}
         <div
           className="px-6 pt-6 pb-4 flex-shrink-0"
           style={{
-            background: `linear-gradient(135deg, ${PATTERN_2.bg} 0%, transparent 100%)`,
-            borderBottom: `1px solid ${PATTERN_2.border}`,
+            background: `linear-gradient(135deg, ${pattern.bg} 0%, transparent 100%)`,
+            borderBottom: `1px solid ${pattern.border}`,
           }}
         >
           <div className="w-9 h-1 bg-stone-200 rounded-full mx-auto mb-4 sm:hidden" />
@@ -446,19 +536,19 @@ function Pattern2Modal({
             <div className="flex items-center gap-3">
               <div
                 className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ background: PATTERN_2.bg, border: `1px solid ${PATTERN_2.border}` }}
+                style={{ background: pattern.bg, border: `1px solid ${pattern.border}` }}
               >
-                <Mic className="w-5 h-5" style={{ color: PATTERN_2.color }} />
+                <Mic className="w-5 h-5" style={{ color: pattern.color }} />
               </div>
               <div>
                 <div
                   className="text-xs font-bold tracking-[0.35em] uppercase font-['Inter'] mb-0.5"
-                  style={{ color: PATTERN_2.color }}
+                  style={{ color: pattern.color }}
                 >
-                  Communication Round · {PATTERN_2.num}
+                  Communication Round · {pattern.num}
                 </div>
                 <h2 className="text-[1.1rem] font-bold tracking-tight font-['Inter'] text-stone-900">
-                  {PATTERN_2.name}
+                  {pattern.name}
                 </h2>
               </div>
             </div>
@@ -470,18 +560,14 @@ function Pattern2Modal({
             </button>
           </div>
           <p className="text-stone-500 text-[12.5px] leading-relaxed font-['Inter'] mt-3">
-            {PATTERN_2.desc}
+            {pattern.desc}
           </p>
           <div className="flex items-center gap-3 mt-4 flex-wrap">
-            {[
-              { val: "5", label: "Sections" },
-              { val: "19+", label: "Questions" },
-              { val: "AI", label: "Graded" },
-            ].map((s) => (
+            {stats.map((s) => (
               <div key={s.label} className="flex items-center gap-1.5">
                 <span
                   className="text-xs font-bold font-['Inter']"
-                  style={{ color: PATTERN_2.color }}
+                  style={{ color: pattern.color }}
                 >
                   {s.val}
                 </span>
@@ -497,7 +583,7 @@ function Pattern2Modal({
           <p className="text-xs font-bold tracking-[0.25em] uppercase text-stone-400 font-['Inter'] mb-3">
             Exam Structure
           </p>
-          {PATTERN_2_SECTIONS.map((sec, idx) => {
+          {sections.map((sec, idx) => {
             const Icon = sec.icon;
             return (
               <div
@@ -509,9 +595,9 @@ function Pattern2Modal({
                 </div>
                 <div
                   className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
-                  style={{ background: PATTERN_2.bg }}
+                  style={{ background: pattern.bg }}
                 >
-                  <Icon className="w-3.5 h-3.5" style={{ color: PATTERN_2.color }} />
+                  <Icon className="w-3.5 h-3.5" style={{ color: pattern.color }} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[12.5px] font-semibold text-stone-800 font-['Inter'] leading-tight truncate">
@@ -541,8 +627,8 @@ function Pattern2Modal({
               onClick={onStart}
               className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-[14px] font-['Inter'] text-white transition-all active:scale-[0.98]"
               style={{
-                background: `linear-gradient(135deg, ${PATTERN_2.color} 0%, ${PATTERN_2.dark} 100%)`,
-                boxShadow: `0 4px 20px ${PATTERN_2.glow}`,
+                background: `linear-gradient(135deg, ${pattern.color} 0%, ${pattern.dark} 100%)`,
+                boxShadow: `0 4px 20px ${pattern.glow}`,
               }}
             >
               <Play className="w-4 h-4 fill-white" />
@@ -596,10 +682,12 @@ function PatternsContent() {
   const [showPaymentPopup, setShowPaymentPopup] = useState(false);
   const [showPatternModal, setShowPatternModal] = useState(false);
   const [showPattern2Modal, setShowPattern2Modal] = useState(false);
+  const [showPattern3Modal, setShowPattern3Modal] = useState(false);
 
   const results = useActivityResults();
   const accentureResult = results[ACTIVE_PATTERN.path];
   const cognizantResult = results[PATTERN_2.path];
+  const capgeminiResult = results[PATTERN_3.path];
 
   useGSAP(
     () => {
@@ -663,6 +751,30 @@ function PatternsContent() {
     setShowPaymentPopup(true);
   };
 
+  const handleStartPattern3 = async () => {
+    setShowPattern3Modal(false);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      navigate(PATTERN_3.path);
+    } catch (error: any) {
+      if (error.name === "NotAllowedError" || error.name === "PermissionDeniedError") {
+        toast.error(
+          "Microphone permission denied. Please allow microphone access in your browser settings.",
+        );
+      } else {
+        toast.error(
+          "Microphone access validation failed. Please ensure your microphone is connected.",
+        );
+      }
+    }
+  };
+
+  const handleUnlockPattern3 = () => {
+    setShowPattern3Modal(false);
+    setShowPaymentPopup(true);
+  };
+
   return (
     <>
       <PaymentPopup isOpen={showPaymentPopup} onClose={() => setShowPaymentPopup(false)} />
@@ -680,6 +792,21 @@ function PatternsContent() {
         onClose={() => setShowPattern2Modal(false)}
         onStart={handleStartPattern2}
         onUnlock={handleUnlockPattern2}
+        isPremium={!!isPremium}
+      />
+
+      <Pattern2Modal
+        pattern={PATTERN_3}
+        sections={PATTERN_3_SECTIONS}
+        stats={[
+          { val: "6", label: "Sections" },
+          { val: "30+", label: "Questions" },
+          { val: "AI", label: "Graded" },
+        ]}
+        isOpen={showPattern3Modal}
+        onClose={() => setShowPattern3Modal(false)}
+        onStart={handleStartPattern3}
+        onUnlock={handleUnlockPattern3}
         isPremium={!!isPremium}
       />
 
@@ -973,6 +1100,131 @@ function PatternsContent() {
                   <ArrowUpRight
                     className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     style={{ color: PATTERN_2.color }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Capgemini — Active */}
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Capgemini communication round"
+            onClick={() => setShowPattern3Modal(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setShowPattern3Modal(true);
+              }
+            }}
+            className="relative rounded-2xl p-6 flex flex-col gap-5 cursor-pointer group overflow-hidden"
+            style={{
+              background: "#ffffff",
+              border: `1px solid ${PATTERN_3.border}`,
+              boxShadow: "0 3px 16px rgba(0,0,0,0.04)",
+              transition: "box-shadow 0.22s ease, transform 0.22s ease",
+            }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLElement).style.boxShadow =
+                `0 14px 44px ${PATTERN_3.glow}, 0 0 0 1.5px ${PATTERN_3.border}`;
+              (e.currentTarget as HTMLElement).style.transform = "translateY(-5px)";
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLElement).style.boxShadow = "0 3px 16px rgba(0,0,0,0.04)";
+              (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
+            }}
+          >
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: `radial-gradient(ellipse 90% 60% at 10% 0%, ${PATTERN_3.bg} 0%, transparent 68%)`,
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+            <div
+              className="absolute bottom-0 left-0 right-0 h-[1.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+              style={{ background: `linear-gradient(90deg, ${PATTERN_3.color}, transparent 70%)` }}
+            />
+
+            <div className="relative z-10 flex flex-col gap-5 h-full">
+              <div className="flex items-start justify-between">
+                <div>
+                  <div
+                    className="text-xs font-bold tracking-[0.38em] uppercase font-['Inter'] mb-2"
+                    style={{ color: PATTERN_3.color }}
+                  >
+                    {PATTERN_3.num}
+                  </div>
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center"
+                    style={{ background: PATTERN_3.bg, border: `1px solid ${PATTERN_3.border}` }}
+                  >
+                    <Mic className="w-5 h-5" style={{ color: PATTERN_3.color }} />
+                  </div>
+                </div>
+                {!isPremium ? (
+                  <div
+                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold tracking-wide border font-['Inter']"
+                    style={{
+                      color: "#d97706",
+                      background: "rgba(217,119,6,0.07)",
+                      borderColor: "rgba(217,119,6,0.2)",
+                    }}
+                  >
+                    <Lock className="w-2.5 h-2.5" />
+                    Premium Only
+                  </div>
+                ) : (
+                  <div
+                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold tracking-wide border font-['Inter']"
+                    style={{
+                      color: "#16a34a",
+                      background: "rgba(22,163,74,0.07)",
+                      borderColor: "rgba(22,163,74,0.2)",
+                    }}
+                  >
+                    <Crown className="w-2.5 h-2.5" />
+                    Unlocked
+                  </div>
+                )}
+              </div>
+              <div className="flex-1">
+                <h3
+                  className="text-[1.1rem] font-bold tracking-tight font-['Inter'] mb-2"
+                  style={{ color: "#1c1c1e", letterSpacing: "-0.015em" }}
+                >
+                  {PATTERN_3.name}
+                </h3>
+                <p className="text-stone-500 text-[12.5px] leading-relaxed font-['Inter']">
+                  {PATTERN_3.desc}
+                </p>
+              </div>
+
+              {capgeminiResult && (
+                <RoundResultLine result={capgeminiResult} color={PATTERN_3.color} />
+              )}
+              <div className="flex items-center justify-between">
+                <div
+                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide border font-['Inter']"
+                  style={{
+                    color: PATTERN_3.color,
+                    background: PATTERN_3.bg,
+                    borderColor: PATTERN_3.border,
+                  }}
+                >
+                  {PATTERN_3.tag}
+                </div>
+                <div className="flex items-center gap-1">
+                  <span
+                    className="text-[12px] font-semibold font-['Inter']"
+                    style={{ color: PATTERN_3.color }}
+                  >
+                    {capgeminiResult ? "Retake round" : "View Round"}
+                  </span>
+                  <ArrowUpRight
+                    className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    style={{ color: PATTERN_3.color }}
                   />
                 </div>
               </div>

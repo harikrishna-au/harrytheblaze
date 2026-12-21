@@ -23,7 +23,7 @@ export function RoundLayout({
   showNavigation = true,
   isLastRound = false,
 }: RoundLayoutProps) {
-  const { currentRoundIndex, nextRound } = useGame();
+  const { currentRoundIndex, totalRounds } = useGame();
 
   return (
     <div className="min-h-screen bg-background py-8 px-4">
@@ -31,7 +31,7 @@ export function RoundLayout({
         {/* Header */}
         <div className="text-center space-y-2">
           <div className="text-sm font-bold text-stone-900 uppercase tracking-widest">
-            Round {currentRoundIndex + 1} of 10
+            Round {currentRoundIndex + 1} of {totalRounds}
           </div>
           <h1 className="text-3xl font-extrabold text-neutral-900">{title}</h1>
           <p className="text-neutral-600">{description}</p>

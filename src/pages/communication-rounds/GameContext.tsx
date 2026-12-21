@@ -20,6 +20,11 @@ interface GameContextType {
   previousRound: () => void;
   resetGame: () => void;
   setCurrentRound: (index: number) => void;
+
+  // Pattern config: how many rounds this pattern has, and the activity key
+  // its result is recorded under. Defaults keep the Accenture round as before.
+  totalRounds: number;
+  resultPath: string;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -37,7 +42,15 @@ const ROUNDS: SectionType[] = [
   "SUMMARY",
 ];
 
-export function GameProvider({ children }: { children: ReactNode }) {
+export function GameProvider({
+  children,
+  totalRounds = ROUNDS.length,
+  resultPath = "/game/communication",
+}: {
+  children: ReactNode;
+  totalRounds?: number;
+  resultPath?: string;
+}) {
   const [gameHistory, setGameHistory] = useState<GameHistoryItem[]>([]);
   const [currentRoundIndex, setCurrentRoundIndex] = useState(0);
   const [totalScore, setTotalScore] = useState(0);
@@ -48,7 +61,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   };
 
   const nextRound = () => {
-    if (currentRoundIndex < ROUNDS.length - 1) {
+    if (currentRoundIndex < totalRounds - 1) {
       setCurrentRoundIndex((prev) => prev + 1);
     }
   };
@@ -66,7 +79,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   };
 
   const setCurrentRound = (index: number) => {
-    if (index >= 0 && index < ROUNDS.length) {
+    if (index >= 0 && index < totalRounds) {
       setCurrentRoundIndex(index);
     }
   };
@@ -82,6 +95,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
         previousRound,
         resetGame,
         setCurrentRound,
+        totalRounds,
+        resultPath,
       }}
     >
       {children}

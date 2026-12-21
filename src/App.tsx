@@ -16,6 +16,7 @@ import NotFound from "./pages/NotFound";
 import PlacementPage from "./pages/PlacementPage";
 import { CommunicationRounds } from "./pages/communication-rounds";
 import { CommunicationRoundsP2 } from "./pages/communication-rounds-p2";
+import { CommunicationRoundsCapgemini } from "./pages/communication-rounds-capgemini";
 import { CommunicationPatternsPage } from "@/components/dashboard/CommunicationPatternsPage";
 import TermsOfService from "./pages/TermsOfService";
 import RefundPolicy from "./pages/RefundPolicy";
@@ -486,6 +487,18 @@ const App = () => {
                     <ErrorBoundary>
                       <PremiumRoute>
                         <CommunicationRoundsP2 />
+                      </PremiumRoute>
+                    </ErrorBoundary>
+                  }
+                />
+
+                {/* Communication Game - Pattern 3 (Capgemini) */}
+                <Route
+                  path="/game/communication-capgemini"
+                  element={
+                    <ErrorBoundary>
+                      <PremiumRoute>
+                        <CommunicationRoundsCapgemini />
                       </PremiumRoute>
                     </ErrorBoundary>
                   }

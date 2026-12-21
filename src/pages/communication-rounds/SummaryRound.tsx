@@ -24,7 +24,7 @@ function aiAverage(analysis: any): number | null {
 }
 
 export function SummaryRound() {
-  const { gameHistory, resetGame } = useGame();
+  const { gameHistory, resetGame, resultPath } = useGame();
   const navigate = useNavigate();
   const [analysisResult, setAnalysisResult] = useState<any>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(true);
@@ -35,7 +35,7 @@ export function SummaryRound() {
 
   // Recorded once the analysis settles either way, so a failed analysis still
   // counts as an attempt instead of vanishing.
-  useRecordOnFinish("/game/communication", !isAnalyzing && gameHistory.length > 0, () => ({
+  useRecordOnFinish(resultPath, !isAnalyzing && gameHistory.length > 0, () => ({
     score: aiAverage(analysisResult),
     label: "avg score",
   }));
