@@ -26,7 +26,7 @@ const fmtClock = (sec: number) => {
 };
 
 /**
- * Guided 10-minute rule-based placement baseline check covering aptitude, reasoning,
+ * Guided 5-minute rule-based placement baseline check covering aptitude, reasoning,
  * cognitive speed, coding dry-runs, communication, and interview basics.
  */
 export default function DiagnosticFlow({ company, replaces, onComplete, onCancel }: Props) {

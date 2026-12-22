@@ -75,6 +75,46 @@ export default function ProblemsPage() {
   const lockedMatching =
     status === "done" ? 0 : all.filter(({ p, t }) => !canSee(p.id) && matches(p, t)).length;
 
+  // The same locked problems by topic, so each topic can say what it still holds.
+  const lockedByTopic = new Map<string, (typeof all)[number]["p"][]>();
+  if (!premiumLoading && status !== "done")
+    for (const { p, t } of all)
+      if (!canSee(p.id) && matches(p, t))
+        lockedByTopic.set(t.title, [...(lockedByTopic.get(t.title) ?? []), p]);
+
+  const topicFooter = (topic: string) => {
+    const locked = lockedByTopic.get(topic);
+    if (!locked) return null;
+    const hard = locked.filter((p) => p.difficulty === "Hard").length;
+    return (
+      <div className="ws-topic-more" role="row">
+        <span role="cell">
+          <b>
+            <Lock size={14} aria-hidden /> {locked.length} more in {topic}
+            {hard > 0 && diff === "All" ? `, ${hard} hard` : ""}
+          </b>
+          <small>
+            Next:{" "}
+            {locked
+              .slice(0, 2)
+              .map((p) => p.title)
+              .join(", ")}
+          </small>
+        </span>
+        <span role="cell">
+          <button
+            type="button"
+            className="ws-link"
+            onClick={unlock}
+            aria-label={`See Premium for ${topic}`}
+          >
+            See Premium
+          </button>
+        </span>
+      </div>
+    );
+  };
+
   const visibleTotal = unlocked ? TOTAL_PROBLEMS : FREE_COUNT;
   const totalDone = all.filter(({ p }) => canSee(p.id) && done.has(p.id)).length;
   const pct = Math.round((totalDone / visibleTotal) * 100);
@@ -213,6 +253,7 @@ export default function ProblemsPage() {
         <ProblemTable
           label="Problems"
           rows={catalogRows}
+          topicFooter={topicFooter}
           emptyMessage={
             lockedMatching > 0
               ? "No free problems match these filters."

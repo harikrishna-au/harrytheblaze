@@ -1495,6 +1495,29 @@ a.ws-card:hover {
 .ws-row .so {
   display: none;
 }
+.ws-topic-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--raised);
+}
+.ws-topic-more b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.ws-topic-more small {
+  display: block;
+  margin-top: 2px;
+}
+.ws-topic-more button {
+  min-height: 44px;
+  white-space: nowrap;
+}
 .ws-lock {
   display: flex;
   align-items: center;

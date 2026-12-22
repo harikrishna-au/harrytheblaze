@@ -84,6 +84,8 @@ type TableProps = {
   rows: CatalogRow[];
   emptyMessage: string;
   firstColumnLabel?: string;
+  /** Shown after the last row of each topic. */
+  topicFooter?: (topic: string) => ReactNode;
   children?: ReactNode;
 };
 
@@ -92,6 +94,7 @@ export function ProblemTable({
   rows,
   emptyMessage,
   firstColumnLabel = "Status",
+  topicFooter,
   children,
 }: TableProps) {
   return (
@@ -110,6 +113,7 @@ export function ProblemTable({
       ) : (
         rows.map((row, index) => {
           const showTopic = index === 0 || rows[index - 1].topic !== row.topic;
+          const endsTopic = rows[index + 1]?.topic !== row.topic;
           return (
             <div key={row.id} className="contents">
               {showTopic && (
@@ -151,6 +155,7 @@ export function ProblemTable({
               <span className={`ws-diff ${row.difficulty}`}>{row.difficulty}</span>
             </span>
               </div>
+              {endsTopic && topicFooter?.(row.topic)}
             </div>
           );
         })

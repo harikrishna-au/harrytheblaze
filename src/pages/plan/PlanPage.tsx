@@ -243,7 +243,7 @@ const PlanPage = () => {
       <div className="ws-page">
         {diagCompany && getCompany(diagCompany) ? (
           <>
-            <p className="ws-kicker">Free 10-minute check · {getCompany(diagCompany)!.name}</p>
+            <p className="ws-kicker">Free 5-minute check · {getCompany(diagCompany)!.name}</p>
             <h1 className="ws-h1" style={{ marginBottom: 12 }}>
               Test your current readiness
             </h1>
@@ -263,7 +263,7 @@ const PlanPage = () => {
               Twenty minutes a day, <em>until the drive</em>
             </h1>
             <p className="ws-sub">
-              Pick your company and take the free 10-minute check. No drive date yet? You can add it
+              Pick your company and take the free 5-minute check. No drive date yet? You can add it
               later. You get a readiness score and a day-by-day plan.
             </p>
 
@@ -303,18 +303,18 @@ const PlanPage = () => {
                 <div className="min-w-0">
                   <span className="inline-flex items-center gap-1.5 bg-[var(--agni)] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--on-agni)]">
                     <Sparkles size={12} aria-hidden />
-                    Recommended · 10 mins
+                    Recommended · 5 mins
                   </span>
                   <h2 id="diag-banner-h" className="ws-h2 mt-2">
                     Take the baseline diagnostic instead of guessing
                   </h2>
                   <p className="mt-1 text-[13.5px] leading-snug text-[var(--ink-2)]">
-                    15 fast questions across Aptitude, Reasoning, Cognitive speed, Coding &amp;
+                    10 quick questions across Aptitude, Reasoning, Cognitive speed, Coding &amp;
                     Communication. Auto-fills your real Readiness Score and builds your daily plan.
                   </p>
                 </div>
                 <button type="button" onClick={startDiagnostic} className="ws-btn primary shrink-0">
-                  Start 10-min Diagnostic <ArrowRight aria-hidden />
+                  Start 5-min Diagnostic <ArrowRight aria-hidden />
                 </button>
               </section>
 
@@ -433,7 +433,7 @@ const PlanPage = () => {
                             className="ws-link"
                             style={{ fontWeight: 600 }}
                           >
-                            Take 10-min diagnostic →
+                            Take 5-min diagnostic →
                           </button>
                         </>
                       )}
@@ -559,7 +559,7 @@ const PlanPage = () => {
                 <div className="ws-acts" style={{ marginTop: 24 }}>
                   <button type="button" onClick={startDiagnostic} className="ws-btn primary">
                     <Sparkles size={15} aria-hidden />
-                    {saved?.diagnostic ? "Retake 10-min diagnostic" : "Take 10-min diagnostic"}
+                    {saved?.diagnostic ? "Retake 5-min diagnostic" : "Take 5-min diagnostic"}
                   </button>
                   {!saved!.provisional && (
                     <button type="button" onClick={() => setShowShareCard(true)} className="ws-btn">

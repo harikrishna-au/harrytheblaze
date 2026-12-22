@@ -49,11 +49,11 @@ export interface ReadinessSummary {
 }
 
 /**
- * Fifteen original, fast-paced questions covering all six placement skills in under 10 minutes.
+ * Ten original questions covering all six placement skills in about 5 minutes.
  * Intentionally practical and rule-scored without AI or external calls.
  */
 export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
-  // Quantitative aptitude (3)
+  // Quantitative aptitude (2)
   {
     id: "apt-1",
     skill: "aptitude",
@@ -74,18 +74,8 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
     correctIndex: 0,
     explanation: "Combined rate = 1/6 + 1/4 = 5/12 per hour -> 12/5 = 2.4 hours (2h 24m).",
   },
-  {
-    id: "apt-3",
-    skill: "aptitude",
-    sectionLabel: "Aptitude",
-    prompt:
-      "Two fair 6-sided dice are rolled together. What is the probability that the sum of the two numbers is at least 10?",
-    options: ["1 / 12", "1 / 6", "1 / 9", "5 / 36"],
-    correctIndex: 1,
-    explanation: "Pairs >= 10: (4,6),(5,5),(6,4),(5,6),(6,5),(6,6) = 6/36 = 1/6.",
-  },
 
-  // Logical reasoning (3)
+  // Logical reasoning (2)
   {
     id: "rsn-1",
     skill: "reasoning",
@@ -94,17 +84,6 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
     options: ["95", "115", "127", "129"],
     correctIndex: 2,
     explanation: "Each term follows (previous × 2) + 1: 63 × 2 + 1 = 127.",
-  },
-  {
-    id: "rsn-2",
-    skill: "reasoning",
-    sectionLabel: "Reasoning",
-    prompt:
-      "In a row of 5 interns facing north: A is right of B, C sits between A and D, and E sits at the far left. Who sits in the middle?",
-    options: ["A", "B", "C", "D"],
-    correctIndex: 0,
-    explanation:
-      "Left to right is E, B, A, C, D (or A stays 3rd only if order is E-B-A-C-D), placing A in the middle.",
   },
   {
     id: "rsn-3",
@@ -122,7 +101,7 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
     explanation: "Divisible by 6 requires divisible by both 3 (Statement I) and 2 (Statement II).",
   },
 
-  // Cognitive games & speed patterns (3)
+  // Cognitive games & speed patterns (2)
   {
     id: "cog-1",
     skill: "cognitive",
@@ -142,18 +121,8 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
     correctIndex: 2,
     explanation: "6 × 4 = 24, and 24 - 6 = 18.",
   },
-  {
-    id: "cog-3",
-    skill: "cognitive",
-    sectionLabel: "Cognitive",
-    prompt:
-      "In a 3×3 pattern grid, Row 1 rotates 90° clockwise each column, Row 2 rotates 90° counter-clockwise. If Cell(2,1) points UP (↑), where does Cell(2,3) point?",
-    options: ["UP (↑)", "DOWN (↓)", "LEFT (←)", "RIGHT (→)"],
-    correctIndex: 1,
-    explanation: "Two counter-clockwise 90° turns rotate UP -> LEFT -> DOWN.",
-  },
 
-  // Coding fundamentals (3)
+  // Coding fundamentals (2)
   {
     id: "cod-1",
     skill: "coding",
@@ -184,27 +153,8 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
     explanation:
       "Since the array is already sorted, two pointers solve it in O(n) time and O(1) space.",
   },
-  {
-    id: "cod-3",
-    skill: "coding",
-    sectionLabel: "Coding",
-    prompt: "Why does `arr.slice(1)` inside a recursive call slow down large inputs?",
-    code: `function sum(arr) {
-  if (arr.length === 0) return 0;
-  return arr[0] + sum(arr.slice(1));
-}`,
-    options: [
-      "slice modifies the original array in place",
-      "Each call copies remaining elements, making time O(n²)",
-      "JavaScript does not allow recursion on arrays",
-      "slice skips index 0 forever and loops infinitely",
-    ],
-    correctIndex: 1,
-    explanation:
-      "Copying n-1, n-2, ... elements takes O(n²) total time and memory; passing an index keeps it O(n).",
-  },
 
-  // English & communication (2)
+  // English & communication (1)
   {
     id: "eng-1",
     skill: "english",
@@ -219,22 +169,6 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
     correctIndex: 1,
     explanation:
       'With "neither...nor", the verb matches the nearer plural noun ("developers were"), and "aware of" is standard.',
-  },
-  {
-    id: "eng-2",
-    skill: "english",
-    sectionLabel: "Communication",
-    prompt:
-      "A recruiter asks during a speaking round: 'Tell me about a mistake you fixed quickly.' Which opener is strongest in 20 seconds?",
-    options: [
-      "I always work hard and rarely make mistakes because I double check everything.",
-      "Sure. In my semester project, a wrong API route broke checkout—I traced logs, fixed it in 15 mins, and added a test so it stayed fixed.",
-      "Last year my team had communication problems and nobody updated the spreadsheet until the morning of submission.",
-      "Can you repeat the question? Mistakes happen to everyone in coding.",
-    ],
-    correctIndex: 1,
-    explanation:
-      "Concise, owns the issue, states the exact action taken, and finishes with the outcome.",
   },
 
   // Technical & HR interview readiness (1)
@@ -289,7 +223,8 @@ export function evaluateDiagnostic(
     const { right, total } = counts[skill];
     const pct = total > 0 ? Math.round((right / total) * 100) : 50;
     perSkillPercent[skill] = pct;
-    ratings[skill] = scoreToRating(pct);
+    // One question is thin evidence, so it cannot rate a skill as very weak or very strong.
+    ratings[skill] = total === 1 ? (right ? 4 : 2) : scoreToRating(pct);
   }
 
   const overallAccuracy = Math.round((totalRight / DIAGNOSTIC_QUESTIONS.length) * 100);

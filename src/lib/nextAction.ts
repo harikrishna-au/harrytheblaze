@@ -130,7 +130,7 @@ export function nextActions(input: NextInput): NextAction[] {
     add({
       id: "diagnostic",
       label: "Start your free readiness check",
-      why: `10 minutes. See your weak topics for ${target.name}.`,
+      why: `5 minutes. See your weak topics for ${target.name}.`,
       to: diagnosticPath(target.id),
     });
   } else {

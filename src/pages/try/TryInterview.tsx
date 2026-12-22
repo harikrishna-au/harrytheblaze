@@ -6,6 +6,7 @@ import AppShell from "@/app/AppShell";
 import { useRecordActivityResult } from "@/hooks/useActivityResults";
 import { track } from "@/lib/analytics";
 import { checkIntroduction } from "@/lib/freeSamples";
+import SampleReport from "./SampleReport";
 import { useDictation } from "./useDictation";
 
 const TryInterview = () => {
@@ -135,6 +136,7 @@ const TryInterview = () => {
             </p>
           </>
         )}
+        <SampleReport />
       </div>
     </AppShell>
   );

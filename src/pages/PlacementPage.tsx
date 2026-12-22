@@ -612,7 +612,7 @@ function JobView({
             Prepare for {prep.name}
           </h2>
           <p className="mt-1 text-[15px] leading-relaxed" style={{ color: BODY }}>
-            Take a free 10-minute check. See your weak topics and get a daily plan.
+            Take a free 5-minute check. See your weak topics and get a daily plan.
           </p>
           <p className="mt-4 text-sm font-bold">Commonly reported rounds</p>
           <ol className="mt-2 flex flex-wrap gap-2">
