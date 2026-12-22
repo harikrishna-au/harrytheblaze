@@ -2109,14 +2109,22 @@ a.ws-card {
 }
 
 /* ── Ink & Flame ──────────────────────────────────────────────────────────────
-   The portfolio theme: Anton caps for display, square corners, 2px ink borders, hard offset shadows
-   that press in on hover. Comes last so it wins over the Curves block above. */
+   The portfolio theme, matched to the /placement opportunity page: Anton caps for display, soft
+   rounded cards, pill buttons and chips, 2px ink borders and hard offset shadows that press in on
+   hover. Comes last so it wins over the Curves block above. */
 .ws {
-  --r-widget: 0px;
-  --r-ctl: 0px;
-  --r-sm: 0px;
-  --r-xs: 0px;
-  --r-pill: 0px;
+  --r-widget: 24px;
+  --r-ctl: 999px;
+  --r-field: 16px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+  --r-pill: 999px;
+}
+/* Plain round corners like the opportunity page: squircles read tighter and turn pills into lozenges. */
+@supports (corner-shape: squircle) {
+  .ws * {
+    corner-shape: round;
+  }
 }
 .ws :is(h1, h2, h3, .font-display, .ws-display) {
   font-family: var(--display);
@@ -2170,6 +2178,10 @@ a.ws-card:hover {
 .ws-select,
 .ws-search input {
   border: 2px solid var(--line-strong);
+  border-radius: var(--r-field);
+}
+.ws-note {
+  border-radius: var(--r-field);
 }
 .ws-seg,
 .ws-rate .seg {
@@ -2177,6 +2189,11 @@ a.ws-card:hover {
   padding: 0;
   gap: 0;
   background: var(--surface);
+  overflow: hidden;
+}
+/* Tables and lists clip their row rules to the rounded card. */
+.ws-list {
+  overflow: hidden;
 }
 .ws-seg button,
 .ws-rate .seg button {

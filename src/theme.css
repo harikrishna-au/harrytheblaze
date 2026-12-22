@@ -119,7 +119,8 @@ h1.font-head :is(em, i, .italic) {
     [class*="rounded"]
   ),
 :is(a, button)[class*="text-left"]:is([class*="bg-[var(--color"]):not([class*="rounded"]) {
-  border-radius: var(--radius-ctl);
+  /* Wide or multi-line option buttons: a soft rectangle, not a pill. */
+  border-radius: var(--radius-field);
 }
 :is(a, button)[class*="px-"]:is(
     .bg-neutral-900,
@@ -138,7 +139,7 @@ h1.font-head :is(em, i, .italic) {
   border-radius: var(--radius-ctl);
 }
 :is(input, textarea, select)[class*="bg-["]:not([class*="rounded"]) {
-  border-radius: var(--radius-ctl);
+  border-radius: var(--radius-field);
 }
 :is(input, textarea, select)[class*="border-[var(--color-ink)]"],
 [class*="border-2"]:is(input, textarea, select) {
@@ -196,7 +197,7 @@ div[class*="bg-[var(--color-paper-2)]"][class~="p-1"]:not([class*="rounded"]) {
 :is(span, div)[class*="bg-[var(--color-paper-2)]"][class*=" h-"][class*=" w-"]:not(
     [class*="rounded"]
   ):not([class*="w-full"]):not([class*="min-h"]) {
-  border-radius: var(--radius-ctl);
+  border-radius: 12px;
 }
 
 /* ── Curves ───────────────────────────────────────────────────────────────────

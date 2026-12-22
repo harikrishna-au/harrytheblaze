@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import SEO from "@/components/SEO";
 import AppShell from "@/app/AppShell";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +20,8 @@ type Job = {
 
 // Only http(s) apply links ever reach an href, so a stored `javascript:` URL is harmless.
 const safeUrl = (u: string | null) => (u && /^https?:\/\//i.test(u.trim()) ? u.trim() : null);
+
+const inlineIcon = { display: "inline-flex", alignItems: "center", gap: 5 } as const;
 
 function postedAgo(iso: string | null) {
   if (!iso) return null;
@@ -168,9 +170,25 @@ export default function NowHiring() {
                     {j.company && <p>{j.company}</p>}
                     {meta && <p className="ws-faint">{meta}</p>}
                     {skills.length > 0 && <p className="ws-muted">{skills.join(", ")}</p>}
-                    <p className="foot" style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-                      <Link to={`/placement/${j.code || j.id}`} className="ws-link">
-                        Details <ArrowUpRight aria-hidden size={14} />
+                    {postedAgo(j.created_at) && (
+                      <p className="ws-mono ws-faint">{postedAgo(j.created_at)}</p>
+                    )}
+                    {/* Icons are display:block in the base styles, so each link is an inline-flex row. */}
+                    <p
+                      className="foot"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 16,
+                      }}
+                    >
+                      <Link
+                        to={`/placement/${j.code || j.id}`}
+                        className="ws-link"
+                        style={inlineIcon}
+                      >
+                        View details <ArrowRight aria-hidden size={15} />
                       </Link>
                       {apply && (
                         <a
@@ -178,12 +196,11 @@ export default function NowHiring() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="ws-link"
+                          style={inlineIcon}
                         >
                           Apply <ExternalLink aria-hidden size={14} />
+                          <span className="sr">(opens in a new tab)</span>
                         </a>
-                      )}
-                      {postedAgo(j.created_at) && (
-                        <span className="ws-mono ws-faint">{postedAgo(j.created_at)}</span>
                       )}
                     </p>
                   </li>
