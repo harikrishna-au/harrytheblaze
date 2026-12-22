@@ -126,7 +126,7 @@ export const ExploreHub = ({ isPremium, accessLoading = false, onSubscribe }: Pr
       : isPremium
         ? `All ${TOTAL_PROBLEMS} unlocked`
         : `${FREE_COUNT} free`,
-    "/games": "12 games",
+    "/games": "15 games",
     "/companies": `${COMPANIES.length} companies`,
     "/forge": "Free",
   };

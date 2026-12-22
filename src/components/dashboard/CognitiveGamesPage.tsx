@@ -12,6 +12,7 @@ import { formatAttempts, formatBestScore, type ActivityResult } from "@/lib/acti
 const COMPANIES = {
   accenture: { name: "Accenture", accent: "#1c1917" },
   cognizant: { name: "Cognizant", accent: "#78716c" },
+  capgemini: { name: "Capgemini", accent: "#57534e" },
 } as const;
 
 const ACCENTURE_GAMES = [
@@ -158,6 +159,32 @@ const COGNIZANT_GAMES = [
   },
 ];
 
+// Modelled on the cognitive section reported in Capgemini Exceller rounds: a ball-and-obstacle
+// planning task, an attention pattern task and statement reasoning. Original games, not copies.
+const CAPGEMINI_GAMES = [
+  {
+    num: "13",
+    name: "Ball Path",
+    path: "/game/ball-path",
+    desc: "Slide blocks out of the way to open a route for the ball to reach the flag, in as few moves as you can.",
+    tag: "Planning · Problem solving",
+  },
+  {
+    num: "14",
+    name: "Odd One Out",
+    path: "/game/attention-pattern",
+    desc: "Every arrow in the grid points the same way except one. Spot it before the timer runs out.",
+    tag: "Attention · Visual search",
+  },
+  {
+    num: "15",
+    name: "Statement Logic",
+    path: "/game/statement-reasoning",
+    desc: "Read a few statements and pick the option closest to the truth, using only what they say.",
+    tag: "Reasoning · Deduction",
+  },
+];
+
 // ─── Card ─────────────────────────────────────────────────────────────────────
 
 interface GameLike {
@@ -280,8 +307,8 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
   const results = useActivityResults();
   useGsapReveal(page);
 
-  const totalGames = ACCENTURE_GAMES.length + COGNIZANT_GAMES.length;
-  const gamesPlayed = [...ACCENTURE_GAMES, ...COGNIZANT_GAMES].filter(
+  const totalGames = ACCENTURE_GAMES.length + COGNIZANT_GAMES.length + CAPGEMINI_GAMES.length;
+  const gamesPlayed = [...ACCENTURE_GAMES, ...COGNIZANT_GAMES, ...CAPGEMINI_GAMES].filter(
     (g) => results[g.path],
   ).length;
   const pct = Math.round((gamesPlayed / totalGames) * 100);
@@ -372,6 +399,25 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
           className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6"
         >
           {COGNIZANT_GAMES.map((g) => (
+            <GameCard
+              key={g.num}
+              game={g}
+              result={results[g.path]}
+              badge={results[g.path] ? undefined : { label: "New" }}
+            />
+          ))}
+        </div>
+
+        <GroupHeading
+          name={COMPANIES.capgemini.name}
+          count={CAPGEMINI_GAMES.length}
+          blurb="Modelled on the cognitive section reported in Capgemini Exceller rounds: planning, attention and statement reasoning."
+        />
+        <div
+          data-reveal-group
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6"
+        >
+          {CAPGEMINI_GAMES.map((g) => (
             <GameCard
               key={g.num}
               game={g}

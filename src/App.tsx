@@ -70,6 +70,9 @@ import RadarPage from "./pages/RadarPage";
 import GeoSudo from "./pages/GeoSudo";
 import GridChallenge from "./pages/GridChallenge";
 import MotionChallenge from "./pages/MotionChallenge";
+import BallPathGame from "./pages/games/BallPathGame";
+import AttentionPatternGame from "./pages/games/AttentionPatternGame";
+import StatementReasoningGame from "./pages/games/StatementReasoningGame";
 import SwitchChallenge from "./pages/SwitchChallenge";
 import DigitChallenge from "./pages/DigitChallenge";
 import BARTGame from "./pages/BARTGame";
@@ -400,6 +403,30 @@ const App = () => {
                   element={
                     <PrivateRoute>
                       <GridChallenge />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/ball-path"
+                  element={
+                    <PrivateRoute>
+                      <BallPathGame />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/attention-pattern"
+                  element={
+                    <PrivateRoute>
+                      <AttentionPatternGame />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/game/statement-reasoning"
+                  element={
+                    <PrivateRoute>
+                      <StatementReasoningGame />
                     </PrivateRoute>
                   }
                 />
