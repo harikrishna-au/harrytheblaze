@@ -9,6 +9,26 @@ const OWNER = "htb_candidate_owner";
 export const CANDIDATE_LOADED = "candidate-state-loaded";
 const CANDIDATE_CHANGED = "candidate-state-changed";
 
+// Career stage and last practice live only in this browser. They are put away under the account that
+// made them, so the next person to sign in here never sees them and the owner gets them back.
+const DEVICE_KEYS = ["htb_group_v1", "htb_last_practice_v1"];
+const putAway = (owner: string) => {
+  for (const key of DEVICE_KEYS) {
+    const value = localStorage.getItem(key);
+    if (value !== null) localStorage.setItem(`${key}:${owner}`, value);
+    localStorage.removeItem(key);
+  }
+  window.dispatchEvent(new Event("htb-group"));
+};
+const bringBack = (owner: string) => {
+  for (const key of DEVICE_KEYS) {
+    const value = localStorage.getItem(`${key}:${owner}`);
+    if (value !== null && localStorage.getItem(key) === null) localStorage.setItem(key, value);
+    localStorage.removeItem(`${key}:${owner}`);
+  }
+  window.dispatchEvent(new Event("htb-group"));
+};
+
 const read = (key: string) => {
   try {
     return JSON.parse(localStorage.getItem(key) || "null");
@@ -34,7 +54,9 @@ export function useCandidateSync() {
     if (!isLoaded) return;
     if (!userId) {
       try {
-        if (localStorage.getItem(OWNER)) {
+        const previous = localStorage.getItem(OWNER);
+        if (previous) {
+          putAway(previous);
           localStorage.removeItem(PLAN);
           localStorage.removeItem(ACTIVITY);
           localStorage.removeItem(OWNER);
@@ -59,10 +81,12 @@ export function useCandidateSync() {
     try {
       const owner = localStorage.getItem(OWNER);
       if (owner && owner !== userId) {
+        putAway(owner);
         localStorage.removeItem(PLAN);
         localStorage.removeItem(ACTIVITY);
         window.dispatchEvent(new Event(CANDIDATE_LOADED));
       }
+      if (owner !== userId) bringBack(userId);
       localStorage.setItem(OWNER, userId);
     } catch {
       /* storage may be unavailable */

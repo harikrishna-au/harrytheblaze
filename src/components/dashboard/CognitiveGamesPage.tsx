@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Cpu, Zap, Navigation, Crown, Check } from "lucide-react";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
+import { readTarget } from "@/lib/targetCompany";
 import { useActivityResults } from "@/hooks/useActivityResults";
 import { formatAttempts, formatBestScore, type ActivityResult } from "@/lib/activityResults";
 
@@ -185,6 +186,30 @@ const CAPGEMINI_GAMES = [
   },
 ];
 
+const GROUPS: { id: string; name: string; blurb: string; games: GameLike[] }[] = [
+  {
+    id: "accenture",
+    name: COMPANIES.accenture.name,
+    blurb:
+      "Modelled on the Accenture cognitive assessment: pattern logic, numerical fluency and spatial memory.",
+    games: ACCENTURE_GAMES,
+  },
+  {
+    id: "cognizant",
+    name: COMPANIES.cognizant.name,
+    blurb:
+      "Modelled on the Cognizant assessment pack: logic, memory, reaction speed and risk appetite.",
+    games: COGNIZANT_GAMES,
+  },
+  {
+    id: "capgemini",
+    name: COMPANIES.capgemini.name,
+    blurb:
+      "Modelled on the cognitive section reported in Capgemini Exceller rounds: planning, attention and statement reasoning.",
+    games: CAPGEMINI_GAMES,
+  },
+];
+
 // ─── Card ─────────────────────────────────────────────────────────────────────
 
 interface GameLike {
@@ -193,10 +218,11 @@ interface GameLike {
   path: string;
   desc: string;
   tag: string;
+  hasPremium?: boolean;
 }
 
 // One card for every game. The whole card is a link (stretched anchor), and the optional tag
-// (Extra levels / New) is a separate button above it, so nothing nests.
+// (Harder levels / New) is a separate button above it, so nothing nests.
 // Reading order: what skill it trains, the name, what you do, then where you stand and the action.
 function GameCard({
   game,
@@ -306,6 +332,9 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
   const page = useRef<HTMLDivElement>(null);
   const results = useActivityResults();
   useGsapReveal(page);
+  // The company they are preparing for comes first; the rest keep their order.
+  const [target] = useState(() => readTarget()?.id);
+  const groups = [...GROUPS].sort((a, b) => Number(b.id === target) - Number(a.id === target));
 
   const totalGames = ACCENTURE_GAMES.length + COGNIZANT_GAMES.length + CAPGEMINI_GAMES.length;
   const gamesPlayed = [...ACCENTURE_GAMES, ...COGNIZANT_GAMES, ...CAPGEMINI_GAMES].filter(
@@ -365,67 +394,33 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
       </header>
 
       <div className="mt-6 sm:mt-7">
-        <GroupHeading
-          name={COMPANIES.accenture.name}
-          count={ACCENTURE_GAMES.length}
-          blurb="Modelled on the Accenture cognitive assessment: pattern logic, numerical fluency and spatial memory."
-        />
-        <div
-          id="onboarding-tr-group"
-          data-reveal-group
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6"
-        >
-          {ACCENTURE_GAMES.map((g) => (
-            <GameCard
-              key={g.num}
-              game={g}
-              result={results[g.path]}
-              badge={
-                g.hasPremium && !isPremium
-                  ? { label: "Extra levels", onClick: onSubscribe }
-                  : undefined
-              }
-            />
-          ))}
-        </div>
-
-        <GroupHeading
-          name={COMPANIES.cognizant.name}
-          count={COGNIZANT_GAMES.length}
-          blurb="Modelled on the Cognizant assessment pack: logic, memory, reaction speed and risk appetite."
-        />
-        <div
-          data-reveal-group
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6"
-        >
-          {COGNIZANT_GAMES.map((g) => (
-            <GameCard
-              key={g.num}
-              game={g}
-              result={results[g.path]}
-              badge={results[g.path] ? undefined : { label: "New" }}
-            />
-          ))}
-        </div>
-
-        <GroupHeading
-          name={COMPANIES.capgemini.name}
-          count={CAPGEMINI_GAMES.length}
-          blurb="Modelled on the cognitive section reported in Capgemini Exceller rounds: planning, attention and statement reasoning."
-        />
-        <div
-          data-reveal-group
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6"
-        >
-          {CAPGEMINI_GAMES.map((g) => (
-            <GameCard
-              key={g.num}
-              game={g}
-              result={results[g.path]}
-              badge={results[g.path] ? undefined : { label: "New" }}
-            />
-          ))}
-        </div>
+        {groups.map((group) => (
+          <section key={group.id} aria-label={`${group.name} games`}>
+            <GroupHeading name={group.name} count={group.games.length} blurb={group.blurb} />
+            <div
+              id={group.id === "accenture" ? "onboarding-tr-group" : undefined}
+              data-reveal-group
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6"
+            >
+              {group.games.map((g) => (
+                <GameCard
+                  key={g.num}
+                  game={g}
+                  result={results[g.path]}
+                  badge={
+                    group.id === "accenture"
+                      ? g.hasPremium && !isPremium
+                        ? { label: "Harder levels", onClick: onSubscribe }
+                        : undefined
+                      : results[g.path]
+                        ? undefined
+                        : { label: "New" }
+                  }
+                />
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );

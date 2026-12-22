@@ -62,7 +62,10 @@ function ShellPass() {
   const [open, setOpen] = useState(false);
   if (loading) return null;
   return (
-    <span className="ws-wide" style={{ display: "inline-flex", padding: "0 4px" }}>
+    <span
+      className={tier === "free" ? undefined : "ws-wide"}
+      style={{ display: "inline-flex", padding: "0 4px" }}
+    >
       <PassBadge
         tier={tier}
         daysLeft={daysLeft}
@@ -92,7 +95,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
 /** Route element: every app route renders inside one shared shell. */
 /** Game screens: on a phone the tab bar steps away so the board and its start button get the whole screen. */
 const focusScreen = (path: string) =>
-  path.startsWith("/game/") && !path.startsWith("/game/communication-patterns");
+  path.startsWith("/placement/") ||
+  (path.startsWith("/game/") && !path.startsWith("/game/communication-patterns"));
 
 /** After a finished practice: what to do next, in the page itself so nothing covers the result. */
 function AfterPractice({ pathname }: { pathname: string }) {
@@ -129,6 +133,8 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const [native, setNative] = useState(false);
   // Phones: which section's list is open above the tab bar. The tour opens every section at once.
   const [sheet, setSheet] = useState<string | null>(null);
+  const [sheetAll, setSheetAll] = useState(false);
+  useEffect(() => setSheetAll(false), [sheet]);
   const [full, setFull] = useState(false);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -604,7 +610,10 @@ function ShellFrame({ children }: { children: ReactNode }) {
             {SECTIONS.filter((sec) => sheet === "all" || sec.id === sheet).map((sec) => (
               <div key={sec.id}>
                 <p>{sec.label}</p>
-                {sec.items.map((d) => (
+                {(sheet === "all" || sheetAll || sec.items.length <= 4
+                  ? sec.items
+                  : sec.items.slice(0, 3)
+                ).map((d) => (
                   <Link
                     key={d.to}
                     to={d.to}
@@ -621,6 +630,16 @@ function ShellFrame({ children }: { children: ReactNode }) {
                     </span>
                   </Link>
                 ))}
+                {sheet !== "all" && !sheetAll && sec.items.length > 4 && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="ws-sheet-more"
+                    onClick={() => setSheetAll(true)}
+                  >
+                    Show {sec.items.length - 3} more
+                  </button>
+                )}
                 {sheet !== "all" && (
                   <Link to="/dashboard" role="menuitem">
                     <LayoutGrid aria-hidden />

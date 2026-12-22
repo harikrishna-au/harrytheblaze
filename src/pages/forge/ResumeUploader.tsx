@@ -208,6 +208,11 @@ export default function ResumeUploader({ onParsed }: Props) {
         )}
       </div>
 
+      <p className="mt-3 text-center text-[13px] leading-snug text-stone-600 font-['Inter']">
+        Your file is read on this device and is not uploaded. Its text, including your contact
+        details, is sent to our AI provider (OpenAI) to fill in the form.
+      </p>
+
       {error && <p className="mt-3 text-center text-red-500 text-xs font-['Inter']">{error}</p>}
     </div>
   );

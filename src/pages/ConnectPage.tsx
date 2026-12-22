@@ -223,10 +223,7 @@ const ConnectPage = () => {
               tells you what it was like, and what they would do differently.
             </p>
 
-            <ul
-              className="hidden sm:flex flex-wrap gap-2 mt-6"
-              aria-label="What students ask about"
-            >
+            <ul className="flex flex-wrap gap-2 mt-6" aria-label="What students ask about">
               {TOPICS.map((t) => (
                 <li
                   key={t}
@@ -331,11 +328,7 @@ const ConnectPage = () => {
             </div>
 
             {companyChips.length > 0 && (
-              <div
-                className="flex gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                role="group"
-                aria-label="Filter by company"
-              >
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by company">
                 {[{ label: "All", count: experts.length }, ...companyChips].map(
                   ({ label, count }) => {
                     const active = selectedCompany.toLowerCase() === label.toLowerCase();

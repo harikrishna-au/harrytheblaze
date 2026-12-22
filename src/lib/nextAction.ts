@@ -34,13 +34,16 @@ export interface NextInput {
 /** Where to practise a skill for this company. Free students are sent to the page that shows what is open. */
 export function practicePath(skill: SkillId, company: Company | null, isPremium: boolean): string {
   const round = company ? COMMUNICATION_ROUND[company.id] : undefined;
-  if (skill === "english" && round && isPremium) return round;
+  // The full rounds are Premium, so a free student gets the free sample, not a paywall.
+  if (skill === "english" && !isPremium) return "/try/communication";
+  if (skill === "english" && round) return round;
   return practiceFor(skill, company?.id).to;
 }
 
 /** When a skill was last practised, for the skills whose practice saves a result. */
 function lastPractised(skill: SkillId, results: ActivityResults): string {
-  const isTalk = (path: string) => path.startsWith("/game/communication");
+  const isTalk = (path: string) =>
+    path.startsWith("/game/communication") || path === "/try/communication";
   return Object.entries(results)
     .filter(([path]) =>
       skill === "english"
@@ -113,9 +116,9 @@ export function nextActions(input: NextInput): NextAction[] {
           }
         : {
             id: "speaking",
-            label: "Practise speaking rounds",
-            why: "Clear answers matter in every interview.",
-            to: "/game/communication-patterns",
+            label: "Try one interview question",
+            why: "Free. Answer out loud and see what to add.",
+            to: "/try/interview",
           },
     );
 

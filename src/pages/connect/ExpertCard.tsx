@@ -63,7 +63,7 @@ export const ExpertAvatar = ({ expert, size = "md" }: ExpertAvatarProps) => (
 );
 
 /**
- * One senior, in the order a student decides: who they are, where they got placed, what to ask them, what it costs.
+ * One senior, in the order a student decides: who they are, what to ask them, where they got placed, what it costs.
  * The whole card is clickable through the Book button's stretched link; the price and the button sit together at the bottom.
  */
 const ExpertCard = ({ expert, onBook }: ExpertCardProps) => {
@@ -95,6 +95,33 @@ const ExpertCard = ({ expert, onBook }: ExpertCardProps) => {
           </div>
         </div>
 
+        {skills.length > 0 && (
+          <ul className="flex flex-wrap items-center gap-1.5" aria-label="Ask about">
+            <li className="font-['Inter'] text-xs font-bold text-[var(--color-muted)]" aria-hidden>
+              Ask about
+            </li>
+            {skills.map((skill) => (
+              <li
+                key={skill}
+                className="border border-[var(--color-ink)] px-2 py-0.5 font-['Inter'] text-xs font-medium text-[var(--color-ink)]"
+              >
+                {skill}
+              </li>
+            ))}
+            {extraSkills > 0 && (
+              <li className="px-1 py-0.5 font-['Inter'] text-xs text-[var(--color-muted)]">
+                +{extraSkills}
+              </li>
+            )}
+          </ul>
+        )}
+
+        {expert.bio && (
+          <p className="line-clamp-3 font-['Inter'] text-[14px] leading-relaxed text-[var(--color-muted)]">
+            {expert.bio}
+          </p>
+        )}
+
         {expert.company && (
           <div className="border-l-4 border-[var(--color-accent)] bg-[var(--color-paper-2)] px-3.5 py-2.5 font-['Inter']">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">
@@ -116,30 +143,6 @@ const ExpertCard = ({ expert, onBook }: ExpertCardProps) => {
               </p>
             )}
           </div>
-        )}
-
-        {expert.bio && (
-          <p className="line-clamp-3 font-['Inter'] text-[14px] leading-relaxed text-[var(--color-muted)]">
-            {expert.bio}
-          </p>
-        )}
-
-        {skills.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5" aria-label="Ask about">
-            {skills.map((skill) => (
-              <li
-                key={skill}
-                className="border border-[var(--color-ink)] px-2 py-0.5 font-['Inter'] text-xs font-medium text-[var(--color-ink)]"
-              >
-                {skill}
-              </li>
-            ))}
-            {extraSkills > 0 && (
-              <li className="px-1 py-0.5 font-['Inter'] text-xs text-[var(--color-muted)]">
-                +{extraSkills}
-              </li>
-            )}
-          </ul>
         )}
 
         {unavailable && (

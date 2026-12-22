@@ -1439,17 +1439,12 @@ a.ws-card:hover {
 }
 .ws-row .ti {
   min-width: 0;
-  padding: 6px 8px 6px 0;
+  padding: 10px 8px 10px 10px;
 }
 .ws-row .ti a {
   font-weight: 500;
   line-height: 1.25;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 .ws-row .ti a:hover {
   text-decoration: underline;
@@ -4142,4 +4137,15 @@ button:hover > .htb-bar {
 .ws[data-focus] .ws-apply-bar {
   bottom: 0;
   padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+/* Phone menu: the first three choices, then the rest on request. */
+.ws-sheet-more {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  text-align: left;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

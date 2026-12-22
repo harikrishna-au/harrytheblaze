@@ -36,7 +36,7 @@ const CHIPS = [
     d: "0s",
   },
   {
-    t: "Everyday India 50 · Live IDE",
+    t: "Coding practice lab · Live IDE",
     bg: "#15140f",
     c: "#fff",
     at: { left: "73%", top: "24%" },
@@ -244,14 +244,13 @@ export default function Home() {
             </div>
             <div className="hero-b">
               <p className="lead" data-intro>
-                Pick your company, set your drive date and get a daily 20-minute plan. Practise with
-                placement games, communication rounds, coding questions and calls with people who
-                were just placed. Play a round on this page before you decide anything.
+                Your drive is coming. Take a free 5-minute check, see your weak areas and get a plan
+                for your company.
               </p>
               <div className="cta" data-intro>
-                <Btn to="/plan">Make my free plan</Btn>
-                <Btn to="#try" kind="s" down>
-                  Play a round
+                <Btn to="/plan">Check my readiness, free</Btn>
+                <Btn to="/companies" kind="s">
+                  Explore companies
                 </Btn>
               </div>
             </div>

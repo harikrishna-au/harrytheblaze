@@ -26,7 +26,7 @@ export default function TodayPage() {
   const { user } = useUser();
   const { done, toggle } = useCodingProgress();
   const { dates, streak, longest, record, undo } = usePractice();
-  const { actions, target, plan, daily, results, today, isPremium } = useNextActions();
+  const { actions, target, plan, daily, results, today, isPremium, loading } = useNextActions();
   const { done: setUp, save } = useOnboarding();
   const journey = useJourney();
   const [last] = useState(readLastPractice);
@@ -101,6 +101,8 @@ export default function TodayPage() {
     day: "numeric",
     month: "long",
   });
+  // Someone with nothing done yet sees one task, not every section at once.
+  const isNew = !tested && !last && totalDone === 0 && Object.keys(results).length === 0;
   const isDone = daily ? done.has(daily.problem.id) : false;
 
   return (
@@ -148,7 +150,18 @@ export default function TodayPage() {
 
         <div className="ws-today">
           <div style={{ display: "grid", gap: 16 }}>
-            <NextStep actions={actions} from="today" />
+            {/* Free and Premium students get different steps, so wait rather than swap them under a tap. */}
+            {loading ? (
+              <section className="ws-panel" aria-busy="true" aria-label="Loading your next step">
+                <div className="ws-pad" style={{ minHeight: 230 }}>
+                  <p className="ws-faint" style={{ margin: 0 }}>
+                    Loading your next step…
+                  </p>
+                </div>
+              </section>
+            ) : (
+              <NextStep actions={actions} from="today" then={isNew ? 0 : 2} />
+            )}
 
             {last && last.to !== actions[0]?.to && (
               <section className="ws-panel" aria-labelledby="last-h">
@@ -173,7 +186,7 @@ export default function TodayPage() {
               <section className="ws-panel" aria-labelledby="target-h">
                 <div className="ws-panel-h">
                   <h2 id="target-h" className="ws-h2">
-                    Your {target.name} preparation
+                    {isNew ? "Or start with a round" : `Your ${target.name} preparation`}
                   </h2>
                   <Link to={`/companies/${target.id}`} className="ws-link">
                     Rounds and tips
@@ -192,7 +205,7 @@ export default function TodayPage() {
               </section>
             )}
 
-            {daily && (
+            {!loading && !isNew && daily && (
               <section className="ws-patra" aria-labelledby="daily-h">
                 <div>
                   <p className="ws-faint" style={{ margin: 0 }}>
@@ -250,64 +263,68 @@ export default function TodayPage() {
               </section>
             )}
 
-            {target && <CompanyJobs company={target} />}
+            {target && !isNew && <CompanyJobs company={target} />}
 
-            <section className="ws-panel" aria-labelledby="cont-h">
-              <div className="ws-panel-h">
-                <h2 id="cont-h" className="ws-h2">
-                  Coding topics
-                </h2>
-                <Link to="/coding-questions" className="ws-link">
-                  All problems
-                </Link>
-              </div>
-              {topics.length ? (
-                <ul className="ws-topics">
-                  {topics.map(({ t, open, doneCount }) => (
-                    <li key={t.id}>
-                      <Link to={`/coding-questions?topic=${t.id}`}>
-                        <span>{t.title}</span>
-                        <span
-                          className="ws-bar"
-                          role="img"
-                          aria-label={`${doneCount} of ${open} done`}
-                        >
-                          <i style={{ width: `${(doneCount / open) * 100}%` }} />
-                        </span>
-                        <span className="n">
-                          {doneCount}/{open}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="ws-empty">
-                  You have finished every open problem. Unlock the full set for more.
-                </p>
-              )}
-            </section>
-
-            <section className="ws-panel" aria-labelledby="co-h">
-              <div className="ws-panel-h">
-                <h2 id="co-h" className="ws-h2">
-                  Prepare by company
-                </h2>
-                <Link to="/dashboard" className="ws-link">
-                  All tools
-                </Link>
-              </div>
-              <div className="ws-companies">
-                {COMPANIES.map((c) => (
-                  <Link key={c.id} to={`/companies/${c.id}`}>
-                    {c.name}
+            {!loading && !isNew && (
+              <section className="ws-panel" aria-labelledby="cont-h">
+                <div className="ws-panel-h">
+                  <h2 id="cont-h" className="ws-h2">
+                    Coding topics
+                  </h2>
+                  <Link to="/coding-questions" className="ws-link">
+                    All problems
                   </Link>
-                ))}
-                <Link to="/companies" style={{ fontWeight: 600 }}>
-                  All companies
-                </Link>
-              </div>
-            </section>
+                </div>
+                {topics.length ? (
+                  <ul className="ws-topics">
+                    {topics.map(({ t, open, doneCount }) => (
+                      <li key={t.id}>
+                        <Link to={`/coding-questions?topic=${t.id}`}>
+                          <span>{t.title}</span>
+                          <span
+                            className="ws-bar"
+                            role="img"
+                            aria-label={`${doneCount} of ${open} done`}
+                          >
+                            <i style={{ width: `${(doneCount / open) * 100}%` }} />
+                          </span>
+                          <span className="n">
+                            {doneCount}/{open}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="ws-empty">
+                    You have finished every open problem. Unlock the full set for more.
+                  </p>
+                )}
+              </section>
+            )}
+
+            {(!isNew || !target) && (
+              <section className="ws-panel" aria-labelledby="co-h">
+                <div className="ws-panel-h">
+                  <h2 id="co-h" className="ws-h2">
+                    Prepare by company
+                  </h2>
+                  <Link to="/dashboard" className="ws-link">
+                    All tools
+                  </Link>
+                </div>
+                <div className="ws-companies">
+                  {COMPANIES.map((c) => (
+                    <Link key={c.id} to={`/companies/${c.id}`}>
+                      {c.name}
+                    </Link>
+                  ))}
+                  <Link to="/companies" style={{ fontWeight: 600 }}>
+                    All companies
+                  </Link>
+                </div>
+              </section>
+            )}
           </div>
 
           <aside style={{ display: "grid", gap: 16 }} aria-label="Your progress">

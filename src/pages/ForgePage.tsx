@@ -440,19 +440,19 @@ function StepContent({
           placeholder="Chennai, India"
         />
         <Field
-          label="LinkedIn"
+          label="LinkedIn (optional)"
           value={data.personal.linkedin}
           onChange={(v) => set("personal.linkedin", v)}
           placeholder="linkedin.com/in/username"
         />
         <Field
-          label="GitHub"
+          label="GitHub (optional)"
           value={data.personal.github}
           onChange={(v) => set("personal.github", v)}
           placeholder="github.com/username"
         />
         <Field
-          label="Portfolio"
+          label="Portfolio (optional)"
           value={data.personal.portfolio}
           onChange={(v) => set("personal.portfolio", v)}
           placeholder="yoursite.com"

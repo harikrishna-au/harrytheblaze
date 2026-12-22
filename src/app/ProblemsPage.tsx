@@ -208,7 +208,7 @@ export default function ProblemsPage() {
               <i style={{ width: `${premiumLoading || progressLoading ? 0 : pct}%` }} />
             </span>
             <span className="ws-faint">
-              {!authLoaded ? null : signedIn ? (
+              {!authLoaded || (signedIn && progressLoading) ? null : signedIn ? (
                 "Saved to your account"
               ) : (
                 <>

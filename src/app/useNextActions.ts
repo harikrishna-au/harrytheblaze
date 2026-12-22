@@ -23,7 +23,7 @@ const loadPlan = (): SavedPlan | null => {
 
 /** The student's goal, company and plan, and what to do next. Pass a company to ask about that one instead. */
 export function useNextActions(forCompany?: Company) {
-  const { isPremium } = usePremiumStatus();
+  const { isPremium, loading } = usePremiumStatus();
   const { done } = useCodingProgress();
   const { today } = usePractice();
   const results = useActivityResults();
@@ -60,5 +60,5 @@ export function useNextActions(forCompany?: Company) {
     () => nextActions({ goal, target, plan, today, isPremium, results, dailyTitle }),
     [goal, target, plan, today, isPremium, results, dailyTitle],
   );
-  return { actions, target, plan, goal, daily, results, today, isPremium };
+  return { actions, target, plan, goal, daily, results, today, isPremium, loading };
 }

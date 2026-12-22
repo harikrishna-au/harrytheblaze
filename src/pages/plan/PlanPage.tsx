@@ -312,37 +312,52 @@ const PlanPage = () => {
                     10 quick questions across Aptitude, Reasoning, Cognitive speed, Coding &amp;
                     Communication. Auto-fills your real Readiness Score and builds your daily plan.
                   </p>
+                  <details className="mt-2 text-[13.5px]">
+                    <summary className="min-h-[44px] cursor-pointer py-3 font-semibold">
+                      See an example result
+                    </summary>
+                    <p className="text-[var(--ink-2)]">Made-up numbers, to show what you get:</p>
+                    <ul className="mt-1 list-disc pl-5 text-[var(--ink-2)]">
+                      <li>Readiness: 54 out of 100</li>
+                      <li>Strongest: Aptitude, 100%. Weakest: Coding, 50%</li>
+                      <li>Today: 25 minutes on arrays, then one speaking round</li>
+                    </ul>
+                  </details>
                 </div>
                 <button type="button" onClick={startDiagnostic} className="ws-btn primary shrink-0">
                   Start 5-min Diagnostic <ArrowRight aria-hidden />
                 </button>
               </section>
 
-              <div style={{ display: "grid", gap: 12 }}>
-                <h2 className="ws-h2">Or rate yourself manually (1–5)</h2>
-                {SKILL_IDS.map((s: SkillId) => (
-                  <fieldset key={s} className="ws-rate">
-                    <legend>{SKILLS[s].label}</legend>
-                    <p>{SKILLS[s].prompt}</p>
-                    <div className="scale">
-                      <div className="seg" role="radiogroup" aria-label={SKILLS[s].label}>
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <button
-                            key={n}
-                            type="button"
-                            role="radio"
-                            aria-checked={ratings[s] === n}
-                            onClick={() => setRatings((r) => ({ ...r, [s]: n }))}
-                          >
-                            {n}
-                          </button>
-                        ))}
+              <details>
+                <summary className="min-h-[44px] cursor-pointer py-3 font-semibold">
+                  Or rate yourself instead (1 to 5)
+                </summary>
+                <div style={{ display: "grid", gap: 12 }}>
+                  {SKILL_IDS.map((s: SkillId) => (
+                    <fieldset key={s} className="ws-rate">
+                      <legend>{SKILLS[s].label}</legend>
+                      <p>{SKILLS[s].prompt}</p>
+                      <div className="scale">
+                        <div className="seg" role="radiogroup" aria-label={SKILLS[s].label}>
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <button
+                              key={n}
+                              type="button"
+                              role="radio"
+                              aria-checked={ratings[s] === n}
+                              onClick={() => setRatings((r) => ({ ...r, [s]: n }))}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
+                        <span className="ws-muted">{RATING_WORDS[ratings[s]]}</span>
                       </div>
-                      <span className="ws-muted">{RATING_WORDS[ratings[s]]}</span>
-                    </div>
-                  </fieldset>
-                ))}
-              </div>
+                    </fieldset>
+                  ))}
+                </div>
+              </details>
 
               {error && (
                 <p role="alert" className="ws-err">

@@ -86,7 +86,7 @@ export const SECTIONS: Section[] = [
       {
         to: "/coaches",
         label: "AI coaches",
-        hint: "Guruji plans today, Buddy picks you up after a drive, Captain shows where to aim",
+        hint: "Daily study coach, help after a drive, and career guidance",
         icon: Sparkles,
         words: "ai coach guruji buddy captain recovery rejected failed opportunity aim",
       },
@@ -113,8 +113,8 @@ export const SECTIONS: Section[] = [
       },
       {
         to: "/everyday-india-coding",
-        label: "Everyday India 50",
-        hint: "50 real-world coding challenges with a built-in editor",
+        label: "Coding practice lab",
+        hint: "50 original problems you solve here, in a built-in editor",
         icon: Terminal,
         badge: "IDE",
         match: ["/everyday-india-coding"],
@@ -122,10 +122,10 @@ export const SECTIONS: Section[] = [
       },
       {
         to: "/coding-questions",
-        label: "Coding problems",
-        hint: "Every topic, easy to hard, with progress",
+        label: "Company question bank",
+        hint: "Questions by topic, easy to hard, with links and progress",
         icon: Code2,
-        words: "dsa arrays strings dp trees leetcode",
+        words: "coding problems dsa arrays strings dp trees leetcode",
       },
       {
         to: "/games",
@@ -152,11 +152,11 @@ export const SECTIONS: Section[] = [
       },
       {
         to: "/arena",
-        label: "Code arena",
+        label: "Compete with friends",
         hint: "Solve live with a friend or race a stranger",
         icon: Swords,
         match: ["/arena"],
-        words: "duel 1v1 pair battle compete collaborate friend live",
+        words: "code arena duel 1v1 pair battle compete collaborate friend live",
       },
     ],
   },

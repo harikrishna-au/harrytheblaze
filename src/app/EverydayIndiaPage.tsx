@@ -509,7 +509,7 @@ export default function EverydayIndiaPage() {
             </span>
             <span className="hidden sm:inline-flex items-center gap-2.5 text-xs">
               <span className="px-2 py-0.5 font-semibold border border-[var(--line)] bg-[var(--ground)] text-[var(--agni-text)]">
-                Everyday India 50
+                Coding practice lab
               </span>
               <span className={`ws-diff ${diffLabel}`}>{question.difficulty}</span>
               <span className="text-[var(--ink-3)] truncate max-w-[200px]">
@@ -562,7 +562,7 @@ export default function EverydayIndiaPage() {
                         <EditorPanel
                           variant="global"
                           soloMode
-                          exitTitle="Back to Everyday India 50"
+                          exitTitle="Back to Coding practice lab"
                           code={code}
                           setCode={updateCode}
                           isSubmitting={busy}
@@ -665,7 +665,7 @@ export default function EverydayIndiaPage() {
               <EditorPanel
                 variant="global"
                 soloMode
-                exitTitle="Back to Everyday India 50"
+                exitTitle="Back to Coding practice lab"
                 code={code}
                 setCode={updateCode}
                 isSubmitting={busy}
