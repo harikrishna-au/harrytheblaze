@@ -38,15 +38,19 @@ serve(async (req: Request) => {
 
     const rows: EventRow[] = [];
     let truncated = false;
+    // Walk backwards from the newest event. Offsets drift when new events arrive.
+    let beforeId: number | undefined;
     for (let page = 0; page < MAX_PAGES; page++) {
-      const { data, error } = await db
+      const query = db
         .from("analytics_events")
         .select(
-          "created_at,event,anon_id,session_id,user_id,path,referrer,utm_source,utm_campaign,device,is_pwa,props",
+          "id,created_at,event,anon_id,session_id,user_id,path,referrer,utm_source,utm_campaign,device,is_pwa,props",
         )
         .gte("created_at", since)
-        .order("id", { ascending: true })
-        .range(page * PAGE, page * PAGE + PAGE - 1);
+        .order("id", { ascending: false })
+        .limit(PAGE);
+      if (beforeId !== undefined) query.lt("id", beforeId);
+      const { data, error } = await query;
       if (error) {
         // Most likely the migration has not been run yet.
         return json(
@@ -54,11 +58,24 @@ serve(async (req: Request) => {
           500,
         );
       }
+      if (!data?.length) break;
+      beforeId = data[data.length - 1].id;
       rows.push(...(data as EventRow[]));
-      if (!data || data.length < PAGE) break;
-      if (page === MAX_PAGES - 1) truncated = true;
+      if (data.length < PAGE) break;
+      if (page === MAX_PAGES - 1) {
+        const { data: older, error: probeError } = await db
+          .from("analytics_events")
+          .select("id")
+          .gte("created_at", since)
+          .lt("id", beforeId)
+          .limit(1);
+        if (probeError) throw probeError;
+        truncated = !!older?.length;
+      }
     }
 
+    // First-touch attribution expects the oldest retained visit first.
+    rows.reverse();
     return json({
       ok: true,
       generatedAt: new Date().toISOString(),
