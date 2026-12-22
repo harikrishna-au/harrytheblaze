@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { SKILLS, type SkillId } from "@/lib/companies";
+import { SKILLS, practiceFor, type SkillId } from "@/lib/companies";
+import { readTarget } from "@/lib/targetCompany";
 import type { Coach, CoachResult } from "@/lib/agents";
 
 /** One coach's note: headline, why, 1 to 3 tasks (each linking to where to practise it), a closing tip. */
@@ -35,11 +36,11 @@ const CoachNote = ({
           {t.text} <span className="ws-faint">({t.minutes} min)</span>{" "}
           {t.skill && t.skill in SKILLS && (
             <Link
-              to={SKILLS[t.skill as SkillId].practice.to}
+              to={practiceFor(t.skill as SkillId, readTarget()?.id).to}
               className="ws-link"
               style={{ fontSize: 13 }}
             >
-              {SKILLS[t.skill as SkillId].practice.label}
+              {practiceFor(t.skill as SkillId, readTarget()?.id).label}
             </Link>
           )}
         </li>

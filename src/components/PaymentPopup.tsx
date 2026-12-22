@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { payContext } from "@/lib/payContext";
+import { readTarget } from "@/lib/targetCompany";
 import { SE_PRICE } from "@/lib/sePremium";
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { X, Check, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ import { openSupport } from "@/lib/support";
 import { useRazorpay } from "@/hooks/useRazorpay";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
-import { PASS_COPY, usePricing, wasPrice, type PassId } from "@/lib/passes";
+import { usePricing, wasPrice, type PassId } from "@/lib/passes";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 
 interface PaymentPopupProps {
@@ -29,6 +30,25 @@ import {
   SHOW_LIST_PRICES,
 } from "@/lib/promo";
 
+const REASONS = [
+  ["try_first", "I want to try it first"],
+  ["price", "It costs too much"],
+  ["unclear", "I'm not sure what I get"],
+  ["one_feature", "I only need one thing"],
+  ["not_now", "My test is not soon"],
+  ["trust", "I'm not sure about paying here"],
+  ["broken", "Something isn't working"],
+] as const;
+const ASKED_KEY = "htb_offer_reason_at";
+/** Ask why at most once every 14 days. */
+const askedRecently = () => {
+  try {
+    return Date.now() - Number(localStorage.getItem(ASKED_KEY) ?? 0) < 14 * 86_400_000;
+  } catch {
+    return true;
+  }
+};
+
 const currentBasePrice = () => (PROMO_ACTIVE ? PROMO_PRICE : REGULAR_PRICE);
 
 async function validateCouponServer(code: string, plan?: PassId): Promise<number | null> {
@@ -45,6 +65,8 @@ async function validateCouponServer(code: string, plan?: PassId): Promise<number
 
 const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps) => {
   const context = payContext(window.location.pathname, companyId);
+  const forInfosys = (companyId ?? readTarget()?.id) === "infosys";
+  const [asking, setAsking] = useState(false);
   const [couponOpen, setCouponOpen] = useState(false);
   const [coupon, setCoupon] = useState("");
   const [appliedAmount, setAppliedAmount] = useState<number | null>(null);
@@ -75,19 +97,71 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
   }, [isOpen, pricing.live]);
 
   useEffect(() => {
+    setAsking(false);
     if (isOpen) track("premium_popup_view", { context: context.id });
   }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const canAsk = pricing.live && tier === "free";
+  const close = useCallback(() => {
+    if (asking || !canAsk || askedRecently()) return onClose();
+    try {
+      localStorage.setItem(ASKED_KEY, String(Date.now()));
+    } catch {
+      /* storage is off: askedRecently already said no */
+    }
+    setAsking(true);
+  }, [asking, canAsk, onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, close]);
 
   if (!isOpen) return null;
+
+  if (asking)
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reason-title"
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      >
+        <div className="w-full max-w-md max-h-[92vh] overflow-y-auto bg-[var(--color-paper-3)] p-6 text-[var(--color-ink)] shadow-[var(--shadow-sheet)]">
+          <h2 id="reason-title" className="text-xl font-semibold">
+            What&apos;s stopping you?
+          </h2>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">One tap. It helps us fix it.</p>
+          <div className="mt-4 grid gap-2">
+            {REASONS.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  track("premium_popup_reason", { reason: id, context: context.id });
+                  onClose();
+                }}
+                className="min-h-[44px] border border-[var(--color-rule)] px-4 py-2 text-left text-[15px] hover:bg-[var(--color-paper-2)] rounded-[12px]"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            autoFocus
+            onClick={onClose}
+            className="mt-3 min-h-[44px] w-full text-sm font-semibold underline underline-offset-4"
+          >
+            Skip
+          </button>
+        </div>
+      </div>
+    );
 
   // Passes (when the server sells them) or the old one-time price.
   const live = pricing.live && !!pricing.drive && !!pricing.season;
@@ -148,16 +222,18 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
       aria-labelledby="payment-title"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto bg-[var(--color-paper-3)] p-6 sm:p-8 text-[var(--color-ink)] shadow-[var(--shadow-sheet)] space-y-6">
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute top-4 right-4 border border-[var(--color-ink)] p-1.5 text-[var(--color-ink)] hover:bg-[var(--color-accent)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
-        >
-          <X className="w-4 h-4" />
-        </button>
+      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto bg-[var(--color-paper-3)] p-6 sm:p-8 text-[var(--color-ink)] shadow-[var(--shadow-sheet)] space-y-5">
+        <div className="sticky -top-6 z-20 -mx-6 -mt-6 flex justify-end bg-[var(--color-paper-3)] px-4 pt-4 sm:-top-8 sm:-mx-8 sm:-mt-8">
+          <button
+            onClick={close}
+            aria-label="Close"
+            className="border border-[var(--color-ink)] p-2.5 text-[var(--color-ink)] hover:bg-[var(--color-accent)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
-        <div className="space-y-2 pr-10">
+        <div className="!mt-0 space-y-2">
           <h2
             id="payment-title"
             className="font-display font-normal uppercase leading-[0.98] tracking-[0.005em] text-3xl sm:text-4xl [text-wrap:balance]"
@@ -190,11 +266,37 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
           </div>
         )}
 
+        {(!live || !covered) && (
+          <div className="space-y-2.5 text-[15px]">
+            <p className="flex items-start gap-3 font-semibold">
+              <Check className="mt-1 h-4 w-4 shrink-0" aria-hidden />
+              <span>{context.lead}</span>
+            </p>
+            {context.note && <p className="text-sm text-[var(--color-muted)]">{context.note}</p>}
+            {/* Folded, so the passes stay on the first screen of a small phone */}
+            <details>
+              <summary className="cursor-pointer py-1 font-semibold underline underline-offset-4">
+                See the {context.rest.length} other things you get
+              </summary>
+              <ul className="mt-2 space-y-2.5">
+                {context.rest.map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <Check className="mt-1 h-4 w-4 shrink-0" aria-hidden />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        )}
+
         {live && !covered && (
-          <div role="radiogroup" aria-label="Pass" className="grid gap-3 sm:grid-cols-2">
+          <div role="radiogroup" aria-label="Pass" className="space-y-2">
             {[pricing.drive!, pricing.season!].map((p) => {
               const selected = plan === p.id;
               const blocked = p.id === "drive" && driveBlocked;
+              const price = selected ? finalAmount : p.price;
+              const before = selected && savings > 0 ? referencePrice : wasPrice(p);
               return (
                 <button
                   key={p.id}
@@ -206,75 +308,42 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
                     setPlan(p.id);
                     track("pass_selected", { plan: p.id });
                   }}
-                  className={`relative rounded-[20px] border-2 p-4 text-left transition-colors disabled:opacity-60 ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-[20px] border-2 px-4 py-3 text-left transition-colors disabled:opacity-60 ${
                     selected
-                      ? "border-[var(--color-ink)] bg-[var(--color-paper)]"
+                      ? "border-[var(--color-ink)] bg-[var(--color-accent)]"
                       : "border-[var(--color-rule)] hover:border-[var(--color-ink)]"
                   }`}
                 >
-                  {p.id === "season" && (
-                    <span className="absolute -top-2.5 right-3 rounded-full bg-[var(--color-ink)] px-2 py-0.5 text-[11px] font-semibold !text-[var(--color-paper)]">
-                      Best value
+                  <span>
+                    <span className="block text-[15px] font-semibold">{p.name}</span>
+                    <span className="block text-[13px]">
+                      {blocked
+                        ? `Active: ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`
+                        : `${p.days} days of full access`}
                     </span>
-                  )}
-                  <span className="block text-sm font-semibold">{p.name}</span>
-                  <span className="mt-1 flex items-baseline gap-2">
-                    <span className="font-display text-3xl leading-none">₹{p.price}</span>
-                    {wasPrice(p) && (
-                      <span className="text-base line-through opacity-60">₹{wasPrice(p)}</span>
-                    )}
                   </span>
-                  <span className="mt-1 block text-[13px] text-[var(--color-muted)]">
-                    {blocked
-                      ? `Active: ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`
-                      : PASS_COPY[p.id].tagline}
-                  </span>
-                  <span className="mt-1 block text-[12px] text-[var(--color-muted)]">
-                    ₹{Math.round(p.price / (p.days / 30))} a month
+                  <span className="flex shrink-0 items-baseline gap-2">
+                    {before && <span className="text-sm line-through opacity-70">₹{before}</span>}
+                    <span className="font-display text-3xl leading-none">₹{price}</span>
                   </span>
                 </button>
               );
             })}
+            <p className="text-[13px] text-[var(--color-muted)]">
+              Both passes open the same tools. The only difference is how long they last.
+            </p>
           </div>
+        )}
+
+        {!live && (
+          <p className="flex items-baseline justify-between gap-3 rounded-[20px] bg-[var(--color-accent)] px-4 py-3">
+            <span className="text-[15px] font-semibold">Drive Pass, 60 days</span>
+            <span className="font-display text-3xl leading-none">₹{finalAmount}</span>
+          </p>
         )}
 
         {!covered || !live ? (
           <>
-            {/* Price: the one flame block */}
-            <div className="bg-[var(--color-accent)] p-5 shadow-[var(--shadow-offset)] rounded-[20px]">
-              <div className="flex items-baseline gap-4">
-                <p className="font-display font-normal leading-none text-[clamp(3.5rem,14vw,5rem)]">
-                  ₹{finalAmount}
-                </p>
-                {savings > 0 && (
-                  <p className="text-xl line-through opacity-70">₹{referencePrice}</p>
-                )}
-              </div>
-              {savings > 0 && <p className="mt-2 text-sm font-semibold">₹{savings} off</p>}
-            </div>
-
-            {/* What's included */}
-            <ul className="divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)] text-[15px]">
-              {[context.lead, ...(chosen ? [PASS_COPY[chosen.id].points[0]] : [])].map((item) => (
-                <li key={item} className="flex items-start gap-3 py-3">
-                  <Check className="w-4 h-4 mt-1 shrink-0" aria-hidden />
-                  <span>{item}</span>
-                </li>
-              ))}
-              <li>
-                <details>
-                  <summary className="cursor-pointer py-3 font-semibold">
-                    Also included in Premium
-                  </summary>
-                  <ul className="space-y-2 pb-3 pl-7">
-                    {context.rest.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </details>
-              </li>
-            </ul>
-
             {/* Coupon: Drive Pass only */}
             {!couponsAllowed && (
               <p className="text-sm text-[var(--color-muted)]">
@@ -343,6 +412,16 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
               </button>
             </div>
 
+            {context.sample && (
+              <Link
+                to={context.sample.to}
+                onClick={() => track("sample_click", { context: context.id })}
+                className="block text-center text-sm font-semibold underline underline-offset-4"
+              >
+                {context.sample.label}
+              </Link>
+            )}
+
             <p className="text-xs text-center text-[var(--color-muted)]">
               Secure payment powered by Razorpay. Connect 1:1 calls are booked and paid separately.
             </p>
@@ -360,14 +439,15 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
           Already paid but Premium isn&apos;t active? Tell us
         </button>
 
-        <Link
-          to="/infosys-se"
-          onClick={onClose}
-          className="block border-t border-[var(--color-rule)] pt-4 text-center text-sm underline-offset-4 hover:underline"
-        >
-          Only preparing for the <b>Infosys SE</b> test? The SE Playbook is <b>₹{SE_PRICE}</b> on
-          its own.
-        </Link>
+        {forInfosys && (
+          <Link
+            to="/infosys-se"
+            className="block border-t border-[var(--color-rule)] pt-4 text-center text-sm underline-offset-4 hover:underline"
+          >
+            Only preparing for the <b>Infosys SE</b> test? The SE Playbook is <b>₹{SE_PRICE}</b> on
+            its own.
+          </Link>
+        )}
       </div>
     </div>
   );

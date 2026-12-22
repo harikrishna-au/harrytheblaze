@@ -35,12 +35,16 @@ const PremiumRoute = ({ children }: PremiumRouteProps) => {
   // The server has verified a payment made here, so open the page they paid for straight away.
   if (!isPremium && !justPaid) {
     // Navigate here, not through a rendered <Navigate>, so a link inside the popup can still win.
-    const leave = () => navigate("/today", { replace: true });
+    // Go back to the page they came from; "default" means this was the first page they opened.
+    const leave = () =>
+      location.key === "default" ? navigate("/today", { replace: true }) : navigate(-1);
     return (
       <PaymentPopup
         isOpen={true}
         onClose={leave}
-        onPaid={(verified) => (verified ? setJustPaid(true) : leave())}
+        onPaid={(verified) =>
+          verified ? setJustPaid(true) : navigate("/today", { replace: true })
+        }
       />
     );
   }

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -565,10 +565,7 @@ function Pattern2Modal({
           <div className="flex items-center gap-3 mt-4 flex-wrap">
             {stats.map((s) => (
               <div key={s.label} className="flex items-center gap-1.5">
-                <span
-                  className="text-xs font-bold font-['Inter']"
-                  style={{ color: pattern.color }}
-                >
+                <span className="text-xs font-bold font-['Inter']" style={{ color: pattern.color }}>
                   {s.val}
                 </span>
                 <span className="text-stone-400 text-xs font-['Inter']">{s.label}</span>
@@ -836,8 +833,14 @@ function PatternsContent() {
             Select a <em>company</em>
           </h1>
           <p className="text-stone-400 text-[0.88rem] font-['Inter'] font-light">
-            Each round is modelled on that company's real Communication Assessment.
+            Practice rounds based on commonly reported patterns. Full rounds need Premium.
           </p>
+          <Link
+            to="/try/communication"
+            className="mt-3 inline-flex min-h-[44px] items-center font-['Inter'] text-[15px] font-semibold text-stone-900 underline underline-offset-4"
+          >
+            Try a short free sample first
+          </Link>
         </div>
 
         {/* ── Grid ── */}

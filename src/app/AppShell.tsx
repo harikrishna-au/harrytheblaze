@@ -171,6 +171,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
     "/placement",
     "/companies",
     "/plan",
+    "/try",
   ].some((x) => pathname.startsWith(x));
   const { save } = ob;
   useEffect(() => {

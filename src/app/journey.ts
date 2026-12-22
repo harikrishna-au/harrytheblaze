@@ -78,7 +78,7 @@ const rounds: Step = {
   what: "Play the cognitive games and communication rounds on the clock, then take a full mock.",
   links: [
     { to: "/dashboard", label: "Games and rounds" },
-    { to: "/infosys-se/mock", label: "Mock test" },
+    { to: "/infosys-se/mock", label: "Infosys SE mock" },
   ],
 };
 const speak: Step = {

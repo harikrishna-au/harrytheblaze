@@ -47,7 +47,20 @@ function whatFor(r: EventRow): string {
   return typeof v === "string" ? v : "";
 }
 
-export function computeStats(rows: EventRow[], rangeDays: number, now: Date = new Date()) {
+/** A payment the server has verified with Razorpay. */
+export interface PaidOrder {
+  amount: number | string;
+  created_at: string;
+}
+/** Orders below this are our own test payments. */
+export const MIN_REAL_ORDER = 10;
+
+export function computeStats(
+  rows: EventRow[],
+  rangeDays: number,
+  now: Date = new Date(),
+  orders: PaidOrder[] | null = null,
+) {
   const today = dayKey(now);
   const start = addDays(today, -(rangeDays - 1));
   const days: string[] = [];
@@ -59,7 +72,12 @@ export function computeStats(rows: EventRow[], rangeDays: number, now: Date = ne
   const perDay = new Map(
     days.map((d) => [
       d,
-      { visitors: new Set<string>(), users: new Set<string>(), signups: 0, views: 0 },
+      {
+        visitors: new Set<string>(),
+        users: new Set<string>(),
+        signups: new Set<string>(),
+        views: 0,
+      },
     ]),
   );
   for (const r of inRange) {
@@ -67,7 +85,7 @@ export function computeStats(rows: EventRow[], rangeDays: number, now: Date = ne
     if (!b) continue;
     b.visitors.add(r.anon_id);
     if (r.user_id) b.users.add(r.user_id);
-    if (r.event === "signup") b.signups++;
+    if (r.event === "signup") b.signups.add(r.user_id ?? r.anon_id);
     if (r.event === "page_view") b.views++;
   }
   const daily = days.map((d) => {
@@ -76,7 +94,7 @@ export function computeStats(rows: EventRow[], rangeDays: number, now: Date = ne
       day: d,
       visitors: b.visitors.size,
       users: b.users.size,
-      signups: b.signups,
+      signups: b.signups.size,
       pageViews: b.views,
     };
   });
@@ -85,18 +103,27 @@ export function computeStats(rows: EventRow[], rangeDays: number, now: Date = ne
   const visitors = new Set(inRange.map((r) => r.anon_id));
   const users = new Set(inRange.filter((r) => r.user_id).map((r) => r.user_id as string));
   const count = (ev: string) => inRange.filter((r) => r.event === ev).length;
+  const people = (ev: string) =>
+    new Set(inRange.filter((r) => r.event === ev).map((r) => r.user_id ?? r.anon_id)).size;
   const sum = (ev: string) =>
     inRange.filter((r) => r.event === ev).reduce((s, r) => s + num(r.props?.amount), 0);
+  const sales =
+    orders?.filter((o) => dayKey(o.created_at) >= start && Number(o.amount) >= MIN_REAL_ORDER) ??
+    null;
   const todayRows = rows.filter((r) => dayKey(r.created_at) === today);
   const totals = {
     visitors: visitors.size,
     signedInUsers: users.size,
-    signups: count("signup"),
+    signups: people("signup"),
     codingSolvers: haveUniqueUsers(inRange, "question_done"),
     pageViews: count("page_view"),
     sessions: new Set(inRange.map((r) => r.session_id).filter(Boolean)).size,
-    premiumSales: count("payment_success"),
-    premiumRevenue: sum("payment_success"),
+    premiumSales: sales ? sales.length : count("payment_success"),
+    premiumRevenue: sales
+      ? sales.reduce((total, o) => total + Number(o.amount), 0)
+      : sum("payment_success"),
+    /** False when the order table could not be read and the numbers are browser events. */
+    salesVerified: !!sales,
     connectBookings: count("connect_booking_paid"),
     connectRevenue: sum("connect_booking_paid"),
     visitorsToday: new Set(todayRows.map((r) => r.anon_id)).size,
@@ -104,29 +131,34 @@ export function computeStats(rows: EventRow[], rangeDays: number, now: Date = ne
   };
 
   // ── funnels (signed-in users in range) ──
-  const flags = new Map<string, Set<string>>();
-  for (const r of inRange) {
-    if (!r.user_id) continue;
-    if (!flags.has(r.user_id)) flags.set(r.user_id, new Set());
-    flags.get(r.user_id)!.add(r.event);
-  }
-  const have = (evs: string[]) =>
-    [...flags.values()].filter((s) => evs.some((e) => s.has(e))).length;
-  const mk = (steps: Array<[string, string[]]>) =>
-    steps.map(([label, evs], i, all) => {
-      const n = have(evs);
-      const prev = i === 0 ? n : have(all[i - 1][1]);
-      return { label, users: n, ofPrevious: i === 0 ? null : pct(n, prev) };
+  // Each student moves one step at a time, in the order things happened, so a later step can never
+  // be larger than the one before it.
+  const ordered = [...inRange].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const mk = (steps: Array<[string, string[]]>) => {
+    const reached = new Map<string, number>();
+    for (const r of ordered) {
+      if (!r.user_id) continue;
+      const at = reached.get(r.user_id) ?? 0;
+      if (at < steps.length && steps[at][1].includes(r.event)) reached.set(r.user_id, at + 1);
+    }
+    const atLeast = (n: number) => [...reached.values()].filter((x) => x >= n).length;
+    return steps.map(([label], i) => {
+      const n = atLeast(i + 1);
+      return { label, users: n, ofPrevious: i === 0 ? null : pct(n, atLeast(i)) };
     });
+  };
   const funnel = mk([
     ["Signed in", ["signed_in", "page_view"]],
-    ["Goal or company known", ["onboarding_completed", "target_company_selected"]],
-    ["Tried practice", ["game_open", "communication_open", "infosys_open"]],
-    ["Finished practice", ["practice_completed", "diagnostic_completed"]],
     ["Saw premium offer", ["premium_popup_view"]],
     ["Clicked pay", ["payment_click"]],
     ["Started payment", ["payment_started"]],
     ["Paid for premium", ["payment_success"]],
+  ]);
+  // Opening a page is not practising, so the two are separate steps.
+  const practiceFunnel = mk([
+    ["Signed in", ["signed_in", "page_view"]],
+    ["Opened a practice page", ["game_open", "communication_open", "infosys_open", "sample_open"]],
+    ["Finished a practice", ["practice_completed", "diagnostic_completed", "question_done"]],
   ]);
   const connectFunnel = mk([
     ["Opened Connect", ["connect_view"]],
@@ -290,10 +322,20 @@ export function computeStats(rows: EventRow[], rangeDays: number, now: Date = ne
 
   const payments = {
     premiumPopupViews: count("premium_popup_view"),
+    premiumPopupPeople: people("premium_popup_view"),
     started: count("payment_started"),
     succeeded: count("payment_success"),
     delayed: count("payment_delayed"),
     failed: count("payment_failed"),
+    reasons: Object.entries(
+      inRange.reduce<Record<string, number>>((all, r) => {
+        const reason = r.event === "premium_popup_reason" ? r.props?.reason : null;
+        if (typeof reason === "string") all[reason] = (all[reason] ?? 0) + 1;
+        return all;
+      }, {}),
+    )
+      .map(([reason, times]) => ({ reason, times }))
+      .sort((a, b) => b.times - a.times),
   };
 
   return {
@@ -304,6 +346,7 @@ export function computeStats(rows: EventRow[], rangeDays: number, now: Date = ne
     funnel,
     codingFunnel,
     connectFunnel,
+    practiceFunnel,
     retention,
     features,
     sources,

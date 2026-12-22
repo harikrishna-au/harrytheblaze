@@ -44,6 +44,8 @@ import BlogMyPosts from "./pages/BlogMyPosts";
 import BlogAdmin from "./pages/BlogAdmin";
 import CompaniesIndex from "./pages/companies/CompaniesIndex";
 import CompanyPage from "./pages/companies/CompanyPage";
+import TryInterview from "./pages/try/TryInterview";
+import TryCommunication from "./pages/try/TryCommunication";
 import PlanPage from "./pages/plan/PlanPage";
 import CoachesPage from "./pages/coaches/CoachesPage";
 import CoachPage from "./pages/coaches/CoachPage";
@@ -325,6 +327,8 @@ const App = () => {
                 <Route path="/coaches/guruji" element={<CoachPage who="guruji" />} />
                 <Route path="/coaches/buddy" element={<CoachPage who="buddy" />} />
                 <Route path="/coaches/captain" element={<CoachPage who="captain" />} />
+                <Route path="/try/interview" element={<TryInterview />} />
+                <Route path="/try/communication" element={<TryCommunication />} />
                 <Route path="/hiring" element={<NowHiring />} />
                 <Route path="/placement" element={<PlacementPage />} />
                 <Route path="/placement/:code" element={<PlacementPage />} />

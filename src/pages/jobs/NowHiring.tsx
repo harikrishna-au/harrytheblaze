@@ -79,8 +79,8 @@ export default function NowHiring() {
   return (
     <AppShell>
       <SEO
-        title="Now Hiring: Active Fresher Openings | you’re selected"
-        description="Every fresher role that is open right now, in one list. Search by company, role, skill or location, and open the details or apply."
+        title="Now Hiring: Active Openings | you’re selected"
+        description="Every role on our list that is open right now, in one list. Search by company, role, skill or location, and open the details or apply."
       />
       <div className="ws-page">
         <p className="ws-kicker">Jobs</p>
@@ -88,8 +88,9 @@ export default function NowHiring() {
           Now hiring. <em>Every open role, one list.</em>
         </h1>
         <p className="ws-sub">
-          Fresher openings that are active right now. Open a role for the full details, or check
-          which ones fit your skills with Job match.
+          Openings that are active right now. Some ask for experience, so check the eligibility
+          first. Open a role for the full details, or check which ones fit your skills with Job
+          match.
         </p>
         <div className="ws-acts">
           <Link to="/radar" className="ws-btn primary">

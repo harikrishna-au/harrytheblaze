@@ -89,7 +89,7 @@ function sessionId(): string {
   return id;
 }
 
-/** First-touch campaign tags, kept until the browser data is cleared. */
+/** The latest campaign link this browser arrived on, kept through sign-up and payment. */
 function utm(): { source: string | null; medium: string | null; campaign: string | null } {
   const params = new URLSearchParams(window.location.search);
   const fromUrl = {
@@ -121,9 +121,20 @@ export function isStandalone(): boolean {
   }
 }
 
+/** Instagram and Facebook often open links without a referrer, which made them look like direct visits. */
+function appSource(): string | null {
+  const params = new URLSearchParams(window.location.search);
+  const ua = navigator.userAgent;
+  if (/Instagram/i.test(ua) || params.has("igshid") || params.has("igsh")) return "instagram app";
+  if (/FBAN|FBAV/.test(ua)) return "facebook app";
+  if (params.has("fbclid")) return "facebook or instagram link";
+  if (params.has("gclid")) return "google ad";
+  return null;
+}
+
 function referrerHost(): string | null {
   try {
-    if (!document.referrer) return null;
+    if (!document.referrer) return appSource();
     const host = new URL(document.referrer).hostname;
     return host === window.location.hostname ? null : host.slice(0, 200);
   } catch {
@@ -211,7 +222,9 @@ export function markSessionStart() {
   sessionMarked = true;
   if (!safeGet(sessionStorage, "hb_sid_started")) {
     safeSet(sessionStorage, "hb_sid_started", "1");
-    track("session_start");
+    // Which advert or reel it was, from utm_content on the link.
+    const content = new URLSearchParams(window.location.search).get("utm_content");
+    track("session_start", { content: content?.slice(0, 100) });
   }
 }
 
@@ -237,6 +250,8 @@ export function eventsForPath(pathname: string): Array<[string, EventProps]> {
     out.push(["connect_view", { expert_id: seg[1] ?? null }]);
   } else if (seg[0] === "ai-interview") {
     out.push(["ai_interview_open", { type: seg[1] ?? null }]);
+  } else if (seg[0] === "try" && seg[1]) {
+    out.push(["sample_open", { sample: seg[1] }]);
   } else if (seg[0] === "blog") {
     out.push(["blog_open", { slug: seg[1] ?? null }]);
   }

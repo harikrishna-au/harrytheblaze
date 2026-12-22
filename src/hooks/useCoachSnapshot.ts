@@ -1,11 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { useUser } from "@clerk/clerk-react";
 import { useLocation } from "react-router-dom";
-import { COMPANIES, SKILLS, SKILL_IDS, gaps, readiness, todayISO } from "@/lib/companies";
+import {
+  COMPANIES,
+  SKILLS,
+  SKILL_IDS,
+  gaps,
+  practiceFor,
+  readiness,
+  todayISO,
+} from "@/lib/companies";
 import { buildSnapshot, type Fit, type Snapshot } from "@/lib/coachSnapshot";
 import { JOURNAL_EVENT, loadJournal } from "@/lib/journal";
 import { APPLY_EVENT, APPLY_ITEMS, loadApply } from "@/lib/applyChecklist";
 import { useOnboarding } from "@/app/onboarding";
+import { readTarget } from "@/lib/targetCompany";
 
 const readJson = (key: string): Record<string, unknown> | null => {
   try {
@@ -16,9 +25,10 @@ const readJson = (key: string): Record<string, unknown> | null => {
   }
 };
 
-const skillInfo = Object.fromEntries(
-  SKILL_IDS.map((s) => [s, { label: SKILLS[s].label, to: SKILLS[s].practice.to }]),
-) as Snapshot["skillInfo"];
+const skillInfoFor = (company?: string) =>
+  Object.fromEntries(
+    SKILL_IDS.map((s) => [s, { label: SKILLS[s].label, to: practiceFor(s, company).to }]),
+  ) as Snapshot["skillInfo"];
 
 /**
  * Everything a coach knows about the student right now, rebuilt when the page changes or the student
@@ -83,7 +93,7 @@ export function useCoachSnapshot(): Snapshot {
       fits,
       apply: { done: loadApply().length, total: APPLY_ITEMS.length },
       signedIn: !!isSignedIn,
-      skillInfo,
+      skillInfo: skillInfoFor(readTarget()?.id),
     });
     // pathname: a fresh look at the data every time the student moves to another page
     // eslint-disable-next-line react-hooks/exhaustive-deps

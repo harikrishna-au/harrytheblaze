@@ -5,7 +5,16 @@ import CoachFace from "@/components/coaches/CoachFace";
 import { gurujiReact } from "@/lib/guruji";
 import { sourceLine } from "./CoachNote";
 import CoachRead from "@/components/coaches/CoachRead";
-import { SKILL_IDS, SKILLS, COMPANIES, readiness, gaps, type SkillId, type Ratings } from "@/lib/companies";
+import {
+  SKILL_IDS,
+  SKILLS,
+  practiceFor,
+  COMPANIES,
+  readiness,
+  gaps,
+  type SkillId,
+  type Ratings,
+} from "@/lib/companies";
 import { COACHES } from "@/lib/coaches";
 import { fetchOpportunity, type OpportunityResult } from "@/lib/agents";
 import { track } from "@/lib/analytics";
@@ -110,60 +119,60 @@ const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
         <CoachRead who="captain" />
         {known &&
           (() => {
-          const picks = COMPANIES.map((c) => ({
-            company: c.id,
-            name: c.name,
-            fit: readiness(c, ratings as Ratings),
-            focus: gaps(c, ratings as Ratings)[0]?.skill ?? null,
-          }))
-            .sort((a, b) => b.fit - a.fit || a.name.localeCompare(b.name))
-            .slice(0, 3);
-          const tiers = ["Closest fit now", "Close behind", "A stretch worth aiming at"];
-          return (
-            <div className="ws-picks3">
-              {picks.map((p, i) => (
-                <article key={p.company} className="ws-pick3">
-                  <p className="ws-faint">{tiers[i]}</p>
-                  <h4>{p.name}</h4>
-                  <span className="ws-bar" role="img" aria-label={`Fit ${p.fit} out of 100`}>
-                    <i style={{ width: `${p.fit}%` }} />
-                  </span>
-                  <p className="ws-faint">Fit {p.fit}/100</p>
-                  <p>
-                    {p.focus
-                      ? `The gap that matters here is ${SKILLS[p.focus].label.toLowerCase()}.`
-                      : "You rated yourself strong on what this company leans on."}
-                  </p>
-                </article>
-              ))}
-            </div>
-          );
-        })()}
+            const picks = COMPANIES.map((c) => ({
+              company: c.id,
+              name: c.name,
+              fit: readiness(c, ratings as Ratings),
+              focus: gaps(c, ratings as Ratings)[0]?.skill ?? null,
+            }))
+              .sort((a, b) => b.fit - a.fit || a.name.localeCompare(b.name))
+              .slice(0, 3);
+            const tiers = ["Closest fit now", "Close behind", "A stretch worth aiming at"];
+            return (
+              <div className="ws-picks3">
+                {picks.map((p, i) => (
+                  <article key={p.company} className="ws-pick3">
+                    <p className="ws-faint">{tiers[i]}</p>
+                    <h4>{p.name}</h4>
+                    <span className="ws-bar" role="img" aria-label={`Fit ${p.fit} out of 100`}>
+                      <i style={{ width: `${p.fit}%` }} />
+                    </span>
+                    <p className="ws-faint">Fit {p.fit}/100</p>
+                    <p>
+                      {p.focus
+                        ? `The gap that matters here is ${SKILLS[p.focus].label.toLowerCase()}.`
+                        : "You rated yourself strong on what this company leans on."}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            );
+          })()}
         <details className="ws-checks">
           <summary>Adjust a rating, only if one of these feels wrong</summary>
           <fieldset className="ws-checks" style={{ gap: 12, border: 0, padding: "12px 0 0" }}>
             <legend className="sr">
               How ready do you feel?{fromPlan ? " Starting from your plan." : ""}
             </legend>
-          <div className="ws-fields">
-            {SKILL_IDS.map((s) => (
-              <label key={s} className="ws-field">
-                {SKILLS[s].label}
-                <select
-                  name={s}
-                  value={ratings[s]}
-                  onChange={(e) => set(s, Number(e.target.value))}
-                  className="ws-select"
-                >
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <option key={n} value={n}>
-                      {n}: {WORDS[n]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
-          </div>
+            <div className="ws-fields">
+              {SKILL_IDS.map((s) => (
+                <label key={s} className="ws-field">
+                  {SKILLS[s].label}
+                  <select
+                    name={s}
+                    value={ratings[s]}
+                    onChange={(e) => set(s, Number(e.target.value))}
+                    className="ws-select"
+                  >
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <option key={n} value={n}>
+                        {n}: {WORDS[n]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
           </fieldset>
         </details>
 
@@ -206,7 +215,10 @@ const OpportunitySection = ({ hideHead = false }: { hideHead?: boolean }) => {
                     {p.focus && p.focus in SKILLS && (
                       <>
                         {" "}
-                        <Link to={SKILLS[p.focus as SkillId].practice.to} className="ws-link">
+                        <Link
+                          to={practiceFor(p.focus as SkillId, p.company).to}
+                          className="ws-link"
+                        >
                           Practise {SKILLS[p.focus as SkillId].label.toLowerCase()}
                         </Link>
                       </>

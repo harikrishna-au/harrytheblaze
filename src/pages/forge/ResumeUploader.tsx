@@ -193,10 +193,8 @@ export default function ResumeUploader({ onParsed }: Props) {
               <Upload className="w-7 h-7 text-stone-500" />
             </div>
             <div className="text-center">
-              <p className="font-head font-bold text-stone-800 text-sm">Drop your resume here</p>
-              <p className="font-['Inter'] text-stone-400 text-xs mt-1">
-                PDF or DOCX · Click or drag & drop
-              </p>
+              <p className="font-head font-bold text-stone-800 text-sm">Choose your resume</p>
+              <p className="font-['Inter'] text-stone-400 text-xs mt-1">PDF or DOCX</p>
             </div>
             <div className="flex items-center gap-2">
               <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-500 text-xs font-['Inter'] font-medium">

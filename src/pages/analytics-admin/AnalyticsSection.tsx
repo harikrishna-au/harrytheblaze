@@ -26,6 +26,7 @@ interface Stats {
     sessions: number;
     premiumSales: number;
     premiumRevenue: number;
+    salesVerified?: boolean;
     connectBookings: number;
     connectRevenue: number;
     visitorsToday: number;
@@ -34,6 +35,7 @@ interface Stats {
   daily: { day: string; visitors: number; users: number; signups: number; pageViews: number }[];
   funnel: { label: string; users: number; ofPrevious: number | null }[];
   codingFunnel: { label: string; users: number; ofPrevious: number | null }[];
+  practiceFunnel?: { label: string; users: number; ofPrevious: number | null }[];
   connectFunnel: { label: string; users: number; ofPrevious: number | null }[];
   retention: {
     newUsers: number;
@@ -54,6 +56,8 @@ interface Stats {
   };
   payments: {
     premiumPopupViews: number;
+    premiumPopupPeople?: number;
+    reasons?: { reason: string; times: number }[];
     started: number;
     succeeded: number;
     delayed: number;
@@ -69,6 +73,9 @@ interface Response {
   generatedAt: string;
   rows: number;
   truncated: boolean;
+  oldest?: string | null;
+  /** True when older visits were left out, so some returning students may look new. */
+  historyTruncated?: boolean;
   stats: Stats;
 }
 
@@ -228,7 +235,10 @@ export default function AnalyticsSection() {
             {data
               ? `${data.rows.toLocaleString("en-IN")} events read · updated ${new Date(data.generatedAt).toLocaleTimeString()} · days in IST`
               : "Loading…"}
-            {data?.truncated && " · showing the most recent part only"}
+            {data?.truncated &&
+              ` · only events since ${data.oldest ? new Date(data.oldest).toLocaleDateString("en-IN") : "recently"} are counted, so longer periods are incomplete`}
+            {data?.historyTruncated &&
+              " · some older visits are left out, so return rates are approximate"}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -324,7 +334,11 @@ export default function AnalyticsSection() {
             <Kpi
               label="Premium sales"
               value={s.totals.premiumSales}
-              sub={`${inr(s.totals.premiumRevenue)} through the website`}
+              sub={`${inr(s.totals.premiumRevenue)} · ${
+                s.totals.salesVerified
+                  ? "verified orders, tests under ₹10 left out"
+                  : "from browser events, not verified"
+              }`}
             />
             <Kpi
               label="Connect bookings"
@@ -393,6 +407,15 @@ export default function AnalyticsSection() {
             <div className={card}>
               <p className={`${h3} mb-3`}>Premium funnel</p>
               <Funnel steps={s.funnel} />
+              <p className="mt-3 font-['Inter'] text-xs text-stone-500">
+                Students who did each step after the one before it.
+              </p>
+              {s.practiceFunnel && (
+                <>
+                  <p className={`${h3} mb-3 mt-6`}>Practice funnel</p>
+                  <Funnel steps={s.practiceFunnel} />
+                </>
+              )}
             </div>
             <div className={card}>
               <p className={`${h3} mb-3`}>Connect funnel</p>
@@ -534,12 +557,22 @@ export default function AnalyticsSection() {
             <div className={card}>
               <p className={h3}>Premium payments</p>
               <p className="mt-2 font-['Inter'] text-sm text-stone-700">
-                {s.payments.premiumPopupViews} saw the offer · {s.payments.started} started
+                {s.payments.premiumPopupPeople !== undefined &&
+                  `${s.payments.premiumPopupPeople} people saw the offer · `}
+                {s.payments.premiumPopupViews} times shown · {s.payments.started} payment starts
               </p>
               <p className="font-['Inter'] text-sm text-stone-700">
                 {s.payments.succeeded} paid · {s.payments.delayed} delayed · {s.payments.failed}{" "}
                 failed
               </p>
+              {!!s.payments.reasons?.length && (
+                <p className="mt-2 font-['Inter'] text-sm text-stone-700">
+                  Why they closed it:{" "}
+                  {s.payments.reasons
+                    .map((r) => `${r.reason.replace(/_/g, " ")} ${r.times}`)
+                    .join(" · ")}
+                </p>
+              )}
             </div>
           </div>
         </>

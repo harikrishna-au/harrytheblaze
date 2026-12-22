@@ -40,6 +40,58 @@ test("sign-in return accepts a tagged same-site question and rejects external UR
   assert.equal(authReturnPath(""), "/dashboard");
 });
 
+test("premium funnel is sequential and sales come from verified orders", async () => {
+  const { computeStats } = await loadTypeScript("supabase/functions/_shared/analytics-stats.ts");
+  const at = (minute, event, user) => ({
+    created_at: `2026-12-13T10:${String(minute).padStart(2, "0")}:00Z`,
+    event,
+    anon_id: `${user}-${minute}`,
+    session_id: user,
+    user_id: user,
+    path: "/",
+    referrer: null,
+    utm_source: null,
+    device: "mobile",
+    is_pwa: false,
+    props: null,
+  });
+  const rows = [
+    at(0, "page_view", "one"),
+    at(1, "premium_popup_view", "one"),
+    at(2, "payment_click", "one"),
+    at(3, "payment_started", "one"),
+    at(4, "payment_success", "one"),
+    at(0, "signup", "two"),
+    at(1, "signup", "two"),
+    at(2, "page_view", "two"),
+    // Paid without seeing the offer first: must not inflate the later steps.
+    at(3, "payment_started", "two"),
+  ];
+  const now = new Date("2026-12-13T12:00:00Z");
+  const orders = [
+    { amount: 1, created_at: "2026-12-13T10:00:00Z" },
+    { amount: "299", created_at: "2026-12-13T10:04:00Z" },
+    { amount: 299, created_at: "2026-11-01T10:00:00Z" },
+  ];
+  const stats = computeStats(rows, 7, now, orders);
+  assert.deepEqual(
+    stats.funnel.map(({ users }) => users),
+    [2, 1, 1, 1, 1],
+  );
+  assert.equal(stats.totals.signups, 1);
+  assert.equal(stats.totals.premiumSales, 1);
+  assert.equal(stats.totals.premiumRevenue, 299);
+  assert.equal(stats.totals.salesVerified, true);
+  assert.equal(computeStats(rows, 7, now).totals.salesVerified, false);
+});
+
+test("other companies are never sent to Infosys material", async () => {
+  const { practiceFor, SKILL_IDS } = await loadTypeScript("src/lib/companies.ts");
+  for (const skill of SKILL_IDS)
+    assert.doesNotMatch(practiceFor(skill, "capgemini").to, /infosys|^\/coding-questions/);
+  assert.equal(practiceFor("reasoning", "infosys").to, "/infosys-se/mock");
+});
+
 test("coding report counts ordered user progress and attributes campus solves", async () => {
   const { computeStats } = await loadTypeScript("supabase/functions/_shared/analytics-stats.ts");
   const at = (minute, event, user, anon, campaign = "college-demo") => ({
@@ -75,4 +127,23 @@ test("coding report counts ordered user progress and attributes campus solves", 
   assert.deepEqual(stats.campaigns, [
     { campaign: "campus / college-demo", visitors: 2, signups: 1, solvers: 1 },
   ]);
+});
+
+test("free samples score fairly", async () => {
+  const { checkIntroduction, matchWords, GRAMMAR } = await loadTypeScript("src/lib/freeSamples.ts");
+  const good =
+    "Good morning. I am Asha, a final year B.Tech student in computer science from Vijayawada. I know Java and SQL well, and I enjoy solving problems with them. For my main project I built a library system that sends reminders to students, and I wrote the backend and tested it with forty users. It cut late returns by half. I am looking for a software role where I can learn from a strong team and contribute to real products.";
+  assert.ok(checkIntroduction(good).checks.every((c) => c.ok));
+  const weak = checkIntroduction(
+    "Um, I am basically a hard working person and I like cricket and music a lot",
+  );
+  assert.equal(weak.checks.filter((c) => c.ok).length, 0);
+  assert.equal(weak.fillers, 2);
+  assert.deepEqual(matchWords("Send me the report today.", "send me report today"), {
+    matched: 4,
+    total: 5,
+    missed: ["the"],
+  });
+  assert.equal(matchWords("one two", "").matched, 0);
+  for (const g of GRAMMAR) assert.ok(g.options[g.answer]);
 });

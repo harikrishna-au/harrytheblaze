@@ -128,7 +128,7 @@ export const ExploreHub = ({ isPremium, accessLoading = false, onSubscribe }: Pr
         : `${FREE_COUNT} free`,
     "/games": "15 games",
     "/companies": `${COMPANIES.length} companies`,
-    "/forge": "Free",
+    "/forge": accessLoading || isPremium ? "PDF · LaTeX" : "Premium",
   };
   const fromNav = (...paths: string[]): Item[] =>
     ALL.filter((d) => paths.includes(d.to)).map((d) => ({

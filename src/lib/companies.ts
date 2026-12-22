@@ -23,14 +23,17 @@ export const SKILLS: Record<SkillId, Skill> = {
     id: "aptitude",
     label: "Quantitative aptitude",
     prompt: "Percentages, ratios, time and work, probability, number systems",
-    practice: { label: "Formula cards and solved questions (SE Playbook)", to: "/infosys-se" },
+    practice: {
+      label: "Infosys SE Playbook: formula cards and solved questions",
+      to: "/infosys-se",
+    },
     task: "Revise 5 formula cards, then solve 6 aptitude questions against the clock.",
   },
   reasoning: {
     id: "reasoning",
     label: "Logical reasoning",
     prompt: "Series, seating, blood relations, data sufficiency, puzzles",
-    practice: { label: "Timed reasoning mock", to: "/infosys-se/mock" },
+    practice: { label: "Infosys SE timed mock", to: "/infosys-se/mock" },
     task: "Do one timed reasoning set. Review every miss before you move on.",
   },
   english: {
@@ -44,7 +47,7 @@ export const SKILLS: Record<SkillId, Skill> = {
     id: "coding",
     label: "Coding",
     prompt: "Arrays, strings, hashing, recursion, basic DP, writing code that runs first time",
-    practice: { label: "Coding questions by topic", to: "/coding-questions" },
+    practice: { label: "Infosys SP and DSE questions by topic", to: "/coding-questions" },
     task: "Solve 1 question from your weakest topic, 20 minutes, no hints until the timer ends.",
   },
   cognitive: {
@@ -64,6 +67,22 @@ export const SKILLS: Record<SkillId, Skill> = {
 };
 
 export const SKILL_IDS = Object.keys(SKILLS) as SkillId[];
+
+/**
+ * Where to practise a skill for one company. The SE Playbook, its mock and the SP and DSE question
+ * bank are Infosys material, so students preparing for another company get general practice instead.
+ */
+export function practiceFor(skill: SkillId, companyId?: string | null): Skill["practice"] {
+  if (companyId && companyId !== "infosys") {
+    if (skill === "aptitude")
+      return { label: "Free readiness check", to: `/plan?company=${companyId}&diagnostic=1` };
+    if (skill === "reasoning")
+      return { label: "General reasoning practice", to: "/game/statement-reasoning" };
+    if (skill === "coding")
+      return { label: "General coding practice", to: "/everyday-india-coding" };
+  }
+  return SKILLS[skill].practice;
+}
 
 export interface Round {
   name: string;

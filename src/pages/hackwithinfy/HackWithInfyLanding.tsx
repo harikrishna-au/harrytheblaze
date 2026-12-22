@@ -69,7 +69,7 @@ const SECTIONS = [
   {
     title: "Resume builder",
     path: "/forge",
-    tag: "ATS-ready · LaTeX · Free",
+    tag: "ATS-ready · LaTeX · Premium",
     desc: "Build an ATS-friendly resume in minutes, tailored for Infosys DSE and SP roles.",
   },
 ];

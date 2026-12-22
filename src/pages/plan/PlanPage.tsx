@@ -20,6 +20,7 @@ import {
   buildPlan,
   daysBetween,
   gaps,
+  practiceFor,
   getCompany,
   streak,
   todayISO,
@@ -444,7 +445,7 @@ const PlanPage = () => {
                       <ol style={{ margin: "4px 0 0", paddingLeft: 20, display: "grid", gap: 6 }}>
                         {view.gap.map((g) => (
                           <li key={g.skill}>
-                            <Link to={SKILLS[g.skill].practice.to} className="ws-link">
+                            <Link to={practiceFor(g.skill, view.c.id).to} className="ws-link">
                               {SKILLS[g.skill].label}
                             </Link>
                           </li>
@@ -541,11 +542,11 @@ const PlanPage = () => {
                             <p className="task">{d.title}</p>
                             {d.skill && (
                               <Link
-                                to={SKILLS[d.skill].practice.to}
+                                to={practiceFor(d.skill, view.c.id).to}
                                 className="ws-link"
                                 style={{ fontSize: 13 }}
                               >
-                                {SKILLS[d.skill].practice.label}
+                                {practiceFor(d.skill, view.c.id).label}
                               </Link>
                             )}
                           </div>

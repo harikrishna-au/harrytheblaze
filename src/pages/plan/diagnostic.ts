@@ -1,6 +1,7 @@
 import {
   SKILL_IDS,
   SKILLS,
+  practiceFor,
   readiness,
   streak as calcStreak,
   type Company,
@@ -339,7 +340,7 @@ export function weakestActionSummary(company: Company, ratings: Ratings) {
   return SKILL_IDS.map((skill) => ({
     skill,
     label: SKILLS[skill].label,
-    to: SKILLS[skill].practice.to,
+    to: practiceFor(skill, company.id).to,
     weight: company.weight[skill] ?? 1,
     rating: ratings[skill] ?? 3,
   }))

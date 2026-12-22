@@ -13,7 +13,7 @@ import { suggestTarget } from "@/lib/intent";
 import { practicePath } from "@/lib/nextAction";
 import { payContext } from "@/lib/payContext";
 import { COMMUNICATION_ROUND, readTarget, rememberTarget } from "@/lib/targetCompany";
-import { COMPANIES, SKILLS, getCompany, type SkillId } from "@/lib/companies";
+import { COMPANIES, SKILLS, getCompany, practiceFor, type SkillId } from "@/lib/companies";
 
 const CompanyPage = () => {
   const { company: id } = useParams();
@@ -152,8 +152,8 @@ const CompanyPage = () => {
                   <h3 style={{ fontSize: 17, marginTop: 6 }}>{SKILLS[s].label}</h3>
                   <p className="ws-muted">{SKILLS[s].prompt}</p>
                   <p className="foot">
-                    <Link to={SKILLS[s].practice.to} className="ws-link">
-                      {SKILLS[s].practice.label}
+                    <Link to={practicePath(s, company, isPremium)} className="ws-link">
+                      {practiceFor(s, company.id).label}
                     </Link>
                   </p>
                 </li>

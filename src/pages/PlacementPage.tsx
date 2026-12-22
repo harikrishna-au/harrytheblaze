@@ -571,6 +571,40 @@ function JobView({
         </div>
       </section>
 
+      {/* Whether they can apply, and by when, comes before anything we offer */}
+      {(eligibility.length > 0 || !!d.important_dates) && (
+        <div className="mt-3 space-y-3">
+          <Block title="Important dates" text={d.important_dates} />
+
+          {eligibility.length > 0 && (
+            <section style={card} className="p-5 sm:p-6">
+              <h2 className="font-display text-2xl">Eligibility</h2>
+              <ul className="mt-3 space-y-2.5">
+                {eligibility.map(([label, value], i) => (
+                  <li key={i} className="flex gap-3 text-[15px] leading-relaxed">
+                    <Check
+                      size={18}
+                      className="mt-0.5 shrink-0"
+                      style={{ color: ACCENT_TEXT }}
+                      aria-hidden
+                    />
+                    <span style={{ color: BODY }}>
+                      {value ? (
+                        <>
+                          <strong style={{ color: INK }}>{label}:</strong> {value}
+                        </>
+                      ) : (
+                        label
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+
       {/* Preparation for this company, beside the application rather than instead of it */}
       {prep && (
         <section style={card} className="mt-3 p-5 sm:p-6" aria-labelledby="prep-h">
@@ -723,33 +757,6 @@ function JobView({
             </section>
           )}
 
-          {eligibility.length > 0 && (
-            <section style={card} className="p-5 sm:p-6">
-              <h2 className="font-display text-2xl">Eligibility</h2>
-              <ul className="mt-3 space-y-2.5">
-                {eligibility.map(([label, value], i) => (
-                  <li key={i} className="flex gap-3 text-[15px] leading-relaxed">
-                    <Check
-                      size={18}
-                      className="mt-0.5 shrink-0"
-                      style={{ color: ACCENT_TEXT }}
-                      aria-hidden
-                    />
-                    <span style={{ color: BODY }}>
-                      {value ? (
-                        <>
-                          <strong style={{ color: INK }}>{label}:</strong> {value}
-                        </>
-                      ) : (
-                        label
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
           <Block title="Key responsibilities" bullets={lines(d.responsibilities)} />
           <Block title="Minimum qualifications" bullets={lines(d.min_qualifications)} />
           <Block title="Preferred qualifications" bullets={lines(d.preferred_qualifications)} />
@@ -770,8 +777,6 @@ function JobView({
               </div>
             </section>
           )}
-
-          <Block title="Important dates" text={d.important_dates} />
 
           {d.how_to_apply && (
             <section style={card} className="p-5 sm:p-6">

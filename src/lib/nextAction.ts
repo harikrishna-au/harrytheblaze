@@ -1,4 +1,11 @@
-import { SKILLS, buildPlan, daysBetween, type Company, type SkillId } from "@/lib/companies";
+import {
+  SKILLS,
+  buildPlan,
+  daysBetween,
+  practiceFor,
+  type Company,
+  type SkillId,
+} from "@/lib/companies";
 import type { ActivityResults } from "@/lib/activityResults";
 import type { Goal } from "@/lib/intent";
 import { COMMUNICATION_ROUND, diagnosticPath } from "@/lib/targetCompany";
@@ -28,7 +35,7 @@ export interface NextInput {
 export function practicePath(skill: SkillId, company: Company | null, isPremium: boolean): string {
   const round = company ? COMMUNICATION_ROUND[company.id] : undefined;
   if (skill === "english" && round && isPremium) return round;
-  return SKILLS[skill].practice.to;
+  return practiceFor(skill, company?.id).to;
 }
 
 /** When a skill was last practised, for the skills whose practice saves a result. */
