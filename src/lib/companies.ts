@@ -280,37 +280,32 @@ export const COMPANIES: Company[] = [
   {
     id: "capgemini",
     name: "Capgemini",
-    line: "The Exceller campus programme: an English round from home, then an on-campus technical day with AI literacy MCQs, a debugging task, AI-assisted coding and cognitive games.",
-    roles: ["Exceller: Software Engineer track", "Exceller: higher-tier developer tracks"],
+    line: "Exceller 2026-27 for the 2027 batch: apply on Superset, then an English assessment, a technical assessment with cognitive and behavioural sections, a second technical assessment and a technical interview.",
+    roles: ["Software Engineer (Exceller 2026-27)", "dev_<commit> track", "alpha_<stack> track"],
     rounds: [
       {
-        name: "Communication assessment",
+        name: "Application and resume shortlisting",
+        what: "You apply on Superset and your resume is shortlisted. The listing is open to the 2027 passout batch only, with no backlogs, and you need an active DigiLocker account and an Aadhaar-linked mobile number.",
+        skills: ["interview"],
+      },
+      {
+        name: "English assessment",
         what: "Usually taken from home. Reading and listening comprehension, sentence correction, situational questions, and two short speaking tasks where you record about a minute on a given topic.",
         skills: ["english"],
       },
       {
-        name: "Technical MCQs",
-        what: "Usually on campus. Around 40 questions in about 50 minutes, split between AI literacy (how AI assistants and prompting work) and technical fundamentals. Candidates describe it as the hardest part and as an elimination section, so the rest may not count if you miss the cutoff.",
-        skills: ["coding", "reasoning"],
+        name: "Technical assessment, cognitive and behavioural",
+        what: "Usually on campus. Candidates report around 40 MCQs in about 50 minutes on AI literacy and technical fundamentals (an elimination section), a debugging task in C, C++, Java or Python, and an AI-assisted coding problem where you explain your approach and the assistant writes the code within a word budget. Cognitive games (moving obstacles to guide a ball, an attention-pattern task), statement reasoning and an agree-or-disagree questionnaire follow.",
+        skills: ["coding", "reasoning", "cognitive"],
       },
       {
-        name: "Debugging",
-        what: "Fix a broken program so it passes the test cases. Reported to be an easy-to-medium array or string problem, and you pick the language: C, C++, Java or Python.",
+        name: "Technical assessment 2",
+        what: "A second technical round in the official workflow. Candidates describe a from-scratch coding problem and a web task where you fix a bug and build a small feature in an app, with an AI assistant that can hint but not point to the exact line.",
         skills: ["coding"],
       },
       {
-        name: "AI-assisted coding",
-        what: "A medium problem solved with an AI assistant. You explain the problem, your approach and the algorithm, and the assistant writes code you can edit. The assistant has a word or token budget, so vague prompts waste it.",
-        skills: ["coding", "english"],
-      },
-      {
-        name: "Cognitive, reasoning and behavioural",
-        what: "Short games, such as moving obstacles to guide a ball and an attention-pattern task, statement-based reasoning where you pick the closest conclusion, and an agree-or-disagree personality questionnaire.",
-        skills: ["cognitive", "reasoning"],
-      },
-      {
-        name: "Interview",
-        what: "Mostly about your resume and projects, sometimes with simple DSA or SQL questions. Higher-tier tracks are reported to add a from-scratch coding round and a web task where you fix a bug and build a small feature in an app.",
+        name: "Technical interview",
+        what: "Mostly about your resume and projects, sometimes with simple DSA or SQL questions.",
         skills: ["interview", "coding"],
       },
     ],
@@ -338,7 +333,7 @@ export const COMPANIES: Company[] = [
       },
       {
         q: "Which track or package will I get?",
-        a: "Tracks and offers are decided by the company and can differ from what the drive listing suggests. Check your official letter and your placement cell for details.",
+        a: "The listing names two tracks: dev_<commit> at ₹5.75 or ₹7.5 LPA, and alpha_<stack> at ₹11 LPA (₹10 LPA + ₹1 lakh one-time bonus) or ₹13 LPA (₹12 LPA + ₹1 lakh one-time bonus). Your track is decided by the company, and some candidates report offers that differ from the listing, so go by your official letter.",
       },
       WHAT_CHANGES,
       NOT_AFFILIATED,
