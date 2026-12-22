@@ -20,6 +20,7 @@ import { useResume } from "@/hooks/useResume";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, Link } from "react-router-dom";
 import { SignedIn, SignedOut } from "@clerk/clerk-react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 /* ── Types ── */
 type DBJob = {
@@ -274,6 +275,7 @@ function ScanAnimation() {
 
 /* ── Main page ── */
 export default function RadarPage() {
+  usePageTitle("Job Match");
   const navigate = useNavigate();
   const { savedData, loading: profileLoading } = useResume();
   const [results, setResults] = useState<MatchedJob[] | null>(null);

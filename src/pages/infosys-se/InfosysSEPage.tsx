@@ -95,7 +95,7 @@ const SectionHead = ({
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function InfosysSEPage() {
   const page = useRef<HTMLDivElement>(null);
-  const { isSignedIn, getToken } = useAuth();
+  const { isLoaded, isSignedIn, getToken } = useAuth();
   const { access, loading, refresh } = useSeAccess();
   const [showPayment, setShowPayment] = useState(false);
   const [busy, setBusy] = useState<"" | "guide" | "resend">("");
@@ -103,7 +103,8 @@ export default function InfosysSEPage() {
 
   const owned = !loading && access;
   // Still asking the server whether a signed-in visitor bought this: hold the buy buttons back instead of flashing the price.
-  const checking = loading && !!isSignedIn;
+  // Clerk not loaded yet counts too: isSignedIn is undefined then, which used to flash ₹99 at paying users.
+  const checking = !isLoaded || (loading && !!isSignedIn);
 
   // Landing on /infosys-se#guide (after sign-up, or from a shared link): scroll to the buy section.
   useEffect(() => {
@@ -195,7 +196,9 @@ export default function InfosysSEPage() {
               you’re selected
             </span>
           </Link>
-          {owned ? (
+          {checking ? (
+            <span aria-hidden className="inline-block h-9 w-32" />
+          ) : owned ? (
             <Link
               to="/dashboard"
               className="text-[15px] underline decoration-[var(--color-rule)] underline-offset-4 hover:decoration-[var(--color-ink)]"

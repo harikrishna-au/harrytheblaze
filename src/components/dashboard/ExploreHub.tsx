@@ -103,6 +103,8 @@ const Grid = ({ items }: { items: Item[] }) => (
 
 interface Props {
   isPremium: boolean;
+  /** Still checking the account: hold access badges back rather than flash "50 free" at paying users. */
+  accessLoading?: boolean;
   onSubscribe: () => void;
 }
 
@@ -110,7 +112,7 @@ interface Props {
  * Everything on one page, grouped the way the sidebar is. The core groups are built from the same list as the sidebar and
  * search (app/nav.ts), so a tool added there shows up here too. The extras below are pages the sidebar does not list.
  */
-export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
+export const ExploreHub = ({ isPremium, accessLoading = false, onSubscribe }: Props) => {
   const page = useRef<HTMLDivElement>(null);
   useGsapReveal(page);
   const { access: hasSe, loading: seLoading } = useSeAccess();
@@ -119,7 +121,11 @@ export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
 
   const tags: Record<string, string> = {
     "/everyday-india-coding": "50 problems · In-site IDE",
-    "/coding-questions": isPremium ? `All ${TOTAL_PROBLEMS} unlocked` : `${FREE_COUNT} free`,
+    "/coding-questions": accessLoading
+      ? `${TOTAL_PROBLEMS} problems`
+      : isPremium
+        ? `All ${TOTAL_PROBLEMS} unlocked`
+        : `${FREE_COUNT} free`,
     "/games": "12 games",
     "/companies": `${COMPANIES.length} companies`,
     "/forge": "Free",
@@ -134,7 +140,7 @@ export const ExploreHub = ({ isPremium, onSubscribe }: Props) => {
     label: "Study resources",
     hint: "Prep material and guides for MNC hiring rounds.",
     tag: "Premium",
-    locked: !isPremium,
+    locked: !accessLoading && !isPremium,
     onClick: () =>
       isPremium
         ? window.open(PREMIUM_RESOURCES_URL, "_blank", "noopener,noreferrer")

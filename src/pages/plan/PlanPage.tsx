@@ -462,7 +462,9 @@ const PlanPage = () => {
                   <h2 id="days-title" className="ws-h2">
                     Your daily plan
                   </h2>
-                  {daysBetween(saved!.start, saved!.drive) > view.plan.length && (
+                  {/* Only when days still ahead outrun the plan, not when the plan simply started earlier. */}
+                  {daysBetween(today, saved!.drive) >
+                    view.plan.filter((d) => d.date >= today).length && (
                     <p className="ws-faint">
                       Showing the first {view.plan.length} days. Come back and update the plan as
                       the drive gets closer.

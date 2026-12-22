@@ -2148,7 +2148,9 @@ a.ws-card {
 .ws-rate {
   border: 2px solid var(--line-strong);
   box-shadow: var(--shadow-widget);
-  overflow: visible;
+  /* Inner strips, rules and backgrounds follow the rounded corner. clip (not hidden) keeps sticky
+     children working; the hard shadow is drawn outside the box, so it is not cut. */
+  overflow: clip;
 }
 a.ws-card:hover {
   transform: translate(2px, 2px);
@@ -2191,9 +2193,22 @@ a.ws-card:hover {
   background: var(--surface);
   overflow: hidden;
 }
-/* Tables and lists clip their row rules to the rounded card. */
+/* Tables and lists clip their row rules to the rounded card. `clip`, not `hidden`: hidden makes the
+   list a scroll container, which pushes the sticky topic headings down over the first row. */
 .ws-list {
-  overflow: hidden;
+  overflow: clip;
+}
+/* Long catalogues keep their column headings in view under the top bar. */
+@media (min-width: 760px) {
+  .ws-list-h {
+    position: sticky;
+    top: 56px;
+    z-index: 3;
+  }
+  .ws-list-h ~ * .ws-topic,
+  .ws-list-h ~ .ws-topic {
+    top: 92px;
+  }
 }
 .ws-seg button,
 .ws-rate .seg button {
@@ -4015,20 +4030,27 @@ button:hover > .htb-bar {
 }
 
 /* ─── Desktop audit pass ─── */
-/* Coaches live in a reserved gutter on desktop instead of sitting on cards and buttons. */
+/* Coaches live in a reserved gutter on desktop instead of sitting on cards and buttons.
+   The gutter sits on .ws-main so it covers every screen, not only those built on .ws-page, and the
+   speech bubble is narrowed to stay inside it. */
 @media (min-width: 1024px) {
-  body:has(.coach-dock.is-in, .bunty-companion) .ws-page {
-    padding-right: 132px;
-    max-width: 1300px;
-  }
   body:has(.coach-dock.is-in, .bunty-companion) .ws-main {
+    padding-right: 140px;
     padding-bottom: 96px;
+  }
+  .coach-dock .coach-say {
+    width: 128px;
+    font-size: 12px;
   }
 }
 @media (min-width: 1800px) {
   /* Wide screens already have empty margins beside the page. */
-  body:has(.coach-dock.is-in, .bunty-companion) .ws-page {
-    padding-right: 24px;
+  body:has(.coach-dock.is-in, .bunty-companion) .ws-main {
+    padding-right: 0;
+  }
+  .coach-dock .coach-say {
+    width: 200px;
+    font-size: 13px;
   }
 }
 

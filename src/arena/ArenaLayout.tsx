@@ -7,6 +7,7 @@ import { MatchmakingProvider } from "@/arena/context/MatchmakingContext";
 import "@/arena/arena.css";
 import BuntyClip from "@/components/BuntyClip";
 import { Link } from "react-router-dom";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 /** True when the arena server address is set (or when running locally, where it defaults to localhost). */
 const CONFIGURED = Boolean(import.meta.env.VITE_ARENA_URL) || !import.meta.env.PROD;
@@ -16,6 +17,7 @@ const CONFIGURED = Boolean(import.meta.env.VITE_ARENA_URL) || !import.meta.env.P
  * visitor is inside the arena, so the rest of the site never opens a socket.
  */
 const ArenaLayout = () => {
+  usePageTitle("Code Arena");
   // Dialogs and toasts render outside this tree, so the ink theme is also put on the page while we are here.
   useEffect(() => {
     document.body.classList.add("arena");

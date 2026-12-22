@@ -9,7 +9,8 @@ export const isQuietPath = (p: string): boolean =>
   p.startsWith("/game/") || p.startsWith("/arena/session/") || /^\/ai-interview\/[^/]+/.test(p);
 
 /** A coach's own page: the coach is the page header there, so no corner coach. */
-export const isCoachPage = (p: string): boolean => p.startsWith("/coaches/");
+export const isCoachPage = (p: string): boolean =>
+  p.startsWith("/coaches/") || p === "/plan"; // the plan embeds Guruji's card, so no second Guruji in the corner
 
 // Longest prefix wins, the same rule as the sidebar highlight.
 const RULES: Array<[prefix: string, who: CoachId]> = [

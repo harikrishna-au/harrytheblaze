@@ -340,7 +340,7 @@ export default function TodayPage() {
             <section className="ws-panel" aria-labelledby="reg-h">
               <div className="ws-panel-h">
                 <h2 id="reg-h" className="ws-h2">
-                  Register
+                  Activity
                 </h2>
                 <span className="ws-faint">Last 12 weeks</span>
               </div>

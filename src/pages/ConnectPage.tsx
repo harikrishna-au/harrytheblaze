@@ -11,6 +11,7 @@ import { trackMetaViewContent } from "@/lib/meta-pixel";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { START_TOUR_EVENT } from "@/app/GuidedTour";
 import { useInShell } from "@/app/AppShell";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type SortKey = "recent" | "price";
 
@@ -50,6 +51,7 @@ const sortExperts = (list: Expert[], sort: SortKey) => {
 };
 
 const ConnectPage = () => {
+  usePageTitle("Connect with seniors");
   const inShell = useInShell();
   const navigate = useNavigate();
   const { expertId } = useParams<{ expertId?: string }>();

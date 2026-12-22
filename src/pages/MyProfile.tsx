@@ -15,6 +15,7 @@ import { useCodingProgress } from "@/hooks/useCodingProgress";
 import { useActivityResults } from "@/hooks/useActivityResults";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { CODING_TOPICS } from "@/pages/coding-questions/data";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const ArenaProfileSection = lazy(() => import("@/arena/components/ArenaProfileSection"));
 
@@ -52,6 +53,7 @@ const prettyRoute = (r: string) => r.replace(/^\/(game\/)?/, "").replace(/[-/]/g
 
 /** One profile for everything: practice, coding questions, games, and the code arena. */
 export default function MyProfile() {
+  usePageTitle("Profile");
   const { user } = useUser();
   const { dates, today } = usePractice();
   const external = useExternalActivity();

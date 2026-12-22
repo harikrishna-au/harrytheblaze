@@ -136,7 +136,7 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
       className={`min-h-screen w-full flex flex-col items-center font-sans selection:bg-secondary/20 selection:text-secondary-foreground ${companyId ? "overflow-y-auto" : "overflow-y-auto"}`}
     >
       <SEO
-        title="you’re selected | Dashboard"
+        title={forceGames ? "Cognitive games | you’re selected" : "Dashboard | you’re selected"}
         description="Your central hub for MNC cognitive practice. Track progress, access games, and sharpen your skills for top company assessments."
       />
       {!companyId && (searchParams.get("promo") === "1" || (!isPremium && !premiumLoading)) && (
@@ -170,7 +170,7 @@ const Dashboard = ({ forceGames = false }: { forceGames?: boolean }) => {
             {/* Conditional Views */}
             {!companyId ? (
               // VIEW 1: Company Selection
-              <ExploreHub isPremium={isPremium} onSubscribe={handleSubscribe} />
+              <ExploreHub isPremium={isPremium} accessLoading={premiumLoading} onSubscribe={handleSubscribe} />
             ) : (
               // VIEW 2: Cognitive Games
               <CognitiveGamesPage isPremium={isPremium} onSubscribe={handleSubscribe} />

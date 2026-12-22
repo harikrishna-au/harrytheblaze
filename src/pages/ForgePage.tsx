@@ -40,6 +40,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { generateLatex } from "./forge/latexGenerator";
 import { buildResumePdf } from "./forge/pdfGenerator";
 import { useResume } from "@/hooks/useResume";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 /* ─── Primitive field components ─── */
 const Field = ({
@@ -732,6 +733,7 @@ function StepContent({
 
 /* ─── Main page ─── */
 export default function ForgePage() {
+  usePageTitle("Resume Builder");
   const { savedData, loading: resumeLoading, save, saveStatus, isSignedIn } = useResume();
 
   const [data, setData] = useState<ResumeData | null>(null);

@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { useScenarioInterviewAvailable } from "@/lib/interviewAvailability";
 import { useGSAP } from "@gsap/react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ─── Interview types ──────────────────────────────────────────────────────────
 
@@ -86,6 +87,7 @@ const ACTIVE = [
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const AIInterviewSelection = () => {
+  usePageTitle("AI Interview");
   const navigate = useNavigate();
   const { available: scenariosReady, checking: checkingScenarios } =
     useScenarioInterviewAvailable();

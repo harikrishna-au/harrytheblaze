@@ -96,23 +96,25 @@ const ExpertCard = ({ expert, onBook }: ExpertCardProps) => {
         </div>
 
         {expert.company && (
-          <div className="flex items-center justify-between gap-3 border-l-4 border-[var(--color-accent)] bg-[var(--color-paper-2)] px-3.5 py-2.5">
-            <div className="min-w-0">
-              <p className="font-['Inter'] text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">
-                Placed at
+          <div className="border-l-4 border-[var(--color-accent)] bg-[var(--color-paper-2)] px-3.5 py-2.5 font-['Inter']">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">
+              Placed at
+            </p>
+            {/* Own full-width line, wrapping instead of cutting long names like "Amazon Web Services". */}
+            <p className="break-words text-[17px] font-extrabold leading-tight text-[var(--color-ink)]">
+              {expert.company}
+            </p>
+            {(expert.package_lpa || placedAgo) && (
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-[var(--color-muted)]">
+                {expert.package_lpa ? (
+                  <span className="text-sm font-bold tabular-nums text-[var(--color-ink)]">
+                    ₹{expert.package_lpa} LPA
+                  </span>
+                ) : null}
+                {expert.package_lpa && placedAgo ? <span aria-hidden>·</span> : null}
+                {placedAgo && <span>{placedAgo}</span>}
               </p>
-              <p className="truncate font-['Inter'] text-[17px] font-extrabold leading-tight text-[var(--color-ink)]">
-                {expert.company}
-              </p>
-            </div>
-            <div className="flex-shrink-0 text-right font-['Inter']">
-              {expert.package_lpa ? (
-                <p className="text-sm font-bold tabular-nums text-[var(--color-ink)]">
-                  ₹{expert.package_lpa} LPA
-                </p>
-              ) : null}
-              {placedAgo && <p className="mt-0.5 text-xs text-[var(--color-muted)]">{placedAgo}</p>}
-            </div>
+            )}
           </div>
         )}
 
