@@ -4031,3 +4031,12 @@ button:hover > .htb-bar {
     padding-right: 24px;
   }
 }
+
+/* Placement page: the mobile apply bar rides just above the shell's tab bar. */
+.ws-apply-bar {
+  bottom: calc(56px + env(safe-area-inset-bottom));
+}
+.ws[data-focus] .ws-apply-bar {
+  bottom: 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}

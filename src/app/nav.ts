@@ -170,7 +170,6 @@ export const SECTIONS: Section[] = [
         label: "Study plan",
         hint: "A day-by-day plan to your drive date",
         icon: CalendarCheck,
-        match: ["/placement"],
         words: "schedule calendar drive date",
       },
       {
