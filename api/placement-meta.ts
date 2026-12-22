@@ -11,7 +11,7 @@ const esc = (s: string) =>
 export default async function handler(req: Request): Promise<Response> {
   const origin = new URL(req.url).origin;
   const code = new URL(req.url).searchParams.get("code");
-  const shell = await fetch(`${origin}/index.html`);
+  const shell = await fetch(`${origin}/index.html`, { cache: "no-store" });
   let html = await shell.text();
 
   const job = await fetchJob(code);
@@ -63,8 +63,9 @@ export default async function handler(req: Request): Promise<Response> {
     status: 200,
     headers: {
       "content-type": "text/html; charset=utf-8",
-      // Job details can change (closed, edited), so keep the cache short.
-      "cache-control": "public, s-maxage=300, stale-while-revalidate=600",
+      // Never keep this page on the CDN. It names the current release's script files, and a copy
+      // that outlives a release points to files that are gone, which shows a blank page.
+      "cache-control": "public, max-age=0, must-revalidate",
     },
   });
 }
