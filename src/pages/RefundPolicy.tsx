@@ -13,7 +13,7 @@ const policies = [
   },
   {
     title: "Cancellation",
-    body: "Our purchases are one-time payments. There is no subscription and nothing renews, so there is nothing to cancel. Your access stays active for as long as we offer the product.",
+    body: "Our purchases are one-time payments. There is no subscription and nothing renews, so there is nothing to cancel. The Drive Pass gives access for 60 days and the Season Pass for 180 days, counted from the day you order. If you bought lifetime Premium before passes were introduced, you keep it for as long as we offer the product. The same applies to the SE Playbook, which is sold separately.",
   },
   {
     title: "Contact Us",

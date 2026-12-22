@@ -285,7 +285,7 @@ export const FAQ = [
   },
   {
     q: "What does the full set cost?",
-    a: "One payment, lifetime Premium, no renewal. It opens all the coding questions and the rest of the practice suite.",
+    a: "You buy a pass with one payment. The Drive Pass lasts 60 days and the Season Pass lasts 180 days. Either one opens all the coding questions and the rest of the practice suite, and neither renews on its own.",
   },
   {
     q: "Which language should I use?",
