@@ -14,6 +14,7 @@ import BalloonMathGame from "./pages/BalloonMath";
 import HiddenMaze from "./pages/HiddenMaze";
 import NotFound from "./pages/NotFound";
 import PlacementPage from "./pages/PlacementPage";
+import NowHiring from "./pages/jobs/NowHiring";
 import { CommunicationRounds } from "./pages/communication-rounds";
 import { CommunicationRoundsP2 } from "./pages/communication-rounds-p2";
 import { CommunicationRoundsCapgemini } from "./pages/communication-rounds-capgemini";
@@ -317,6 +318,7 @@ const App = () => {
                 <Route path="/coaches/guruji" element={<CoachPage who="guruji" />} />
                 <Route path="/coaches/buddy" element={<CoachPage who="buddy" />} />
                 <Route path="/coaches/captain" element={<CoachPage who="captain" />} />
+                <Route path="/hiring" element={<NowHiring />} />
                 <Route path="/placement" element={<PlacementPage />} />
                 <Route path="/placement/:code" element={<PlacementPage />} />
                 <Route path="/share" element={<Campaign />} />
