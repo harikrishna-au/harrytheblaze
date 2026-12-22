@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { TOTAL_PROBLEMS, FREE_COUNT } from "@/pages/coding-questions/data";
+import { payContext } from "@/lib/payContext";
 import { SE_PRICE } from "@/lib/sePremium";
 import { useState, useEffect } from "react";
 import { X, Check, Loader2 } from "lucide-react";
@@ -15,6 +15,8 @@ import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 interface PaymentPopupProps {
   isOpen: boolean;
   onClose: () => void;
+  /** The company to lead with, when the page knows better than the remembered one. */
+  companyId?: string;
 }
 
 import {
@@ -39,7 +41,9 @@ async function validateCouponServer(code: string, plan?: PassId): Promise<number
   }
 }
 
-const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
+const PaymentPopup = ({ isOpen, onClose, companyId }: PaymentPopupProps) => {
+  const context = payContext(window.location.pathname, companyId);
+  const [couponOpen, setCouponOpen] = useState(false);
   const [coupon, setCoupon] = useState("");
   const [appliedAmount, setAppliedAmount] = useState<number | null>(null);
   const [validating, setValidating] = useState(false);
@@ -59,6 +63,7 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
     const stored = localStorage.getItem("referral_coupon");
     if (!stored) return;
     setCoupon(stored);
+    setCouponOpen(true);
     validateCouponServer(stored, pricing.live ? "drive" : undefined).then((amount) => {
       if (amount !== null) {
         setAppliedAmount(amount);
@@ -68,8 +73,8 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
   }, [isOpen, pricing.live]);
 
   useEffect(() => {
-    if (isOpen) track("premium_popup_view");
-  }, [isOpen]);
+    if (isOpen) track("premium_popup_view", { context: context.id });
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!isOpen) return;
@@ -128,6 +133,7 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
   };
 
   const handlePayment = async () => {
+    track("payment_click", { context: context.id, plan: chosen?.id ?? "lifetime" });
     const code = couponsAllowed && couponAmount !== null ? coupon.trim() : "";
     const success = await initiatePayment(finalAmount, code || undefined, chosen?.id);
     if (success) onClose();
@@ -152,9 +158,9 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
         <div className="space-y-2 pr-10">
           <h2
             id="payment-title"
-            className="font-display font-normal uppercase leading-[0.98] tracking-[0.005em] text-4xl sm:text-5xl [text-wrap:balance]"
+            className="font-display font-normal uppercase leading-[0.98] tracking-[0.005em] text-3xl sm:text-4xl [text-wrap:balance]"
           >
-            {live ? (covered ? "You're covered" : "Pick your pass") : "Unlock Premium practice"}
+            {live ? (covered ? "You're covered" : context.title) : context.title}
           </h2>
           <p className="text-[15px] text-[var(--color-muted)]">
             {live
@@ -247,18 +253,24 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
 
             {/* What's included */}
             <ul className="divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)] text-[15px]">
-              {[
-                ...(chosen ? [PASS_COPY[chosen.id].points[0]] : []),
-                "Levels 3 to 6 in Matrix Flow and Hidden Maze, and every Balloon Math round",
-                "Full communication rounds (Accenture and Cognizant patterns)",
-                `All ${TOTAL_PROBLEMS} Infosys SP and DSE coding questions, not just the first ${FREE_COUNT}`,
-                "AI mock interview, Forge resume builder and Job Match",
-              ].map((item) => (
+              {[context.lead, ...(chosen ? [PASS_COPY[chosen.id].points[0]] : [])].map((item) => (
                 <li key={item} className="flex items-start gap-3 py-3">
                   <Check className="w-4 h-4 mt-1 shrink-0" aria-hidden />
                   <span>{item}</span>
                 </li>
               ))}
+              <li>
+                <details>
+                  <summary className="cursor-pointer py-3 font-semibold">
+                    Also included in Premium
+                  </summary>
+                  <ul className="space-y-2 pb-3 pl-7">
+                    {context.rest.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
             </ul>
 
             {/* Coupon: Drive Pass only */}
@@ -267,16 +279,18 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
                 Coupons work on the Drive Pass only.
               </p>
             )}
-            <div className={couponsAllowed ? "space-y-2" : "hidden"}>
-              <label
-                htmlFor="coupon-code"
-                className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-muted)]"
-              >
+            <details
+              className={couponsAllowed ? "space-y-2" : "hidden"}
+              open={couponOpen}
+              onToggle={(e) => setCouponOpen(e.currentTarget.open)}
+            >
+              <summary className="cursor-pointer text-sm font-semibold text-[var(--color-muted)]">
                 Have a coupon?
-              </label>
+              </summary>
               <div className="flex gap-2">
                 <Input
                   id="coupon-code"
+                  aria-label="Coupon code"
                   placeholder="Enter code"
                   value={coupon}
                   onChange={(e) => {
@@ -310,20 +324,22 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
                   Coupon applied. Your price is ₹{couponAmount}.
                 </p>
               )}
-            </div>
+            </details>
 
-            <button
-              type="button"
-              onClick={handlePayment}
-              disabled={isLoading}
-              className="w-full inline-flex items-center justify-center bg-[var(--color-ink)] px-6 py-4 text-base font-semibold !text-[var(--color-paper)] transition-[transform,box-shadow] duration-[120ms] ease-out active:scale-[0.97] disabled:opacity-60 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)] rounded-full"
-            >
-              {isLoading
-                ? "Processing..."
-                : chosen
-                  ? `Pay ₹${finalAmount}: start my ${chosen.name}`
-                  : `Pay ₹${finalAmount}: get full access`}
-            </button>
+            <div className="sticky -bottom-6 z-10 -mx-6 bg-[var(--color-paper-3)] px-6 py-3 sm:-mx-8 sm:-bottom-8 sm:px-8">
+              <button
+                type="button"
+                onClick={handlePayment}
+                disabled={isLoading}
+                className="w-full inline-flex items-center justify-center bg-[var(--color-ink)] px-6 py-4 text-base font-semibold !text-[var(--color-paper)] transition-[transform,box-shadow] duration-[120ms] ease-out active:scale-[0.97] disabled:opacity-60 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)] rounded-full"
+              >
+                {isLoading
+                  ? "Processing..."
+                  : chosen
+                    ? `Pay ₹${finalAmount}: start my ${chosen.name}`
+                    : `Pay ₹${finalAmount}: get full access`}
+              </button>
+            </div>
 
             <p className="text-xs text-center text-[var(--color-muted)]">
               Secure payment powered by Razorpay. Connect 1:1 calls are booked and paid separately.

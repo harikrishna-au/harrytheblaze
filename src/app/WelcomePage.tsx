@@ -7,6 +7,7 @@ import BuntyClip from "@/components/BuntyClip";
 import type { BuntyMood } from "@/lib/bunty";
 import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
+import { readTarget } from "@/lib/targetCompany";
 import { useGroup } from "./journey";
 import {
   QUESTIONS,
@@ -272,6 +273,12 @@ const Options = ({ q, picked, multi, onPick }: OptsProps) => {
   );
 };
 
+/** Someone who came from a company or job page has already told us one company. */
+const startingAnswers = (): Answers => {
+  const target = readTarget();
+  return target ? { companies: [target.id] } : {};
+};
+
 type WelcomeDraft = { step: number; answers: Answers };
 const draftKey = (userId: string) => `htb_onboarding_draft_v1:${userId}`;
 
@@ -316,7 +323,7 @@ export default function WelcomePage() {
   const initialDraft = useMemo(() => readDraft(user?.id), [user?.id]);
   const [step, setStep] = useState(() => initialDraft?.step ?? -1);
   const [dir, setDir] = useState(1);
-  const [answers, setAnswers] = useState<Answers>(() => initialDraft?.answers ?? {});
+  const [answers, setAnswers] = useState<Answers>(() => initialDraft?.answers ?? startingAnswers());
   const [ownerId, setOwnerId] = useState(user?.id);
   const [pay, setPay] = useState(false);
   const [reaction, setReaction] = useState("");
@@ -330,7 +337,7 @@ export default function WelcomePage() {
   useEffect(() => {
     const draft = readDraft(user?.id);
     setStep(draft?.step ?? -1);
-    setAnswers(draft?.answers ?? {});
+    setAnswers(draft?.answers ?? startingAnswers());
     setOwnerId(user?.id);
   }, [user?.id]);
 

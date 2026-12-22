@@ -28,6 +28,8 @@ import {
 } from "@/lib/companies";
 
 const KEY = "htb_plan_v1";
+/** Plan length used when the student has not given a drive date yet. */
+const ASSUMED_DAYS = 14;
 
 type Saved = SavedPlan;
 
@@ -68,21 +70,25 @@ const fmt = (iso: string) =>
 const RATING_WORDS = ["", "Not started", "Shaky", "Okay", "Good", "Strong"];
 
 const PlanPage = () => {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const requested = getCompany(params.get("company") ?? "")?.id;
   const { getToken } = useAuth();
   const { dates: activityDates } = usePractice();
   const [saved, setSaved] = useState<Saved | null>(load);
-  const [editing, setEditing] = useState(() => !load());
-  const [runningDiagnostic, setRunningDiagnostic] = useState(false);
+  // A link for another company opens the form for it instead of the plan already saved.
+  const [editing, setEditing] = useState(
+    () => !saved || (!!requested && requested !== saved.company),
+  );
+  const [diagCompany, setDiagCompany] = useState<string | null>(null);
   const [showShareCard, setShowShareCard] = useState(() => params.get("share") === "1");
 
   const today = todayISO();
   const tomorrow = addDays(today, 1);
 
-  const [company, setCompany] = useState(
-    () => getCompany(params.get("company") ?? "")?.id ?? saved?.company ?? "",
+  const [company, setCompany] = useState(() => requested ?? saved?.company ?? "");
+  const [drive, setDrive] = useState(() =>
+    saved && !saved.provisional && (!requested || requested === saved.company) ? saved.drive : "",
   );
-  const [drive, setDrive] = useState(saved?.drive ?? "");
   const [ratings, setRatings] = useState<Ratings>(saved?.ratings ?? blank());
   const [error, setError] = useState("");
 
@@ -90,25 +96,28 @@ const PlanPage = () => {
     if (params.get("share") === "1" && saved) {
       setShowShareCard(true);
     }
-    if (params.get("diagnostic") === "1" && saved && getCompany(saved.company)) {
-      setRunningDiagnostic(true);
-    }
   }, [params, saved]);
+
+  const autoStart = params.get("diagnostic") === "1" ? (requested ?? saved?.company) : undefined;
+  useEffect(() => {
+    if (autoStart) openDiagnostic(autoStart);
+  }, [autoStart]);
 
   useEffect(() => {
     const sync = () => {
       const next = load();
       setSaved(next);
-      setEditing(!next);
-      if (next) {
+      const otherCompany = !!requested && requested !== next?.company;
+      setEditing(!next || otherCompany);
+      if (next && !otherCompany) {
         setCompany(next.company);
-        setDrive(next.drive);
+        setDrive(next.provisional ? "" : next.drive);
         setRatings(next.ratings);
       }
     };
     window.addEventListener(CANDIDATE_LOADED, sync);
     return () => window.removeEventListener(CANDIDATE_LOADED, sync);
-  }, []);
+  }, [requested]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,44 +140,52 @@ const PlanPage = () => {
     window.scrollTo({ top: 0 });
   };
 
-  const startDiagnostic = () => {
-    const activeCompanyId = editing ? company : (saved?.company ?? company);
-    const activeDrive = editing ? drive : (saved?.drive ?? drive);
-    if (!getCompany(activeCompanyId)) {
-      setError("Choose a company first before starting the diagnostic.");
-      return;
-    }
-    if (!activeDrive || daysBetween(today, activeDrive) < 1) {
-      setError("Choose a drive date after today before starting the diagnostic.");
-      return;
-    }
+  const openDiagnostic = (id: string) => {
     setError("");
-    setRunningDiagnostic(true);
+    setDiagCompany(id);
+    track("diagnostic_started", { company: id });
     window.scrollTo({ top: 0 });
   };
 
+  const startDiagnostic = () => {
+    const id = editing ? company : (saved?.company ?? company);
+    if (!getCompany(id)) return setError("Choose a company first before starting the diagnostic.");
+    openDiagnostic(id);
+  };
+
+  /** Drops ?diagnostic=1 so finishing, leaving or refreshing does not reopen the test. */
+  const closeDiagnostic = () => {
+    setDiagCompany(null);
+    setParams({}, { replace: true });
+  };
+
   const completeDiagnostic = (testedRatings: Ratings, diagnostic: DiagnosticRecord) => {
-    const activeCompanyId = editing ? company : (saved?.company ?? company);
-    const activeDrive = editing ? drive : (saved?.drive ?? drive);
+    if (!diagCompany) return;
+    const previous = saved?.company === diagCompany ? saved : null;
+    const wanted = editing ? drive : (previous?.drive ?? "");
+    // No date yet is fine: assume two weeks and say so, instead of blocking the result.
+    const known = !!wanted && daysBetween(today, wanted) >= 1;
+    const activeDrive = known ? wanted : addDays(today, ASSUMED_DAYS);
+    const samePlan = previous?.drive === activeDrive ? previous : null;
+    const provisional = known ? !editing && samePlan?.provisional : true;
     const next: Saved = {
-      company: activeCompanyId,
+      company: diagCompany,
       drive: activeDrive,
+      ...(provisional ? { provisional } : {}),
       ratings: testedRatings,
-      start:
-        saved && saved.company === activeCompanyId && saved.drive === activeDrive
-          ? saved.start
-          : today,
-      done:
-        saved && saved.company === activeCompanyId && saved.drive === activeDrive ? saved.done : [],
+      start: samePlan?.start ?? today,
+      done: samePlan?.done ?? [],
       diagnostic,
     };
+    setCompany(diagCompany);
+    setDrive(provisional ? "" : activeDrive);
     setRatings(testedRatings);
     store(next);
     setSaved(next);
     setEditing(false);
-    setRunningDiagnostic(false);
+    closeDiagnostic();
     track("diagnostic_completed", {
-      company: activeCompanyId,
+      company: diagCompany,
       baseline_score: diagnostic.baselineReadiness,
       accuracy: diagnostic.overallAccuracy,
     });
@@ -223,19 +240,19 @@ const PlanPage = () => {
         description="Pick your company and drive date, rate your skills, and get a readiness estimate and a day-by-day 20-minute practice plan."
       />
       <div className="ws-page">
-        {runningDiagnostic && getCompany(editing ? company : (saved?.company ?? company)) ? (
+        {diagCompany && getCompany(diagCompany) ? (
           <>
-            <p className="ws-kicker">
-              10-minute baseline diagnostic ·{" "}
-              {getCompany(editing ? company : (saved?.company ?? company))!.name}
-            </p>
+            <p className="ws-kicker">Free 10-minute check · {getCompany(diagCompany)!.name}</p>
             <h1 className="ws-h1" style={{ marginBottom: 12 }}>
               Test your current readiness
             </h1>
             <DiagnosticFlow
-              company={getCompany(editing ? company : (saved?.company ?? company))!}
+              company={getCompany(diagCompany)!}
+              replaces={
+                saved && saved.company !== diagCompany ? getCompany(saved.company)?.name : undefined
+              }
               onComplete={completeDiagnostic}
-              onCancel={() => setRunningDiagnostic(false)}
+              onCancel={closeDiagnostic}
             />
           </>
         ) : editing || !view ? (
@@ -245,8 +262,8 @@ const PlanPage = () => {
               Twenty minutes a day, <em>until the drive</em>
             </h1>
             <p className="ws-sub">
-              Pick your company and drive date, then run our 10-minute diagnostic or rate yourself
-              to get a readiness score and a day-by-day plan. Sign in to keep it across devices.
+              Pick your company and take the free 10-minute check. No drive date yet? You can add it
+              later. You get a readiness score and a day-by-day plan.
             </p>
 
             <form onSubmit={submit} className="ws-form" noValidate>
@@ -347,7 +364,13 @@ const PlanPage = () => {
           <>
             <p className="ws-kicker">My placement plan · {view.c.name}</p>
             <h1 className="ws-h1">
-              {view.daysLeft > 0 ? (
+              {saved?.provisional ? (
+                view.daysLeft > 0 ? (
+                  "Your two-week plan"
+                ) : (
+                  "Your two weeks are up"
+                )
+              ) : view.daysLeft > 0 ? (
                 <>
                   {view.daysLeft} day{view.daysLeft === 1 ? "" : "s"} <em>to go</em>
                 </>
@@ -355,6 +378,15 @@ const PlanPage = () => {
                 "The drive date has passed"
               )}
             </h1>
+
+            {saved?.provisional && view.daysLeft > 0 && (
+              <p className="ws-sub">
+                We assumed your test is two weeks away.{" "}
+                <button type="button" onClick={() => setEditing(true)} className="ws-link">
+                  Set your real date
+                </button>
+              </p>
+            )}
 
             {view.daysLeft <= 0 ? (
               <>
@@ -431,32 +463,36 @@ const PlanPage = () => {
                     <p className="ws-faint">
                       Days in a row you ticked off. Miss a day and it starts again.
                     </p>
-                    <div className="foot">
-                      <button
-                        type="button"
-                        onClick={() => setShowShareCard(true)}
-                        className="ws-btn w-full justify-center"
-                        style={{ minHeight: 38, fontSize: 13 }}
-                      >
-                        <Share2 size={14} aria-hidden />
-                        Share weekly card
-                      </button>
-                    </div>
+                    {!saved!.provisional && (
+                      <div className="foot">
+                        <button
+                          type="button"
+                          onClick={() => setShowShareCard(true)}
+                          className="ws-btn w-full justify-center"
+                          style={{ minHeight: 38, fontSize: 13 }}
+                        >
+                          <Share2 size={14} aria-hidden />
+                          Share weekly card
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </section>
 
-                <AiCoachCard
-                  day={today}
-                  facts={{
-                    company: view.c.id,
-                    daysLeft: view.daysLeft,
-                    readiness: view.score,
-                    gaps: view.gap.map((g) => g.skill),
-                    streak: view.streak,
-                    doneToday: saved!.done.includes(today),
-                    missedDays: Math.min(21, view.missed),
-                  }}
-                />
+                {!saved!.provisional && (
+                  <AiCoachCard
+                    day={today}
+                    facts={{
+                      company: view.c.id,
+                      daysLeft: view.daysLeft,
+                      readiness: view.score,
+                      gaps: view.gap.map((g) => g.skill),
+                      streak: view.streak,
+                      doneToday: saved!.done.includes(today),
+                      missedDays: Math.min(21, view.missed),
+                    }}
+                  />
+                )}
 
                 <section className="ws-sec" aria-labelledby="days-title">
                   <h2 id="days-title" className="ws-h2">
@@ -524,10 +560,12 @@ const PlanPage = () => {
                     <Sparkles size={15} aria-hidden />
                     {saved?.diagnostic ? "Retake 10-min diagnostic" : "Take 10-min diagnostic"}
                   </button>
-                  <button type="button" onClick={() => setShowShareCard(true)} className="ws-btn">
-                    <Share2 size={15} aria-hidden />
-                    Weekly card
-                  </button>
+                  {!saved!.provisional && (
+                    <button type="button" onClick={() => setShowShareCard(true)} className="ws-btn">
+                      <Share2 size={15} aria-hidden />
+                      Weekly card
+                    </button>
+                  )}
                   <button type="button" onClick={() => setEditing(true)} className="ws-btn">
                     Update my ratings
                   </button>
@@ -546,7 +584,7 @@ const PlanPage = () => {
           </>
         )}
       </div>
-      {showShareCard && view && saved && (
+      {showShareCard && view && saved && !saved.provisional && (
         <WeeklyShareCard
           company={view.c}
           daysLeft={view.daysLeft}

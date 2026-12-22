@@ -46,7 +46,8 @@ export function useRazorpay() {
 
     const res = await loadRazorpayScript();
     if (!res) {
-      toast.error("Razorpay SDK failed to load. Are you online?");
+      track("checkout_error", { stage: "script", plan: plan ?? "lifetime" });
+      toast.error("The payment window could not load. Check your connection and try again.");
       return false;
     }
 
@@ -78,6 +79,7 @@ export function useRazorpay() {
         contentName: productName,
       });
 
+      let paid = false;
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: order.amount.toString(),
@@ -85,7 +87,28 @@ export function useRazorpay() {
         name: "you’re selected",
         description: productName,
         order_id: order.id,
+        modal: {
+          // Closing checkout is not a dead end: say it did not complete and offer the same pass again.
+          ondismiss: () => {
+            if (paid) return;
+            track("payment_cancelled", { amount, plan: plan ?? "lifetime" });
+            toast("Payment not completed", {
+              id: "checkout-resume",
+              description: `Your ${productName} is still here at ₹${amount}.`,
+              duration: 20000,
+              closeButton: true,
+              action: {
+                label: "Resume payment",
+                onClick: () => {
+                  track("payment_resumed", { amount, plan: plan ?? "lifetime" });
+                  void initiatePayment(amount, rawCouponCode, plan);
+                },
+              },
+            });
+          },
+        },
         handler: async function (response: any) {
+          paid = true;
           // The user has ALREADY been charged here, so never give up quietly:
           // retry verification with a fresh token, then fall back to polling the
           // DB (the Razorpay webhook upgrades the account independently).
@@ -188,6 +211,7 @@ export function useRazorpay() {
       return true;
     } catch (error: any) {
       console.error("Payment Error:", error);
+      track("checkout_error", { stage: "order", plan: plan ?? "lifetime" });
       toast.error(error.message || "Failed to initiate payment");
       return false;
     } finally {

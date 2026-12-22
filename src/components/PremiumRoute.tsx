@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import BuntyStatus from "@/components/BuntyStatus";
@@ -12,6 +12,7 @@ interface PremiumRouteProps {
 const PremiumRoute = ({ children }: PremiumRouteProps) => {
   const { isSignedIn, isLoaded: isUserLoaded } = useUser();
   const { isPremium, loading: isPremiumLoading } = usePremiumStatus();
+  const location = useLocation();
   const [popupClosed, setPopupClosed] = useState(false);
 
   if (!isUserLoaded || isPremiumLoading) {
@@ -26,7 +27,8 @@ const PremiumRoute = ({ children }: PremiumRouteProps) => {
   }
 
   if (!isSignedIn) {
-    return <Navigate to="/login" replace />;
+    const returnTo = `${location.pathname}${location.search}`;
+    return <Navigate to={`/login?return_to=${encodeURIComponent(returnTo)}`} replace />;
   }
 
   if (!isPremium) {

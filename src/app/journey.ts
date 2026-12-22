@@ -375,6 +375,7 @@ export function useGroup() {
 export interface SavedPlan {
   company: string;
   drive: string;
+  provisional?: boolean;
   start: string;
   ratings: Ratings;
   done: string[];
@@ -418,7 +419,7 @@ export function useJourney(): Journey {
     const solved = visible.filter((p) => done.has(p.id)).length;
     const open = visible.length;
     const company = plan ? (getCompany(plan.company) ?? null) : null;
-    const daysLeft = plan ? daysBetween(today, plan.drive) : null;
+    const daysLeft = plan && !plan.provisional ? daysBetween(today, plan.drive) : null;
     const group = GROUPS.find((g) => g.id === (chosenId ?? DEFAULT_GROUP))!;
     const steps = group.steps;
 

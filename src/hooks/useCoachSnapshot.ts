@@ -45,7 +45,11 @@ export function useCoachSnapshot(): Snapshot {
       null) as Record<string, number> | null;
     const company = COMPANIES.find((c) => c.id === plan?.company);
     const drive =
-      typeof plan?.drive === "string" && /^\d{4}-\d{2}-\d{2}$/.test(plan.drive) ? plan.drive : null;
+      !plan?.provisional &&
+      typeof plan?.drive === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(plan.drive)
+        ? plan.drive
+        : null;
 
     let fits: Fit[] = [];
     if (ratings) {

@@ -6,7 +6,7 @@ import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { track } from "@/lib/analytics";
 import { LIST_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";
-import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
+import { payContext } from "@/lib/payContext";
 
 const SESSION_KEY = "hb_nudge_shown";
 const COUNT_KEY = "hb_nudge_count";
@@ -63,6 +63,7 @@ export default function PremiumNudge() {
 
   const pricing = usePricing();
   const price = pricing.fromPrice;
+  const offer = payContext(window.location.pathname);
 
   return (
     <>
@@ -83,12 +84,10 @@ export default function PremiumNudge() {
             <X className="h-3.5 w-3.5" />
           </button>
           <p className="pr-8 font-display text-3xl font-normal uppercase leading-[0.98] tracking-[0.005em]">
-            Want the levels that decide it?
+            {offer.title}
           </p>
           <p className="mt-3 text-[15px] leading-snug">
-            The free levels teach you the rules. {pricing.live ? "A pass" : "Premium"} unlocks
-            levels 3 to 6, the full communication rounds, all {TOTAL_PROBLEMS} coding questions (not
-            just {FREE_COUNT}) and the AI mock interview.
+            {pricing.live ? "A pass" : "Premium"} adds this and more: {offer.lead}.
           </p>
           <p className="mt-3 flex items-baseline gap-2">
             <span className="font-display text-4xl leading-none">₹{price}</span>

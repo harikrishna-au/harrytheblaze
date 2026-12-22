@@ -132,9 +132,18 @@ function ShellFrame({ children }: { children: ReactNode }) {
   // Anyone signed in who has not done the first-run questions sees them before anything else: new students, and
   // existing ones who never filled them. "Skip for now" holds it off for the session, and the bar below keeps asking.
   const needsSetup = ob.loaded && ob.signedIn && !ob.done;
-  const exempt = ["/welcome", "/terms", "/privacy", "/refund", "/about", "/share"].some((x) =>
-    pathname.startsWith(x),
-  );
+  // Job, company and plan pages are exempt too: someone who signed up from one must land back on it.
+  const exempt = [
+    "/welcome",
+    "/terms",
+    "/privacy",
+    "/refund",
+    "/about",
+    "/share",
+    "/placement",
+    "/companies",
+    "/plan",
+  ].some((x) => pathname.startsWith(x));
   useEffect(() => {
     if (needsSetup && !exempt && !onboardingSkipped()) nav("/welcome", { replace: true });
   }, [needsSetup, exempt, nav, pathname]);

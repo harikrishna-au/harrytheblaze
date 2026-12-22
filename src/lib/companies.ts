@@ -51,7 +51,7 @@ export const SKILLS: Record<SkillId, Skill> = {
     id: "cognitive",
     label: "Cognitive games",
     prompt: "Memory, pattern and speed games played on a clock",
-    practice: { label: "Cognitive games", to: "/dashboard" },
+    practice: { label: "Cognitive games", to: "/games" },
     task: "Play two games you have not played this week and beat your last score.",
   },
   interview: {

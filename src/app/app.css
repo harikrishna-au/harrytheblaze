@@ -640,6 +640,22 @@
   }
 }
 
+/* The target company's skills, one row each. */
+.ws-target li + li {
+  border-top: 1px solid var(--line);
+}
+.ws-target a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 11px 16px;
+}
+.ws-target a:hover {
+  background: var(--raised);
+}
+
 /* Patra: the palm-leaf card. A bound edge with two holes and a cord, ruled top and bottom.
    Holds the one thing the student should do now. */
 .ws-patra {

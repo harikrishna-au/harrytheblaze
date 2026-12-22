@@ -31,6 +31,8 @@ export interface DiagnosticRecord {
 export interface SavedPlan {
   company: string;
   drive: string;
+  /** True while `drive` is our two-week assumption, not a date the student gave. */
+  provisional?: boolean;
   start: string;
   ratings: Ratings;
   done: string[];

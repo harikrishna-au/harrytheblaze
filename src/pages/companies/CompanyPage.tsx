@@ -1,12 +1,19 @@
+import { useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import SEO from "@/components/SEO";
 import AppShell from "@/app/AppShell";
+import { diagnosticPath, rememberTarget } from "@/lib/targetCompany";
 import { COMPANIES, SKILLS, getCompany, type SkillId } from "@/lib/companies";
 
 const CompanyPage = () => {
   const { company: id } = useParams();
   const company = getCompany(id);
+  const companyId = company?.id;
+
+  useEffect(() => {
+    if (companyId) rememberTarget(companyId);
+  }, [companyId]);
 
   if (!company) return <Navigate to="/companies" replace />;
 
@@ -37,8 +44,11 @@ const CompanyPage = () => {
           ))}
         </ul>
         <div className="ws-acts">
-          <Link to={`/plan?company=${company.id}`} className="ws-btn primary">
-            Make my {company.name} plan <ArrowRight aria-hidden />
+          <Link to={diagnosticPath(company.id)} className="ws-btn primary">
+            Start free 10-minute check <ArrowRight aria-hidden />
+          </Link>
+          <Link to={`/plan?company=${company.id}`} className="ws-btn">
+            Make my {company.name} plan
           </Link>
           {company.hub && (
             <Link to={company.hub.to} className="ws-btn">

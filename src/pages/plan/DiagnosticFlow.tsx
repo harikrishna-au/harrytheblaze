@@ -1,10 +1,20 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Sparkles, X } from "lucide-react";
+import PaymentPopup from "@/components/PaymentPopup";
+import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { SKILLS, type Company, type Ratings } from "@/lib/companies";
-import { DIAGNOSTIC_QUESTIONS, evaluateDiagnostic, type DiagnosticRecord } from "./diagnostic";
+import { payContext } from "@/lib/payContext";
+import {
+  DIAGNOSTIC_QUESTIONS,
+  evaluateDiagnostic,
+  weakestActionSummary,
+  type DiagnosticRecord,
+} from "./diagnostic";
 
 interface Props {
   company: Company;
+  /** Name of the company whose saved plan this result would replace. */
+  replaces?: string;
   onComplete: (ratings: Ratings, diagnostic: DiagnosticRecord) => void;
   onCancel: () => void;
 }
@@ -19,7 +29,9 @@ const fmtClock = (sec: number) => {
  * Guided 10-minute rule-based placement baseline check covering aptitude, reasoning,
  * cognitive speed, coding dry-runs, communication, and interview basics.
  */
-export default function DiagnosticFlow({ company, onComplete, onCancel }: Props) {
+export default function DiagnosticFlow({ company, replaces, onComplete, onCancel }: Props) {
+  const { isPremium, loading: premiumLoading } = usePremiumStatus();
+  const [pay, setPay] = useState(false);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [elapsed, setElapsed] = useState(0);
@@ -39,6 +51,9 @@ export default function DiagnosticFlow({ company, onComplete, onCancel }: Props)
   if (reviewing) {
     const result = evaluateDiagnostic(company, answers, elapsed);
     const { diagnostic, ratings } = result;
+    const focus = weakestActionSummary(company, ratings).slice(0, 3);
+    const missed = DIAGNOSTIC_QUESTIONS.filter((x) => answers[x.id] !== x.correctIndex);
+    const offer = payContext("/plan", company.id);
     return (
       <section
         aria-labelledby="diag-result-h"
@@ -81,6 +96,63 @@ export default function DiagnosticFlow({ company, onComplete, onCancel }: Props)
           })}
         </div>
 
+        {focus.length > 0 && (
+          <div className="mt-5">
+            <h3 className="ws-h2">Work on these first</h3>
+            <ol className="mt-2 grid list-decimal gap-1 pl-5 text-[14.5px]">
+              {focus.map((f) => (
+                <li key={f.skill}>{f.label}</li>
+              ))}
+            </ol>
+            <p className="ws-faint mt-2">
+              Ordered by your score and how much each skill counts for {company.name}.
+            </p>
+          </div>
+        )}
+
+        {missed.length > 0 && (
+          <details className="mt-5 border border-[var(--line)] bg-[var(--ground)]">
+            <summary className="cursor-pointer px-4 py-3 text-[14.5px] font-semibold">
+              See what went wrong ({missed.length})
+            </summary>
+            <ol className="grid gap-4 border-t border-[var(--line)] p-4">
+              {missed.map((x) => (
+                <li key={x.id} className="text-[14px] leading-relaxed">
+                  <p className="whitespace-pre-wrap font-medium">{x.prompt}</p>
+                  {x.code && (
+                    <pre className="mt-2 overflow-x-auto border border-[var(--line)] bg-[var(--surface)] p-3 font-mono text-xs">
+                      {x.code}
+                    </pre>
+                  )}
+                  <p className="mt-1 text-[var(--ink-2)]">
+                    Your answer:{" "}
+                    {answers[x.id] === undefined ? "skipped" : x.options[answers[x.id]]}
+                  </p>
+                  <p>
+                    Correct answer: <b>{x.options[x.correctIndex]}</b>
+                  </p>
+                  <p className="text-[var(--ink-2)]">{x.explanation}</p>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+
+        {!premiumLoading && !isPremium && (
+          <div className="mt-5 border border-[var(--line)] p-4">
+            <p className="text-[14.5px] leading-snug">
+              <b>With Premium:</b> {offer.lead}.
+            </p>
+            <button type="button" onClick={() => setPay(true)} className="ws-btn mt-3">
+              See what Premium adds
+            </button>
+          </div>
+        )}
+        <PaymentPopup isOpen={pay} onClose={() => setPay(false)} companyId={company.id} />
+
+        {replaces && (
+          <p className="ws-faint mt-5">Saving this replaces your current {replaces} plan.</p>
+        )}
         <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[var(--line)] pt-4">
           <button
             type="button"
@@ -89,9 +161,6 @@ export default function DiagnosticFlow({ company, onComplete, onCancel }: Props)
           >
             <CheckCircle2 size={16} aria-hidden />
             Build my {company.name} plan from this score
-          </button>
-          <button type="button" onClick={() => setReviewing(false)} className="ws-btn">
-            Review answers
           </button>
         </div>
       </section>

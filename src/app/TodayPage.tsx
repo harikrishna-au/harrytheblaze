@@ -5,7 +5,9 @@ import { Check, ExternalLink, Share2, Sparkles } from "lucide-react";
 import SEO from "@/components/SEO";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useCodingProgress } from "@/hooks/useCodingProgress";
-import { COMPANIES, buildPlan, daysBetween, getCompany } from "@/lib/companies";
+import { useActivityResults } from "@/hooks/useActivityResults";
+import { diagnosticPath, readTarget } from "@/lib/targetCompany";
+import { COMPANIES, SKILLS, SKILL_IDS, buildPlan, daysBetween, getCompany } from "@/lib/companies";
 import { CODING_TOPICS, FREE_IDS } from "@/pages/coding-questions/data";
 import { summarizeReadiness, weakestActionSummary, type SavedPlan } from "@/pages/plan/diagnostic";
 import AppShell from "./AppShell";
@@ -13,6 +15,15 @@ import { CANDIDATE_LOADED } from "./candidateSync";
 import Register from "./Register";
 import { dailyProblem, sourceName, usePractice } from "./practice";
 import { useJourney } from "./journey";
+import { useOnboarding } from "./onboarding";
+import { formatBestScore } from "@/lib/activityResults";
+
+/** Where each company's own communication round saves its result. */
+const COMMUNICATION_ROUND: Record<string, string> = {
+  accenture: "/game/communication",
+  cognizant: "/game/communication-p2",
+  capgemini: "/game/communication-capgemini",
+};
 
 const loadPlan = (): SavedPlan | null => {
   try {
@@ -38,6 +49,12 @@ export default function TodayPage() {
     return () => window.removeEventListener(CANDIDATE_LOADED, sync);
   }, []);
   const journey = useJourney();
+  const results = useActivityResults();
+  const { answers } = useOnboarding();
+
+  // The company this student is preparing for: their plan, then the page they came from, then sign-up.
+  const target =
+    getCompany(plan?.company) ?? readTarget() ?? getCompany(answers?.companies?.[0]) ?? null;
 
   const planInfo = useMemo(() => {
     if (!plan) return null;
@@ -65,6 +82,28 @@ export default function TodayPage() {
     0,
   );
 
+  const tested = plan?.diagnostic;
+  const skillRows = target
+    ? SKILL_IDS.filter((s) => target.rounds.some((r) => r.skills.includes(s)))
+        .sort((a, b) => (target.weight[b] ?? 1) - (target.weight[a] ?? 1))
+        .slice(0, 5)
+        .map((s) => {
+          const round = s === "english" ? COMMUNICATION_ROUND[target.id] : undefined;
+          const result = round ? results[round] : undefined;
+          const notes = [
+            tested ? `${tested.perSkillPercent[s]}% in your check` : null,
+            s === "coding" && totalDone > 0 ? `${totalDone} solved` : null,
+            result ? formatBestScore(result) : null,
+          ].filter(Boolean);
+          return {
+            id: s,
+            label: SKILLS[s].label,
+            to: round ?? SKILLS[s].practice.to,
+            note: notes.join(" · ") || "Not started",
+          };
+        })
+    : [];
+
   const mark = (id: string) => {
     const was = done.has(id);
     toggle(id);
@@ -89,7 +128,7 @@ export default function TodayPage() {
         <h1 className="ws-h1">Today</h1>
         <p className="ws-sub">
           {dateLabel}.{" "}
-          {planInfo && planInfo.left > 0 ? (
+          {planInfo && planInfo.left > 0 && !plan?.provisional ? (
             <>
               {planInfo.c.name} drive in {planInfo.left} {planInfo.left === 1 ? "day" : "days"}.{" "}
               <Link to="/plan" className="ws-link">
@@ -101,13 +140,47 @@ export default function TodayPage() {
               <Link to="/plan" className="ws-link">
                 Set your drive date
               </Link>{" "}
-              to get a daily plan.
+              {plan ? "to fit your plan to it." : "to get a daily plan."}
             </>
           )}
         </p>
 
         <div className="ws-today">
           <div style={{ display: "grid", gap: 16 }}>
+            {target && (
+              <section className="ws-panel" aria-labelledby="target-h">
+                <div className="ws-panel-h">
+                  <h2 id="target-h" className="ws-h2">
+                    Your {target.name} preparation
+                  </h2>
+                  <Link to={`/companies/${target.id}`} className="ws-link">
+                    Rounds and tips
+                  </Link>
+                </div>
+                <ul className="ws-target">
+                  {skillRows.map((r) => (
+                    <li key={r.id}>
+                      <Link to={r.to}>
+                        <span>{r.label}</span>
+                        <span className="ws-faint">{r.note}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="ws-pad">
+                  {tested ? (
+                    <Link to={planInfo?.topGap?.to ?? "/plan"} className="ws-btn primary">
+                      Continue: {planInfo?.topGap?.label ?? "my plan"}
+                    </Link>
+                  ) : (
+                    <Link to={diagnosticPath(target.id)} className="ws-btn primary">
+                      <Sparkles aria-hidden /> Start free 10-minute check
+                    </Link>
+                  )}
+                </div>
+              </section>
+            )}
+
             {daily && (
               <section className="ws-patra" aria-labelledby="daily-h">
                 <div>
@@ -241,7 +314,9 @@ export default function TodayPage() {
                       {planInfo.summary.current}
                       <small className="text-sm font-normal text-[var(--ink-3)]">/100</small>
                     </span>
-                    <span className="ws-faint">{planInfo.left}d to drive</span>
+                    {!plan?.provisional && (
+                      <span className="ws-faint">{planInfo.left}d to drive</span>
+                    )}
                   </div>
                   <div
                     className="ws-bar"
@@ -269,18 +344,20 @@ export default function TodayPage() {
                         10-min Diagnostic
                       </Link>
                     )}
-                    <Link
-                      to="/plan?share=1"
-                      className="ws-btn flex-1 justify-center"
-                      style={{ minHeight: 38, fontSize: 13 }}
-                    >
-                      <Share2 size={14} aria-hidden />
-                      Weekly card
-                    </Link>
+                    {!plan?.provisional && (
+                      <Link
+                        to="/plan?share=1"
+                        className="ws-btn flex-1 justify-center"
+                        style={{ minHeight: 38, fontSize: 13 }}
+                      >
+                        <Share2 size={14} aria-hidden />
+                        Weekly card
+                      </Link>
+                    )}
                   </div>
                 </div>
               </section>
-            ) : (
+            ) : target ? null : (
               <section className="ws-panel" aria-labelledby="ready-h">
                 <div className="ws-panel-h">
                   <h2 id="ready-h" className="ws-h2">

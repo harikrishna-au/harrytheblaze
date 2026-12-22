@@ -26,6 +26,8 @@ import SEO from "@/components/SEO";
 import AppShell from "@/app/AppShell";
 import BuntyStatus from "@/components/BuntyStatus";
 import { supabase } from "@/integrations/supabase/client";
+import { track } from "@/lib/analytics";
+import { diagnosticPath, matchCompany, rememberTarget } from "@/lib/targetCompany";
 
 type Opportunity = {
   title: string;
@@ -322,6 +324,13 @@ function JobView({
   const clerk = useClerk();
   const sheet = useRef<HTMLDialogElement>(null);
   const signedOut = isLoaded && !isSignedIn;
+  const prep = matchCompany(job.company);
+  const prepId = prep?.id;
+  const jobCode = job.code ?? undefined;
+  useEffect(() => {
+    if (prepId) rememberTarget(prepId);
+    track("job_view", { company: prepId ?? "other", job: jobCode });
+  }, [prepId, jobCode]);
 
   const d = job.details ?? {};
   const points = job.description ? toPoints(job.description).slice(0, 8) : [];
@@ -361,6 +370,7 @@ function JobView({
 
   /** Visitors who are not signed in get one quick, skippable sign-up offer before leaving to apply. */
   const onApply = (e: React.MouseEvent) => {
+    track("job_apply_click", { company: prepId ?? "other", job: jobCode });
     if (!signedOut) return;
     try {
       if (sessionStorage.getItem(SKIP_KEY)) return;
@@ -546,8 +556,8 @@ function JobView({
         </ul>
 
         {/* Inline actions (mobile + tablet; desktop has the sidebar) */}
-        <div className="mt-5 flex gap-2 lg:hidden">
-          <ApplyButton className="flex-1 py-3.5" />
+        <div className="mt-5 flex gap-2">
+          <ApplyButton className="flex-1 py-3.5 lg:flex-none lg:px-8" />
           <button
             type="button"
             onClick={share}
@@ -559,6 +569,46 @@ function JobView({
           </button>
         </div>
       </section>
+
+      {/* Preparation for this company, beside the application rather than instead of it */}
+      {prep && (
+        <section style={card} className="mt-3 p-5 sm:p-6" aria-labelledby="prep-h">
+          <h2 id="prep-h" className="font-display text-2xl">
+            Prepare for {prep.name}
+          </h2>
+          <p className="mt-1 text-[15px] leading-relaxed" style={{ color: BODY }}>
+            Take a free 10-minute check. See your weak topics and get a daily plan.
+          </p>
+          <p className="mt-4 text-sm font-bold">Commonly reported rounds</p>
+          <ol className="mt-2 flex flex-wrap gap-2">
+            {prep.rounds.map((r, i) => (
+              <li key={r.name} className="px-3 py-1.5 text-[13px] font-semibold" style={chip}>
+                {i + 1}. {r.name}
+              </li>
+            ))}
+          </ol>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link
+              to={diagnosticPath(prep.id)}
+              onClick={() => track("job_prep_click", { company: prep.id, job: jobCode })}
+              className="inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-bold sm:w-auto"
+              style={{ border: "2px solid var(--line-strong)", borderRadius: 999, color: INK }}
+            >
+              Start free preparation <ArrowRight size={16} aria-hidden />
+            </Link>
+            <Link
+              to={`/companies/${prep.id}`}
+              className="text-sm font-bold underline underline-offset-4"
+              style={{ color: ACCENT_TEXT }}
+            >
+              See rounds and tips
+            </Link>
+          </div>
+          <p className="mt-3 text-xs" style={{ color: MUTED }}>
+            Independent practice, not affiliated with {prep.name}.
+          </p>
+        </section>
+      )}
 
       {/* 5-second sign-up nudge for visitors who are not signed in */}
       {signedOut && (

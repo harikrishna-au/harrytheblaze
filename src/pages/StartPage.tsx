@@ -4,6 +4,7 @@ import { useAuth } from "@clerk/clerk-react";
 import SEO from "@/components/SEO";
 import LegalNote from "@/components/LegalNote";
 import { track } from "@/lib/analytics";
+import { diagnosticPath, rememberTarget } from "@/lib/targetCompany";
 import { trackMetaViewContent } from "@/lib/meta-pixel";
 import { SE_PRICE } from "@/lib/sePremium";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
@@ -129,13 +130,16 @@ export default function StartPage() {
 
   useEffect(() => {
     if (!page) return;
+    rememberTarget(key);
     track("landing_view", { company: key });
     trackMetaViewContent({ contentName: `landing-${key}`, contentCategory: "landing" });
   }, [page, key]);
 
   if (!page) return <Navigate to="/" replace />;
 
-  const primaryTo = isSignedIn ? "/dashboard" : "/login";
+  // New accounts land on this company's free check, not on a general dashboard.
+  const prep = diagnosticPath(key);
+  const primaryTo = isSignedIn ? prep : `/login?return_to=${encodeURIComponent(prep)}`;
 
   return (
     <div className="hx start">
@@ -150,7 +154,7 @@ export default function StartPage() {
           <img src="/logo.svg" alt="you’re selected" />
         </Link>
         <Link to={primaryTo} className="start-signin">
-          {isSignedIn ? "Open my dashboard" : "Sign in"}
+          {isSignedIn ? `Check my ${page.name} readiness` : "Sign in"}
         </Link>
       </header>
 
