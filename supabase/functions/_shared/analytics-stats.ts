@@ -120,8 +120,11 @@ export function computeStats(rows: EventRow[], rangeDays: number, now: Date = ne
     });
   const funnel = mk([
     ["Signed in", ["signed_in", "page_view"]],
+    ["Goal or company known", ["onboarding_completed", "target_company_selected"]],
     ["Tried practice", ["game_open", "communication_open", "infosys_open"]],
+    ["Finished practice", ["practice_completed", "diagnostic_completed"]],
     ["Saw premium offer", ["premium_popup_view"]],
+    ["Clicked pay", ["payment_click"]],
     ["Started payment", ["payment_started"]],
     ["Paid for premium", ["payment_success"]],
   ]);

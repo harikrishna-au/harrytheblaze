@@ -129,7 +129,7 @@ const TERM = waveHeights(40);
 
 export default function Home() {
   const { isSignedIn } = useAuth();
-  const primaryTo = isSignedIn ? "/dashboard" : "/login";
+  const primaryTo = isSignedIn ? "/today" : "/login";
   const page = useRef<HTMLDivElement>(null);
   useHomeMotion(page);
   const pricing = usePricing();

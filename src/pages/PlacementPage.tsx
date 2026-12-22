@@ -27,6 +27,7 @@ import AppShell from "@/app/AppShell";
 import BuntyStatus from "@/components/BuntyStatus";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
+import { suggestTarget } from "@/lib/intent";
 import { diagnosticPath, matchCompany, rememberTarget } from "@/lib/targetCompany";
 
 type Opportunity = {
@@ -328,7 +329,7 @@ function JobView({
   const prepId = prep?.id;
   const jobCode = job.code ?? undefined;
   useEffect(() => {
-    if (prepId) rememberTarget(prepId);
+    if (prepId) suggestTarget(prepId);
     track("job_view", { company: prepId ?? "other", job: jobCode });
   }, [prepId, jobCode]);
 
@@ -590,7 +591,10 @@ function JobView({
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link
               to={diagnosticPath(prep.id)}
-              onClick={() => track("job_prep_click", { company: prep.id, job: jobCode })}
+              onClick={() => {
+                rememberTarget(prep.id);
+                track("job_prep_click", { company: prep.id, job: jobCode });
+              }}
               className="inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-bold sm:w-auto"
               style={{ border: "2px solid var(--line-strong)", borderRadius: 999, color: INK }}
             >

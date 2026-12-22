@@ -64,7 +64,7 @@ export const LandingMobile = ({
             Continue where you left off.
           </p>
           <button
-            onClick={() => navigate("/dashboard")}
+            onClick={() => navigate("/today")}
             className="w-full flex items-center justify-center gap-2 py-4 font-['Inter'] font-semibold text-[15px] bg-[var(--color-accent)] text-[var(--color-ink)] rounded-full active:scale-[0.97] transition-[transform,box-shadow] mb-5"
           >
             Go to Dashboard

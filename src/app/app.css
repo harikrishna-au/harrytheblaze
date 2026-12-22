@@ -326,7 +326,8 @@
   color: var(--ink-3);
   min-height: 56px;
 }
-.ws-tabs a[aria-current="page"] {
+.ws-tabs a[aria-current="page"],
+.ws-tabs button[data-current="true"] {
   color: var(--ink);
   box-shadow: inset 0 3px 0 var(--agni);
   font-weight: 600;
@@ -638,6 +639,45 @@
     grid-template-columns: minmax(0, 1fr) 340px;
     align-items: start;
   }
+}
+
+/* The next step: one reason, one button, then what follows. */
+.ws-next h2 {
+  margin: 0;
+  font: inherit;
+  font-size: 13px;
+}
+.ws-next .why {
+  margin: 4px 0 14px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.ws-next .ws-target {
+  border-top: 1px solid var(--line);
+}
+.ws-after {
+  max-width: 640px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.ws-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.ws-switch select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
 }
 
 /* The target company's skills, one row each. */
@@ -1729,10 +1769,12 @@ a.ws-card {
 .ws-more p {
   padding: 0 12px 6px;
 }
-.ws-tabs a[aria-current="page"] {
+.ws-tabs a[aria-current="page"],
+.ws-tabs button[data-current="true"] {
   box-shadow: none;
 }
-.ws-tabs a[aria-current="page"] svg {
+.ws-tabs a[aria-current="page"] svg,
+.ws-tabs button[data-current="true"] svg {
   color: var(--agni);
 }
 .ws-sheet {

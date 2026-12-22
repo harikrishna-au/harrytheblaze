@@ -1,9 +1,18 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import SEO from "@/components/SEO";
 import AppShell from "@/app/AppShell";
-import { diagnosticPath, rememberTarget } from "@/lib/targetCompany";
+import NextStep from "@/app/NextStep";
+import { useNextActions } from "@/app/useNextActions";
+import CompanyJobs from "@/components/CompanyJobs";
+import PaymentPopup from "@/components/PaymentPopup";
+import { formatBestScore } from "@/lib/activityResults";
+import { track } from "@/lib/analytics";
+import { suggestTarget } from "@/lib/intent";
+import { practicePath } from "@/lib/nextAction";
+import { payContext } from "@/lib/payContext";
+import { COMMUNICATION_ROUND, readTarget, rememberTarget } from "@/lib/targetCompany";
 import { COMPANIES, SKILLS, getCompany, type SkillId } from "@/lib/companies";
 
 const CompanyPage = () => {
@@ -11,8 +20,14 @@ const CompanyPage = () => {
   const company = getCompany(id);
   const companyId = company?.id;
 
+  const { actions, plan, results, isPremium } = useNextActions(company);
+  const [mine, setMine] = useState(false);
+  const [paying, setPaying] = useState(false);
+
   useEffect(() => {
-    if (companyId) rememberTarget(companyId);
+    if (!companyId) return;
+    suggestTarget(companyId);
+    setMine(readTarget()?.id === companyId);
   }, [companyId]);
 
   if (!company) return <Navigate to="/companies" replace />;
@@ -20,6 +35,22 @@ const CompanyPage = () => {
   // Skills this company's rounds touch, heaviest first.
   const touched = new Set<SkillId>(company.rounds.flatMap((r) => r.skills));
   const focus = [...touched].sort((a, b) => (company.weight[b] ?? 1) - (company.weight[a] ?? 1));
+  const round = COMMUNICATION_ROUND[company.id];
+  // Offer Premium only where it holds something made for this company.
+  const offer =
+    !isPremium && (round || company.id === "infosys") ? payContext("", company.id) : null;
+  const noteFor = (s: SkillId) =>
+    [
+      plan?.diagnostic ? `${plan.diagnostic.perSkillPercent[s]}% in your check` : null,
+      s === "english" && round && results[round] ? formatBestScore(results[round]) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  const chooseCompany = () => {
+    rememberTarget(company.id);
+    setMine(true);
+    track("target_company_selected", { company: company.id, from: "company_page" });
+  };
   const others = COMPANIES.filter((c) => c.id !== company.id);
 
   return (
@@ -44,9 +75,6 @@ const CompanyPage = () => {
           ))}
         </ul>
         <div className="ws-acts">
-          <Link to={diagnosticPath(company.id)} className="ws-btn primary">
-            Start free 10-minute check <ArrowRight aria-hidden />
-          </Link>
           <Link to={`/plan?company=${company.id}`} className="ws-btn">
             Make my {company.name} plan
           </Link>
@@ -55,6 +83,20 @@ const CompanyPage = () => {
               {company.hub.label} <ArrowUpRight aria-hidden />
             </Link>
           )}
+          {mine ? (
+            <span className="ws-faint inline-flex items-center gap-1">
+              <Check size={16} aria-hidden /> Your target company
+            </span>
+          ) : (
+            <button type="button" className="ws-btn" onClick={chooseCompany}>
+              Set as my company
+            </button>
+          )}
+        </div>
+
+        <div className="mt-5 grid gap-4">
+          <NextStep actions={actions} from="company" />
+          <CompanyJobs company={company} />
         </div>
 
         <section className="ws-sec" aria-labelledby="rounds-title">
@@ -73,9 +115,18 @@ const CompanyPage = () => {
                     <b>{r.name}</b>
                   </div>
                   <p className="what">{r.what}</p>
-                  <p className="ws-faint" style={{ margin: 0 }}>
-                    Tests: {r.skills.map((s) => SKILLS[s].label).join(", ")}
-                  </p>
+                  {r.skills.length > 0 && (
+                    <ul className="ws-chips" aria-label={`Practise for ${r.name}`}>
+                      {r.skills.map((s) => (
+                        <li key={s} style={{ padding: 0, border: 0 }}>
+                          <Link to={practicePath(s, company, isPremium)}>
+                            {SKILLS[s].label}
+                            {noteFor(s) && <span className="ws-faint">&nbsp;· {noteFor(s)}</span>}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </li>
             ))}
@@ -110,6 +161,24 @@ const CompanyPage = () => {
             })}
           </ul>
         </section>
+
+        {offer && (
+          <section className="ws-sec" aria-labelledby="offer-title">
+            <h2 id="offer-title" className="ws-h2">
+              {offer.title}
+            </h2>
+            <p className="ws-muted">{offer.lead}. The readiness check and your plan stay free.</p>
+            <button
+              type="button"
+              className="ws-btn"
+              style={{ marginTop: 12 }}
+              onClick={() => setPaying(true)}
+            >
+              See Premium
+            </button>
+            <PaymentPopup isOpen={paying} onClose={() => setPaying(false)} companyId={company.id} />
+          </section>
+        )}
 
         <section className="ws-sec" aria-labelledby="tips-title">
           <h2 id="tips-title" className="ws-h2">

@@ -10,15 +10,15 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
 import {
   ChevronDown,
   Compass,
   Flame,
   HelpCircle,
+  LayoutGrid,
   Maximize,
-  Menu,
   Minimize,
   PanelLeftClose,
   PanelLeftOpen,
@@ -31,14 +31,18 @@ import PassBadge from "@/components/PassBadge";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { usePractice } from "./practice";
 import { useCandidateSync } from "./candidateSync";
-import { ALL, SECTIONS, TAB_PATHS, currentDest, search as searchAll, type Hit } from "./nav";
+import { SECTIONS, currentDest, search as searchAll, type Hit } from "./nav";
 import { START_TOUR_EVENT, TOUR_CLOSED_EVENT, TOUR_NAV_EVENT } from "./GuidedTour";
 import { onboardingSkipped, useOnboarding } from "./onboarding";
+import { noteLastPractice } from "./lastPractice";
+import NextStep from "./NextStep";
+import { useNextActions } from "./useNextActions";
+import { track } from "@/lib/analytics";
+import { entryGoal } from "@/lib/intent";
+import { readTarget } from "@/lib/targetCompany";
 import "./app.css";
 
 const SIDE_KEY = "htb_side";
-
-const TABS = TAB_PATHS.map((to) => ALL.find((d) => d.to === to)!);
 
 /** Lets a page or the old Header/Footer know it is already inside the shell. */
 const ShellContext = createContext<{ setNative: (v: boolean) => void } | null>(null);
@@ -90,6 +94,28 @@ export default function AppShell({ children }: { children: ReactNode }) {
 const focusScreen = (path: string) =>
   path.startsWith("/game/") && !path.startsWith("/game/communication-patterns");
 
+/** After a finished practice: what to do next, in the page itself so nothing covers the result. */
+function AfterPractice({ pathname }: { pathname: string }) {
+  const { actions } = useNextActions();
+  const [finishedOn, setFinishedOn] = useState<string | null>(null);
+  useEffect(() => {
+    const onRecorded = () => setFinishedOn(window.location.pathname);
+    window.addEventListener("hb:activity-recorded", onRecorded);
+    return () => window.removeEventListener("hb:activity-recorded", onRecorded);
+  }, []);
+  if (finishedOn !== pathname) return null;
+  return (
+    <div className="ws-after">
+      <NextStep
+        actions={actions.filter((a) => a.to !== pathname)}
+        from="after_practice"
+        heading="Finished? Do this next"
+        then={1}
+      />
+    </div>
+  );
+}
+
 export function ShellLayout() {
   return (
     <ShellFrame>
@@ -101,7 +127,8 @@ export function ShellLayout() {
 function ShellFrame({ children }: { children: ReactNode }) {
   useCandidateSync();
   const [native, setNative] = useState(false);
-  const [sheet, setSheet] = useState(false);
+  // Phones: which section's list is open above the tab bar. The tour opens every section at once.
+  const [sheet, setSheet] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -120,7 +147,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const beforeTourMin = useRef<boolean | null>(null);
   const [expandedSection, setExpandedSection] = useState<string | null>(() => {
     const destination = currentDest(window.location.pathname);
-    return SECTIONS.find((sec) => destination && sec.items.includes(destination))?.id ?? "start";
+    return SECTIONS.find((sec) => destination && sec.items.includes(destination))?.id ?? "home";
   });
   const [active, setActive] = useState(0);
   const { streak, dates, today } = usePractice();
@@ -129,8 +156,9 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const search = useRef<HTMLInputElement>(null);
   const ob = useOnboarding();
-  // Anyone signed in who has not done the first-run questions sees them before anything else: new students, and
-  // existing ones who never filled them. "Skip for now" holds it off for the session, and the bar below keeps asking.
+  const { isPremium } = usePremiumStatus();
+  // The first-run questions only come up on the two home screens. A link to anything else opens that thing,
+  // with a bar offering the questions.
   const needsSetup = ob.loaded && ob.signedIn && !ob.done;
   // Job, company and plan pages are exempt too: someone who signed up from one must land back on it.
   const exempt = [
@@ -144,15 +172,40 @@ function ShellFrame({ children }: { children: ReactNode }) {
     "/companies",
     "/plan",
   ].some((x) => pathname.startsWith(x));
+  const { save } = ob;
   useEffect(() => {
-    if (needsSetup && !exempt && !onboardingSkipped()) nav("/welcome", { replace: true });
-  }, [needsSetup, exempt, nav, pathname]);
+    if (!needsSetup) return;
+    const goal = entryGoal();
+    const company = readTarget();
+    if (goal && company) {
+      // Their link already answered both questions.
+      void save({ goal, companies: [company.id] });
+      track("onboarding_completed", { questions: 0 });
+      return;
+    }
+    const home = pathname === "/today" || pathname === "/dashboard";
+    let paying = false;
+    try {
+      paying = !!localStorage.getItem("auto_open_payment");
+    } catch {
+      /* not paying */
+    }
+    if (home && !paying && !onboardingSkipped()) nav("/welcome", { replace: true });
+  }, [needsSetup, save, nav, pathname]);
+  useEffect(() => noteLastPractice(pathname, isPremium), [pathname, isPremium]);
   const [ctx] = useState(() => ({ setNative }));
 
   useEffect(() => {
-    setSheet(false);
+    setSheet(null);
     setSearchOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!sheet) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSheet(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheet]);
 
   useEffect(() => {
     const destination = currentDest(pathname);
@@ -168,12 +221,12 @@ function ShellFrame({ children }: { children: ReactNode }) {
       const targetPath = detail?.target?.match(/^\.ws-nav a\[href="([^"]+)"\]$/)?.[1];
       const section = SECTIONS.find((sec) => sec.items.some((item) => item.to === targetPath));
       if (section) setExpandedSection(section.id);
-      if (window.innerWidth < 1024) setSheet(Boolean(detail?.open));
+      if (window.innerWidth < 1024) setSheet(detail?.open ? "all" : null);
     };
     const endTour = () => {
       if (beforeTourMin.current !== null) setMin(beforeTourMin.current);
       beforeTourMin.current = null;
-      setSheet(false);
+      setSheet(null);
     };
     window.addEventListener(TOUR_NAV_EVENT, showStep);
     window.addEventListener(TOUR_CLOSED_EVENT, endTour);
@@ -255,6 +308,10 @@ function ShellFrame({ children }: { children: ReactNode }) {
       ]
     : [];
   const choose = (to: string) => {
+    if (trimmed) {
+      track("search_performed", { results: hits.length, opened: to.split("?")[0] });
+      if (!hits.length) track("search_no_results");
+    }
     setOpen(false);
     setSearchOpen(false);
     setQ("");
@@ -280,6 +337,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
     }
   };
   const here = currentDest(pathname);
+  const hereSection = SECTIONS.find((sec) => here && sec.items.includes(here))?.id;
 
   const toggleSide = () =>
     setMin((v) => {
@@ -451,7 +509,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
                       href="/profile"
                     />
                     <UserButton.Link
-                      label="Personalise my plan"
+                      label="Change my goal or company"
                       labelIcon={<Compass size={16} />}
                       href="/welcome"
                     />
@@ -490,9 +548,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
                     }
                   >
                     <GroupIcon aria-hidden className="ws-group-icon" />
-                    <span className="ws-group-label">
-                      {sec.id === "prepare" ? "Prepare" : sec.label}
-                    </span>
+                    <span className="ws-group-label">{sec.label}</span>
                     <ChevronDown aria-hidden className="ws-group-chevron" />
                   </button>
                   <div id={`ws-group-${sec.id}`} hidden={expandedSection !== sec.id}>
@@ -530,7 +586,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
           {needsSetup && !exempt && (
             <div className="ws-ob" role="note">
               <p>
-                <b>Get a plan made for you.</b> Six quick questions, about a minute.
+                <b>Get a plan made for you.</b> Two quick questions.
               </p>
               <Link to="/welcome" className="ws-btn primary">
                 Start
@@ -538,12 +594,13 @@ function ShellFrame({ children }: { children: ReactNode }) {
             </div>
           )}
           {children}
+          <AfterPractice pathname={pathname} />
           <LegalNote className="ws-legal" />
         </main>
 
         {sheet && (
-          <div className="ws-sheet" role="menu" aria-label="All sections">
-            {SECTIONS.map((sec) => (
+          <div className="ws-sheet" id="ws-sheet" role="menu" aria-label="Section">
+            {SECTIONS.filter((sec) => sheet === "all" || sec.id === sheet).map((sec) => (
               <div key={sec.id}>
                 <p>{sec.label}</p>
                 {sec.items.map((d) => (
@@ -563,25 +620,44 @@ function ShellFrame({ children }: { children: ReactNode }) {
                     </span>
                   </Link>
                 ))}
+                {sheet !== "all" && (
+                  <Link to="/dashboard" role="menuitem">
+                    <LayoutGrid aria-hidden />
+                    <span>
+                      <b>All tools</b>
+                      <small>Everything on the site, in one list</small>
+                    </span>
+                  </Link>
+                )}
               </div>
             ))}
           </div>
         )}
         <nav className="ws-tabs" aria-label="Main">
-          {TABS.map((d) => (
-            <NavLink key={d.to} to={d.to} aria-current={here === d ? "page" : undefined}>
-              <d.icon aria-hidden />
-              {d.label.replace("Coding problems", "Problems").replace("Cognitive games", "Games")}
-            </NavLink>
-          ))}
-          <button
-            type="button"
-            onClick={() => setSheet((v) => !v)}
-            aria-expanded={sheet}
-            aria-label="All sections"
-          >
-            {sheet ? <X aria-hidden /> : <Menu aria-hidden />}All
-          </button>
+          {SECTIONS.map((sec) =>
+            sec.id === "home" ? (
+              <Link
+                key={sec.id}
+                to="/today"
+                aria-current={!sheet && hereSection === "home" ? "page" : undefined}
+              >
+                <sec.icon aria-hidden />
+                {sec.label}
+              </Link>
+            ) : (
+              <button
+                key={sec.id}
+                type="button"
+                data-current={sheet ? sheet === sec.id : hereSection === sec.id}
+                aria-expanded={sheet === sec.id}
+                aria-controls="ws-sheet"
+                onClick={() => setSheet((open) => (open === sec.id ? null : sec.id))}
+              >
+                {sheet === sec.id ? <X aria-hidden /> : <sec.icon aria-hidden />}
+                {sec.label}
+              </button>
+            ),
+          )}
         </nav>
       </div>
     </ShellContext.Provider>

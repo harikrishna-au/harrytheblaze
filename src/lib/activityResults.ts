@@ -6,6 +6,8 @@
 // which is the same value the dashboard cards navigate to — so a card can look
 // up its own result without a separate mapping table.
 
+import { track } from "@/lib/analytics";
+
 export type ActivityResult = {
   attempts: number;
   /** True once the activity has been played through to its natural end. */
@@ -140,6 +142,7 @@ export function recordActivityResult(
   };
 
   write(key, all);
+  if (input.completed !== false) track("practice_completed", { activity: activityId });
   // Lets the app react to "someone just finished something" without every game knowing about it.
   try {
     window.dispatchEvent(new CustomEvent("hb:activity-recorded", { detail: { activityId } }));

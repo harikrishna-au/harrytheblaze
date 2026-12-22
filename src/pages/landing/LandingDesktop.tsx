@@ -338,7 +338,7 @@ export const LandingDesktop = ({
                 <motion.button
                   whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.97 }}
-                  onClick={() => navigate("/dashboard")}
+                  onClick={() => navigate("/today")}
                   className="w-full flex items-center justify-center gap-2 py-3 font-['Inter'] font-semibold text-[14px] bg-[var(--color-accent)] text-[var(--color-ink)] rounded-full transition-[transform,box-shadow] duration-[120ms] active:scale-[0.97]"
                 >
                   Go to Dashboard

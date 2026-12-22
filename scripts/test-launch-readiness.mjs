@@ -32,7 +32,12 @@ test("sign-in return accepts a tagged same-site question and rejects external UR
   ]) {
     assert.equal(safeReturnPath(unsafe), null);
   }
-  assert.equal(authReturnPath("?return_to=https%3A%2F%2Fevil.example"), "/dashboard");
+  assert.equal(authReturnPath("?return_to=https%3A%2F%2Fevil.example"), "/today");
+  // Referral and "buy" links still open the payment popup on the dashboard.
+  globalThis.localStorage = {
+    getItem: (key) => (key === "auto_open_payment" ? "true" : null),
+  };
+  assert.equal(authReturnPath(""), "/dashboard");
 });
 
 test("coding report counts ordered user progress and attributes campus solves", async () => {

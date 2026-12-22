@@ -5,6 +5,7 @@ import { COMPANIES, getCompany, type Company } from "@/lib/companies";
  * survives sign-up and the first-run questions.
  */
 const KEY = "htb_target_company_v1";
+export const TARGET_CHANGED = "htb:target-changed";
 
 const words = (v: string) =>
   ` ${v
@@ -29,10 +30,12 @@ export function matchCompany(name: string | null | undefined): Company | undefin
 export function rememberTarget(id: string) {
   if (!getCompany(id)) return;
   try {
+    if (localStorage.getItem(KEY) === id) return;
     localStorage.setItem(KEY, id);
   } catch {
     /* the current page still works */
   }
+  window.dispatchEvent(new Event(TARGET_CHANGED));
 }
 
 export function readTarget(): Company | undefined {
@@ -42,6 +45,13 @@ export function readTarget(): Company | undefined {
     return undefined;
   }
 }
+
+/** Each company's own communication round. Results are saved under the same path. */
+export const COMMUNICATION_ROUND: Record<string, string> = {
+  accenture: "/game/communication",
+  cognizant: "/game/communication-p2",
+  capgemini: "/game/communication-capgemini",
+};
 
 /** Opens the company's diagnostic directly. */
 export const diagnosticPath = (id: string) => `/plan?company=${id}&diagnostic=1`;

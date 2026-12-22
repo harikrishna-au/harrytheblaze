@@ -1,60 +1,45 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "@clerk/clerk-react";
-import { Check, ExternalLink, Share2, Sparkles } from "lucide-react";
+import { useAuth, useUser } from "@clerk/clerk-react";
+import { Check, ExternalLink, Share2 } from "lucide-react";
 import SEO from "@/components/SEO";
-import { usePremiumStatus } from "@/hooks/usePremiumStatus";
+import CompanyJobs from "@/components/CompanyJobs";
 import { useCodingProgress } from "@/hooks/useCodingProgress";
-import { useActivityResults } from "@/hooks/useActivityResults";
-import { diagnosticPath, readTarget } from "@/lib/targetCompany";
+import { track } from "@/lib/analytics";
+import { practicePath } from "@/lib/nextAction";
+import { COMMUNICATION_ROUND, rememberTarget } from "@/lib/targetCompany";
 import { COMPANIES, SKILLS, SKILL_IDS, buildPlan, daysBetween, getCompany } from "@/lib/companies";
 import { CODING_TOPICS, FREE_IDS } from "@/pages/coding-questions/data";
-import { summarizeReadiness, weakestActionSummary, type SavedPlan } from "@/pages/plan/diagnostic";
+import { summarizeReadiness, weakestActionSummary } from "@/pages/plan/diagnostic";
 import AppShell from "./AppShell";
-import { CANDIDATE_LOADED } from "./candidateSync";
+import NextStep from "./NextStep";
+import { readLastPractice } from "./lastPractice";
+import { useNextActions } from "./useNextActions";
 import Register from "./Register";
-import { dailyProblem, sourceName, usePractice } from "./practice";
+import { sourceName, usePractice } from "./practice";
 import { useJourney } from "./journey";
 import { useOnboarding } from "./onboarding";
 import { formatBestScore } from "@/lib/activityResults";
 
-/** Where each company's own communication round saves its result. */
-const COMMUNICATION_ROUND: Record<string, string> = {
-  accenture: "/game/communication",
-  cognizant: "/game/communication-p2",
-  capgemini: "/game/communication-capgemini",
-};
-
-const loadPlan = (): SavedPlan | null => {
-  try {
-    const p = JSON.parse(localStorage.getItem("htb_plan_v1") || "null");
-    return p && getCompany(p.company) && p.drive && p.start ? (p as SavedPlan) : null;
-  } catch {
-    return null;
-  }
-};
-
 export default function TodayPage() {
   const { isSignedIn } = useAuth();
-  const { isPremium } = usePremiumStatus();
+  const { user } = useUser();
   const { done, toggle } = useCodingProgress();
-  const { dates, today, streak, longest, record, undo } = usePractice();
-
-  const canSee = (id: string) => isPremium || FREE_IDS.has(id);
-  const daily = useMemo(() => dailyProblem(today, canSee), [today, isPremium]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [plan, setPlan] = useState(loadPlan);
-  useEffect(() => {
-    const sync = () => setPlan(loadPlan());
-    window.addEventListener(CANDIDATE_LOADED, sync);
-    return () => window.removeEventListener(CANDIDATE_LOADED, sync);
-  }, []);
+  const { dates, streak, longest, record, undo } = usePractice();
+  const { actions, target, plan, daily, results, today, isPremium } = useNextActions();
+  const { done: setUp, save } = useOnboarding();
   const journey = useJourney();
-  const results = useActivityResults();
-  const { answers } = useOnboarding();
+  const [last] = useState(readLastPractice);
+  const canSee = (id: string) => isPremium || FREE_IDS.has(id);
 
-  // The company this student is preparing for: their plan, then the page they came from, then sign-up.
-  const target =
-    getCompany(plan?.company) ?? readTarget() ?? getCompany(answers?.companies?.[0]) ?? null;
+  useEffect(() => track("dashboard_view"), []);
+
+  const switchCompany = (id: string) => {
+    rememberTarget(id);
+    // Only once they have been through the first questions: saving marks those as answered.
+    if (setUp) void save({ companies: [id] });
+    track("target_company_selected", { company: id, from: "today" });
+  };
 
   const planInfo = useMemo(() => {
     if (!plan) return null;
@@ -98,7 +83,7 @@ export default function TodayPage() {
           return {
             id: s,
             label: SKILLS[s].label,
-            to: round ?? SKILLS[s].practice.to,
+            to: practicePath(s, target, isPremium),
             note: notes.join(" · ") || "Not started",
           };
         })
@@ -125,7 +110,7 @@ export default function TodayPage() {
         description="Your daily practice problem, streak and placement plan."
       />
       <div className="ws-page">
-        <h1 className="ws-h1">Today</h1>
+        <h1 className="ws-h1">{user?.firstName ? `Hi ${user.firstName}` : "Today"}</h1>
         <p className="ws-sub">
           {dateLabel}.{" "}
           {planInfo && planInfo.left > 0 && !plan?.provisional ? (
@@ -145,8 +130,45 @@ export default function TodayPage() {
           )}
         </p>
 
+        <label className="ws-switch">
+          <span className="ws-muted">Preparing for</span>
+          <select value={target?.id ?? ""} onChange={(e) => switchCompany(e.target.value)}>
+            {!target && (
+              <option value="" disabled>
+                Choose a company
+              </option>
+            )}
+            {COMPANIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
         <div className="ws-today">
           <div style={{ display: "grid", gap: 16 }}>
+            <NextStep actions={actions} from="today" />
+
+            {last && last.to !== actions[0]?.to && (
+              <section className="ws-panel" aria-labelledby="last-h">
+                <div className="ws-panel-h">
+                  <h2 id="last-h" className="ws-h2">
+                    Continue where you left off
+                  </h2>
+                  <Link
+                    to={last.to}
+                    className="ws-link"
+                    onClick={() =>
+                      track("recommended_action_clicked", { action: "continue", from: "today" })
+                    }
+                  >
+                    {last.label}
+                  </Link>
+                </div>
+              </section>
+            )}
+
             {target && (
               <section className="ws-panel" aria-labelledby="target-h">
                 <div className="ws-panel-h">
@@ -167,17 +189,6 @@ export default function TodayPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="ws-pad">
-                  {tested ? (
-                    <Link to={planInfo?.topGap?.to ?? "/plan"} className="ws-btn primary">
-                      Continue: {planInfo?.topGap?.label ?? "my plan"}
-                    </Link>
-                  ) : (
-                    <Link to={diagnosticPath(target.id)} className="ws-btn primary">
-                      <Sparkles aria-hidden /> Start free 10-minute check
-                    </Link>
-                  )}
-                </div>
               </section>
             )}
 
@@ -198,7 +209,7 @@ export default function TodayPage() {
                   <div className="acts">
                     {daily.problem.link && (
                       <a
-                        className="ws-btn primary"
+                        className="ws-btn"
                         href={daily.problem.link}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -239,10 +250,12 @@ export default function TodayPage() {
               </section>
             )}
 
+            {target && <CompanyJobs company={target} />}
+
             <section className="ws-panel" aria-labelledby="cont-h">
               <div className="ws-panel-h">
                 <h2 id="cont-h" className="ws-h2">
-                  Keep going
+                  Coding topics
                 </h2>
                 <Link to="/coding-questions" className="ws-link">
                   All problems
@@ -280,8 +293,8 @@ export default function TodayPage() {
                 <h2 id="co-h" className="ws-h2">
                   Prepare by company
                 </h2>
-                <Link to="/companies" className="ws-link">
-                  See all
+                <Link to="/dashboard" className="ws-link">
+                  All tools
                 </Link>
               </div>
               <div className="ws-companies">
@@ -334,16 +347,6 @@ export default function TodayPage() {
                     </p>
                   )}
                   <div className="flex flex-wrap gap-2 pt-1">
-                    {planInfo.summary.baseline === null && (
-                      <Link
-                        to="/plan?diagnostic=1"
-                        className="ws-btn primary flex-1 justify-center"
-                        style={{ minHeight: 38, fontSize: 13 }}
-                      >
-                        <Sparkles size={14} aria-hidden />
-                        10-min Diagnostic
-                      </Link>
-                    )}
                     {!plan?.provisional && (
                       <Link
                         to="/plan?share=1"
@@ -357,30 +360,7 @@ export default function TodayPage() {
                   </div>
                 </div>
               </section>
-            ) : target ? null : (
-              <section className="ws-panel" aria-labelledby="ready-h">
-                <div className="ws-panel-h">
-                  <h2 id="ready-h" className="ws-h2">
-                    Readiness check
-                  </h2>
-                  <span className="ws-faint">10 mins</span>
-                </div>
-                <div className="ws-pad" style={{ display: "grid", gap: 10 }}>
-                  <p style={{ margin: 0, fontSize: 13.5 }} className="ws-muted">
-                    Pick your target company, test your baseline in 10 minutes, and get a daily
-                    20-minute plan + shareable scorecard.
-                  </p>
-                  <Link
-                    to="/plan"
-                    className="ws-btn primary w-full justify-center"
-                    style={{ minHeight: 40, fontSize: 13.5 }}
-                  >
-                    <Sparkles size={14} aria-hidden />
-                    Check my readiness
-                  </Link>
-                </div>
-              </section>
-            )}
+            ) : null}
             <section className="ws-panel" aria-labelledby="path-h">
               <div className="ws-panel-h">
                 <h2 id="path-h" className="ws-h2">
@@ -414,41 +394,43 @@ export default function TodayPage() {
                 )}
               </p>
             </section>
-            <section className="ws-panel" aria-labelledby="reg-h">
-              <div className="ws-panel-h">
-                <h2 id="reg-h" className="ws-h2">
-                  Activity
-                </h2>
-                <span className="ws-faint">Last 12 weeks</span>
-              </div>
-              <div className="ws-stats">
-                <div>
-                  <b>{streak}</b>
-                  <span>day streak</span>
+            {(dates.length > 0 || totalDone > 0) && (
+              <section className="ws-panel" aria-labelledby="reg-h">
+                <div className="ws-panel-h">
+                  <h2 id="reg-h" className="ws-h2">
+                    Activity
+                  </h2>
+                  <span className="ws-faint">Last 12 weeks</span>
                 </div>
-                <div>
-                  <b>{longest}</b>
-                  <span>longest</span>
+                <div className="ws-stats">
+                  <div>
+                    <b>{streak}</b>
+                    <span>day streak</span>
+                  </div>
+                  <div>
+                    <b>{longest}</b>
+                    <span>longest</span>
+                  </div>
+                  <div>
+                    <b>{totalDone}</b>
+                    <span>solved</span>
+                  </div>
                 </div>
-                <div>
-                  <b>{totalDone}</b>
-                  <span>solved</span>
-                </div>
-              </div>
-              <Register dates={dates} today={today} />
-              <p className="ws-faint ws-pad" style={{ paddingTop: 0 }}>
-                A tick for every day you solve a problem or finish a plan day.
-                {!isSignedIn && (
-                  <>
-                    {" "}
-                    <Link to="/login" className="ws-link">
-                      Sign in
-                    </Link>{" "}
-                    to keep ticked problems across devices.
-                  </>
-                )}
-              </p>
-            </section>
+                <Register dates={dates} today={today} />
+                <p className="ws-faint ws-pad" style={{ paddingTop: 0 }}>
+                  A tick for every day you solve a problem or finish a plan day.
+                  {!isSignedIn && (
+                    <>
+                      {" "}
+                      <Link to="/login" className="ws-link">
+                        Sign in
+                      </Link>{" "}
+                      to keep ticked problems across devices.
+                    </>
+                  )}
+                </p>
+              </section>
+            )}
           </aside>
         </div>
       </div>

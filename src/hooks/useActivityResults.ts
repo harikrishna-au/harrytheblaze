@@ -14,7 +14,10 @@ export function useActivityResults(): ActivityResults {
 
   useEffect(() => {
     if (!isLoaded) return;
-    setResults(loadActivityResults(user?.id));
+    const load = () => setResults(loadActivityResults(user?.id));
+    load();
+    window.addEventListener("hb:activity-recorded", load);
+    return () => window.removeEventListener("hb:activity-recorded", load);
   }, [isLoaded, user?.id]);
 
   return results;

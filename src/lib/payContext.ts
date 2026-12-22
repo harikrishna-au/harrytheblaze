@@ -1,5 +1,5 @@
 import { getCompany } from "@/lib/companies";
-import { readTarget } from "@/lib/targetCompany";
+import { COMMUNICATION_ROUND, readTarget } from "@/lib/targetCompany";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 
 /**
@@ -30,12 +30,10 @@ const make = (id: string, title: string, first: BenefitId): PayContext => ({
   rest: (Object.keys(BENEFITS) as BenefitId[]).filter((b) => b !== first).map((b) => BENEFITS[b]),
 });
 
-const COMMUNICATION_ROUND: Record<string, string> = {
-  "/game/communication": "accenture",
-  "/game/communication-p2": "cognizant",
-  "/game/communication-capgemini": "capgemini",
-};
-const HAS_ROUND = new Set(Object.values(COMMUNICATION_ROUND));
+const COMPANY_BY_ROUND = Object.fromEntries(
+  Object.entries(COMMUNICATION_ROUND).map(([company, path]) => [path, company]),
+);
+const HAS_ROUND = new Set(Object.keys(COMMUNICATION_ROUND));
 
 const communication = (companyId?: string) => {
   const company = companyId && HAS_ROUND.has(companyId) ? getCompany(companyId) : undefined;
@@ -52,7 +50,7 @@ export function payContext(pathname: string, companyId?: string): PayContext {
   const path = pathname.replace(/\/+$/, "");
   const target = companyId ?? readTarget()?.id;
 
-  if (COMMUNICATION_ROUND[path]) return communication(COMMUNICATION_ROUND[path]);
+  if (COMPANY_BY_ROUND[path]) return communication(COMPANY_BY_ROUND[path]);
   if (path.startsWith("/game/communication")) return communication(target);
   if (path.startsWith("/game")) return make("games", "Unlock the harder game levels", "games");
   if (path.startsWith("/coding-questions") || path.startsWith("/infosys-sp-dse"))

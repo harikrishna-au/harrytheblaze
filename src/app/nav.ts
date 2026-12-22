@@ -1,17 +1,17 @@
 import {
   BookOpen,
   Brain,
-  Briefcase,
   BriefcaseBusiness,
   Megaphone,
   Swords,
   Compass,
   Dumbbell,
-  GraduationCap,
   Headset,
   LayoutGrid,
   Building2,
   CalendarCheck,
+  CalendarDays,
+  ChartNoAxesColumn,
   Code2,
   FileText,
   Footprints,
@@ -58,10 +58,17 @@ export interface Section {
 
 export const SECTIONS: Section[] = [
   {
-    id: "start",
-    label: "Start here",
-    icon: Compass,
+    id: "home",
+    label: "Home",
+    icon: Home,
     items: [
+      {
+        to: "/today",
+        label: "Today",
+        hint: "Your next step, daily problem and streak",
+        icon: CalendarDays,
+        words: "home daily streak next",
+      },
       {
         to: "/dashboard",
         label: "All tools",
@@ -70,33 +77,40 @@ export const SECTIONS: Section[] = [
         words: "home overview dashboard everything menu",
       },
       {
-        to: "/today",
-        label: "Today",
-        hint: "Your problem for the day and your streak",
-        icon: Home,
-        words: "home daily streak",
-      },
-      {
-        to: "/profile",
-        label: "My profile",
-        hint: "Your streak, questions, games and arena rating in one place",
-        icon: UserRound,
-        words: "account me stats progress rating",
-      },
-      {
         to: "/path",
         label: "My path",
         hint: "Step-by-step route for where you are right now",
         icon: Footprints,
         words: "roadmap guide steps start",
       },
+      {
+        to: "/coaches",
+        label: "AI coaches",
+        hint: "Guruji plans today, Buddy picks you up after a drive, Captain shows where to aim",
+        icon: Sparkles,
+        words: "ai coach guruji buddy captain recovery rejected failed opportunity aim",
+      },
     ],
   },
   {
-    id: "practice",
-    label: "Practice",
+    id: "prepare",
+    label: "Prepare",
     icon: Dumbbell,
     items: [
+      {
+        to: "/companies",
+        label: "Companies",
+        hint: "What each company tests and how to prepare",
+        icon: Building2,
+        words: "tcs infosys wipro accenture cognizant process rounds",
+      },
+      {
+        to: "/plan",
+        label: "Study plan",
+        hint: "A day-by-day plan to your drive date",
+        icon: CalendarCheck,
+        words: "schedule calendar drive date",
+      },
       {
         to: "/everyday-india-coding",
         label: "Everyday India 50",
@@ -112,14 +126,6 @@ export const SECTIONS: Section[] = [
         hint: "Every topic, easy to hard, with progress",
         icon: Code2,
         words: "dsa arrays strings dp trees leetcode",
-      },
-      {
-        to: "/arena",
-        label: "Code arena",
-        hint: "Solve live with a friend or race a stranger",
-        icon: Swords,
-        match: ["/arena"],
-        words: "duel 1v1 pair battle compete collaborate friend live",
       },
       {
         to: "/games",
@@ -144,40 +150,13 @@ export const SECTIONS: Section[] = [
         match: ["/infosys-se", "/infosys-sp-dse", "/hackwithinfy"],
         words: "infosys exam hackwithinfy",
       },
-    ],
-  },
-  {
-    id: "prepare",
-    label: "Prepare for a company",
-    icon: Briefcase,
-    items: [
       {
-        to: "/companies",
-        label: "Companies",
-        hint: "What each company tests and how to prepare",
-        icon: Building2,
-        words: "tcs infosys wipro accenture cognizant process rounds",
-      },
-      {
-        to: "/coaches",
-        label: "AI coaches",
-        hint: "Guruji plans today, Buddy picks you up after a drive, Captain shows where to aim",
-        icon: Sparkles,
-        words: "ai coach guruji buddy captain recovery rejected failed opportunity aim",
-      },
-      {
-        to: "/plan",
-        label: "Study plan",
-        hint: "A day-by-day plan to your drive date",
-        icon: CalendarCheck,
-        words: "schedule calendar drive date",
-      },
-      {
-        to: "/forge",
-        label: "Resume builder",
-        hint: "Build a resume that gets shortlisted",
-        icon: FileText,
-        words: "cv resume forge",
+        to: "/arena",
+        label: "Code arena",
+        hint: "Solve live with a friend or race a stranger",
+        icon: Swords,
+        match: ["/arena"],
+        words: "duel 1v1 pair battle compete collaborate friend live",
       },
     ],
   },
@@ -205,8 +184,8 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
-    id: "interview",
-    label: "Interview",
+    id: "interviews",
+    label: "Interviews",
     icon: Headset,
     items: [
       {
@@ -224,13 +203,6 @@ export const SECTIONS: Section[] = [
         match: ["/placed-guru"],
         words: "mentor guidance placed guru connect",
       },
-    ],
-  },
-  {
-    id: "learn",
-    label: "Learn",
-    icon: GraduationCap,
-    items: [
       {
         to: "/blog",
         label: "Blog",
@@ -240,11 +212,30 @@ export const SECTIONS: Section[] = [
       },
     ],
   },
+  {
+    id: "profile",
+    label: "Profile",
+    icon: UserRound,
+    items: [
+      {
+        to: "/profile",
+        label: "My profile",
+        hint: "Your streak, questions, games and arena rating in one place",
+        icon: ChartNoAxesColumn,
+        words: "account me stats progress rating",
+      },
+      {
+        to: "/forge",
+        label: "Resume builder",
+        hint: "Build a resume that gets shortlisted",
+        icon: FileText,
+        words: "cv resume forge",
+      },
+    ],
+  },
 ];
 
 export const ALL: Dest[] = SECTIONS.flatMap((s) => s.items);
-/** Bottom bar on phones: the four things used every day. The rest is under More. */
-export const TAB_PATHS = ["/today", "/coding-questions", "/games", "/companies"];
 
 const under = (p: string, to: string) => p === to || p.startsWith(`${to}/`);
 
@@ -325,7 +316,7 @@ const INDEX: Hit[] = [
     key: "personalise",
     to: "/welcome",
     label: "Personalise your plan",
-    hint: "Answer the six questions again for a fresh plan",
+    hint: "Change your goal or target company",
     group: "Go to",
     icon: Compass,
     words: "onboarding questions setup redo retake quiz start over",
@@ -370,3 +361,7 @@ export function search(query: string, limit = 8): Hit[] {
     .slice(0, limit)
     .map((x) => x.h);
 }
+
+/** What a path is called: its own name if it has one, otherwise the destination it belongs to. */
+export const labelFor = (path: string): string | undefined =>
+  INDEX.find((h) => h.to === path)?.label ?? currentDest(path)?.label;

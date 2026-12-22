@@ -8,8 +8,17 @@ export function safeReturnPath(value: string | null): string | null {
   return value;
 }
 
+/** Referral and "buy" links open the payment popup, which lives on the dashboard. */
+const homePath = () => {
+  try {
+    return localStorage.getItem("auto_open_payment") ? "/dashboard" : "/today";
+  } catch {
+    return "/today";
+  }
+};
+
 export function authReturnPath(search: string): string {
   return (
-    safeReturnPath(new URLSearchParams(search).get("return_to")) ?? seReturnPath() ?? "/dashboard"
+    safeReturnPath(new URLSearchParams(search).get("return_to")) ?? seReturnPath() ?? homePath()
   );
 }

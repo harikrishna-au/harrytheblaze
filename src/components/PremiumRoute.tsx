@@ -34,7 +34,7 @@ const PremiumRoute = ({ children }: PremiumRouteProps) => {
   if (!isPremium) {
     // If user closed the popup, send them back to dashboard
     if (popupClosed) {
-      return <Navigate to="/dashboard" replace />;
+      return <Navigate to="/today" replace />;
     }
 
     return <PaymentPopup isOpen={true} onClose={() => setPopupClosed(true)} />;

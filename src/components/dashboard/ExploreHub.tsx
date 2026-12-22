@@ -8,7 +8,7 @@ import { SE_LIST_PRICE, SE_PRICE } from "@/lib/sePremium";
 import { SHOW_LIST_PRICES } from "@/lib/promo";
 import { COMPANIES } from "@/lib/companies";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
-import { SECTIONS } from "@/app/nav";
+import { ALL } from "@/app/nav";
 import { ConnectFeature } from "./ConnectFeature";
 
 const PREMIUM_RESOURCES_URL =
@@ -130,12 +130,15 @@ export const ExploreHub = ({ isPremium, accessLoading = false, onSubscribe }: Pr
     "/companies": `${COMPANIES.length} companies`,
     "/forge": "Free",
   };
-  const fromNav = (id: string): Item[] =>
-    (SECTIONS.find((s) => s.id === id)?.items ?? [])
-      .filter((d) => d.to !== "/dashboard")
-      .map((d) => ({ to: d.to, label: d.label, hint: d.hint, tag: tags[d.to] }));
+  const fromNav = (...paths: string[]): Item[] =>
+    ALL.filter((d) => paths.includes(d.to)).map((d) => ({
+      to: d.to,
+      label: d.label,
+      hint: d.hint,
+      tag: tags[d.to],
+    }));
 
-  const prepare = fromNav("prepare");
+  const prepare = fromNav("/companies", "/plan", "/coaches", "/forge", "/hiring", "/radar");
   prepare.push({
     label: "Study resources",
     hint: "Prep material and guides for MNC hiring rounds.",
@@ -147,7 +150,7 @@ export const ExploreHub = ({ isPremium, accessLoading = false, onSubscribe }: Pr
         : onSubscribe(),
   });
 
-  const interview = fromNav("interview").filter((i) => i.to !== "/connect"); // ConnectFeature below covers it
+  const interview = fromNav("/ai-interview"); // ConnectFeature below covers /connect
   interview.push({
     to: "/placed-guru",
     label: "Share your experience",
@@ -155,7 +158,7 @@ export const ExploreHub = ({ isPremium, accessLoading = false, onSubscribe }: Pr
     tag: "For seniors",
   });
 
-  const learn = fromNav("learn");
+  const learn = fromNav("/blog");
   learn.push(
     {
       to: "/blog/write",
@@ -200,14 +203,23 @@ export const ExploreHub = ({ isPremium, accessLoading = false, onSubscribe }: Pr
           title="Start here"
           blurb="Your daily problem and a route for where you are right now."
         >
-          <Grid items={fromNav("start")} />
+          <Grid items={fromNav("/today", "/path", "/profile")} />
         </Group>
 
         <Group
           title="Practice"
           blurb="Coding problems, timed games, speaking rounds and full mocks."
         >
-          <Grid items={fromNav("practice")} />
+          <Grid
+            items={fromNav(
+              "/everyday-india-coding",
+              "/coding-questions",
+              "/arena",
+              "/games",
+              "/game/communication-patterns",
+              "/infosys-se/mock",
+            )}
+          />
         </Group>
 
         <Group title="Company playbooks" blurb="Deep material for the companies we cover most.">

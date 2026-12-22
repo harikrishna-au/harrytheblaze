@@ -102,6 +102,7 @@ import CustomerSupport from "@/components/CustomerSupport";
 import { MetaPixelTracker } from "@/components/MetaPixelTracker";
 import PremiumNudge from "@/components/PremiumNudge";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
+import { captureEntry } from "@/lib/intent";
 import { InstallPrompt } from "@/components/InstallPrompt";
 
 // Loaded on demand: pulls in the Azure speech SDK, which must not run at app start.
@@ -122,6 +123,9 @@ const clerkLocalization = {
       "Incorrect password. Try again, or use “Forgot password?” to reset it.",
   },
 };
+
+// Before the first render, so a redirect to sign-in cannot hide where the visitor came from.
+captureEntry();
 
 const App = () => {
   const [legacyHost] = useState(() => isLegacyBrandHost());

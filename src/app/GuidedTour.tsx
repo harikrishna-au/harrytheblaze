@@ -74,7 +74,7 @@ const STEPS: Step[] = [
     id: "nav",
     chapter: "Find your way",
     title: "Here's your map",
-    body: "Open a section to see its tools. The one you're using stays open, and you can switch sections whenever you need. On a phone, open All to see the same map.",
+    body: "Open a section to see its tools. The one you're using stays open, and you can switch sections whenever you need. On a phone, the same sections are in the bar at the bottom.",
     target: ".ws-nav",
     targetNarrow: ".ws-sheet",
     placement: "right",
@@ -82,7 +82,7 @@ const STEPS: Step[] = [
   },
   {
     id: "today",
-    chapter: "Start here",
+    chapter: "Home",
     title: "Start small, keep going",
     body: "Today gives you a daily problem and a streak. Open it when you want one clear thing to do now.",
     ...navSpot("/today"),
@@ -90,7 +90,7 @@ const STEPS: Step[] = [
   },
   {
     id: "path",
-    chapter: "Start here",
+    chapter: "Home",
     title: "Follow your own path",
     body: "My path turns your current goal into a short sequence. Use it when you are unsure what to do after today's practice.",
     private: true,
@@ -99,7 +99,7 @@ const STEPS: Step[] = [
   },
   {
     id: "everyday-india",
-    chapter: "Practice",
+    chapter: "Prepare",
     title: "Code right inside the site",
     body: "Everyday India 50 gives you 50 real-world problems based on daily life. Write code in our built-in editor, run examples, and submit every test case.",
     private: true,
@@ -108,7 +108,7 @@ const STEPS: Step[] = [
   },
   {
     id: "problems",
-    chapter: "Practice",
+    chapter: "Prepare",
     title: "Practise by topic",
     body: "Coding problems organizes the topic library from easy to hard, with progress saved across sessions.",
     ...navSpot("/coding-questions"),
@@ -116,7 +116,7 @@ const STEPS: Step[] = [
   },
   {
     id: "games",
-    chapter: "Practice",
+    chapter: "Prepare",
     title: "Try the timed games",
     body: "Cognitive games help you practise at assessment pace. Repeat one and compare with your own best result.",
     private: true,
@@ -125,7 +125,7 @@ const STEPS: Step[] = [
   },
   {
     id: "arena",
-    chapter: "Practice",
+    chapter: "Prepare",
     title: "Solve with someone else",
     body: "Code arena lets you collaborate, compete in a ranked duel, or invite a friend into a private room.",
     private: true,
@@ -151,7 +151,7 @@ const STEPS: Step[] = [
   },
   {
     id: "resume",
-    chapter: "Prepare",
+    chapter: "Profile",
     title: "Build your resume",
     body: "Resume builder helps you import a draft, review its details and export a cleaner version. Always check the final copy yourself.",
     private: true,
@@ -160,7 +160,7 @@ const STEPS: Step[] = [
   },
   {
     id: "radar",
-    chapter: "Prepare",
+    chapter: "Jobs",
     title: "See where you fit",
     body: "Job match compares your skills with openings and shows gaps to work on. Read each job's details before applying.",
     private: true,
@@ -169,7 +169,7 @@ const STEPS: Step[] = [
   },
   {
     id: "ai",
-    chapter: "Interview",
+    chapter: "Interviews",
     title: "Rehearse the interview",
     body: "AI interview gives you a mock HR or technical conversation and feedback on how clearly you answered.",
     private: true,
@@ -178,7 +178,7 @@ const STEPS: Step[] = [
   },
   {
     id: "connect",
-    chapter: "Interview",
+    chapter: "Interviews",
     title: "Talk to someone who's been there",
     body: "Talk to a senior lets you book a short conversation with someone who recently cleared a similar process. Bring your questions.",
     private: true,
