@@ -86,17 +86,13 @@ export default function PremiumNudge() {
           <p className="pr-8 font-display text-3xl font-normal uppercase leading-[0.98] tracking-[0.005em]">
             {offer.title}
           </p>
-          <p className="mt-3 text-[15px] leading-snug">
-            {pricing.live ? "A pass" : "Premium"} adds this and more: {offer.lead}.
-          </p>
+          <p className="mt-3 text-[15px] leading-snug">A pass adds this and more: {offer.lead}.</p>
           <p className="mt-3 flex items-baseline gap-2">
             <span className="font-display text-4xl leading-none">₹{price}</span>
             {!pricing.live && SHOW_LIST_PRICES && price < LIST_PRICE && (
               <span className="text-sm line-through opacity-60">₹{LIST_PRICE}</span>
             )}
-            <span className="text-sm text-[var(--color-muted)]">
-              {pricing.live ? "Drive Pass, 60 days" : "one time, no renewal"}
-            </span>
+            <span className="text-sm text-[var(--color-muted)]">Drive Pass, 60 days</span>
           </p>
           <div className="mt-4 flex gap-3">
             <button

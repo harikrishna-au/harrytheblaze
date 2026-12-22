@@ -167,7 +167,7 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
           <p className="text-[15px] text-[var(--color-muted)]">
             {live
               ? "One payment for the time you need. It does not renew on its own."
-              : "One payment. No subscription, no renewal."}
+              : "Drive Pass: one payment for 60 days. It does not renew on its own."}
           </p>
         </div>
 

@@ -136,7 +136,7 @@ export default function Home() {
   const passes = pricing.live && pricing.drive && pricing.season;
   const premiumLine = passes
     ? `From ₹${pricing.drive!.price}, Drive Pass`
-    : `₹${PREMIUM_PRICE} Premium, once`;
+    : `From ₹${PREMIUM_PRICE}, Drive Pass`;
 
   // Live facts about the Connect seniors (totals only). If it fails, the page just uses the general wording.
   const [connect, setConnect] = useState<ConnectFacts | null>(null);
@@ -586,15 +586,9 @@ export default function Home() {
             <Lines
               id="price-title"
               lines={[
-                passes ? (
-                  <>
-                    Pay for the time <em>you need.</em>
-                  </>
-                ) : (
-                  <>
-                    Pay once. <em>Keep it.</em>
-                  </>
-                ),
+                <>
+                  Pay for the time <em>you need.</em>
+                </>,
               ]}
             />
             <p className="lead" data-up>
@@ -605,14 +599,14 @@ export default function Home() {
           <div className="grid3" data-up-group>
             <div className="bez hot">
               <div className="in price">
-                <h3 className="mono f">{passes ? "Drive Pass" : "Premium, lifetime"}</h3>
+                <h3 className="mono f">Drive Pass</h3>
                 <p className="amt">
                   {!passes && SHOW_LIST_PRICE && <s>₹{LIST_PRICE}</s>}
                   <b>
                     <small>₹</small>
                     {passes ? pricing.drive!.price : PREMIUM_PRICE}
                   </b>
-                  <span>{passes ? "60 days" : "once"}</span>
+                  <span>60 days</span>
                 </p>
                 {passes && (
                   <p className="lead" style={{ marginTop: 4, fontSize: 14 }}>
@@ -626,11 +620,7 @@ export default function Home() {
                   <li>Every level in the games</li>
                   <li>Full Accenture and Cognizant communication rounds</li>
                   <li>AI mock interview, resume builder and job match</li>
-                  <li>
-                    {passes
-                      ? "One payment, never renews on its own"
-                      : "No subscription, no renewal"}
-                  </li>
+                  <li>One payment, never renews on its own</li>
                 </ul>
                 <Btn to="/coding-questions" wide>
                   Start with {FREE_COUNT} free

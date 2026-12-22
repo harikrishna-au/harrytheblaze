@@ -94,7 +94,7 @@ export function loadPricing(): Promise<Pricing> {
   return inflight;
 }
 
-/** Passes when the server sells them; otherwise the old one-time price. */
+/** Passes when the server sells them. Without an answer, orders are still a 60-day Drive Pass. */
 export function usePricing() {
   const [state, setState] = useState<Pricing & { loading: boolean }>(() => {
     const hit = cached();
@@ -119,8 +119,8 @@ export function usePricing() {
     /** The lowest price to show in a nudge or a card. */
     fromPrice: state.live && drive ? drive.price : oneTime,
     /** Short words next to that price. */
-    priceNote: state.live ? "Drive Pass, 60 days" : "one time, no renewal",
-    /** e.g. "from ₹499" or "₹299 once". */
-    priceLabel: state.live && drive ? `from ₹${drive.price}` : `₹${oneTime} once`,
+    priceNote: "Drive Pass, 60 days",
+    /** e.g. "from ₹299". */
+    priceLabel: state.live && drive ? `from ₹${drive.price}` : `from ₹${oneTime}`,
   };
 }

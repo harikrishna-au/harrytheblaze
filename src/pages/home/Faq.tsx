@@ -23,16 +23,12 @@ const qa = (passes: { drive: number; season: number } | null): Array<[string, Re
       mock interview, the resume builder and job match.{" "}
       {passes
         ? `Drive Pass ₹${passes.drive} for 60 days, or Season Pass ₹${passes.season} for 6 months.`
-        : `₹${PREMIUM_PRICE}, once.`}
+        : `Drive Pass ₹${PREMIUM_PRICE} for 60 days.`}
     </>,
   ],
   [
     "Is it a subscription?",
-    passes ? (
-      <>No. A pass is one payment for a fixed time. Nothing renews or charges you again.</>
-    ) : (
-      <>No. You pay once. Nothing renews.</>
-    ),
+    <>No. A pass is one payment for a fixed time. Nothing renews or charges you again.</>,
   ],
   [
     "Is this official Infosys, Accenture or Cognizant material?",

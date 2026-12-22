@@ -38,8 +38,7 @@ export function useRazorpay() {
     plan?: "drive" | "season",
     onPaid?: (verified: boolean) => void,
   ) => {
-    const productName =
-      plan === "drive" ? "Drive Pass" : plan === "season" ? "Season Pass" : "Lifetime Premium";
+    const productName = plan === "season" ? "Season Pass" : "Drive Pass";
     const couponCode = normalizeCoupon(rawCouponCode) || undefined;
     if (!user) {
       toast.error("Please sign in to proceed");

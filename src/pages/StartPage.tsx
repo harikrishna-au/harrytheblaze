@@ -146,7 +146,7 @@ export default function StartPage() {
   const price = drive?.price ?? PREMIUM_PRICE;
   const stats: Array<[string, string]> =
     page.stats.length < 3
-      ? [...page.stats, [`₹${price}`, drive ? `${drive.name}, ${drive.days} days` : "Premium"]]
+      ? [...page.stats, [`₹${price}`, `Drive Pass, ${drive?.days ?? 60} days`]]
       : page.stats;
 
   return (
@@ -223,10 +223,10 @@ export default function StartPage() {
               <p className="small">{page.free}</p>
             </div>
             <div>
-              <p className="mono f">{drive ? drive.name : "Premium"}</p>
+              <p className="mono f">Drive Pass</p>
               <p className="h3">
                 ₹{price}
-                {drive && ` for ${drive.days} days`}
+                {` for ${drive?.days ?? 60} days`}
               </p>
               <p className="small">{page.paid} One payment. It does not renew on its own.</p>
             </div>
