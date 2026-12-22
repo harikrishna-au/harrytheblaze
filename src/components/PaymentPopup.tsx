@@ -15,6 +15,8 @@ import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 interface PaymentPopupProps {
   isOpen: boolean;
   onClose: () => void;
+  /** After Razorpay took the payment. `verified` is false when activation is delayed. Defaults to onClose. */
+  onPaid?: (verified: boolean) => void;
   /** The company to lead with, when the page knows better than the remembered one. */
   companyId?: string;
 }
@@ -41,7 +43,7 @@ async function validateCouponServer(code: string, plan?: PassId): Promise<number
   }
 }
 
-const PaymentPopup = ({ isOpen, onClose, companyId }: PaymentPopupProps) => {
+const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps) => {
   const context = payContext(window.location.pathname, companyId);
   const [couponOpen, setCouponOpen] = useState(false);
   const [coupon, setCoupon] = useState("");
@@ -135,8 +137,8 @@ const PaymentPopup = ({ isOpen, onClose, companyId }: PaymentPopupProps) => {
   const handlePayment = async () => {
     track("payment_click", { context: context.id, plan: chosen?.id ?? "lifetime" });
     const code = couponsAllowed && couponAmount !== null ? coupon.trim() : "";
-    const success = await initiatePayment(finalAmount, code || undefined, chosen?.id);
-    if (success) onClose();
+    // Stay open behind Razorpay: if they back out, the offer is still here.
+    await initiatePayment(finalAmount, code || undefined, chosen?.id, onPaid ?? onClose);
   };
 
   return (

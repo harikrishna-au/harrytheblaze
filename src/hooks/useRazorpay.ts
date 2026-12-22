@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
 import { normalizeCoupon } from "@/lib/coupon";
+import { PREMIUM_CHANGED } from "@/hooks/usePremiumStatus";
 import { trackMetaInitiateCheckout, trackMetaPurchase } from "@/lib/meta-pixel";
 
 export function useRazorpay() {
@@ -35,6 +36,7 @@ export function useRazorpay() {
     amount: number = 299,
     rawCouponCode?: string,
     plan?: "drive" | "season",
+    onPaid?: (verified: boolean) => void,
   ) => {
     const productName =
       plan === "drive" ? "Drive Pass" : plan === "season" ? "Season Pass" : "Lifetime Premium";
@@ -101,7 +103,7 @@ export function useRazorpay() {
                 label: "Resume payment",
                 onClick: () => {
                   track("payment_resumed", { amount, plan: plan ?? "lifetime" });
-                  void initiatePayment(amount, rawCouponCode, plan);
+                  void initiatePayment(amount, rawCouponCode, plan, onPaid);
                 },
               },
             });
@@ -109,6 +111,8 @@ export function useRazorpay() {
         },
         handler: async function (response: any) {
           paid = true;
+          setIsLoading(true); // the popup is still open: no second payment while this one is checked
+          toast.dismiss("checkout-resume");
           // The user has ALREADY been charged here, so never give up quietly:
           // retry verification with a fresh token, then fall back to polling the
           // DB (the Razorpay webhook upgrades the account independently).
@@ -185,6 +189,9 @@ export function useRazorpay() {
               },
             );
           }
+          onPaid?.(verified);
+          setIsLoading(false);
+          window.dispatchEvent(new Event(PREMIUM_CHANGED));
           try {
             await user.reload();
           } catch {

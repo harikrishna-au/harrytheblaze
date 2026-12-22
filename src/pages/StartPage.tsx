@@ -6,6 +6,7 @@ import LegalNote from "@/components/LegalNote";
 import { track } from "@/lib/analytics";
 import { diagnosticPath, rememberTarget } from "@/lib/targetCompany";
 import { trackMetaViewContent } from "@/lib/meta-pixel";
+import { usePricing } from "@/lib/passes";
 import { SE_PRICE } from "@/lib/sePremium";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { CQ, GAMES, PREMIUM_PRICE } from "./home/facts";
@@ -47,7 +48,6 @@ const PAGES: Record<string, Page> = {
     stats: [
       [String(accenture.length), "cognitive games"],
       ["₹0", "to play a first round"],
-      [`₹${PREMIUM_PRICE}`, "Premium, paid once"],
     ],
     points: [
       [
@@ -64,7 +64,7 @@ const PAGES: Record<string, Page> = {
       ],
     ],
     free: "The first levels and a free account.",
-    paid: `All levels and the full communication sets for ₹${PREMIUM_PRICE}, once.`,
+    paid: "All levels and the full communication sets.",
   },
   cognizant: {
     name: "Cognizant",
@@ -75,7 +75,6 @@ const PAGES: Record<string, Page> = {
     stats: [
       [String(cognizant.length), "cognitive games"],
       ["₹0", "to play a first round"],
-      [`₹${PREMIUM_PRICE}`, "Premium, paid once"],
     ],
     points: [
       ["Every game, one place", `${cognizant.map((g) => g.name).join(", ")}.`],
@@ -89,7 +88,7 @@ const PAGES: Record<string, Page> = {
       ],
     ],
     free: "The games with a free account.",
-    paid: `The full communication set and everything else for ₹${PREMIUM_PRICE}, once.`,
+    paid: "The full communication set and everything else in Premium.",
   },
   infosys: {
     name: "Infosys",
@@ -117,7 +116,7 @@ const PAGES: Record<string, Page> = {
       ],
     ],
     free: `${FREE_COUNT} coding questions with no sign-up.`,
-    paid: `All ${TOTAL_PROBLEMS} questions for ₹${PREMIUM_PRICE}, once. The SE Playbook is a separate ₹${SE_PRICE}.`,
+    paid: `All ${TOTAL_PROBLEMS} questions. The SE Playbook is a separate ₹${SE_PRICE}.`,
     deepLink: { to: "/infosys-sp-dse", label: `See the ${TOTAL_PROBLEMS} questions` },
   },
 };
@@ -127,6 +126,8 @@ export default function StartPage() {
   const { isSignedIn } = useAuth();
   const page = PAGES[company.toLowerCase()];
   const key = company.toLowerCase();
+  const pricing = usePricing();
+  const drive = pricing.live ? pricing.drive : undefined;
 
   useEffect(() => {
     if (!page) return;
@@ -140,6 +141,13 @@ export default function StartPage() {
   // New accounts land on this company's free check, not on a general dashboard.
   const prep = diagnosticPath(key);
   const primaryTo = isSignedIn ? prep : `/login?return_to=${encodeURIComponent(prep)}`;
+
+  // Say how long the access lasts wherever the price is shown.
+  const price = drive?.price ?? PREMIUM_PRICE;
+  const stats: Array<[string, string]> =
+    page.stats.length < 3
+      ? [...page.stats, [`₹${price}`, drive ? `${drive.name}, ${drive.days} days` : "Premium"]]
+      : page.stats;
 
   return (
     <div className="hx start">
@@ -174,7 +182,7 @@ export default function StartPage() {
             </Btn>
           </div>
           <ul className="start-stats" aria-label="What is inside">
-            {page.stats.map(([n, label]) => (
+            {stats.map(([n, label]) => (
               <li key={label}>
                 <b>{n}</b>
                 <span>{label}</span>
@@ -215,9 +223,12 @@ export default function StartPage() {
               <p className="small">{page.free}</p>
             </div>
             <div>
-              <p className="mono f">Premium</p>
-              <p className="h3">₹{PREMIUM_PRICE}, once</p>
-              <p className="small">{page.paid} One payment, no renewal.</p>
+              <p className="mono f">{drive ? drive.name : "Premium"}</p>
+              <p className="h3">
+                ₹{price}
+                {drive && ` for ${drive.days} days`}
+              </p>
+              <p className="small">{page.paid} One payment. It does not renew on its own.</p>
             </div>
           </div>
         </section>

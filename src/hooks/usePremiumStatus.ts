@@ -9,6 +9,9 @@ import { supabase } from "@/integrations/supabase/client";
  */
 export type Tier = "free" | "drive" | "season" | "founder" | "premium";
 
+/** Fired after a payment, so every badge and gate re-checks access without a page refresh. */
+export const PREMIUM_CHANGED = "ys:premium-changed";
+
 type PremiumState = {
   userId: string | null;
   isPremium: boolean;
@@ -56,7 +59,13 @@ export function usePremiumStatus() {
       return;
     }
 
-    setStatus({ userId, isPremium: false, loading: true, tier: "free", expiresAt: null });
+    // Re-checking the same account keeps the last answer on screen. Going back to "loading" would
+    // unmount an open payment popup, or the page a member is working on.
+    setStatus((prev) =>
+      prev.userId === userId && !prev.loading
+        ? prev
+        : { userId, isPremium: false, loading: true, tier: "free", expiresAt: null },
+    );
     async function checkPremium() {
       let isPremium = false;
       let planType: unknown = null;
@@ -112,8 +121,11 @@ export function usePremiumStatus() {
       }
     }
     void checkPremium();
+    const recheck = () => void checkPremium();
+    window.addEventListener(PREMIUM_CHANGED, recheck);
     return () => {
       active = false;
+      window.removeEventListener(PREMIUM_CHANGED, recheck);
     };
   }, [user, userId, isLoaded, getToken]);
 

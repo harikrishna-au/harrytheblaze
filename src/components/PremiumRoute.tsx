@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import BuntyStatus from "@/components/BuntyStatus";
@@ -13,7 +13,8 @@ const PremiumRoute = ({ children }: PremiumRouteProps) => {
   const { isSignedIn, isLoaded: isUserLoaded } = useUser();
   const { isPremium, loading: isPremiumLoading } = usePremiumStatus();
   const location = useLocation();
-  const [popupClosed, setPopupClosed] = useState(false);
+  const navigate = useNavigate();
+  const [justPaid, setJustPaid] = useState(false);
 
   if (!isUserLoaded || isPremiumLoading) {
     return (
@@ -31,13 +32,17 @@ const PremiumRoute = ({ children }: PremiumRouteProps) => {
     return <Navigate to={`/login?return_to=${encodeURIComponent(returnTo)}`} replace />;
   }
 
-  if (!isPremium) {
-    // If user closed the popup, send them back to dashboard
-    if (popupClosed) {
-      return <Navigate to="/today" replace />;
-    }
-
-    return <PaymentPopup isOpen={true} onClose={() => setPopupClosed(true)} />;
+  // The server has verified a payment made here, so open the page they paid for straight away.
+  if (!isPremium && !justPaid) {
+    // Navigate here, not through a rendered <Navigate>, so a link inside the popup can still win.
+    const leave = () => navigate("/today", { replace: true });
+    return (
+      <PaymentPopup
+        isOpen={true}
+        onClose={leave}
+        onPaid={(verified) => (verified ? setJustPaid(true) : leave())}
+      />
+    );
   }
 
   return <>{children}</>;
