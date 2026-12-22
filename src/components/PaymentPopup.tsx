@@ -9,7 +9,7 @@ import { openSupport } from "@/lib/support";
 import { useRazorpay } from "@/hooks/useRazorpay";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
-import { PASS_COPY, usePricing, type PassId } from "@/lib/passes";
+import { PASS_COPY, usePricing, wasPrice, type PassId } from "@/lib/passes";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 
 interface PaymentPopupProps {
@@ -91,7 +91,11 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
     couponsAllowed && appliedAmount !== null && appliedAmount < basePrice ? appliedAmount : null;
   const finalAmount = couponAmount ?? basePrice;
   // What we show as the "before" price: the real price we charge, unless list prices are switched on.
-  const referencePrice = !chosen && SHOW_LIST_PRICES ? LIST_PRICE : basePrice;
+  const referencePrice = !chosen
+    ? SHOW_LIST_PRICES
+      ? LIST_PRICE
+      : basePrice
+    : (wasPrice(chosen) ?? basePrice);
   const savings = referencePrice - finalAmount;
   const until = expiresAt
     ? new Date(expiresAt).toLocaleDateString("en-IN", {
@@ -206,7 +210,12 @@ const PaymentPopup = ({ isOpen, onClose }: PaymentPopupProps) => {
                     </span>
                   )}
                   <span className="block text-sm font-semibold">{p.name}</span>
-                  <span className="mt-1 block font-display text-3xl leading-none">₹{p.price}</span>
+                  <span className="mt-1 flex items-baseline gap-2">
+                    <span className="font-display text-3xl leading-none">₹{p.price}</span>
+                    {wasPrice(p) && (
+                      <span className="text-base line-through opacity-60">₹{wasPrice(p)}</span>
+                    )}
+                  </span>
                   <span className="mt-1 block text-[13px] text-[var(--color-muted)]">
                     {blocked
                       ? `Active: ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`

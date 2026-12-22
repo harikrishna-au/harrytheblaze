@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import PaymentPopup from "@/components/PaymentPopup";
 import PassBadge, { GOLD, GOLD_INK, TIER_LOOK } from "@/components/PassBadge";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
-import { PASS_COPY, usePricing } from "@/lib/passes";
+import { PASS_COPY, usePricing, wasPrice } from "@/lib/passes";
 
 const card = "border border-[var(--line)] bg-[var(--surface)] p-5";
 
@@ -121,6 +121,11 @@ export default function PlanCard() {
               <PassBadge tier={p.id} daysLeft={null} />
               <p className="mt-2 text-3xl" style={{ fontFamily: "var(--display)" }}>
                 ₹{p.price}
+                {wasPrice(p) && (
+                  <span className="ml-2 align-middle text-base line-through opacity-60">
+                    ₹{wasPrice(p)}
+                  </span>
+                )}
               </p>
               <p className="text-[13px] text-[var(--ink-3)]">{PASS_COPY[p.id].tagline}</p>
               <ul className="mt-2 space-y-1 text-[13px]">

@@ -23,7 +23,7 @@ const priceFrom = (name: string, fallback: number) => {
 
 export function passes(): Record<PassId, Pass> {
   return {
-    drive: { id: "drive", name: "Drive Pass", price: priceFrom("DRIVE_PASS_PRICE", 499), days: 60, coupons: true },
+    drive: { id: "drive", name: "Drive Pass", price: priceFrom("DRIVE_PASS_PRICE", 299), days: 60, coupons: true },
     season: { id: "season", name: "Season Pass", price: priceFrom("SEASON_PASS_PRICE", 1199), days: 180, coupons: false },
   };
 }

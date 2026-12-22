@@ -15,6 +15,14 @@ export interface Pass {
   coupons: boolean;
 }
 
+/** The old price, shown crossed out next to a pass while it is on offer. */
+export const PASS_WAS_PRICE: Partial<Record<PassId, number>> = { drive: 499 };
+/** The crossed-out price for a pass, only when it is higher than what we charge. */
+export const wasPrice = (p: Pass): number | null => {
+  const w = PASS_WAS_PRICE[p.id];
+  return w && w > p.price ? w : null;
+};
+
 export const PASS_COPY: Record<PassId, { tagline: string; points: string[] }> = {
   drive: {
     tagline: "For the drive coming up",
