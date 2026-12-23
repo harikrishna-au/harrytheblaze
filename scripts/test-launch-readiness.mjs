@@ -252,11 +252,13 @@ test("Google Analytics loads only after consent that names it, and stops on decl
 });
 
 test("Google never receives sign-in codes, invite codes or private parameters", async () => {
-  const { publicPageUrl } = await loadTypeScript("src/lib/google-tag.ts");
+  const { publicPageUrl, publicReferrer } = await loadTypeScript("src/lib/google-tag.ts");
   const site = "https://www.youreselected.in";
   for (const [from, to] of [
     ["/oauth/google/callback?code=SECRET&state=42&utm_source=x", "/oauth/google/callback"],
+    ["/OAuth/google/callback?code=SECRET&utm_source=x", "/OAuth/google/callback"],
     ["/arena/join/SECRET", "/arena/join/private"],
+    ["/Arena/JOIN//SECRET", "/Arena/JOIN/private"],
     ["/arena/session/SECRET/results", "/arena/session/private/results"],
     ["/login?return_to=%2Farena%2Fjoin%2FSECRET#SECRET", "/login"],
     [
@@ -265,5 +267,11 @@ test("Google never receives sign-in codes, invite codes or private parameters", 
     ],
   ]) {
     assert.equal(publicPageUrl(site + from), site + to);
+    assert.equal(publicReferrer(site + from, site), site + to);
   }
+  assert.equal(
+    publicReferrer("https://mail.example/read?id=SECRET", site),
+    "https://mail.example/",
+  );
+  assert.equal(publicReferrer("", site), "");
 });

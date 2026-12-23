@@ -11,15 +11,28 @@ const SAFE_PARAMS = /^(utm_[a-z]+|company|topic)$/;
 /** The page address as Google may see it: no private parameters, no match codes or room IDs, no #fragment. */
 export function publicPageUrl(href: string) {
   const url = new URL(href);
-  const path = url.pathname.replace(/\/(join|session)\/[^/]+/, "/$1/private");
+  const path = url.pathname.replace(/\/(join|session)\/+[^/]+/gi, "/$1/private");
   const query = new URLSearchParams();
-  if (!path.startsWith("/oauth/")) {
+  // The router ignores letter case, so these checks do too.
+  if (!/^\/+oauth\//i.test(path)) {
     url.searchParams.forEach((value, key) => {
       if (SAFE_PARAMS.test(key)) query.append(key, value);
     });
   }
   return url.origin + path + (query.size ? `?${query}` : "");
 }
+
+/** Where the visitor came from: our own pages are cleaned as above, other sites are named only. */
+export function publicReferrer(referrer: string, origin: string) {
+  if (!referrer) return "";
+  try {
+    const from = new URL(referrer);
+    return from.origin === origin ? publicPageUrl(referrer) : from.origin + "/";
+  } catch {
+    return "";
+  }
+}
+const currentReferrer = () => publicReferrer(document.referrer, window.location.origin);
 
 /** The last page Analytics counted. Null until the container is loading. */
 let countedPage: string | null = null;
@@ -40,7 +53,7 @@ const gtag: (...args: unknown[]) => void = function () {
 export function trackGooglePage() {
   if (countedPage === null) return;
   // Automatic events (scrolls, clicks) use this address too.
-  gtag("set", { page_location: currentPage() });
+  gtag("set", { page_location: currentPage(), page_referrer: currentReferrer() });
   clearTimeout(timer);
   timer = setTimeout(() => {
     if (!containerReady || countedPage === currentPage()) return;
@@ -48,6 +61,7 @@ export function trackGooglePage() {
     gtag("event", "page_view", {
       send_to: GA_ID,
       page_location: countedPage,
+      page_referrer: currentReferrer(),
       page_title: document.title,
     });
   }, 300);
@@ -69,7 +83,7 @@ export function loadGoogleTag() {
     ad_personalization: "denied",
   });
   countedPage = currentPage();
-  gtag("set", { page_location: countedPage });
+  gtag("set", { page_location: countedPage, page_referrer: currentReferrer() });
   gtag("js", new Date());
   // The container's tags wait for this event. Without it the script loads but records nothing.
   layer.push({ "gtm.start": Date.now(), event: "gtm.js" });
