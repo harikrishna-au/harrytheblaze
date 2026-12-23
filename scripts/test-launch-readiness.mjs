@@ -219,7 +219,10 @@ test("Google Analytics loads only after consent that names it, and stops on decl
       getItem: (key) => store.get(key) ?? null,
       setItem: (key, value) => store.set(key, value),
     };
-    globalThis.window = { dispatchEvent: () => true };
+    globalThis.window = {
+      dispatchEvent: () => true,
+      location: { href: "https://www.youreselected.in/" },
+    };
     globalThis.document = {
       createElement: () => ({}),
       head: { appendChild: (script) => scripts.push(script.src) },
@@ -246,4 +249,21 @@ test("Google Analytics loads only after consent that names it, and stops on decl
   setConsent("granted");
   assert.equal(returning.google(), 1);
   assert.equal(window["ga-disable-G-0PFSSGQYTY"], false);
+});
+
+test("Google never receives sign-in codes, invite codes or private parameters", async () => {
+  const { publicPageUrl } = await loadTypeScript("src/lib/google-tag.ts");
+  const site = "https://www.youreselected.in";
+  for (const [from, to] of [
+    ["/oauth/google/callback?code=SECRET&state=42&utm_source=x", "/oauth/google/callback"],
+    ["/arena/join/SECRET", "/arena/join/private"],
+    ["/arena/session/SECRET/results", "/arena/session/private/results"],
+    ["/login?return_to=%2Farena%2Fjoin%2FSECRET#SECRET", "/login"],
+    [
+      "/games?company=accenture&d=SECRET&utm_source=campus",
+      "/games?company=accenture&utm_source=campus",
+    ],
+  ]) {
+    assert.equal(publicPageUrl(site + from), site + to);
+  }
 });

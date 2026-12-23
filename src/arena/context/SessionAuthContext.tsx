@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { resetArenaToken, setArenaToken } from "@/arena/lib/arenaFetch";
 import { disconnectSocket } from "@/arena/lib/socket";
@@ -24,11 +24,14 @@ export const SessionAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
     null,
   );
   const [tokenLoading, setTokenLoading] = useState(true);
+  // Changes with the account and on unmount, so a slow refresh cannot apply an old token.
+  const session = useRef(0);
   const sessionToken = isSignedIn && userId === tokenState?.userId ? tokenState.token : null;
 
   useEffect(() => {
     if (!authLoaded) return;
     let current = true;
+    session.current += 1;
 
     // Clear cookies written by older builds. Requests use the bearer header.
     document.cookie = "sessionToken=; path=/; max-age=0; SameSite=Lax";
@@ -63,6 +66,7 @@ export const SessionAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
     const interval = setInterval(fetchToken, 30 * 1000);
     return () => {
       current = false;
+      session.current += 1;
       clearInterval(interval);
       resetArenaToken();
     };
@@ -81,8 +85,10 @@ export const SessionAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
         loading,
         refreshToken: async () => {
           if (isSignedIn && userId) {
+            const startedIn = session.current;
             try {
               const token = await getToken({ skipCache: true });
+              if (session.current !== startedIn) return;
               setArenaToken(token);
               setTokenState({ userId, token });
             } catch (e) {

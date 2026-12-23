@@ -5,10 +5,27 @@ export const GTM_ID = "GTM-5JPN955V";
 /** The Analytics property inside the container. Google's own off switch is keyed by this ID. */
 export const GA_ID = "G-0PFSSGQYTY";
 
-/** The last page Analytics counted. Null until the container has run and counted the page it loaded on. */
+/** Harmless query parameters. Anything else (sign-in codes, invites, searches, shared data) stays private. */
+const SAFE_PARAMS = /^(utm_[a-z]+|company|topic)$/;
+
+/** The page address as Google may see it: no private parameters, no match codes or room IDs, no #fragment. */
+export function publicPageUrl(href: string) {
+  const url = new URL(href);
+  const path = url.pathname.replace(/\/(join|session)\/[^/]+/, "/$1/private");
+  const query = new URLSearchParams();
+  if (!path.startsWith("/oauth/")) {
+    url.searchParams.forEach((value, key) => {
+      if (SAFE_PARAMS.test(key)) query.append(key, value);
+    });
+  }
+  return url.origin + path + (query.size ? `?${query}` : "");
+}
+
+/** The last page Analytics counted. Null until the container is loading. */
 let countedPage: string | null = null;
+let containerReady = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
-const currentPage = () => window.location.pathname + window.location.search;
+const currentPage = () => publicPageUrl(window.location.href);
 
 // Google reads commands from the real `arguments` object, not from an array.
 const gtag: (...args: unknown[]) => void = function () {
@@ -21,13 +38,16 @@ const gtag: (...args: unknown[]) => void = function () {
  * page views do not fire on this site. The short wait lets redirects settle and the new title render.
  */
 export function trackGooglePage() {
+  if (countedPage === null) return;
+  // Automatic events (scrolls, clicks) use this address too.
+  gtag("set", { page_location: currentPage() });
   clearTimeout(timer);
   timer = setTimeout(() => {
-    if (countedPage === null || countedPage === currentPage()) return;
+    if (!containerReady || countedPage === currentPage()) return;
     countedPage = currentPage();
     gtag("event", "page_view", {
       send_to: GA_ID,
-      page_location: window.location.href,
+      page_location: countedPage,
       page_title: document.title,
     });
   }, 300);
@@ -48,6 +68,8 @@ export function loadGoogleTag() {
     ad_user_data: "denied",
     ad_personalization: "denied",
   });
+  countedPage = currentPage();
+  gtag("set", { page_location: countedPage });
   gtag("js", new Date());
   // The container's tags wait for this event. Without it the script loads but records nothing.
   layer.push({ "gtm.start": Date.now(), event: "gtm.js" });
@@ -56,7 +78,8 @@ export function loadGoogleTag() {
   s.async = true;
   s.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
   s.onload = () => {
-    countedPage = currentPage();
+    containerReady = true;
+    trackGooglePage(); // the visitor may have moved on while it loaded
   };
   document.head.appendChild(s);
 }

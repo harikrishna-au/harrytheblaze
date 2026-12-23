@@ -12,6 +12,8 @@ const GoogleOAuthCallback = () => {
     const code = params.get("code");
     const expertId = params.get("state");
     const error = params.get("error");
+    // The code is a credential: take it out of the address bar, history and trackers' reach.
+    window.history.replaceState(window.history.state, "", window.location.pathname);
 
     if (error) {
       setErrorMsg(error === "access_denied" ? "You cancelled the Google sign-in." : error);
