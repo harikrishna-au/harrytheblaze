@@ -8,10 +8,24 @@ export const GA_ID = "G-0PFSSGQYTY";
 /** Harmless query parameters. Anything else (sign-in codes, invites, searches, shared data) stays private. */
 const SAFE_PARAMS = /^(utm_[a-z]+|company|topic)$/;
 
+/** The path as the router reads it: "/arena/%6Aoin/x" opens "/arena/join/x". Null if it cannot be decoded. */
+export function decodedPath(pathname: string) {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+}
+
 /** The page address as Google may see it: no private parameters, no match codes or room IDs, no #fragment. */
 export function publicPageUrl(href: string) {
   const url = new URL(href);
-  const path = url.pathname.replace(/\/(join|session)\/+[^/]+/gi, "/$1/private");
+  const path = encodeURI(
+    (decodedPath(url.pathname) ?? "/unreadable").replace(
+      /\/(join|session)\/+[^/]+/gi,
+      "/$1/private",
+    ),
+  );
   const query = new URLSearchParams();
   // The router ignores letter case, so these checks do too.
   if (!/^\/+oauth\//i.test(path)) {

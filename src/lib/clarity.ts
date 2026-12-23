@@ -5,13 +5,21 @@
 // So we hold its "start" command and run it ourselves: recording stops before the address changes, and starts
 // again only on pages that may be recorded.
 
-import { publicReferrer } from "@/lib/google-tag";
+import { decodedPath, publicReferrer } from "@/lib/google-tag";
 
 export const CLARITY_ID = "zxbkvcgsik";
 
+/** Campaign and ad-click tags. A page with any other parameter is not recorded: it may hold a private value. */
+const RECORDABLE_PARAMS =
+  /^(utm_[a-z]+|company|topic|gclid|gbraid|wbraid|gad_[a-z]+|fbclid|igsh|igshid)$/;
+
 /** Never recorded: match invites and rooms (the code is in the address), Google sign-in, and the admin console. */
-export function mayRecord(pathname: string) {
-  return !/\/(join|session)\/+[^/]|^\/+(oauth|admin|coupon-stats)(\/|$)/i.test(pathname);
+export function mayRecord(href: string) {
+  const url = new URL(href);
+  const path = decodedPath(url.pathname);
+  if (path === null || /\/(join|session)\/+[^/]|^\/+(oauth|admin|coupon-stats)(\/|$)/i.test(path))
+    return false;
+  return [...url.searchParams.keys()].every((key) => RECORDABLE_PARAMS.test(key));
 }
 
 type Clarity = ((...args: unknown[]) => void) & { v?: string; q?: unknown };
@@ -32,7 +40,7 @@ const replaceAddress = (url: string) =>
   History.prototype.replaceState.call(window.history, window.history.state, "", url);
 
 function start() {
-  if (!allowed || !ready || recording || !mayRecord(window.location.pathname)) return;
+  if (!allowed || !ready || recording || !mayRecord(window.location.href)) return;
   recording = withoutHash(window.location.href);
   send("start", config);
   // The notice asks about usage measurement only.
@@ -87,6 +95,9 @@ export function loadClarity() {
   const referrer = publicReferrer(document.referrer, window.location.origin);
   if (referrer !== document.referrer)
     Object.defineProperty(document, "referrer", { configurable: true, get: () => referrer });
+
+  // Hides all page text and images even if the masking mode in Clarity's dashboard is changed.
+  document.documentElement.setAttribute("data-clarity-mask", "true");
 
   watchPageChanges();
 

@@ -233,6 +233,7 @@ test("Google Analytics and Clarity load only after consent that names them, and 
     globalThis.document = {
       referrer: "",
       addEventListener: () => {},
+      documentElement: { setAttribute() {} },
       createElement: () => ({}),
       head: { appendChild: (script) => scripts.push(script.src) },
     };
@@ -280,6 +281,8 @@ test("Google never receives sign-in codes, invite codes or private parameters", 
     ["/OAuth/google/callback?code=SECRET&utm_source=x", "/OAuth/google/callback"],
     ["/arena/join/SECRET", "/arena/join/private"],
     ["/Arena/JOIN//SECRET", "/Arena/JOIN/private"],
+    ["/arena/%6Aoin/SECRET", "/arena/join/private"],
+    ["/arena/join/SECRET%E0", "/unreadable"],
     ["/arena/session/SECRET/results", "/arena/session/private/results"],
     ["/login?return_to=%2Farena%2Fjoin%2FSECRET#SECRET", "/login"],
     [
@@ -302,6 +305,12 @@ test("Clarity never records invite, match, sign-in or admin pages", async () => 
   for (const path of [
     "/arena/join/SECRET",
     "/Arena/JOIN//SECRET",
+    "/arena/%6Aoin/SECRET",
+    "/arena/join%2FSECRET",
+    "/arena/%E0",
+    "/%61dmin",
+    "/login?return_to=%2Farena%2Fjoin%2FSECRET",
+    "/games?company=accenture&d=SECRET",
     "/arena/session/SECRET",
     "/arena/session/SECRET/results",
     "/oauth/google/callback",
@@ -309,9 +318,17 @@ test("Clarity never records invite, match, sign-in or admin pages", async () => 
     "/admin/blog",
     "/coupon-stats",
   ])
-    assert.equal(mayRecord(path), false, path);
-  for (const path of ["/", "/arena", "/games", "/login", "/connect/42", "/blog/admin-jobs"])
-    assert.equal(mayRecord(path), true, path);
+    assert.equal(mayRecord("https://www.youreselected.in" + path), false, path);
+  for (const path of [
+    "/",
+    "/arena",
+    "/games?company=accenture",
+    "/login",
+    "/connect/42",
+    "/blog/admin-jobs",
+    "/companies?utm_source=campus&gclid=x",
+  ])
+    assert.equal(mayRecord("https://www.youreselected.in" + path), true, path);
 });
 
 test("each free Accenture game sample can be won and follows its stated rules", async () => {
