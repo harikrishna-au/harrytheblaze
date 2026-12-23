@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"arena-server/src/**/*.ts\" \"api/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"arena-server/src/**/*.ts\" \"api/**/*.ts\"",
-    "build:cloudflare": "npm install --no-save --package-lock=false --ignore-scripts workers-og && npm run build"
+    "build:cloudflare": "npm ci --include=optional --no-audit && npm run build && npm install --no-save --ignore-scripts --no-audit workers-og"
   },
   "dependencies": {
     "@clerk/clerk-react": "^5.57.0",
