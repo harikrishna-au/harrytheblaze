@@ -1,0 +1,22 @@
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Service-Worker-Allowed: /
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=3600
+
+/guruji/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/buddy/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/captain/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/bunty/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/icons/*
+  Cache-Control: public, max-age=604800

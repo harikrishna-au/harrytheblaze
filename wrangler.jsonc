@@ -1,0 +1,14 @@
+{
+  "name": "youreselected",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/placement/*", "/api/*"]
+  },
+  "alias": { "@vercel/og": "workers-og" }
+}

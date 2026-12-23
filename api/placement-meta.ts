@@ -8,10 +8,10 @@ export const config = { runtime: "edge" };
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export default async function handler(req: Request): Promise<Response> {
+export default async function handler(req: Request, assetShell?: Response): Promise<Response> {
   const origin = new URL(req.url).origin;
   const code = new URL(req.url).searchParams.get("code");
-  const shell = await fetch(`${origin}/index.html`, { cache: "no-store" });
+  const shell = assetShell ?? await fetch(`${origin}/index.html`, { cache: "no-store" });
   let html = await shell.text();
 
   const job = await fetchJob(code);
