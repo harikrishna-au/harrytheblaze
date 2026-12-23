@@ -3,7 +3,7 @@ import { ArrowRight, Pause, Play, Sparkles, X } from "lucide-react";
 import BuntyClip from "@/components/BuntyClip";
 import { buntyReact, type BuntyMood } from "@/lib/bunty";
 
-const NEW_ORIGIN = "https://youreselected.in";
+const NEW_ORIGIN = "https://www.youreselected.in";
 const MIGRATION_QUERY_KEY = "migrated";
 const MIGRATION_QUERY_VAL = "harrytheblaze";
 const NOTICE_SESSION_KEY = "htb_migrated_notice_shown";

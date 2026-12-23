@@ -4149,3 +4149,96 @@ button:hover > .htb-bar {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* ── Free game samples (/accenture-cognitive-games) ── */
+.gs-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gs-end {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 32px;
+}
+.gs-board,
+.gs-maze {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  max-width: 320px;
+}
+.gs-board {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gs-maze {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.gs-tile,
+.gs-cell {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+.gs-tile {
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+}
+.gs-tile > span {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  line-height: 1;
+}
+.gs-tile > .wall {
+  background: var(--line);
+}
+.gs-tile[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--agni);
+}
+.gs-tile[data-path] {
+  color: var(--tulsi);
+}
+.gs-cell {
+  display: grid;
+  place-items: center;
+}
+.gs-cell[data-seen] {
+  background: var(--raised);
+}
+.gs-cell[aria-current] {
+  background: var(--agni);
+  color: var(--on-agni);
+}
+.gs-balloons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+.gs-balloon {
+  width: 96px;
+  height: 96px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+}
+.gs-balloon:hover {
+  background: var(--raised);
+}
+.gs-balloon[data-popped] {
+  border-style: dashed;
+  opacity: 0.55;
+}
+.gs-tile:focus-visible,
+.gs-cell:focus-visible,
+.gs-balloon:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  z-index: 1;
+}

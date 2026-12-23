@@ -252,6 +252,8 @@ export function eventsForPath(pathname: string): Array<[string, EventProps]> {
     out.push(["ai_interview_open", { type: seg[1] ?? null }]);
   } else if (seg[0] === "try" && seg[1]) {
     out.push(["sample_open", { sample: seg[1] }]);
+  } else if (seg[0] === "accenture-cognitive-games") {
+    out.push(["sample_open", { sample: seg[1] ?? "accenture-games" }]);
   } else if (seg[0] === "blog") {
     out.push(["blog_open", { slug: seg[1] ?? null }]);
   }

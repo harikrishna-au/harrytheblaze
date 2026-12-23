@@ -87,6 +87,7 @@ import BuntyClip from "@/components/BuntyClip";
 import BuntyCompanion from "@/components/BuntyCompanion";
 import CoachDock from "@/components/CoachDock";
 import GuidedTour from "@/app/GuidedTour";
+const AccentureGamesPage = lazy(() => import("@/pages/AccentureGamesPage"));
 const ArenaLayout = lazy(() => import("@/arena/ArenaLayout"));
 const ArenaStage = lazy(() => import("@/arena/ArenaStage"));
 const ArenaSessionFrame = lazy(() => import("@/arena/SessionFrame"));
@@ -331,6 +332,12 @@ const App = () => {
                 <Route path="/coaches/guruji" element={<CoachPage who="guruji" />} />
                 <Route path="/coaches/buddy" element={<CoachPage who="buddy" />} />
                 <Route path="/coaches/captain" element={<CoachPage who="captain" />} />
+                <Route path="/accenture-cognitive-games">
+                  <Route index element={<AccentureGamesPage id="hub" />} />
+                  <Route path="matrix-flow" element={<AccentureGamesPage id="matrix" />} />
+                  <Route path="balloon-math" element={<AccentureGamesPage id="balloon" />} />
+                  <Route path="hidden-maze" element={<AccentureGamesPage id="maze" />} />
+                </Route>
                 <Route path="/try/interview" element={<TryInterview />} />
                 <Route path="/try/communication" element={<TryCommunication />} />
                 <Route path="/hiring" element={<NowHiring />} />

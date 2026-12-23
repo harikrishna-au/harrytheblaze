@@ -272,7 +272,7 @@ export default function InfosysSEMock() {
       <SEO
         title="Infosys SE Mock Test: 54 Questions with Real Section Timers"
         description="A full-length Infosys System Engineer mock: maths, reasoning, verbal, pseudocode and puzzles, each with its own timer. Included with the SE Playbook."
-        canonical="https://youreselected.in/infosys-se/mock"
+        canonical="https://www.youreselected.in/infosys-se/mock"
       />
 
       <header className="border-b border-[var(--color-rule)]">

@@ -37,7 +37,7 @@ const WRAP = "mx-auto w-full max-w-[1360px] px-4 sm:px-8 lg:px-12";
 
 type Audience = "placed" | "prep";
 
-const SITE = "https://youreselected.in";
+const SITE = "https://www.youreselected.in";
 
 const TABS: { key: Audience; label: string }[] = [
   { key: "placed", label: "I'm placed" },

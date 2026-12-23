@@ -728,6 +728,7 @@ export default function Home() {
           <nav className="x" aria-label="Explore">
             <Link to="/companies">All companies</Link>
             <Link to="/plan">My placement plan</Link>
+            <Link to="/accenture-cognitive-games">Accenture cognitive games</Link>
             <Link to="/infosys-se">Infosys System Engineer</Link>
             <Link to="/infosys-sp-dse">Infosys SP and DSE hiring</Link>
             <Link to="/infosys-sp-dse#taster">5-minute taster</Link>

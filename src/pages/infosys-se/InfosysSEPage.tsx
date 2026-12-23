@@ -181,7 +181,7 @@ export default function InfosysSEPage() {
       <SEO
         title="Infosys System Engineer: Eligibility, Test Pattern and SE Playbook"
         description="Who can apply for Infosys SE, every hiring stage, what the test and interview ask, and a 53-page playbook with a full 54-question timed mock. ₹99."
-        canonical="https://youreselected.in/infosys-se"
+        canonical="https://www.youreselected.in/infosys-se"
       />
 
       {/* ── Top bar ── */}
