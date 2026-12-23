@@ -103,6 +103,8 @@ export interface Company {
   weight: Partial<Record<SkillId, number>>;
   tips: string[];
   faq: Array<{ q: string; a: string }>;
+  /** Public practice page: open to visitors and search engines without signing in. */
+  freePractice?: { label: string; to: string };
   /** Company-specific tools that already exist on the site. */
   hub?: { label: string; to: string; note: string };
   /** "deep" means we have dedicated material. "overview" means the shared practice tools apply. */
@@ -190,6 +192,7 @@ export const COMPANIES: Company[] = [
       "Do not skip the technical MCQs. They are quick marks if you have seen the pseudocode patterns.",
     ],
     faq: [WHAT_CHANGES, NOT_AFFILIATED],
+    freePractice: { label: "Free game samples", to: "/accenture-cognitive-games" },
     hub: {
       label: "Accenture games",
       to: "/games?company=accenture",

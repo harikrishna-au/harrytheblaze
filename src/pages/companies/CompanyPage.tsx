@@ -78,6 +78,11 @@ const CompanyPage = () => {
           <Link to={`/plan?company=${company.id}`} className="ws-btn">
             Make my {company.name} plan
           </Link>
+          {company.freePractice && (
+            <Link to={company.freePractice.to} className="ws-btn">
+              {company.freePractice.label}
+            </Link>
+          )}
           {company.hub && (
             <Link to={company.hub.to} className="ws-btn">
               {company.hub.label} <ArrowUpRight aria-hidden />

@@ -38,13 +38,13 @@ export default function Blog() {
     name: "you’re selected. Community Blogs",
     description:
       "Interview experiences, aptitude strategies, and placement success stories shared by students.",
-    url: "https://youreselected.in/blog",
+    url: "https://www.youreselected.in/blog",
     publisher: {
       "@type": "Organization",
       name: "you’re selected",
       logo: {
         "@type": "ImageObject",
-        url: "https://youreselected.in/favicon.svg",
+        url: "https://www.youreselected.in/favicon.svg",
       },
     },
   };
@@ -60,7 +60,7 @@ export default function Blog() {
       <SEO
         title="Placement Blog: Infosys Roles, Salary and Interview Guides"
         description="Interview experiences, aptitude strategies, resume tips, and placement success stories, shared by students, for students."
-        canonical="https://youreselected.in/blog"
+        canonical="https://www.youreselected.in/blog"
         keywords="campus placement blogs, interview experience, aptitude strategy, placement success story, resume tips, off campus placement India, you’re selected"
         jsonLd={jsonLd}
       />

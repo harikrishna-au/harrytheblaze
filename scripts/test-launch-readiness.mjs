@@ -275,3 +275,72 @@ test("Google never receives sign-in codes, invite codes or private parameters", 
   );
   assert.equal(publicReferrer("", site), "");
 });
+
+test("each free Accenture game sample can be won and follows its stated rules", async () => {
+  const g = await loadTypeScript("src/lib/gameSamples.ts");
+  const { evaluateBoard } = await loadTypeScript("src/puzzle/matrix/validation.ts");
+
+  // Matrix Flow: try every turn and flip of the tiles on the down-then-right route.
+  const start = g.newSampleBoard();
+  assert.equal(evaluateBoard(start).solved, false);
+  const route = ["A1", "B1", "C1", "C2", "C3"];
+  const search = (tiles, n) => {
+    if (n === route.length) return evaluateBoard(tiles).solved;
+    const i = tiles.findIndex((t) => t.id === route[n]);
+    for (let turns = 0; turns < 4; turns++) {
+      for (const flip of [false, true]) {
+        let shape = tiles[i].shape.rotateBy(turns);
+        if (flip) shape = shape.toggleFlip();
+        if (search(tiles.with(i, { ...tiles[i], shape }), n + 1)) return true;
+      }
+    }
+    return false;
+  };
+  assert.equal(search(start, 0), true);
+
+  // Balloon Math: shown values are right and each round has one correct order.
+  for (const round of g.BALLOON_ROUNDS) {
+    assert.equal(new Set(round.map((b) => b.value)).size, 3);
+    for (const b of round) {
+      const [x, op, y] = b.sum.split(" ");
+      const [m, n] = [Number(x), Number(y)];
+      const value = { "+": m + n, "−": m - n, "×": m * n, "÷": m / n, "%": m % n }[op];
+      assert.equal(value, b.value, b.sum);
+    }
+  }
+  const first = g.BALLOON_ROUNDS[0];
+  assert.equal(g.isNextBalloon(first, [], 2), true);
+  assert.equal(g.isNextBalloon(first, [], 0), false);
+  assert.equal(g.isNextBalloon(first, [2], 0), true);
+
+  // Hidden Maze: a wall sends you back without the key; key then door wins; door alone does not.
+  const walk = (state, moves) =>
+    [...moves].reduce((s, m) => {
+      const [r, c] = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] }[m];
+      return g.moveInMaze(s, { row: s.at.row + r, col: s.at.col + c });
+    }, state);
+  const key = walk(g.newMaze(), "DRDLD");
+  assert.equal(key.event, "key");
+  assert.equal(walk(key, "URRURU").event, "won");
+  assert.equal(walk(g.newMaze(), "DRDRURU").event, "locked");
+  const hit = walk(key, "RR");
+  assert.deepEqual([hit.event, hit.hasKey, hit.resets, hit.at.row], ["wall", false, 1, 0]);
+  assert.equal(walk(g.newMaze(), "U").event, "start");
+});
+
+test("Accenture game pages are in the static site, on the www address", async () => {
+  const { ROUTES, renderPage } = await import("./prerender-routes.mjs");
+  const { readFileSync } = await import("node:fs");
+  const template = readFileSync("index.html", "utf8");
+  const app = readFileSync("src/App.tsx", "utf8");
+  const pages = ROUTES.filter((r) => r.path.startsWith("/accenture-cognitive-games"));
+  assert.equal(pages.length, 4);
+  assert.equal(new Set(ROUTES.map((r) => r.title)).size, ROUTES.length);
+  for (const p of pages) {
+    const html = renderPage(template, p);
+    assert.ok(html.includes(`rel="canonical" href="https://www.youreselected.in${p.path}"`));
+    assert.ok(html.includes("<h2>Questions</h2>"));
+    assert.ok(app.includes(`"${p.path.split("/").pop()}"`) || app.includes(`"${p.path}"`));
+    assert.ok(p.description.length <= 165, p.path);
+  }
+});

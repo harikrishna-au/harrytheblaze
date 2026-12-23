@@ -81,7 +81,7 @@ export default function BlogPost() {
     );
   }
 
-  const canonicalUrl = `https://youreselected.in/blog/${blog.slug}`;
+  const canonicalUrl = `https://www.youreselected.in/blog/${blog.slug}`;
   const authorDisplay = displayAuthor(blog.author_name);
   const blogTypeLabel = BLOG_TYPES[blog.type]?.label ?? "Blog";
   const headings = extractHeadings(blog.content);
@@ -109,7 +109,7 @@ export default function BlogPost() {
       name: "you’re selected",
       logo: {
         "@type": "ImageObject",
-        url: "https://youreselected.in/favicon.svg",
+        url: "https://www.youreselected.in/favicon.svg",
       },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },

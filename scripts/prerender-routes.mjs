@@ -7,10 +7,15 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const SITE = "https://youreselected.in";
+const SITE = "https://www.youreselected.in";
 const DIST = path.resolve("dist");
 const BRAND = "you’re selected";
+// Same file the React pages read, so the static copy always matches what visitors see.
+const GAME_PAGES = JSON.parse(
+  fs.readFileSync(new URL("../src/data/accentureGames.json", import.meta.url), "utf8"),
+).pages;
 
 // Keep in step with COMPANIES in src/lib/companies.ts (this script cannot import TypeScript).
 const COMPANY_PAGES = [
@@ -55,6 +60,16 @@ export const ROUTES = [
     h1: `Preparing for ${name}`,
     blurb: `The commonly reported ${name} hiring rounds, what to practise for each and a daily plan. Independent practice material, not affiliated with ${name}.`,
     priority: "0.8",
+    freq: "monthly",
+  })),
+  ...GAME_PAGES.map((p) => ({
+    path: p.path,
+    title: `${p.title} | you’re selected`,
+    description: p.description,
+    h1: p.h1,
+    blurb: p.intro,
+    sections: [...p.sections, { title: "Questions", faq: p.faq }],
+    priority: p.id === "hub" ? "0.9" : "0.8",
     freq: "monthly",
   })),
   {
@@ -207,6 +222,7 @@ export const ROUTES = [
 ];
 
 const NAV = [
+  ...GAME_PAGES.map((p) => [p.path, p.name]),
   ["/companies", "IT placement preparation by company"],
   ["/plan", "My placement plan"],
   ["/infosys-se", "Infosys System Engineer"],
@@ -260,7 +276,16 @@ export function renderPage(template, r) {
   swap(/(<h1 style="[^"]*">)[\s\S]*?(<\/h1>)/, `$1${esc(r.h1)}$2`);
   // plain-HTML version of the page summary and the main links, for crawlers that do not run JavaScript
   const links = NAV.map(([p, t]) => `<li><a href="${p}">${esc(t)}</a></li>`).join("");
-  const noscript = `<noscript><main><h1>${esc(r.h1)}</h1><p>${esc(r.blurb)}</p><nav aria-label="Main pages"><ul>${links}</ul></nav></main></noscript>`;
+  const body = (r.sections ?? [])
+    .map(
+      (s) =>
+        `<h2>${esc(s.title)}</h2>` +
+        (s.paragraphs ?? []).map((p) => `<p>${esc(p)}</p>`).join("") +
+        (s.list ? `<ul>${s.list.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "") +
+        (s.faq ?? []).map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join(""),
+    )
+    .join("");
+  const noscript = `<noscript><main><h1>${esc(r.h1)}</h1><p>${esc(r.blurb)}</p>${body}<nav aria-label="Main pages"><ul>${links}</ul></nav></main></noscript>`;
   swap(/<div id="root"><\/div>/, `${noscript}\n  <div id="root"></div>`);
   return h;
 }
@@ -347,10 +372,7 @@ async function main() {
 }
 
 // Only run when called as a script (so the helpers can be tested), and never fail the build.
-if (
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)
-) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((e) => {
     console.warn("[prerender] skipped:", e?.message ?? e);
   });

@@ -33,7 +33,7 @@ const BTN_PAPER = `${BTN} bg-[var(--color-paper-3)] text-[var(--color-ink)]`;
 const BTN_INK = `${BTN} bg-[var(--color-ink)] !text-[var(--color-paper)]`;
 const ACC_BOX = "bg-[var(--color-paper-3)] px-4 shadow-[var(--shadow-card)] sm:px-5";
 
-const PAGE_URL = "https://youreselected.in/infosys-sp-dse";
+const PAGE_URL = "https://www.youreselected.in/infosys-sp-dse";
 const NAV = [
   { id: "rounds", label: "Rounds" },
   { id: "scoring", label: "Scoring" },

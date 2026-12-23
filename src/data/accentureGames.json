@@ -1,0 +1,165 @@
+{
+  "pages": [
+    {
+      "id": "hub",
+      "path": "/accenture-cognitive-games",
+      "name": "Accenture cognitive games",
+      "title": "Accenture Cognitive Games: Free Practice, Rules and Tips",
+      "description": "Play free practice versions of the games reported in the Accenture cognitive assessment: path, bubble math and key-and-door maze. Rules and tips, no sign-in.",
+      "h1": "Accenture cognitive games: free practice",
+      "intro": "Students report short, timed games in the cognitive round of Accenture fresher hiring. Learn how three common types work and play a free sample of each here. No sign-in needed.",
+      "sections": [
+        {
+          "title": "What the games test",
+          "paragraphs": [
+            "The games check how you plan a route, calculate under time pressure and remember what you have seen. You do not need programming or theory to play them.",
+            "Candidates commonly describe about three games in roughly 20 minutes. The games, their names and the timing can change between drives, so follow the instructions in your own invitation."
+          ]
+        },
+        {
+          "title": "How to prepare",
+          "list": [
+            "Learn the rules first. Play one sample of each game slowly, without worrying about the clock.",
+            "Then practise with a timer. Knowing the rules leaves your attention free for the puzzle.",
+            "Find your weakest game and give it the most practice.",
+            "On the day, read each game's instructions fully, even if it looks familiar. A small rule change matters."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Are these the real Accenture games?",
+          "a": "No. These are independent practice versions based on what students report. We are not affiliated with Accenture, and the real games may look and score differently."
+        },
+        {
+          "q": "Can I practise for free?",
+          "a": "Yes. The samples on these pages are free and need no account. A free account adds more levels, and Premium unlocks the rest."
+        },
+        {
+          "q": "What score do I need to clear the round?",
+          "a": "We have not seen a cutoff published by Accenture. Treat any exact number you read online with care, and aim to finish each game accurately."
+        }
+      ]
+    },
+    {
+      "id": "matrix",
+      "path": "/accenture-cognitive-games/matrix-flow",
+      "name": "Matrix Flow",
+      "summary": "Rotate and flip arrow tiles to join the start to the end. Similar to games called Path Finder.",
+      "full": "/game/matrix",
+      "title": "Accenture Path Finder Game Practice: Matrix Flow, Free",
+      "description": "Practise a path finder game like the one reported in the Accenture cognitive assessment. Rotate and flip arrow tiles to connect start to end. Free, no sign-in.",
+      "h1": "Matrix Flow: path finder game practice",
+      "intro": "Turn the arrow tiles until one continuous path runs from the start to the end. Other practice sites often call this kind of game Path Finder.",
+      "sections": [
+        {
+          "title": "Rules",
+          "list": [
+            "The path enters from the left of the top-left tile and leaves from the right of the bottom-right tile.",
+            "Select a tile, then rotate it by a quarter turn or flip the direction of its arrows.",
+            "Arrows must agree where two tiles meet: one points out, the next points in.",
+            "You do not have to use every tile. Only the path matters."
+          ]
+        },
+        {
+          "title": "Tips",
+          "list": [
+            "Fix the first and last tiles before anything else. They have the fewest correct positions.",
+            "Look at tile shapes, not arrows, to choose a route. Straight tiles cannot turn a corner.",
+            "Once the shapes line up, flip any tile whose arrows run backwards."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "How long do I get?",
+          "a": "Our full practice version gives 4 minutes for each level. The time in your assessment may be different."
+        },
+        {
+          "q": "What does flip do?",
+          "a": "It reverses the arrows on a tile without changing its shape. Use it when the road is right but the direction is wrong."
+        }
+      ]
+    },
+    {
+      "id": "balloon",
+      "path": "/accenture-cognitive-games/balloon-math",
+      "name": "Balloon Math",
+      "summary": "Solve three sums and pop them from lowest to highest. Similar to games called Bubble Math.",
+      "full": "/game/balloon",
+      "title": "Accenture Bubble Math Game Practice: Balloon Math, Free",
+      "description": "Practise a bubble math game like the one reported in the Accenture cognitive assessment. Solve quick sums and pop them from lowest to highest. Free, no sign-in.",
+      "h1": "Balloon Math: bubble math game practice",
+      "intro": "Three balloons each hold a sum. Work them out and pop the balloons from the lowest answer to the highest. Other practice sites often call this kind of game Bubble Math.",
+      "sections": [
+        {
+          "title": "Rules",
+          "list": [
+            "Each round shows three balloons with one sum each.",
+            "Pop the lowest answer first, then the middle one, then the highest.",
+            "One balloon out of order loses the round.",
+            "Sums use addition, subtraction, multiplication, division, remainders and simple decimals."
+          ]
+        },
+        {
+          "title": "Tips",
+          "list": [
+            "Estimate first. You only need the order, so you can often skip the exact answer.",
+            "Know your tables up to 12 and common halves and tenths. They save the most time.",
+            "The % sign here means remainder: 17 % 5 is 2, because 5 goes into 17 three times with 2 left."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "How long is each round?",
+          "a": "Our full practice version gives 15 seconds for each round. The sample here has no limit and shows your time, so you can see how close you are."
+        },
+        {
+          "q": "Can I use a calculator?",
+          "a": "Practise without one. Rounds are too short for it to help, and your assessment may not allow it."
+        }
+      ]
+    },
+    {
+      "id": "maze",
+      "path": "/accenture-cognitive-games/hidden-maze",
+      "name": "Hidden Maze",
+      "summary": "Collect the key and reach the door through walls you cannot see. Similar to games called Key and Door.",
+      "full": "/game/hidden-maze",
+      "title": "Accenture Key and Door Maze Game Practice: Hidden Maze, Free",
+      "description": "Practise a key and door maze like the one reported in the Accenture cognitive assessment. Find the hidden walls and remember the route. Free, no sign-in.",
+      "h1": "Hidden Maze: key and door game practice",
+      "intro": "Collect the key, then reach the door. The walls are invisible, so you find them by hitting them and must remember where they were. Other practice sites use names such as Key and Door or Memory Maze.",
+      "sections": [
+        {
+          "title": "Rules",
+          "list": [
+            "Move one square at a time: up, down, left or right.",
+            "If you hit a hidden wall, you go back to the start and lose the key.",
+            "Collect the key before you go to the door.",
+            "The walls stay in the same place, so every mistake teaches you something."
+          ]
+        },
+        {
+          "title": "Tips",
+          "list": [
+            "Say your route as you go, such as down, right, down. It is easier to repeat than a picture.",
+            "Change one move at a time after a mistake, so you know exactly which wall you found.",
+            "Find a safe route to the key first. Then work out the way from the key to the door."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Is it luck or memory?",
+          "a": "The first few moves are guesses. After that it is memory: a careful player never hits the same wall twice."
+        },
+        {
+          "q": "How long do I get?",
+          "a": "Our full practice version gives 5 minutes for each level, and later levels are larger. The time in your assessment may be different."
+        }
+      ]
+    }
+  ]
+}

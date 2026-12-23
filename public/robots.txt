@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://youreselected.in/sitemap.xml
+Sitemap: https://www.youreselected.in/sitemap.xml

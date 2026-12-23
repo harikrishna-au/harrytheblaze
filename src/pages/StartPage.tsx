@@ -154,7 +154,7 @@ export default function StartPage() {
       <SEO
         title={page.seoTitle}
         description={page.seoDescription}
-        canonical={`https://youreselected.in/start/${key}`}
+        canonical={`https://www.youreselected.in/start/${key}`}
       />
 
       <header className="start-top wrap">
