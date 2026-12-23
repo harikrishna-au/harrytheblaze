@@ -147,3 +147,103 @@ test("free samples score fairly", async () => {
   assert.equal(matchWords("one two", "").matched, 0);
   for (const g of GRAMMAR) assert.ok(g.options[g.answer]);
 });
+
+test("coding editor opens with the function the tests call", async () => {
+  const { openingCode, missingFunction } = await loadTypeScript("src/app/practiceCode.ts");
+  const { languageTemplates } = await loadTypeScript("src/arena/lib/languageTemplates.ts");
+  const { readFileSync } = await import("node:fs");
+  const seed = JSON.parse(
+    readFileSync("arena-server/src/scripts/everyday-india/seed.json", "utf8"),
+  );
+  for (const { id, starter_code } of seed) {
+    for (const [language, starter] of Object.entries(starter_code)) {
+      const stub = languageTemplates[language];
+      assert.equal(openingCode(null, starter, language), starter);
+      // Browsers that saved the generic stub recover without losing real drafts.
+      assert.equal(openingCode(stub, starter, language), starter);
+      assert.equal(openingCode(`${starter}\n// mine`, starter, language), `${starter}\n// mine`);
+      assert.equal(missingFunction(starter, starter), null);
+      assert.equal(missingFunction(stub, starter), `solve${id.slice(-2)}`);
+    }
+  }
+});
+
+test("HackWithInfy pages never sell another company's round", async () => {
+  const { payContext } = await loadTypeScript("src/lib/payContext.ts");
+  for (const page of ["syllabus", "previous-years", "tips", "resources"])
+    assert.equal(
+      payContext(`/hackwithinfy/${page}`, "capgemini").title,
+      "Unlock the HackWithInfy guides",
+    );
+});
+
+test("arena requests wait for the sign-in token", async () => {
+  const { arenaFetch, setArenaToken, resetArenaToken } = await loadTypeScript(
+    "src/arena/lib/arenaFetch.ts",
+  );
+  const realFetch = globalThis.fetch;
+  const sent = [];
+  globalThis.fetch = async (_url, init) => {
+    sent.push(init.headers.get("Authorization"));
+  };
+  try {
+    const early = arenaFetch("/leaderboard");
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.deepEqual(sent, []);
+    setArenaToken("abc");
+    await early;
+    assert.deepEqual(sent, ["Bearer abc"]);
+    // With a token, or while the page is closing, the request leaves immediately.
+    arenaFetch("/x");
+    assert.equal(sent.length, 2);
+    resetArenaToken();
+    arenaFetch("/inactive", { keepalive: true });
+    assert.deepEqual(sent, ["Bearer abc", "Bearer abc", null]);
+    // Signed out: do not hang.
+    const signedOut = arenaFetch("/x");
+    setArenaToken(null);
+    await signedOut;
+    assert.equal(sent.length, 4);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("Google Analytics loads only after consent that names it, and stops on decline", async () => {
+  const { initConsentedTrackers, setConsent, getConsent } =
+    await loadTypeScript("src/lib/consent.ts");
+  const visit = (saved) => {
+    const store = new Map(Object.entries(saved));
+    const scripts = [];
+    globalThis.localStorage = {
+      getItem: (key) => store.get(key) ?? null,
+      setItem: (key, value) => store.set(key, value),
+    };
+    globalThis.window = { dispatchEvent: () => true };
+    globalThis.document = {
+      createElement: () => ({}),
+      head: { appendChild: (script) => scripts.push(script.src) },
+    };
+    initConsentedTrackers();
+    return { google: () => scripts.filter((src) => src.includes("GTM-5JPN955V")).length, scripts };
+  };
+
+  assert.equal(visit({}).scripts.length, 0);
+  assert.equal(visit({ htb_consent_v1: "denied" }).scripts.length, 0);
+  assert.equal(getConsent(), "denied");
+
+  // A yes to the old Meta-only notice keeps Meta, but Google has to be asked about.
+  const returning = visit({ htb_consent_v1: "granted" });
+  assert.equal(returning.scripts.length, 1);
+  assert.equal(returning.google(), 0);
+  assert.equal(getConsent(), null);
+
+  setConsent("granted");
+  assert.equal(returning.google(), 1);
+  assert.ok(window.dataLayer.some((entry) => entry.event === "gtm.js" && entry["gtm.start"]));
+  setConsent("denied");
+  assert.equal(window["ga-disable-G-0PFSSGQYTY"], true);
+  setConsent("granted");
+  assert.equal(returning.google(), 1);
+  assert.equal(window["ga-disable-G-0PFSSGQYTY"], false);
+});
