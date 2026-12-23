@@ -1,22 +1,40 @@
-// Consent for third-party trackers. The Meta Pixel and Google Analytics do not load until the visitor accepts.
+// Consent for third-party trackers. The Meta Pixel, Google Analytics and Microsoft Clarity do not load until the visitor accepts.
 // Our own first-party analytics (lib/analytics.ts) is separate: it stores no name or email and
 // already stays off for Do Not Track.
 
+import { loadClarity, stopClarity } from "@/lib/clarity";
 import { loadGoogleTag, stopGoogleTag } from "@/lib/google-tag";
 import { META_PIXEL_IDS } from "@/lib/meta-pixel";
 
-const KEY = "htb_consent_v2";
-/** The first notice named only Meta. A "no" to it still stands; a "yes" never covered Google, so we ask again. */
+const KEY = "htb_consent_v3";
+/**
+ * Earlier notices named fewer trackers: v1 only Meta, v2 Meta and Google. A "no" to the latest one seen still
+ * stands. A "yes" keeps what that notice named, and we ask again about the rest.
+ */
+const GOOGLE_KEY = "htb_consent_v2";
 const META_ONLY_KEY = "htb_consent_v1";
 export type Choice = "granted" | "denied";
 export const OPEN_EVENT = "htb-consent-open";
 export const CHANGE_EVENT = "htb-consent-change";
 
+/** The answer to the latest earlier notice, and whether that notice named Google. */
+function earlierChoice() {
+  try {
+    for (const key of [GOOGLE_KEY, META_ONLY_KEY]) {
+      const choice = localStorage.getItem(key);
+      if (choice) return { choice, google: key === GOOGLE_KEY };
+    }
+  } catch {
+    /* storage blocked: treat as never asked */
+  }
+  return null;
+}
+
 export function getConsent(): Choice | null {
   try {
     const v = localStorage.getItem(KEY);
     if (v === "granted" || v === "denied") return v;
-    return localStorage.getItem(META_ONLY_KEY) === "denied" ? "denied" : null;
+    return earlierChoice()?.choice === "denied" ? "denied" : null;
   } catch {
     return null;
   }
@@ -31,9 +49,11 @@ export function setConsent(choice: Choice) {
   if (choice === "granted") {
     loadAdTrackers();
     loadGoogleTag();
+    loadClarity();
   } else {
     revokeAdTrackers();
     stopGoogleTag();
+    stopClarity();
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
@@ -72,21 +92,18 @@ export function revokeAdTrackers() {
   (window as any).fbq?.("consent", "revoke");
 }
 
-function acceptedMetaOnly() {
-  try {
-    return localStorage.getItem(META_ONLY_KEY) === "granted";
-  } catch {
-    return false;
-  }
-}
-
 /** Call once at startup: only a saved "granted" choice loads anything. */
 export function initConsentedTrackers() {
   const choice = getConsent();
   if (choice === "granted") {
     loadAdTrackers();
     loadGoogleTag();
-  } else if (choice === null && acceptedMetaOnly()) {
+    loadClarity();
+    return;
+  }
+  const earlier = earlierChoice();
+  if (choice === null && earlier?.choice === "granted") {
     loadAdTrackers();
+    if (earlier.google) loadGoogleTag();
   }
 }

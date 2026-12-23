@@ -66,25 +66,42 @@ const sections: Array<{ title: string; body: React.ReactNode }> = [
       <p>
         To run your account and the features you ask for, take and confirm payments, answer support
         requests, keep the site secure, understand which parts are used so we can improve them, and,
-        only if you accept, measure site usage with Google Analytics and measure our advertising. We
-        do not sell your personal data.
+        only if you accept, measure site usage with Google Analytics and Microsoft Clarity and
+        measure our advertising. We do not sell your personal data.
       </p>
     ),
   },
   {
-    title: "Cookies, Google Analytics and the advertising pixel",
+    title: "Cookies, analytics, visit recordings and the advertising pixel",
     body: (
       <>
         <p>
-          We load Google Analytics (through Google Tag Manager) and a Meta (Facebook) advertising
-          pixel only if you press Accept in the notice. If you decline, or ignore it, neither loads.
-          If you accepted our earlier notice, which covered only the Meta pixel, that pixel keeps
-          loading until you choose again. You can change your choice at any time.
+          We load Google Analytics (through Google Tag Manager), Microsoft Clarity and a Meta
+          (Facebook) advertising pixel only if you press Accept in the notice. If you decline, or
+          ignore it, none of them load. If you accepted an earlier notice that named fewer of these,
+          the ones it named keep loading until you choose again. You can change your choice at any
+          time.
         </p>
         <p className="mt-3">
           Google Analytics sets cookies and receives the pages you open, actions such as scrolling,
           link clicks and form use, and your device, browser and approximate location. We keep
           Google’s advertising uses of this data switched off.
+        </p>
+        <p className="mt-3">
+          Microsoft Clarity sets cookies and records how you use our pages: the pages you open, page
+          layout, clicks, taps, scrolling and mouse movement, and your device, browser and
+          approximate location. We use the recordings and heatmaps to find and fix problems. Clarity
+          is set to hide page text and what you type before it leaves your browser. Arena match and
+          invite pages are not recorded. Microsoft handles this data under the{" "}
+          <a
+            href="https://www.microsoft.com/privacy/privacystatement"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold underline underline-offset-2"
+          >
+            Microsoft Privacy Statement
+          </a>
+          .
         </p>
         <p className="mt-3">
           <button
@@ -120,6 +137,7 @@ const sections: Array<{ title: string; body: React.ReactNode }> = [
             Speech), for the AI interview and the communication rounds
           </li>
           <li>Google, for usage analytics, only if you accept</li>
+          <li>Microsoft, for Clarity visit recordings and heatmaps, only if you accept</li>
           <li>Meta, only if you accept the advertising pixel</li>
           <li>Email and support tools, to reply to you</li>
         </ul>

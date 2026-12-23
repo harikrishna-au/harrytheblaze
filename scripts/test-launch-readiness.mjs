@@ -209,7 +209,7 @@ test("arena requests wait for the sign-in token", async () => {
   }
 });
 
-test("Google Analytics loads only after consent that names it, and stops on decline", async () => {
+test("Google Analytics and Clarity load only after consent that names them, and stop on decline", async () => {
   const { initConsentedTrackers, setConsent, getConsent } =
     await loadTypeScript("src/lib/consent.ts");
   const visit = (saved) => {
@@ -221,19 +221,39 @@ test("Google Analytics loads only after consent that names it, and stops on decl
     };
     globalThis.window = {
       dispatchEvent: () => true,
-      location: { href: "https://www.youreselected.in/" },
+      addEventListener: () => {},
+      history: { pushState() {}, replaceState() {} },
+      location: {
+        href: "https://www.youreselected.in/",
+        origin: "https://www.youreselected.in",
+        hostname: "www.youreselected.in",
+        pathname: "/",
+      },
     };
     globalThis.document = {
+      referrer: "",
+      addEventListener: () => {},
       createElement: () => ({}),
       head: { appendChild: (script) => scripts.push(script.src) },
     };
     initConsentedTrackers();
-    return { google: () => scripts.filter((src) => src.includes("GTM-5JPN955V")).length, scripts };
+    return {
+      google: () => scripts.filter((src) => src.includes("GTM-5JPN955V")).length,
+      clarity: () => scripts.filter((src) => src.includes("clarity.ms/tag/zxbkvcgsik")).length,
+      scripts,
+    };
   };
 
   assert.equal(visit({}).scripts.length, 0);
   assert.equal(visit({ htb_consent_v1: "denied" }).scripts.length, 0);
   assert.equal(getConsent(), "denied");
+
+  // The second notice named Meta and Google, not Clarity. The latest answer wins.
+  const second = visit({ htb_consent_v1: "denied", htb_consent_v2: "granted" });
+  assert.equal(second.google(), 1);
+  assert.equal(second.clarity(), 0);
+  assert.equal(getConsent(), null);
+  assert.equal(visit({ htb_consent_v1: "granted", htb_consent_v2: "denied" }).scripts.length, 0);
 
   // A yes to the old Meta-only notice keeps Meta, but Google has to be asked about.
   const returning = visit({ htb_consent_v1: "granted" });
@@ -243,6 +263,7 @@ test("Google Analytics loads only after consent that names it, and stops on decl
 
   setConsent("granted");
   assert.equal(returning.google(), 1);
+  assert.equal(returning.clarity(), 1);
   assert.ok(window.dataLayer.some((entry) => entry.event === "gtm.js" && entry["gtm.start"]));
   setConsent("denied");
   assert.equal(window["ga-disable-G-0PFSSGQYTY"], true);
@@ -274,6 +295,23 @@ test("Google never receives sign-in codes, invite codes or private parameters", 
     "https://mail.example/",
   );
   assert.equal(publicReferrer("", site), "");
+});
+
+test("Clarity never records invite, match, sign-in or admin pages", async () => {
+  const { mayRecord } = await loadTypeScript("src/lib/clarity.ts");
+  for (const path of [
+    "/arena/join/SECRET",
+    "/Arena/JOIN//SECRET",
+    "/arena/session/SECRET",
+    "/arena/session/SECRET/results",
+    "/oauth/google/callback",
+    "/admin",
+    "/admin/blog",
+    "/coupon-stats",
+  ])
+    assert.equal(mayRecord(path), false, path);
+  for (const path of ["/", "/arena", "/games", "/login", "/connect/42", "/blog/admin-jobs"])
+    assert.equal(mayRecord(path), true, path);
 });
 
 test("each free Accenture game sample can be won and follows its stated rules", async () => {

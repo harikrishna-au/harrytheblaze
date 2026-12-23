@@ -30,9 +30,10 @@ export const ConsentBanner = () => {
       className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[560px] rounded-[20px] bg-[var(--color-paper)] p-4 text-[var(--color-ink)] sm:p-5 shadow-[var(--shadow-sheet)] sm:left-6 sm:right-auto"
     >
       <p className="text-[13px] leading-snug sm:text-sm sm:leading-relaxed">
-        With your OK, we load Google Analytics to see how the site is used and a Meta (Facebook)
-        advertising pixel to measure our ads. If you decline, neither loads. Our own basic usage
-        analytics run either way and store no name or email.{" "}
+        With your OK, we load Google Analytics and Microsoft Clarity (visit recordings with the text
+        hidden) to see how the site is used, and a Meta (Facebook) advertising pixel to measure our
+        ads. If you decline, none of them load. Our own basic usage analytics run either way and
+        store no name or email.{" "}
         <Link to="/privacy" className="font-semibold underline underline-offset-2">
           Privacy Policy
         </Link>
