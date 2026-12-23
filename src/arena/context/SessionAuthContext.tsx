@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useAuth, useUser } from "@clerk/clerk-react";
-import { setArenaToken } from "@/arena/lib/arenaFetch";
+import { resetArenaToken, setArenaToken } from "@/arena/lib/arenaFetch";
 import { disconnectSocket } from "@/arena/lib/socket";
 
 interface SessionAuthContextValue {
@@ -37,13 +37,22 @@ export const SessionAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (isSignedIn && userId) {
         try {
           const token = await getToken({ skipCache: true });
-          if (current) setTokenState({ userId, token });
+          if (current) {
+            setArenaToken(token);
+            setTokenState({ userId, token });
+          }
         } catch (error) {
           console.error("Error fetching Clerk token:", error);
-          if (current) setTokenState({ userId, token: null });
+          if (current) {
+            setArenaToken(null);
+            setTokenState({ userId, token: null });
+          }
         }
       } else {
-        if (current) setTokenState(null);
+        if (current) {
+          setArenaToken(null);
+          setTokenState(null);
+        }
       }
       if (current) setTokenLoading(false);
     };
@@ -55,20 +64,11 @@ export const SessionAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return () => {
       current = false;
       clearInterval(interval);
+      resetArenaToken();
     };
   }, [isSignedIn, authLoaded, userId, getToken]);
 
-  // Keep the shared fetch helper holding the current token.
-  useEffect(() => {
-    setArenaToken(sessionToken);
-  }, [sessionToken]);
-  useEffect(
-    () => () => {
-      setArenaToken(null);
-      disconnectSocket();
-    },
-    [],
-  );
+  useEffect(() => () => disconnectSocket(), []);
 
   const loading =
     !userLoaded || !authLoaded || tokenLoading || (isSignedIn && tokenState?.userId !== userId);
@@ -83,6 +83,7 @@ export const SessionAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
           if (isSignedIn && userId) {
             try {
               const token = await getToken({ skipCache: true });
+              setArenaToken(token);
               setTokenState({ userId, token });
             } catch (e) {
               console.error("Failed to refresh token:", e);

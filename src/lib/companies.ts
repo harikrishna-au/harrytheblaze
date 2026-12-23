@@ -192,7 +192,7 @@ export const COMPANIES: Company[] = [
     faq: [WHAT_CHANGES, NOT_AFFILIATED],
     hub: {
       label: "Accenture games",
-      to: "/games",
+      to: "/games?company=accenture",
       note: "Matrix Flow, Balloon Math, Hidden Maze and a communication round.",
     },
     depth: "deep",
@@ -229,7 +229,7 @@ export const COMPANIES: Company[] = [
     faq: [WHAT_CHANGES, NOT_AFFILIATED],
     hub: {
       label: "Cognizant games",
-      to: "/games",
+      to: "/games?company=cognizant",
       note: "Nine cognitive games and a communication set.",
     },
     depth: "deep",

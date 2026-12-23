@@ -25,6 +25,7 @@ import { track } from "@/lib/analytics";
 import { trackMetaCustom } from "@/lib/meta-pixel";
 import type { Difficulty } from "@/pages/coding-questions/data";
 import AppShell from "./AppShell";
+import { missingFunction, openingCode } from "./practiceCode";
 import { ProblemFilters, ProblemTable, type CatalogRow } from "./ProblemCatalog";
 
 type Language = SupportedLanguage;
@@ -198,7 +199,11 @@ export default function EverydayIndiaPage() {
     if (!question) return;
     try {
       setCode(
-        localStorage.getItem(storageKey(question.id, language)) ?? question.starter_code[language],
+        openingCode(
+          localStorage.getItem(storageKey(question.id, language)),
+          question.starter_code[language],
+          language,
+        ),
       );
     } catch {
       setCode(question.starter_code[language]);
@@ -245,6 +250,11 @@ export default function EverydayIndiaPage() {
 
   const execute = async (visibleOnly: boolean) => {
     if (!question || busy) return;
+    const missing = missingFunction(code, question.starter_code[language]);
+    if (missing) {
+      toast.error(`Name your function ${missing}. The tests call it by that name.`);
+      return;
+    }
     const wasSolved = progressById[question.id]?.solved ?? false;
     setBusy(true);
     setError("");

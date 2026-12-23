@@ -1,3 +1,4 @@
+import { languageTemplates } from "@/arena/lib/languageTemplates";
 import React, { useState, useEffect, useRef } from "react";
 import Editor from "@monaco-editor/react";
 import { Button } from "@/components/ui/button";
@@ -62,34 +63,6 @@ function injectYjsCss() {
   `;
   document.head.appendChild(style);
 }
-
-// Language-specific boilerplate templates
-const languageTemplates = {
-  javascript: `function solution() {
-  // Write your JavaScript code here
-  
-}`,
-  python: `def solution():
-    # Write your Python code here
-    pass`,
-  java: `public class Solution {
-    public void solution() {
-        // Write your Java code here
-        
-    }
-}`,
-  cpp: `#include <iostream>
-#include <vector>
-using namespace std;
-
-class Solution {
-public:
-    void solution() {
-        // Write your C++ code here
-        
-    }
-};`,
-};
 
 // Language mapping for Monaco Editor
 const monacoLanguageMap = {
@@ -321,13 +294,6 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
       duration: 3000,
     });
   };
-
-  // Initialize with default template (only when not controlled by Yjs)
-  useEffect(() => {
-    if (!onEditorMount && (!code || code.trim() === "")) {
-      setCode(languageTemplates[selectedLanguage]);
-    }
-  }, []);
 
   const editorRef = useRef<any>(null);
   const monacoRef = useRef<any>(null);

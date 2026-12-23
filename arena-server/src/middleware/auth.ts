@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { createClerkClient } from "@clerk/clerk-sdk-node";
 import { logger } from "@/utils/logger.js";
-import { AuthenticationError, sendErrorResponse } from "@/utils/errors.js";
+import { AppError, AuthenticationError, sendErrorResponse } from "@/utils/errors.js";
 import type { AuthenticatedRequest } from "@/types/index.js";
 import { allowedOrigins, env } from "@/config/env.js";
 import { AuthService } from "@/services/AuthService.js";
@@ -50,32 +50,21 @@ export const authenticateToken = async (
       throw new AuthenticationError("No authentication token provided");
     }
 
-    try {
-      // Verify token with Clerk
-      const tokenPayload = await verifySessionToken(token);
-
-      // Get user details from our DB (sync if needed)
-      // We pass the Clerk User ID (sub)
-      // AuthService needs to be updated to handle this
-      const { user, dbUser } = await AuthService.validateSession(tokenPayload.sub);
-
-      // Attach user info to request
-      req.user = user;
-      req.dbUser = dbUser;
-
-      // Also attach Clerk Auth info if useful
-      // req.auth = tokenPayload;
-
-      logger.debug("User authenticated successfully", {
-        userId: user.userId,
-        email: user.email,
-      });
-
-      next();
-    } catch (err) {
-      // If verifyToken fails
+    const tokenPayload = await verifySessionToken(token).catch(() => {
       throw new AuthenticationError("Invalid authentication token");
-    }
+    });
+
+    // The token is good, so a failure from here on is ours, not the student's sign-in.
+    const { user, dbUser } = await AuthService.validateSession(tokenPayload.sub).catch(() => {
+      throw new AppError("Could not load your account. Try again.", 503);
+    });
+    req.user = user;
+    req.dbUser = dbUser;
+
+    logger.debug("User authenticated successfully", {
+      userId: user.userId,
+      email: user.email,
+    });
   } catch (error) {
     logger.warn("Authentication failed", {
       error: error instanceof Error ? error.message : "Unknown error",
@@ -84,8 +73,11 @@ export const authenticateToken = async (
     });
 
     const message = error instanceof Error ? error.message : "Authentication failed";
-    sendErrorResponse(res, 401, message);
+    sendErrorResponse(res, error instanceof AppError ? error.statusCode : 401, message);
+    return;
   }
+
+  next();
 };
 
 // Optional authentication middleware
