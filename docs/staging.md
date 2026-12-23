@@ -9,8 +9,11 @@ Analytics, Clarity or the Meta Pixel.
 
 ## One-time setup
 
-1. **Supabase:** create a separate project for staging. Apply the schema in `supabase/migrations`, then deploy the
-   functions with `--project-ref <staging ref>`. Always pass the ref: this checkout is linked to production.
+1. **Supabase:** create a separate project for staging. The migrations do not create every table, so copy the structure
+   from production with a schema-only dump (no rows). A new project lets browser roles use every new table, so first
+   revoke `anon` and `authenticated` on the `public` schema, then apply the dump's own grants. Create the buckets
+   `expert-photos` (public), `expert-proofs` and `se-premium` (both private). Then deploy the functions with
+   `--project-ref <staging ref>`. Always pass the ref: this checkout is linked to production.
    Functions that production runs with the JWT check off need `--no-verify-jwt`.
 2. **Clerk:** use the app's Development instance, which has its own users. Copy its `pk_test_` and `sk_test_` keys.
 3. **Razorpay:** switch the dashboard to Test Mode and create a key pair and a webhook secret.
