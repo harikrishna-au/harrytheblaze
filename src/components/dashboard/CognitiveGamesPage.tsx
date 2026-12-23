@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Cpu, Zap, Navigation, Crown, Check } from "lucide-react";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
@@ -332,8 +332,11 @@ export const CognitiveGamesPage = ({ isPremium, onSubscribe }: Props) => {
   const page = useRef<HTMLDivElement>(null);
   const results = useActivityResults();
   useGsapReveal(page);
-  // The company they are preparing for comes first; the rest keep their order.
-  const [target] = useState(() => readTarget()?.id);
+  // The company in the link comes first, then the one they are preparing for; the rest keep their order.
+  const [params] = useSearchParams();
+  const [savedTarget] = useState(() => readTarget()?.id);
+  const linked = params.get("company")?.toLowerCase();
+  const target = GROUPS.some((g) => g.id === linked) ? linked : savedTarget;
   const groups = [...GROUPS].sort((a, b) => Number(b.id === target) - Number(a.id === target));
 
   const totalGames = ACCENTURE_GAMES.length + COGNIZANT_GAMES.length + CAPGEMINI_GAMES.length;

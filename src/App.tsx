@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { ClerkProvider } from "@clerk/clerk-react";
 import Landing from "./pages/Landing";
 import Home from "./pages/Home";
@@ -129,6 +129,12 @@ const clerkLocalization = {
 // Before the first render, so a redirect to sign-in cannot hide where the visitor came from.
 captureEntry();
 
+/** Old company dashboards open the games page with that company first. */
+const CompanyGamesRedirect = () => {
+  const { companyId = "" } = useParams();
+  return <Navigate to={`/games?company=${encodeURIComponent(companyId)}`} replace />;
+};
+
 const App = () => {
   const [legacyHost] = useState(() => isLegacyBrandHost());
   const [showSplash, setShowSplash] = useState(() => {
@@ -246,9 +252,7 @@ const App = () => {
                     </PrivateRoute>
                   }
                 />
-                <Route path="/dashboard/accenture" element={<Navigate to="/games" replace />} />
-                <Route path="/dashboard/cognizant" element={<Navigate to="/games" replace />} />
-                <Route path="/dashboard/:companyId" element={<Navigate to="/games" replace />} />
+                <Route path="/dashboard/:companyId" element={<CompanyGamesRedirect />} />
                 <Route path="/terms" element={<TermsOfService />} />
                 <Route path="/privacy" element={<PrivacyPolicy />} />
                 <Route path="/refund" element={<RefundPolicy />} />

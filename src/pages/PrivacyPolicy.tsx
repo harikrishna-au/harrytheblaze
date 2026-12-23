@@ -5,7 +5,7 @@ import { openConsentSettings } from "@/lib/consent";
 import { DISPLAY, WRAP } from "@/pages/companies/ui";
 
 const CONTACT = "nallanahk@gmail.com";
-const UPDATED = "30 November 2026";
+const UPDATED = "23 December 2026";
 
 const sections: Array<{ title: string; body: React.ReactNode }> = [
   {
@@ -66,17 +66,25 @@ const sections: Array<{ title: string; body: React.ReactNode }> = [
       <p>
         To run your account and the features you ask for, take and confirm payments, answer support
         requests, keep the site secure, understand which parts are used so we can improve them, and,
-        only if you accept, measure our advertising. We do not sell your personal data.
+        only if you accept, measure site usage with Google Analytics and measure our advertising. We
+        do not sell your personal data.
       </p>
     ),
   },
   {
-    title: "Cookies and the advertising pixel",
+    title: "Cookies, Google Analytics and the advertising pixel",
     body: (
       <>
         <p>
-          We load a Meta (Facebook) advertising pixel only if you press Accept in the notice. If you
-          decline, or ignore it, the pixel does not load. You can change your choice at any time.
+          We load Google Analytics (through Google Tag Manager) and a Meta (Facebook) advertising
+          pixel only if you press Accept in the notice. If you decline, or ignore it, neither loads.
+          If you accepted our earlier notice, which covered only the Meta pixel, that pixel keeps
+          loading until you choose again. You can change your choice at any time.
+        </p>
+        <p className="mt-3">
+          Google Analytics sets cookies and receives the pages you open, actions such as scrolling,
+          link clicks and form use, and your device, browser and approximate location. We keep
+          Google’s advertising uses of this data switched off.
         </p>
         <p className="mt-3">
           <button
@@ -106,11 +114,12 @@ const sections: Array<{ title: string; body: React.ReactNode }> = [
           <li>Clerk, for sign-in and accounts</li>
           <li>Supabase and Amazon Web Services, for databases and file storage</li>
           <li>Razorpay, for payments</li>
-          <li>Vercel, for hosting</li>
+          <li>Cloudflare, for hosting</li>
           <li>
             AI and speech providers (such as Amazon Web Services, OpenAI and Microsoft Azure
             Speech), for the AI interview and the communication rounds
           </li>
+          <li>Google, for usage analytics, only if you accept</li>
           <li>Meta, only if you accept the advertising pixel</li>
           <li>Email and support tools, to reply to you</li>
         </ul>

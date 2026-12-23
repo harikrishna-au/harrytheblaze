@@ -68,6 +68,13 @@ export function payContext(pathname: string, companyId?: string): PayContext {
   if (path.startsWith("/game")) return make("games", "Unlock the harder game levels", "games");
   if (path.startsWith("/coding-questions") || path.startsWith("/infosys-sp-dse"))
     return make("coding", `Unlock all ${TOTAL_PROBLEMS} coding questions`, "coding");
+  if (path.startsWith("/hackwithinfy"))
+    return {
+      id: "hackwithinfy",
+      title: "Unlock the HackWithInfy guides",
+      lead: "HackWithInfy syllabus by role, previous-year questions, round-by-round tips and resources",
+      rest: Object.values(BENEFITS),
+    };
   if (path.startsWith("/ai-interview"))
     return make("interview", "Unlock the AI mock interview", "interview");
   if (path.startsWith("/forge")) return make("resume", "Unlock the resume builder", "resume");

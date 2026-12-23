@@ -1,7 +1,7 @@
 import { env } from "@/config/env.js";
 import { supabase } from "@/config/supabase.js";
 import { logger } from "@/utils/logger.js";
-import { AuthenticationError, ValidationError } from "@/utils/errors.js";
+import { AppError, AuthenticationError, ValidationError } from "@/utils/errors.js";
 import { createClerkClient } from "@clerk/clerk-sdk-node";
 
 const clerkClient = createClerkClient({ secretKey: env.CLERK_SECRET_KEY });
@@ -19,12 +19,15 @@ export class AuthService {
         .from("users")
         .select("*")
         .eq("user_id", userId)
-        .single();
+        .maybeSingle();
+
+      // A failed lookup is not a missing user. Do not try to create one.
+      if (error) throw new AppError("Could not load your account. Try again.", 503);
 
       let userEmail = "";
       let userDisplayName = "";
 
-      if (error || !dbUser) {
+      if (!dbUser) {
         // Fetch user from Clerk to create in DB
         const clerkUser = await clerkClient.users.getUser(userId);
         userEmail =
@@ -35,18 +38,21 @@ export class AuthService {
         userDisplayName =
           `${clerkUser.firstName || ""} ${clerkUser.lastName || ""}`.trim() || userEmail;
 
-        // Create new user in Supabase
-        const { error: createError } = await supabase.from("users").insert({
-          user_id: userId,
-          email: userEmail,
-          display_name: userDisplayName,
-          created_at: new Date().toISOString(),
-          last_login: new Date().toISOString(),
-          preferences: {
-            preferredDifficulty: "Easy",
-            preferredLanguage: "javascript",
+        // Create new user in Supabase. A page sends several requests at once, so another may get here first.
+        const { error: createError } = await supabase.from("users").upsert(
+          {
+            user_id: userId,
+            email: userEmail,
+            display_name: userDisplayName,
+            created_at: new Date().toISOString(),
+            last_login: new Date().toISOString(),
+            preferences: {
+              preferredDifficulty: "Easy",
+              preferredLanguage: "javascript",
+            },
           },
-        });
+          { onConflict: "user_id", ignoreDuplicates: true },
+        );
 
         if (createError) {
           logger.error("Failed to create user in Supabase:", createError);
