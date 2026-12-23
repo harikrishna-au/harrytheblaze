@@ -1,5 +1,5 @@
 // Builds and deploys the staging site: the Cloudflare Worker "youreselected-staging".
-//   node scripts/staging.mjs build | dev | deploy
+//   node scripts/staging.mjs build | dev | deploy | tools (only installs wrangler)
 // Settings come from .env.staging (see .env.staging.example) or the environment (GitHub Actions).
 // It stops if any setting belongs to production, so a test can never reach real students or payments.
 
@@ -8,11 +8,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const WRANGLER = "wrangler@4.171.1";
-const WORKERS_OG = "workers-og@0.0.27";
 const PRODUCTION_SUPABASE = "ixgusnrurhurhpezhzem";
 const DIST = "dist-staging";
-const TOOLS = path.resolve(".wrangler/staging-tools");
+const TOOLS = path.resolve("cloudflare/staging-tools");
 const REQUIRED = [
   "VITE_SUPABASE_URL",
   "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -45,15 +43,32 @@ export function problems(env) {
   return found;
 }
 
-function run(command, args, env = {}) {
-  const { status } = spawnSync(command, args, {
-    stdio: "inherit",
-    env: { ...process.env, ...env },
-  });
+/** Only wrangler gets the Cloudflare login. Build and install steps run third-party code, so they do not. */
+function run(command, args, env = {}, { cloudflare = false } = {}) {
+  const base = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => cloudflare || !/^(CLOUDFLARE|CF)_/.test(name)),
+  );
+  const { status } = spawnSync(command, args, { stdio: "inherit", env: { ...base, ...env } });
   if (status !== 0) process.exit(status ?? 1);
 }
 
+/** Exact versions from the committed lockfile, with install scripts off. Kept apart from the site's packages. */
+function installTools() {
+  const read = (file) => {
+    try {
+      return fs.readFileSync(path.join(TOOLS, file), "utf8");
+    } catch {
+      return null;
+    }
+  };
+  const lock = read("package-lock.json");
+  if (read("node_modules/.installed-lock") === lock) return;
+  run("npm", ["ci", "--prefix", TOOLS, "--ignore-scripts", "--no-audit", "--no-fund"]);
+  fs.writeFileSync(path.join(TOOLS, "node_modules/.installed-lock"), lock);
+}
+
 async function main(command) {
+  if (command === "tools") return installTools();
   if (!["build", "dev", "deploy"].includes(command)) {
     console.error("Usage: node scripts/staging.mjs build | dev | deploy");
     process.exit(1);
@@ -72,31 +87,19 @@ async function main(command) {
   fs.rmSync(path.join(DIST, "sitemap.xml"), { force: true }); // it lists the real site's pages
   if (command === "build") return;
 
-  // Kept out of node_modules, which may be shared with another checkout. .wrangler/ is not committed.
-  const installed = ["wrangler", "workers-og"].every((name) => {
-    try {
-      const { version } = JSON.parse(
-        fs.readFileSync(path.join(TOOLS, "node_modules", name, "package.json"), "utf8"),
-      );
-      return [WRANGLER, WORKERS_OG].includes(`${name}@${version}`);
-    } catch {
-      return false;
-    }
-  });
-  if (!installed) {
-    fs.mkdirSync(TOOLS, { recursive: true });
-    fs.writeFileSync(path.join(TOOLS, "package.json"), '{"private":true}\n');
-    run("npm", ["install", "--prefix", TOOLS, "--no-audit", "--no-fund", WRANGLER, WORKERS_OG]);
-  }
+  installTools();
   // The Worker reads these two at run time for job link previews.
   const vars = ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"].flatMap((name) => [
     "--var",
     `${name}:${env[name]}`,
   ]);
   // NODE_PATH lets wrangler find workers-og, which wrangler.jsonc uses in place of @vercel/og.
-  run(path.join(TOOLS, "node_modules/.bin/wrangler"), [command, "--env", "staging", ...vars], {
-    NODE_PATH: path.join(TOOLS, "node_modules"),
-  });
+  run(
+    path.join(TOOLS, "node_modules/.bin/wrangler"),
+    [command, "--env", "staging", ...vars],
+    { NODE_PATH: path.join(TOOLS, "node_modules") },
+    { cloudflare: true },
+  );
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

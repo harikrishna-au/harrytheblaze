@@ -34,6 +34,11 @@ Anyone with the address can open staging. To limit it to your team, turn on Clou
   environment named `staging` with the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and the
   `VITE_...` names from `.env.staging.example` as variables.
 
+Before adding those secrets, limit the `staging` environment to the `staging` branch (GitHub Settings > Environments >
+Deployment branches) and protect that branch. Otherwise someone who can push any branch could edit the workflow there
+and read the token. Store the secrets in the environment, not the repository, and give the token only the
+"Workers Scripts: Edit" permission on this account.
+
 Test on staging, then merge to `main`. Cloudflare builds production from `main` as before.
 
 ## Not included
