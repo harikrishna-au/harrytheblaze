@@ -87,9 +87,75 @@ test("premium funnel is sequential and sales come from verified orders", async (
 
 test("other companies are never sent to Infosys material", async () => {
   const { practiceFor, SKILL_IDS } = await loadTypeScript("src/lib/companies.ts");
-  for (const skill of SKILL_IDS)
-    assert.doesNotMatch(practiceFor(skill, "capgemini").to, /infosys|^\/coding-questions/);
-  assert.equal(practiceFor("reasoning", "infosys").to, "/infosys-se/mock");
+  for (const skill of SKILL_IDS) assert.doesNotMatch(practiceFor(skill, "capgemini").to, /infosys/);
+  assert.equal(practiceFor("coding", "capgemini").to, "/coding-questions?company=capgemini");
+});
+
+test("every company gets a set of 10 real problems, half of them open to free students", async () => {
+  const { COMPANIES } = await loadTypeScript("src/lib/companies.ts");
+  const { companyPool, pickCompanySet } = await loadTypeScript(
+    "src/pages/coding-questions/companySets.ts",
+  );
+  const { FREE_IDS } = await loadTypeScript("src/pages/coding-questions/data.ts");
+  for (const { id } of COMPANIES) {
+    assert.ok(companyPool(id).length >= 20, `${id} pool`);
+    const free = pickCompanySet(id, (p) => FREE_IDS.has(p));
+    assert.equal(new Set(free.map(({ p }) => p.id)).size, 10, id);
+    assert.equal(free.filter(({ p }) => FREE_IDS.has(p.id)).length, 5, id);
+    const full = pickCompanySet(id, () => true);
+    assert.equal(full.length, 10, id);
+    assert.ok(
+      [...free, ...full].every(({ p }) => p.link),
+      `${id} links`,
+    );
+  }
+});
+
+test("a reasoning practice link never opens the paid mock for a free student", async () => {
+  const { practiceFor, getCompany } = await loadTypeScript("src/lib/companies.ts");
+  const { practiceLink } = await loadTypeScript("src/lib/nextAction.ts");
+  const infosys = getCompany("infosys");
+  assert.equal(practiceFor("reasoning", "infosys").to, "/game/statement-reasoning");
+  assert.equal(practiceLink("reasoning", infosys, false).to, "/game/statement-reasoning");
+  assert.equal(practiceLink("reasoning", infosys, true).to, "/infosys-se/mock");
+});
+
+test("NANDHU_INSIGHTS is the only coupon on the Season Pass, at exactly 499", async () => {
+  const secrets = {
+    COUPON_CODES_JSON: '{"NANDHU_INSIGHTS":199,"NANDU_INSIGHTS":149,"HARRY20":79}',
+  };
+  globalThis.Deno = { env: { get: (name) => secrets[name] } };
+  const { passes, quote } = await loadTypeScript("supabase/functions/_shared/plans.ts");
+  const { drive, season } = passes();
+  assert.deepEqual(quote(season, "NANDHU_INSIGHTS"), { amount: 499, coupon: "NANDHU_INSIGHTS" });
+  for (const code of ["", "NANDU_INSIGHTS", "HARRY20", "constructor"])
+    assert.deepEqual(quote(season, code), { amount: 699, coupon: null });
+  assert.equal(quote(drive, "NANDHU_INSIGHTS").amount, 199);
+  assert.equal(quote(drive, "HARRY20").amount, 79);
+});
+
+test("the chosen pass and coupon survive sign-in, and login knows what is being bought", async () => {
+  const saved = {};
+  globalThis.localStorage = { getItem: (k) => saved[k] ?? null };
+  const { authReturnPath } = await loadTypeScript("src/lib/authReturn.ts");
+  const { checkoutLoginPath, purchaseIntent, readCheckout, withoutCheckout } =
+    await loadTypeScript("src/lib/checkout.ts");
+  const search = checkoutLoginPath("/companies/infosys?a=1#x", "season", "NANDHU_INSIGHTS").slice(
+    6,
+  );
+  const back = authReturnPath(search);
+  assert.equal(back, "/companies/infosys?a=1&checkout=season&coupon=NANDHU_INSIGHTS#x");
+  const pass = { plan: "season", coupon: "NANDHU_INSIGHTS" };
+  assert.deepEqual(purchaseIntent(search), { product: "pass", ...pass });
+  assert.deepEqual(readCheckout(new URL(back, "https://x.y").search), pass);
+  assert.equal(withoutCheckout("?a=1&checkout=season&coupon=Z"), "?a=1");
+  assert.equal(readCheckout("?checkout=free"), null);
+  assert.equal(purchaseIntent(""), null);
+  assert.equal(purchaseIntent("?return_to=%2Finfosys-se"), null);
+  saved.se_unlock_return = "/infosys-se#guide";
+  assert.deepEqual(purchaseIntent(""), { product: "playbook" });
+  saved.se_unlock_return = "/coding-questions";
+  assert.equal(purchaseIntent(""), null);
 });
 
 test("coding report counts ordered user progress and attributes campus solves", async () => {

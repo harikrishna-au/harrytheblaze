@@ -1,3 +1,5 @@
+import { practiceLink } from "@/lib/nextAction";
+import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check, Flame, Share2, Sparkles } from "lucide-react";
@@ -20,7 +22,6 @@ import {
   buildPlan,
   daysBetween,
   gaps,
-  practiceFor,
   getCompany,
   streak,
   todayISO,
@@ -71,6 +72,7 @@ const fmt = (iso: string) =>
 const RATING_WORDS = ["", "Not started", "Shaky", "Okay", "Good", "Strong"];
 
 const PlanPage = () => {
+  const { isPremium } = usePremiumStatus();
   const [params, setParams] = useSearchParams();
   const requested = getCompany(params.get("company") ?? "")?.id;
   const { getToken } = useAuth();
@@ -460,7 +462,10 @@ const PlanPage = () => {
                       <ol style={{ margin: "4px 0 0", paddingLeft: 20, display: "grid", gap: 6 }}>
                         {view.gap.map((g) => (
                           <li key={g.skill}>
-                            <Link to={practiceFor(g.skill, view.c.id).to} className="ws-link">
+                            <Link
+                              to={practiceLink(g.skill, view.c, isPremium).to}
+                              className="ws-link"
+                            >
                               {SKILLS[g.skill].label}
                             </Link>
                           </li>
@@ -557,11 +562,11 @@ const PlanPage = () => {
                             <p className="task">{d.title}</p>
                             {d.skill && (
                               <Link
-                                to={practiceFor(d.skill, view.c.id).to}
+                                to={practiceLink(d.skill, view.c, isPremium).to}
                                 className="ws-link"
                                 style={{ fontSize: 13 }}
                               >
-                                {practiceFor(d.skill, view.c.id).label}
+                                {practiceLink(d.skill, view.c, isPremium).label}
                               </Link>
                             )}
                           </div>

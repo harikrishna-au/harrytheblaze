@@ -10,10 +10,11 @@ import PaymentPopup from "@/components/PaymentPopup";
 import { formatBestScore } from "@/lib/activityResults";
 import { track } from "@/lib/analytics";
 import { suggestTarget } from "@/lib/intent";
-import { practicePath } from "@/lib/nextAction";
+import { practiceLink, practicePath } from "@/lib/nextAction";
+import { usePricing } from "@/lib/passes";
 import { payContext } from "@/lib/payContext";
 import { COMMUNICATION_ROUND, readTarget, rememberTarget } from "@/lib/targetCompany";
-import { COMPANIES, SKILLS, getCompany, practiceFor, type SkillId } from "@/lib/companies";
+import { COMPANIES, SKILLS, getCompany, type SkillId } from "@/lib/companies";
 
 const CompanyPage = () => {
   const { company: id } = useParams();
@@ -23,6 +24,7 @@ const CompanyPage = () => {
   const { actions, plan, results, isPremium } = useNextActions(company);
   const [mine, setMine] = useState(false);
   const [paying, setPaying] = useState(false);
+  const { priceLabel } = usePricing();
 
   useEffect(() => {
     if (!companyId) return;
@@ -101,8 +103,25 @@ const CompanyPage = () => {
 
         <div className="mt-5 grid gap-4">
           <NextStep actions={actions} from="company" />
-          <CompanyJobs company={company} />
         </div>
+
+        {offer && (
+          <section className="ws-sec" aria-labelledby="offer-title">
+            <h2 id="offer-title" className="ws-h2">
+              {offer.title}
+            </h2>
+            <p className="ws-muted">{offer.lead}. The readiness check and your plan stay free.</p>
+            <button
+              type="button"
+              className="ws-btn primary"
+              style={{ marginTop: 12 }}
+              onClick={() => setPaying(true)}
+            >
+              See Premium, {priceLabel}
+            </button>
+            <PaymentPopup isOpen={paying} onClose={() => setPaying(false)} companyId={company.id} />
+          </section>
+        )}
 
         <section className="ws-sec" aria-labelledby="rounds-title">
           <h2 id="rounds-title" className="ws-h2">
@@ -158,7 +177,7 @@ const CompanyPage = () => {
                   <p className="ws-muted">{SKILLS[s].prompt}</p>
                   <p className="foot">
                     <Link to={practicePath(s, company, isPremium)} className="ws-link">
-                      {practiceFor(s, company.id).label}
+                      {practiceLink(s, company, isPremium).label}
                     </Link>
                   </p>
                 </li>
@@ -167,23 +186,9 @@ const CompanyPage = () => {
           </ul>
         </section>
 
-        {offer && (
-          <section className="ws-sec" aria-labelledby="offer-title">
-            <h2 id="offer-title" className="ws-h2">
-              {offer.title}
-            </h2>
-            <p className="ws-muted">{offer.lead}. The readiness check and your plan stay free.</p>
-            <button
-              type="button"
-              className="ws-btn"
-              style={{ marginTop: 12 }}
-              onClick={() => setPaying(true)}
-            >
-              See Premium
-            </button>
-            <PaymentPopup isOpen={paying} onClose={() => setPaying(false)} companyId={company.id} />
-          </section>
-        )}
+        <div className="mt-8">
+          <CompanyJobs company={company} />
+        </div>
 
         <section className="ws-sec" aria-labelledby="tips-title">
           <h2 id="tips-title" className="ws-h2">

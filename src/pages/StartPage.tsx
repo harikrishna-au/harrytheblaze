@@ -191,7 +191,7 @@ export default function StartPage() {
           </ul>
         </section>
 
-        <TryRound startTo={primaryTo} />
+        <TryRound startTo={primaryTo} price={price} />
 
         <section className="wrap start-points" aria-labelledby="start-what">
           <h2 id="start-what" className="h2">

@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import PaymentPopup from "@/components/PaymentPopup";
+import SampleNotice from "@/components/SampleNotice";
 import { FREE_LEVELS, PREMIUM_LEVELS_QUOTE } from "@/lib/freeTier";
 import { toast } from "sonner";
 import { useRecordOnFinish } from "@/hooks/useActivityResults";
@@ -518,6 +519,7 @@ const HiddenMaze = () => {
 
   const handleStartClick = () => {
     setScreen("playing");
+    window.scrollTo(0, 0); // the start screen may have been scrolled down
   };
 
   // Instructions Screen
@@ -720,6 +722,7 @@ const HiddenMaze = () => {
       className={`min-h-screen w-full flex flex-col items-center justify-center bg-white text-neutral-900 overflow-auto pt-24 pb-10 transition-transform ${shake ? "translate-x-[-10px]" : ""}`}
     >
       <Header />
+      <SampleNotice kind="games" place="fixed" />
 
       {/* Header Info */}
       <div className="mb-8 flex items-center gap-8 text-xl font-bold text-neutral-600">

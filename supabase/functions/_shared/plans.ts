@@ -12,7 +12,7 @@ export interface Pass {
   name: string;
   price: number;
   days: number;
-  /** Coupons (COUPON_CODES_JSON) only ever lower the Drive Pass. */
+  /** Whether the general coupons (COUPON_CODES_JSON) lower this pass. See SEASON_COUPONS too. */
   coupons: boolean;
 }
 
@@ -23,16 +23,36 @@ const priceFrom = (name: string, fallback: number) => {
 
 export function passes(): Record<PassId, Pass> {
   return {
-    drive: { id: "drive", name: "Drive Pass", price: priceFrom("DRIVE_PASS_PRICE", 299), days: 60, coupons: true },
-    season: { id: "season", name: "Season Pass", price: priceFrom("SEASON_PASS_PRICE", 699), days: 180, coupons: false },
+    drive: {
+      id: "drive",
+      name: "Drive Pass",
+      price: priceFrom("DRIVE_PASS_PRICE", 299),
+      days: 60,
+      coupons: true,
+    },
+    season: {
+      id: "season",
+      name: "Season Pass",
+      price: priceFrom("SEASON_PASS_PRICE", 699),
+      days: 180,
+      coupons: false,
+    },
   };
 }
 
 export const isPassId = (v: unknown): v is PassId => v === "drive" || v === "season";
 
-/** Price of a coupon, or null when the code is unknown. */
-export function couponPrice(code: string): number | null {
+/**
+ * The only coupons that work on the Season Pass, with the exact price they give. Kept apart from
+ * COUPON_CODES_JSON, whose prices are for the Drive Pass and must never reach the Season Pass.
+ */
+const SEASON_COUPONS = new Map<string, number>([["NANDHU_INSIGHTS", 499]]);
+
+/** What a coupon (trimmed, upper case) makes this pass cost, or null when it does not apply. */
+export function couponPrice(pass: Pass, code: string): number | null {
   if (!code) return null;
+  if (pass.id === "season") return SEASON_COUPONS.get(code) ?? null;
+  if (!pass.coupons) return null;
   let codes: Record<string, number> = {};
   try {
     codes = JSON.parse(Deno.env.get("COUPON_CODES_JSON") ?? "{}");
@@ -44,12 +64,14 @@ export function couponPrice(code: string): number | null {
 }
 
 /**
- * What the buyer pays for a pass. A coupon counts only on a pass that accepts coupons,
+ * What the buyer pays for a pass. A coupon counts only on a pass it applies to,
  * and only when it lowers the price. Returns the coupon that was used, if any.
  */
 export function quote(pass: Pass, code: string): { amount: number; coupon: string | null } {
-  const c = pass.coupons ? couponPrice(code) : null;
-  return c !== null && c < pass.price ? { amount: c, coupon: code } : { amount: pass.price, coupon: null };
+  const c = couponPrice(pass, code);
+  return c !== null && c < pass.price
+    ? { amount: c, coupon: code }
+    : { amount: pass.price, coupon: null };
 }
 
 const RANK: Record<string, number> = { none: 0, monthly: 1, drive: 1, season: 2, lifetime: 3 };
@@ -69,13 +91,21 @@ export interface ProfileAccess {
 export function grant(current: ProfileAccess | null, pass: Pass, orderCreatedAt: Date) {
   const now = Date.now();
   const currentEnd = current?.premium_expires_at ? Date.parse(current.premium_expires_at) : NaN;
-  const active = current?.is_premium === true && (current.premium_expires_at == null || currentEnd > now);
+  const active =
+    current?.is_premium === true && (current.premium_expires_at == null || currentEnd > now);
   if (active && current?.premium_expires_at == null) {
-    return { is_premium: true, plan_type: current?.plan_type === "lifetime" ? "season" : (current?.plan_type ?? "season"), premium_expires_at: null };
+    return {
+      is_premium: true,
+      plan_type: current?.plan_type === "lifetime" ? "season" : (current?.plan_type ?? "season"),
+      premium_expires_at: null,
+    };
   }
   const end = orderCreatedAt.getTime() + pass.days * 86_400_000;
   const keepEnd = active && currentEnd > end;
-  const plan = active && (RANK[current?.plan_type ?? "none"] ?? 0) > RANK[pass.id] ? current!.plan_type! : pass.id;
+  const plan =
+    active && (RANK[current?.plan_type ?? "none"] ?? 0) > RANK[pass.id]
+      ? current!.plan_type!
+      : pass.id;
   return {
     is_premium: true,
     plan_type: plan,
@@ -92,7 +122,10 @@ export function grant(current: ProfileAccess | null, pass: Pass, orderCreatedAt:
  *   'legacy'           → lifetime: set by the migration on rows from before passes
  *   null or anything else → throws (fail closed: nothing is granted, support can unlock)
  */
-export function txnPass(row: { plan?: unknown; created_at?: unknown }): "legacy" | { pass: Pass; createdAt: Date } {
+export function txnPass(row: {
+  plan?: unknown;
+  created_at?: unknown;
+}): "legacy" | { pass: Pass; createdAt: Date } {
   if (row.plan === "legacy") return "legacy";
   if (!isPassId(row.plan)) throw new Error(`Payment row has no valid plan: ${String(row.plan)}`);
   const t = typeof row.created_at === "string" ? Date.parse(row.created_at) : NaN;

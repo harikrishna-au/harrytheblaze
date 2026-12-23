@@ -13,6 +13,7 @@ import { SE_LIST_PRICE, SE_PRICE } from "@/lib/sePremium";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { CQ, GAMES, PREMIUM_PRICE, SHOW_LIST_PRICE, waveHeights } from "./home/facts";
 import { usePricing } from "@/lib/passes";
+import CompanyPicker from "./home/CompanyPicker";
 import Faq from "./home/Faq";
 import Film from "./home/Film";
 import Gallery from "./home/Gallery";
@@ -134,9 +135,8 @@ export default function Home() {
   useHomeMotion(page);
   const pricing = usePricing();
   const passes = pricing.live && pricing.drive && pricing.season;
-  const premiumLine = passes
-    ? `From ₹${pricing.drive!.price}, Drive Pass`
-    : `From ₹${PREMIUM_PRICE}, Drive Pass`;
+  const premiumPrice = passes ? pricing.drive!.price : PREMIUM_PRICE;
+  const premiumLine = `From ₹${premiumPrice}, Drive Pass`;
 
   // Live facts about the Connect seniors (totals only). If it fails, the page just uses the general wording.
   const [connect, setConnect] = useState<ConnectFacts | null>(null);
@@ -247,19 +247,10 @@ export default function Home() {
                 Your drive is coming. Take a free 5-minute check, see your weak areas and get a plan
                 for your company.
               </p>
+              <CompanyPicker />
               <div className="cta" data-intro>
                 <Btn to="/plan">Check my readiness, free</Btn>
-                <Btn to="/companies" kind="s">
-                  Explore companies
-                </Btn>
               </div>
-            </div>
-            <div className="chips-m" aria-hidden>
-              {CHIPS.slice(0, 4).map((c) => (
-                <span key={c.t} className="chip" data-chip>
-                  <b style={v({ background: c.bg, color: c.c, "--d": c.d })}>{c.t}</b>
-                </span>
-              ))}
             </div>
             <ul className="facts mono" data-intro>
               <li>No card for the free questions</li>
@@ -291,7 +282,7 @@ export default function Home() {
 
         <Film />
 
-        <TryRound startTo={primaryTo} />
+        <TryRound startTo={primaryTo} price={premiumPrice} />
 
         <section className="wrap" style={{ paddingBlock: "clamp(40px, 6vw, 90px)" }}>
           <p className="statement" data-fill>
@@ -621,8 +612,11 @@ export default function Home() {
                   <li>AI mock interview, resume builder and job match</li>
                   <li>One payment, never renews on its own</li>
                 </ul>
-                <Btn to="/coding-questions" wide>
-                  Start with {FREE_COUNT} free
+                <Btn to="/?checkout=drive" wide>
+                  Get the Drive Pass
+                </Btn>
+                <Btn to="/coding-questions" kind="s" wide>
+                  Try {FREE_COUNT} questions free
                 </Btn>
               </div>
             </div>

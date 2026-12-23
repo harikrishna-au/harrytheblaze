@@ -33,7 +33,7 @@ export const SKILLS: Record<SkillId, Skill> = {
     id: "reasoning",
     label: "Logical reasoning",
     prompt: "Series, seating, blood relations, data sufficiency, puzzles",
-    practice: { label: "Infosys SE timed mock", to: "/infosys-se/mock" },
+    practice: { label: "Free reasoning practice", to: "/game/statement-reasoning" },
     task: "Do one timed reasoning set. Review every miss before you move on.",
   },
   english: {
@@ -47,7 +47,7 @@ export const SKILLS: Record<SkillId, Skill> = {
     id: "coding",
     label: "Coding",
     prompt: "Arrays, strings, hashing, recursion, basic DP, writing code that runs first time",
-    practice: { label: "Infosys SP and DSE questions by topic", to: "/coding-questions" },
+    practice: { label: "Coding questions by topic", to: "/coding-questions" },
     task: "Solve 1 question from your weakest topic, 20 minutes, no hints until the timer ends.",
   },
   cognitive: {
@@ -69,18 +69,20 @@ export const SKILLS: Record<SkillId, Skill> = {
 export const SKILL_IDS = Object.keys(SKILLS) as SkillId[];
 
 /**
- * Where to practise a skill for one company. The SE Playbook, its mock and the SP and DSE question
- * bank are Infosys material, so students preparing for another company get general practice instead.
+ * Where to practise a skill for one company. Reasoning is the free game: the Infosys mock is a paid
+ * full test, so only practiceLink (nextAction.ts) offers it, to members. The SE Playbook is
+ * Infosys material, so students preparing for another company get a general check instead. Coding opens
+ * the question bank with that company's practice picks on top.
  */
 export function practiceFor(skill: SkillId, companyId?: string | null): Skill["practice"] {
-  if (companyId && companyId !== "infosys") {
-    if (skill === "aptitude")
-      return { label: "Free readiness check", to: `/plan?company=${companyId}&diagnostic=1` };
-    if (skill === "reasoning")
-      return { label: "General reasoning practice", to: "/game/statement-reasoning" };
-    if (skill === "coding")
-      return { label: "General coding practice", to: "/everyday-india-coding" };
-  }
+  const company = getCompany(companyId ?? undefined);
+  if (company && skill === "coding")
+    return {
+      label: `Coding questions for ${company.name}`,
+      to: `/coding-questions?company=${company.id}`,
+    };
+  if (companyId && companyId !== "infosys" && skill === "aptitude")
+    return { label: "Free readiness check", to: `/plan?company=${companyId}&diagnostic=1` };
   return SKILLS[skill].practice;
 }
 
@@ -360,6 +362,7 @@ export const COMPANIES: Company[] = [
       WHAT_CHANGES,
       NOT_AFFILIATED,
     ],
+    freePractice: { label: "Try a free communication sample", to: "/try/communication" },
     hub: {
       label: "Capgemini communication round",
       to: "/game/communication-capgemini",

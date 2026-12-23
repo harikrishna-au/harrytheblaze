@@ -1,4 +1,6 @@
 import { authReturnPath } from "@/lib/authReturn";
+import type { PurchaseIntent } from "@/lib/checkout";
+import { PurchaseSummary } from "./PurchaseSummary";
 import { motion, AnimatePresence, SpringValue } from "framer-motion";
 import { Rise } from "cube-motion/react";
 import { SignIn, SignUp, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
@@ -17,6 +19,7 @@ interface Feature {
 
 interface LandingDesktopProps {
   codingEntry: boolean;
+  purchase: PurchaseIntent | null;
   view: AuthView;
   setView: (v: AuthView) => void;
   navigate: NavigateFunction;
@@ -32,6 +35,7 @@ interface LandingDesktopProps {
 
 export const LandingDesktop = ({
   codingEntry,
+  purchase,
   view,
   setView,
   navigate,
@@ -199,6 +203,8 @@ export const LandingDesktop = ({
                     })}
                   </div>
 
+                  {purchase && <PurchaseSummary purchase={purchase} view={view} />}
+
                   {!isClerkVerificationStep && (
                     <AnimatePresence mode="wait">
                       <motion.div
@@ -217,21 +223,29 @@ export const LandingDesktop = ({
                         ) : (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-['Inter'] font-semibold bg-[var(--color-paper-2)] text-[var(--color-ink)] mb-3">
                             <Sparkles className="w-3 h-3" />
-                            Free forever · No credit card
+                            {purchase ? "One step before payment" : "Free forever · No credit card"}
                           </span>
                         )}
                         <h2 className="font-display font-normal uppercase text-[1.9rem] leading-none text-[var(--color-ink)] mb-2">
-                          {view === "sign-in" ? "Welcome back" : "Create your free account"}
+                          {view === "sign-in"
+                            ? "Welcome back"
+                            : purchase
+                              ? "Create your account"
+                              : "Create your free account"}
                         </h2>
                         <p className="font-['Inter'] text-[13px] text-[var(--color-muted)]">
                           {view === "sign-in"
-                            ? "Sign in to continue your prep."
-                            : codingEntry
-                              ? "Sign up free. Your coding question opens right after."
-                              : "Create an account. Takes under a minute."}
+                            ? purchase
+                              ? "Sign in to continue to payment."
+                              : "Sign in to continue your prep."
+                            : purchase
+                              ? "Your purchase continues right after this step."
+                              : codingEntry
+                                ? "Sign up free. Your coding question opens right after."
+                                : "Create an account. Takes under a minute."}
                         </p>
 
-                        {view === "sign-up" && (
+                        {view === "sign-up" && !purchase && (
                           <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 mt-3">
                             {["Free forever", "No credit card", "Ready in 60s"].map((b) => (
                               <span

@@ -1,4 +1,7 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "@clerk/clerk-react";
+import { checkoutLoginPath } from "@/lib/checkout";
+import { normalizeCoupon } from "@/lib/coupon";
 import { payContext } from "@/lib/payContext";
 import { readTarget } from "@/lib/targetCompany";
 import { SE_PRICE } from "@/lib/sePremium";
@@ -10,7 +13,7 @@ import { openSupport } from "@/lib/support";
 import { useRazorpay } from "@/hooks/useRazorpay";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
-import { usePricing, wasPrice, type PassId } from "@/lib/passes";
+import { usePricing, wasPrice, type Pass, type PassId } from "@/lib/passes";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 
 interface PaymentPopupProps {
@@ -20,15 +23,12 @@ interface PaymentPopupProps {
   onPaid?: (verified: boolean) => void;
   /** The company to lead with, when the page knows better than the remembered one. */
   companyId?: string;
+  /** The pass and coupon already chosen, e.g. before signing in. */
+  initialPlan?: PassId;
+  initialCoupon?: string;
 }
 
-import {
-  LIST_PRICE,
-  PROMO_ACTIVE,
-  PROMO_PRICE,
-  REGULAR_PRICE,
-  SHOW_LIST_PRICES,
-} from "@/lib/promo";
+import { PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE } from "@/lib/promo";
 
 const REASONS = [
   ["try_first", "I want to try it first"],
@@ -63,38 +63,69 @@ async function validateCouponServer(code: string, plan?: PassId): Promise<number
   }
 }
 
-const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps) => {
+/** A coupon and what it makes each pass cost. A price for one pass is never used for the other. */
+interface AppliedCoupon {
+  code: string;
+  prices: Partial<Record<PassId, number>>;
+}
+
+/** Checks a code against every pass on sale. Null when it works on none of them. */
+async function checkCoupon(raw: string, live: boolean): Promise<AppliedCoupon | null> {
+  const code = normalizeCoupon(raw);
+  const plans: PassId[] = live ? ["drive", "season"] : ["drive"];
+  const amounts = await Promise.all(
+    plans.map((id) => validateCouponServer(code, live ? id : undefined)),
+  );
+  const prices: AppliedCoupon["prices"] = {};
+  plans.forEach((id, i) => {
+    const amount = amounts[i];
+    if (amount !== null) prices[id] = amount;
+  });
+  return Object.keys(prices).length ? { code, prices } : null;
+}
+
+const PaymentPopup = ({
+  isOpen,
+  onClose,
+  onPaid,
+  companyId,
+  initialPlan = "drive",
+  initialCoupon,
+}: PaymentPopupProps) => {
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
   const context = payContext(window.location.pathname, companyId);
   const forInfosys = (companyId ?? readTarget()?.id) === "infosys";
   const [asking, setAsking] = useState(false);
   const [couponOpen, setCouponOpen] = useState(false);
   const [coupon, setCoupon] = useState("");
-  const [appliedAmount, setAppliedAmount] = useState<number | null>(null);
+  const [applied, setApplied] = useState<AppliedCoupon | null>(null);
   const [validating, setValidating] = useState(false);
   const [couponError, setCouponError] = useState("");
   const { initiatePayment, isLoading } = useRazorpay();
   const pricing = usePricing();
   const { tier, daysLeft, expiresAt } = usePremiumStatus();
-  // A Drive Pass holder is offered the Season Pass; everyone else starts on the Drive Pass.
-  const [plan, setPlan] = useState<PassId>("drive");
+  // A Drive Pass holder is offered the Season Pass; everyone else starts on the pass they
+  // chose, or the Drive Pass.
+  const [plan, setPlan] = useState<PassId>(initialPlan);
   useEffect(() => {
-    if (isOpen) setPlan(tier === "drive" ? "season" : "drive");
-  }, [isOpen, tier]);
+    if (isOpen) setPlan(tier === "drive" ? "season" : initialPlan);
+  }, [isOpen, tier, initialPlan]);
 
-  // Auto-apply referral coupon from localStorage
+  // Auto-apply the coupon they came with: typed before signing in, or from a referral link.
   useEffect(() => {
-    if (!isOpen || appliedAmount) return;
-    const stored = localStorage.getItem("referral_coupon");
+    if (!isOpen || pricing.loading || applied) return;
+    const stored = initialCoupon || localStorage.getItem("referral_coupon");
     if (!stored) return;
     setCoupon(stored);
     setCouponOpen(true);
-    validateCouponServer(stored, pricing.live ? "drive" : undefined).then((amount) => {
-      if (amount !== null) {
-        setAppliedAmount(amount);
-        toast.success("Referral coupon applied!");
-      }
+    let on = true;
+    checkCoupon(stored, pricing.live).then((found) => {
+      if (on && found) setApplied(found);
     });
-  }, [isOpen, pricing.live]);
+    return () => {
+      on = false;
+    };
+  }, [isOpen, pricing.loading, pricing.live, initialCoupon]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setAsking(false);
@@ -166,18 +197,19 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
   // Passes (when the server sells them) or the old one-time price.
   const live = pricing.live && !!pricing.drive && !!pricing.season;
   const chosen = live ? (plan === "drive" ? pricing.drive! : pricing.season!) : null;
-  const couponsAllowed = !chosen || chosen.coupons;
   const basePrice = chosen ? chosen.price : currentBasePrice();
-  const couponAmount =
-    couponsAllowed && appliedAmount !== null && appliedAmount < basePrice ? appliedAmount : null;
+  /** The coupon price of a pass, or null when the coupon does not lower it. */
+  const couponFor = (id: PassId, price: number) => {
+    const amount = applied?.prices[id];
+    return amount !== undefined && amount < price ? amount : null;
+  };
+  const couponAmount = couponFor(chosen?.id ?? "drive", basePrice);
+  /** The other pass, when the coupon works there but not on the chosen one. */
+  const couponPass: Pass | undefined =
+    live && applied && couponAmount === null
+      ? [pricing.drive!, pricing.season!].find((p) => couponFor(p.id, p.price) !== null)
+      : undefined;
   const finalAmount = couponAmount ?? basePrice;
-  // What we show as the "before" price: the real price we charge, unless list prices are switched on.
-  const referencePrice = !chosen
-    ? SHOW_LIST_PRICES
-      ? LIST_PRICE
-      : basePrice
-    : (wasPrice(chosen) ?? basePrice);
-  const savings = referencePrice - finalAmount;
   const until = expiresAt
     ? new Date(expiresAt).toLocaleDateString("en-IN", {
         day: "numeric",
@@ -192,27 +224,30 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
     tier === "founder" || tier === "premium" || (tier === "season" && (daysLeft ?? 0) > 14);
 
   const handleApplyCoupon = async () => {
-    const code = coupon.trim();
-    if (!code) return;
+    if (!coupon.trim()) return;
     setValidating(true);
     setCouponError("");
-    const amount = await validateCouponServer(code, chosen ? chosen.id : undefined);
+    const found = await checkCoupon(coupon, live);
     setValidating(false);
-    if (amount !== null) {
-      setAppliedAmount(amount);
-      setCouponError("");
-      toast.success("Coupon applied!");
-    } else {
-      setCouponError("Invalid coupon code");
-      setAppliedAmount(null);
-    }
+    setApplied(found);
+    if (!found) setCouponError("This coupon code is not valid.");
   };
 
   const handlePayment = async () => {
     track("payment_click", { context: context.id, plan: chosen?.id ?? "lifetime" });
-    const code = couponsAllowed && couponAmount !== null ? coupon.trim() : "";
+    if (!isSignedIn) {
+      // Sign in first, then come back to this page with the same pass and coupon.
+      const { pathname, search, hash } = window.location;
+      window.location.href = checkoutLoginPath(
+        `${pathname}${search}${hash}`,
+        chosen?.id ?? "drive",
+        applied?.code,
+      );
+      return;
+    }
+    const code = couponAmount !== null ? applied?.code : undefined;
     // Stay open behind Razorpay: if they back out, the offer is still here.
-    await initiatePayment(finalAmount, code || undefined, chosen?.id, onPaid ?? onClose);
+    await initiatePayment(finalAmount, code, chosen?.id, onPaid ?? onClose);
   };
 
   return (
@@ -295,8 +330,9 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
             {[pricing.drive!, pricing.season!].map((p) => {
               const selected = plan === p.id;
               const blocked = p.id === "drive" && driveBlocked;
-              const price = selected ? finalAmount : p.price;
-              const before = selected && savings > 0 ? referencePrice : wasPrice(p);
+              const discounted = couponFor(p.id, p.price);
+              const price = discounted ?? p.price;
+              const before = wasPrice(p) ?? (discounted !== null ? p.price : null);
               return (
                 <button
                   key={p.id}
@@ -344,14 +380,8 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
 
         {!covered || !live ? (
           <>
-            {/* Coupon: Drive Pass only */}
-            {!couponsAllowed && (
-              <p className="text-sm text-[var(--color-muted)]">
-                Coupons work on the Drive Pass only.
-              </p>
-            )}
             <details
-              className={couponsAllowed ? "space-y-2" : "hidden"}
+              className="space-y-2"
               open={couponOpen}
               onToggle={(e) => setCouponOpen(e.currentTarget.open)}
             >
@@ -366,6 +396,7 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
                   value={coupon}
                   onChange={(e) => {
                     setCoupon(e.target.value);
+                    setApplied(null); // the price shown is always for the code shown
                     setCouponError("");
                   }}
                   onKeyDown={(e) => {
@@ -391,8 +422,14 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
                 </p>
               )}
               {couponAmount !== null && !couponError && (
-                <p className="text-sm font-semibold">
+                <p className="text-sm font-semibold" role="status">
                   Coupon applied. Your price is ₹{couponAmount}.
+                </p>
+              )}
+              {couponPass && (
+                <p className="text-sm font-semibold" role="status">
+                  This coupon works on the {couponPass.name} only. Choose it above to pay ₹
+                  {couponFor(couponPass.id, couponPass.price)}.
                 </p>
               )}
             </details>
@@ -401,15 +438,23 @@ const PaymentPopup = ({ isOpen, onClose, onPaid, companyId }: PaymentPopupProps)
               <button
                 type="button"
                 onClick={handlePayment}
-                disabled={isLoading}
+                disabled={isLoading || !authLoaded}
                 className="w-full inline-flex items-center justify-center bg-[var(--color-ink)] px-6 py-4 text-base font-semibold !text-[var(--color-paper)] transition-[transform,box-shadow] duration-[120ms] ease-out active:scale-[0.97] disabled:opacity-60 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)] rounded-full"
               >
                 {isLoading
                   ? "Processing..."
-                  : chosen
-                    ? `Pay ₹${finalAmount}: start my ${chosen.name}`
-                    : `Pay ₹${finalAmount}: get full access`}
+                  : authLoaded && !isSignedIn
+                    ? `Sign in to pay ₹${finalAmount}`
+                    : chosen
+                      ? `Pay ₹${finalAmount}: start my ${chosen.name}`
+                      : `Pay ₹${finalAmount}: get full access`}
               </button>
+              {authLoaded && !isSignedIn && (
+                <p className="mt-2 text-center text-[13px] text-[var(--color-muted)]">
+                  New here? You can create an account there. Then you come back to this{" "}
+                  {chosen?.name ?? "Drive Pass"} to pay.
+                </p>
+              )}
             </div>
 
             {context.sample && (

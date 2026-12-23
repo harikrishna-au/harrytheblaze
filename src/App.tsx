@@ -103,6 +103,8 @@ const EverydayIndiaPage = lazy(() => import("@/app/EverydayIndiaPage"));
 import SplashScreen from "@/components/SplashScreen";
 import CustomerSupport from "@/components/CustomerSupport";
 import { MetaPixelTracker } from "@/components/MetaPixelTracker";
+import CheckoutResume from "@/components/CheckoutResume";
+import ScrollToTop from "./components/ScrollToTop";
 import PremiumNudge from "@/components/PremiumNudge";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { captureEntry } from "@/lib/intent";
@@ -180,6 +182,8 @@ const App = () => {
           >
             <MetaPixelTracker />
             <PremiumNudge />
+            <ScrollToTop />
+            <CheckoutResume />
             <AnalyticsTracker />
             <InstallPrompt />
             <ConsentBanner />

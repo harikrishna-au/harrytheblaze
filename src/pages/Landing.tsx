@@ -1,4 +1,5 @@
 import { authReturnPath } from "@/lib/authReturn";
+import { purchaseIntent } from "@/lib/checkout";
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
@@ -75,6 +76,9 @@ export default function Landing() {
   const isDesktop = useIsDesktop();
   const codingEntry = authReturnPath(window.location.search).startsWith("/everyday-india-coding");
 
+  // Read once: what they came to buy must not vanish while they fill in the form.
+  const [purchase] = useState(() => purchaseIntent(window.location.search));
+
   useEffect(() => {
     const onHash = () => setClerkStep(window.location.hash);
     window.addEventListener("hashchange", onHash);
@@ -125,6 +129,7 @@ export default function Landing() {
 
   const sharedProps = {
     codingEntry,
+    purchase,
     view,
     setView,
     navigate,

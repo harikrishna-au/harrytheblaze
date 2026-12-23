@@ -31,14 +31,27 @@ export interface NextInput {
   dailyTitle: string | null;
 }
 
-/** Where to practise a skill for this company. Free students are sent to the page that shows what is open. */
-export function practicePath(skill: SkillId, company: Company | null, isPremium: boolean): string {
+/**
+ * Where to practise a skill for this company, with a label that says what opens. Free students get
+ * the free practice, never a link that turns out to be a paid test.
+ */
+export function practiceLink(
+  skill: SkillId,
+  company: Company | null,
+  isPremium: boolean,
+): { label: string; to: string } {
   const round = company ? COMMUNICATION_ROUND[company.id] : undefined;
   // The full rounds are Premium, so a free student gets the free sample, not a paywall.
-  if (skill === "english" && !isPremium) return "/try/communication";
-  if (skill === "english" && round) return round;
-  return practiceFor(skill, company?.id).to;
+  if (skill === "english" && !isPremium)
+    return { label: "Free communication sample", to: "/try/communication" };
+  if (skill === "english" && round) return { label: "Communication rounds", to: round };
+  if (skill === "reasoning" && isPremium && company?.id === "infosys")
+    return { label: "Infosys SE timed mock (100 minutes)", to: "/infosys-se/mock" };
+  return practiceFor(skill, company?.id);
 }
+
+export const practicePath = (skill: SkillId, company: Company | null, isPremium: boolean): string =>
+  practiceLink(skill, company, isPremium).to;
 
 /** When a skill was last practised, for the skills whose practice saves a result. */
 function lastPractised(skill: SkillId, results: ActivityResults): string {

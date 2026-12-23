@@ -1,10 +1,12 @@
+import { checkoutLoginPath } from "@/lib/checkout";
 import { useEffect, useMemo, useState } from "react";
 import { usePricing } from "@/lib/passes";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
-import { Check, Lock } from "lucide-react";
+import { Check, Lock, Shuffle } from "lucide-react";
 import SEO from "@/components/SEO";
 import PaymentPopup from "@/components/PaymentPopup";
+import SampleNotice from "@/components/SampleNotice";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useCodingProgress } from "@/hooks/useCodingProgress";
 import { takeSeUnlock } from "@/lib/sePremium";
@@ -15,6 +17,9 @@ import {
   TOTAL_PROBLEMS,
   type Difficulty,
 } from "@/pages/coding-questions/data";
+import { pickCompanySet, type SetItem } from "@/pages/coding-questions/companySets";
+import { track } from "@/lib/analytics";
+import { COMPANIES, getCompany } from "@/lib/companies";
 import AppShell from "./AppShell";
 import { ProblemFilters, ProblemTable, type CatalogRow } from "./ProblemCatalog";
 import { sourceName, usePractice } from "./practice";
@@ -52,6 +57,22 @@ export default function ProblemsPage() {
 
   const unlocked = isPremium;
   const canSee = (id: string) => unlocked || FREE_IDS.has(id);
+  const company = getCompany(params.get("company") ?? undefined);
+  // Raised by the shuffle button. The set stays put while the student ticks problems off.
+  const [draw, setDraw] = useState(0);
+  const companySet = useMemo(
+    () =>
+      company && !premiumLoading
+        ? pickCompanySet(company.id, (id) => unlocked || FREE_IDS.has(id))
+        : [],
+    [company, premiumLoading, unlocked, draw], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const companyLink = (id: string) => {
+    const next = new URLSearchParams(params);
+    if (id === company?.id) next.delete("company");
+    else next.set("company", id);
+    return `/coding-questions${next.size ? `?${next}` : ""}`;
+  };
   const pricing = usePricing();
   const price = pricing.fromPrice;
 
@@ -122,12 +143,11 @@ export default function ProblemsPage() {
 
   const unlock = () => {
     if (!isSignedIn) {
-      try {
-        localStorage.setItem("auto_open_payment", "true");
-      } catch {
-        /* ignore */
-      }
-      window.location.href = "/login";
+      // Sign in, then come back here with the payment popup open.
+      window.location.href = checkoutLoginPath(
+        window.location.pathname + window.location.search,
+        "drive",
+      );
       return;
     }
     setShowPayment(true);
@@ -145,7 +165,20 @@ export default function ProblemsPage() {
     if (window.confirm(`Reset all ${ids.length} ticked problems?`)) reset(ids);
   };
 
-  const catalogRows: CatalogRow[] = rows.map(({ p, t }) => {
+  const toRow = ({ p, t }: SetItem): CatalogRow => {
+    if (!canSee(p.id))
+      return {
+        id: p.id,
+        title: p.title,
+        topic: t.title,
+        source: "Premium",
+        difficulty: p.difficulty,
+        status: (
+          <button type="button" onClick={unlock} aria-label={`Unlock ${p.title} with Premium`}>
+            <Lock size={16} aria-hidden />
+          </button>
+        ),
+      };
     const on = done.has(p.id);
     return {
       id: p.id,
@@ -169,20 +202,89 @@ export default function ProblemsPage() {
         </button>
       ),
     };
-  });
+  };
+  const catalogRows = rows.map(toRow);
+  const lockedInSet = companySet.filter(({ p }) => !canSee(p.id)).length;
 
   return (
     <AppShell>
       <SEO
-        title="Infosys SP & DSE Coding Questions | you’re selected"
-        description="Coding practice problems for the Infosys SP and DSE rounds, grouped by topic and linked to public problem pages. 50 free, the full set for Premium."
+        title="Placement Coding Questions by Company and Topic | you’re selected"
+        description="Coding practice problems for Infosys, TCS, Accenture, Capgemini and more, by company and topic, linked to public problem pages. 50 free, the full set for Premium."
       />
       <div className="ws-page">
         <h1 className="ws-h1">Problems</h1>
         <p className="ws-sub">
-          Practice problems for the Infosys SP and DSE coding rounds, grouped by topic. Each one
-          links to a public problem page.
+          {TOTAL_PROBLEMS} coding problems for placement rounds, grouped by topic. Each one links to
+          a public problem page.
         </p>
+
+        <section className="mt-4" aria-labelledby="company-set">
+          <h2 id="company-set" className="ws-h2">
+            {company
+              ? `Practice picks for ${company.name}`
+              : "Which company are you preparing for?"}
+          </h2>
+          <ul className="ws-chips mt-3" aria-label="Pick a company">
+            {COMPANIES.map((c) => (
+              <li key={c.id} style={{ padding: 0, border: 0 }}>
+                <Link
+                  to={companyLink(c.id)}
+                  replace
+                  aria-current={c.id === company?.id ? "true" : undefined}
+                  style={
+                    c.id === company?.id
+                      ? { background: "var(--ink)", color: "var(--surface)" }
+                      : undefined
+                  }
+                  onClick={() =>
+                    track("target_company_selected", { company: c.id, from: "problems" })
+                  }
+                >
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {company && (
+            <>
+              <div
+                className="mt-3 mb-3"
+                style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 16px" }}
+              >
+                <p className="ws-muted" style={{ flex: "1 1 260px" }}>
+                  A random set from the topics candidates report for {company.name}. These are for
+                  practice, not past papers.
+                </p>
+                <button type="button" className="ws-btn" onClick={() => setDraw((n) => n + 1)}>
+                  <Shuffle size={16} aria-hidden /> New set
+                </button>
+              </div>
+              <ProblemTable
+                label={`Practice picks for ${company.name}`}
+                rows={companySet.map(toRow)}
+                emptyMessage="Loading your set…"
+              >
+                {lockedInSet > 0 && (
+                  <div className="ws-lock">
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                      <Lock size={16} aria-hidden /> {lockedInSet} of these{" "}
+                      {lockedInSet === 1 ? "is" : "are"} in Premium
+                    </span>
+                    <button type="button" className="ws-btn primary" onClick={unlock}>
+                      Get Premium from ₹{price}
+                    </button>
+                  </div>
+                )}
+              </ProblemTable>
+              <h2 className="ws-h2 mt-8">All problems</h2>
+            </>
+          )}
+        </section>
+
+        <div className="mt-4">
+          <SampleNotice kind="coding" place="strip" />
+        </div>
 
         <div className="ws-bar-top">
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 16px" }}>

@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import { Flag } from "lucide-react";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import PaymentPopup from "@/components/PaymentPopup";
+import SampleNotice from "@/components/SampleNotice";
 import { useRecordOnFinish } from "@/hooks/useActivityResults";
 
 interface Balloon {
@@ -152,6 +153,7 @@ const BalloonMathGame: React.FC = () => {
 
   const startGame = () => {
     setPhase("playing");
+    window.scrollTo(0, 0); // the start screen may have been scrolled down
     setRound(1);
     setScore(0);
     setTimeLeft(TIME_PER_ROUND);
@@ -373,6 +375,9 @@ const BalloonMathGame: React.FC = () => {
     <div className="min-h-screen w-full bg-white relative overflow-hidden flex flex-col pt-16">
       <Header />
       <PaymentPopup isOpen={showPaymentPopup} onClose={() => setShowPaymentPopup(false)} />
+      <div className="pt-6">
+        <SampleNotice kind="games" place="fixed" />
+      </div>
 
       <div className="flex-1 relative w-full max-w-4xl mx-auto">
         {/* Round Indicator */}

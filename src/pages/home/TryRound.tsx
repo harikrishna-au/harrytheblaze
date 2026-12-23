@@ -305,7 +305,7 @@ const TABS = [
   },
 ];
 
-export default function TryRound({ startTo }: { startTo: string }) {
+export default function TryRound({ startTo, price }: { startTo: string; price: number }) {
   const [tab, setTab] = useState(0);
   const [status, setStatus] = useState("Ready");
   const { Game, name, note, id } = TABS[tab];
@@ -323,7 +323,7 @@ export default function TryRound({ startTo }: { startTo: string }) {
         <div className="bez">
           <div className="in play">
             <div className="play-top mono">
-              <span>{name}</span>
+              <span>Sample · {name}</span>
               <span aria-live="polite">{status}</span>
             </div>
             <Game key={id} onStatus={setStatus} />
@@ -348,9 +348,13 @@ export default function TryRound({ startTo }: { startTo: string }) {
             ))}
           </div>
           <p className="small">{note}</p>
-          <p className="small">
-            All {GAMES.length} games are inside, grouped by the company that uses them.
-          </p>
+          <div className="try-full">
+            <p>
+              <b>These are sample rounds.</b> Want to practise closer to the real assessment?
+              Premium opens every game level and the full communication rounds.
+            </p>
+            <Btn to="/?checkout=drive">Get Premium from ₹{price}</Btn>
+          </div>
           <div>
             <Btn to={startTo} kind="s">
               Open all {GAMES.length} games

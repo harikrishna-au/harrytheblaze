@@ -25,6 +25,7 @@ import { FlowTile } from "@/components/matrix/FlowTile";
 import Header from "@/components/Header";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import PaymentPopup from "@/components/PaymentPopup";
+import SampleNotice from "@/components/SampleNotice";
 import { FREE_LEVELS, PREMIUM_LEVELS_QUOTE } from "@/lib/freeTier";
 import { useRecordOnFinish } from "@/hooks/useActivityResults";
 
@@ -379,6 +380,7 @@ export default function FindMin() {
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center bg-neutral-50 p-4 pt-24 pb-10 font-sans text-neutral-900 overflow-y-auto">
       <Header />
+      <SampleNotice kind="games" place="fixed" />
 
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold text-neutral-800 mb-2">Matrix Flow</h1>

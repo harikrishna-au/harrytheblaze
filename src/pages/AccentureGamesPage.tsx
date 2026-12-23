@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import SEO from "@/components/SEO";
 import AppShell from "@/app/AppShell";
+import SampleNotice from "@/components/SampleNotice";
 import BalloonSample from "@/components/samples/BalloonSample";
 import MatrixSample from "@/components/samples/MatrixSample";
 import MazeSample from "@/components/samples/MazeSample";
@@ -59,7 +60,10 @@ const AccentureGamesPage = ({ id }: { id: "hub" | "matrix" | "balloon" | "maze" 
           <h2 id="play-title" className="ws-h2">
             {isHub ? `Try one now: ${game.name}` : "Play a free sample"}
           </h2>
-          <Sample key={game.id} />
+          <div className="sn-grid mt-3">
+            <SampleNotice kind="games" />
+            <Sample key={game.id} />
+          </div>
         </section>
 
         {isHub && <GameLinks title="The three games" games={GAMES} />}
