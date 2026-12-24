@@ -6,6 +6,7 @@ import { Rise } from "cube-motion/react";
 import { SignIn, SignUp, SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
 import { Link, NavigateFunction } from "react-router-dom";
 import { ArrowRight, Sparkles, ShieldCheck, Mail } from "lucide-react";
+import InAppSignInNotice from "@/components/InAppSignInNotice";
 import { AuthView, clerkAppearance, AuthSkeleton } from "./authConfig";
 
 interface Feature {
@@ -180,6 +181,8 @@ export const LandingMobile = ({
                   </div>
                 </div>
               )}
+
+              {!isClerkVerificationStep && <InAppSignInNotice />}
 
               <AnimatePresence mode="wait">
                 <motion.div

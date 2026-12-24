@@ -465,3 +465,21 @@ test("Accenture game pages are in the static site, on the www address", async ()
     assert.ok(p.description.length <= 165, p.path);
   }
 });
+
+test("in-app browsers are told apart from normal ones, and Android gets a Chrome link", async () => {
+  const { isInAppBrowser, chromeLink } = await loadTypeScript("src/lib/inApp.ts");
+  const android = "Mozilla/5.0 (Linux; Android 14; SM-A156E";
+  const chrome = "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15";
+  assert.ok(isInAppBrowser(`${android}; wv) ${chrome} Instagram 361.0.0.46.88 Android`));
+  assert.ok(isInAppBrowser(`${android}; wv) ${chrome}`));
+  assert.ok(isInAppBrowser(`${iphone} Mobile/15E148 Instagram 361.0.0.35.82`));
+  assert.ok(!isInAppBrowser(`${android}) ${chrome}`));
+  assert.ok(!isInAppBrowser(`${iphone} Version/18.1 Mobile/15E148 Safari/604.1`));
+  const page = "https://www.youreselected.in/login?return_to=%2Fplan#/verify";
+  assert.equal(
+    chromeLink(page, android),
+    "intent://www.youreselected.in/login?return_to=%2Fplan#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fwww.youreselected.in%2Flogin%3Freturn_to%3D%252Fplan;end",
+  );
+  assert.equal(chromeLink(page, iphone), null);
+});

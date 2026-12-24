@@ -75,7 +75,7 @@ const PlanPage = () => {
   const { isPremium } = usePremiumStatus();
   const [params, setParams] = useSearchParams();
   const requested = getCompany(params.get("company") ?? "")?.id;
-  const { getToken } = useAuth();
+  const { getToken, isLoaded, isSignedIn } = useAuth();
   const { dates: activityDates } = usePractice();
   const [saved, setSaved] = useState<Saved | null>(load);
   // A link for another company opens the form for it instead of the plan already saved.
@@ -404,6 +404,29 @@ const PlanPage = () => {
                   Set your real date
                 </button>
               </p>
+            )}
+
+            {isLoaded && !isSignedIn && (
+              <section
+                aria-labelledby="save-plan-h"
+                className="mt-4 flex flex-col justify-between gap-4 border-2 border-[var(--line-strong)] bg-[var(--surface)] p-4 shadow-[var(--shadow-widget)] sm:flex-row sm:items-center sm:p-5"
+              >
+                <div className="min-w-0">
+                  <h2 id="save-plan-h" className="ws-h2">
+                    Keep your score and plan
+                  </h2>
+                  <p className="mt-1 text-[13.5px] leading-snug text-[var(--ink-2)]">
+                    They are only on this device for now. A free account saves them.
+                  </p>
+                </div>
+                <Link
+                  to="/login?return_to=%2Fplan"
+                  onClick={() => track("plan_save_click", { company: view.c.id })}
+                  className="ws-btn primary shrink-0"
+                >
+                  Save my plan, free <ArrowRight aria-hidden />
+                </Link>
+              </section>
             )}
 
             {view.daysLeft <= 0 ? (

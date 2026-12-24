@@ -125,6 +125,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import PremiumNudge from "@/components/PremiumNudge";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { captureEntry } from "@/lib/intent";
+import { inAppAuthElements } from "@/lib/inApp";
 import { InstallPrompt } from "@/components/InstallPrompt";
 
 // Loaded on demand: pulls in the Azure speech SDK, which must not run at app start.
@@ -181,6 +182,7 @@ const App = () => {
       appearance={{
         baseTheme: undefined,
         variables: { colorPrimary: "#000000" },
+        elements: inAppAuthElements,
       }}
     >
       <QueryClientProvider client={queryClient}>
@@ -345,14 +347,8 @@ const App = () => {
                   {/* Every company is data: the index, each company page and the plan are built from lib/companies.ts */}
                   <Route path="/companies" element={<CompaniesIndex />} />
                   <Route path="/companies/:company" element={<CompanyPage />} />
-                  <Route
-                    path="/plan"
-                    element={
-                      <PrivateRoute>
-                        <PlanPage />
-                      </PrivateRoute>
-                    }
-                  />
+                  {/* Open to everyone: a visitor takes the free check first, then signs up to keep the plan. */}
+                  <Route path="/plan" element={<PlanPage />} />
                   <Route path="/coaches" element={<CoachesPage />} />
                   <Route path="/coaches/guruji" element={<CoachPage who="guruji" />} />
                   <Route path="/coaches/buddy" element={<CoachPage who="buddy" />} />

@@ -27,6 +27,7 @@ import AppShell from "@/app/AppShell";
 import BuntyStatus from "@/components/BuntyStatus";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
+import { inAppBrowser } from "@/lib/inApp";
 import { suggestTarget } from "@/lib/intent";
 import { diagnosticPath, matchCompany, rememberTarget } from "@/lib/targetCompany";
 
@@ -350,6 +351,7 @@ function JobView({
 }) {
   const { isLoaded, isSignedIn } = useUser();
   const clerk = useClerk();
+  const navigate = useNavigate();
   const sheet = useRef<HTMLDialogElement>(null);
   const signedOut = isLoaded && !isSignedIn;
   const prep = matchCompany(job.company);
@@ -413,6 +415,8 @@ function JobView({
 
   const signUp = () => {
     sheet.current?.close();
+    // The full sign-in page explains what to do where Google sign-in is blocked.
+    if (inAppBrowser) return navigate(`/login?return_to=${encodeURIComponent(path)}`);
     clerk.openSignUp({ forceRedirectUrl: path, signInForceRedirectUrl: path });
   };
 
@@ -596,6 +600,19 @@ function JobView({
             {copied ? <Check size={18} /> : <Share2 size={18} />}
           </button>
         </div>
+        {prep && (
+          <Link
+            to={diagnosticPath(prep.id)}
+            onClick={() => {
+              rememberTarget(prep.id);
+              track("job_prep_click", { company: prep.id, job: jobCode, from: "hero" });
+            }}
+            className="mt-2 flex w-full items-center justify-center gap-2 px-4 py-3 text-center text-[15px] font-bold lg:inline-flex lg:w-auto lg:px-8"
+            style={{ border: "2px solid var(--line-strong)", borderRadius: 999, color: INK }}
+          >
+            Check if you’re ready: free, 5 min <ArrowRight size={16} aria-hidden />
+          </Link>
+        )}
       </section>
 
       {/* Whether they can apply, and by when, comes before anything we offer */}
@@ -654,7 +671,7 @@ function JobView({
               to={diagnosticPath(prep.id)}
               onClick={() => {
                 rememberTarget(prep.id);
-                track("job_prep_click", { company: prep.id, job: jobCode });
+                track("job_prep_click", { company: prep.id, job: jobCode, from: "section" });
               }}
               className="inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-bold sm:w-auto"
               style={{ border: "2px solid var(--line-strong)", borderRadius: 999, color: INK }}
