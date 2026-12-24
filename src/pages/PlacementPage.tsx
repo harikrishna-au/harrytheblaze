@@ -69,13 +69,39 @@ const clean = (v: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, "");
 
+const isJobId = (code: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code);
+
+/** Only allow http(s) apply links so a stored `javascript:` URL can never reach an href. */
+const safeJob = (raw: Opportunity): Opportunity => ({
+  ...raw,
+  apply_url:
+    raw.apply_url && /^https?:\/\//i.test(raw.apply_url.trim()) ? raw.apply_url.trim() : null,
+});
+
+/** The job the server put in the page (api/placement-meta.ts), when it is the one this address asks for. */
+function jobInPage(code: string | undefined): Opportunity | null {
+  if (!code || window.location.pathname !== landedOn) return null;
+  try {
+    const text = document.getElementById("job-data")?.textContent;
+    const raw = text ? (JSON.parse(text) as Opportunity) : null;
+    if (!raw?.title) return null;
+    return isJobId(code) || clean(raw.code ?? "") === clean(code) ? safeJob(raw) : null;
+  } catch {
+    return null;
+  }
+}
+const landedOn = typeof window !== "undefined" ? window.location.pathname : "";
+
 /** Public, no sign-in. /placement shows a code box; /placement/:code shows that opportunity. */
 export default function PlacementPage() {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
   const [input, setInput] = useState("");
-  const [job, setJob] = useState<Opportunity | null>(null);
-  const [state, setState] = useState<"idle" | "loading" | "found" | "missing" | "error">("idle");
+  const [job, setJob] = useState<Opportunity | null>(() => jobInPage(code));
+  const [state, setState] = useState<"idle" | "loading" | "found" | "missing" | "error">(() =>
+    job ? "found" : code ? "loading" : "idle",
+  );
   const [copied, setCopied] = useState(false);
   const [related, setRelated] = useState<Related[]>([]);
 
@@ -95,9 +121,15 @@ export default function PlacementPage() {
       setJob(null);
       return;
     }
+    const ready = jobInPage(code);
+    if (ready) {
+      setJob(ready);
+      setState("found");
+      return;
+    }
     let cancelled = false;
     setState("loading");
-    const isId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code);
+    const isId = isJobId(code);
     const q = (supabase as any)
       .from("jobs")
       .select(
@@ -116,12 +148,7 @@ export default function PlacementPage() {
       if (cancelled) return;
       if (res.error) console.error("Placement lookup failed", res.error);
       const raw = res.error ? null : (res.data as Opportunity | null);
-      // Only allow http(s) apply links so a stored `javascript:` URL can never reach an href.
-      const data = raw && {
-        ...raw,
-        apply_url:
-          raw.apply_url && /^https?:\/\//i.test(raw.apply_url.trim()) ? raw.apply_url.trim() : null,
-      };
+      const data = raw && safeJob(raw);
       setJob(data);
       setState(data ? "found" : res.error ? "error" : "missing");
     })();

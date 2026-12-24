@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import PaymentPopup from "@/components/PaymentPopup";
+import PaymentPopup from "@/components/LazyPaymentPopup";
 import { readCheckout, withoutCheckout, type CheckoutIntent } from "@/lib/checkout";
 
 /**

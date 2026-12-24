@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import LegalNote from "@/components/LegalNote";
+import PageLoading from "@/components/PageLoading";
 import PassBadge from "@/components/PassBadge";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { usePractice } from "./practice";
@@ -123,7 +124,9 @@ function AfterPractice({ pathname }: { pathname: string }) {
 export function ShellLayout() {
   return (
     <ShellFrame>
-      <Outlet />
+      <Suspense fallback={<PageLoading />}>
+        <Outlet />
+      </Suspense>
     </ShellFrame>
   );
 }

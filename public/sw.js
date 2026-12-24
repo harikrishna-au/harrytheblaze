@@ -5,10 +5,13 @@
  * the network, so a deploy is live immediately and payments/login are never served stale.
  * It never touches requests to other origins (Clerk, Supabase, Razorpay, fonts, analytics).
  */
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL_CACHE = `hb-shell-${VERSION}`;
 const ASSET_CACHE = `hb-assets-${VERSION}`;
-const SHELL = ["/offline.html", "/favicon.svg", "/icons/icon-192.png", "/bunty/nervous.jpg", "/bunty/nervous.mp4"];
+// The host serves offline.html at /offline and redirects the .html address. Browsers refuse a saved redirect
+// as a page load, so the final address must be the one that is stored.
+const OFFLINE = "/offline";
+const SHELL = [OFFLINE, "/favicon.svg", "/icons/icon-192.png", "/bunty/nervous.jpg", "/bunty/nervous.mp4"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -38,7 +41,7 @@ self.addEventListener("fetch", (event) => {
 
   // Page loads: network first; only if the network is down, show the offline page.
   if (req.mode === "navigate") {
-    event.respondWith(fetch(req).catch(() => caches.match("/offline.html")));
+    event.respondWith(fetch(req).catch(() => caches.match(OFFLINE)));
     return;
   }
 
@@ -49,7 +52,9 @@ self.addEventListener("fetch", (event) => {
         const hit = await cache.match(req);
         if (hit) return hit;
         const res = await fetch(req);
-        if (res.ok) cache.put(req, res.clone());
+        // A file from an older release comes back as the HTML app page: never save that as a script.
+        const html = (res.headers.get("content-type") || "").includes("text/html");
+        if (res.ok && !html) cache.put(req, res.clone());
         return res;
       })
     );

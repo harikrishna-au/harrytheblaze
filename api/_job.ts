@@ -9,9 +9,18 @@ export type PreviewJob = {
   code: string | null;
 };
 
+/** Everything the job page shows. Keep the fields in step with `Opportunity` in src/pages/PlacementPage.tsx. */
+export type FullJob = PreviewJob & {
+  description: string | null;
+  apply_url: string | null;
+  skills_required: string[] | null;
+  created_at: string | null;
+  details: Record<string, string> | null;
+};
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export async function fetchJob(rawCode: string | null): Promise<PreviewJob | null> {
+export async function fetchJob(rawCode: string | null): Promise<FullJob | null> {
   const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
   if (!rawCode || !url || !key) return null;
@@ -23,11 +32,11 @@ export async function fetchJob(rawCode: string | null): Promise<PreviewJob | nul
   const filter = UUID.test(code) ? `id=eq.${code}` : `code=ilike.${code}`;
   try {
     const res = await fetch(
-      `${url}/rest/v1/jobs?select=title,company,location,type,package_lpa,code&active=eq.true&${filter}&limit=1`,
+      `${url}/rest/v1/jobs?select=title,company,location,type,package_lpa,code,description,apply_url,skills_required,created_at,details&active=eq.true&${filter}&limit=1`,
       { headers: { apikey: key, Authorization: `Bearer ${key}` } },
     );
     if (!res.ok) return null;
-    const rows = (await res.json()) as PreviewJob[];
+    const rows = (await res.json()) as FullJob[];
     return rows[0] ?? null;
   } catch {
     return null;

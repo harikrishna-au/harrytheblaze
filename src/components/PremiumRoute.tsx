@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import BuntyStatus from "@/components/BuntyStatus";
-import PaymentPopup from "@/components/PaymentPopup";
+import PaymentPopup from "@/components/LazyPaymentPopup";
 
 interface PremiumRouteProps {
   children: React.ReactNode;

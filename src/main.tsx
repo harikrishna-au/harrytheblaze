@@ -27,9 +27,11 @@ import "./theme.css";
 
 import { HelmetProvider } from "react-helmet-async";
 import { registerServiceWorker } from "./lib/pwa";
+import { reloadOnStaleBuild } from "./lib/staleBuild";
 import "./lib/install"; // captures the browser's install prompt as early as possible
 import { initConsentedTrackers } from "./lib/consent";
 
+reloadOnStaleBuild();
 initConsentedTrackers(); // loads third-party trackers only if the visitor already accepted
 
 createRoot(document.getElementById("root")!).render(
