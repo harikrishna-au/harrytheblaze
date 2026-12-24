@@ -6,7 +6,11 @@ import { toast } from "sonner";
 const PLAN = "htb_plan_v1";
 const ACTIVITY = "htb_activity_v1";
 const OWNER = "htb_candidate_owner";
+/** Holds the account id while this device has progress the server has not confirmed. */
+const UNSAVED = "htb_candidate_unsaved";
 export const CANDIDATE_LOADED = "candidate-state-loaded";
+/** The first load for this student has finished. `detail.ok` is false when the server could not be reached. */
+export const CANDIDATE_SETTLED = "candidate-state-settled";
 const CANDIDATE_CHANGED = "candidate-state-changed";
 
 // Career stage and last practice live only in this browser. They are put away under the account that
@@ -42,6 +46,8 @@ export function saveCandidatePart(key: "plan" | "activity", value: unknown) {
   try {
     if (value === null) localStorage.removeItem(storageKey);
     else localStorage.setItem(storageKey, JSON.stringify(value));
+    const owner = localStorage.getItem(OWNER);
+    if (owner) localStorage.setItem(UNSAVED, owner);
   } catch {
     /* the current visit still works */
   }
@@ -60,6 +66,7 @@ export function useCandidateSync() {
           localStorage.removeItem(PLAN);
           localStorage.removeItem(ACTIVITY);
           localStorage.removeItem(OWNER);
+          localStorage.removeItem(UNSAVED);
           window.dispatchEvent(new Event(CANDIDATE_LOADED));
         }
       } catch {
@@ -69,6 +76,7 @@ export function useCandidateSync() {
     }
     let active = true;
     let loading = true;
+    let loaded = false;
     let saving = false;
     let pending = false;
     let changedDuringLoad = false;
@@ -82,6 +90,7 @@ export function useCandidateSync() {
       const owner = localStorage.getItem(OWNER);
       if (owner && owner !== userId) {
         putAway(owner);
+        localStorage.removeItem(UNSAVED);
         localStorage.removeItem(PLAN);
         localStorage.removeItem(ACTIVITY);
         window.dispatchEvent(new Event(CANDIDATE_LOADED));
@@ -117,6 +126,7 @@ export function useCandidateSync() {
           pending = false;
           await authorizedFetch("PUT", { plan: read(PLAN), activity: read(ACTIVITY) || {} });
         } while (pending && active);
+        if (!pending) localStorage.removeItem(UNSAVED);
       } catch {
         /* keep local data for a future visit */
         warn();
@@ -133,9 +143,17 @@ export function useCandidateSync() {
       if (event.key === PLAN || event.key === ACTIVITY) onChange();
     };
     window.addEventListener("storage", onStorage);
+    // The last visit ended before its progress was saved (a closed tab, a slow server). That progress is newer
+    // than the server's copy, so it is sent instead of being replaced.
+    try {
+      if (localStorage.getItem(UNSAVED) === userId && read(PLAN)) changedDuringLoad = true;
+    } catch {
+      /* storage may be unavailable */
+    }
     void authorizedFetch("GET")
       .then(({ state }) => {
         if (!active) return;
+        loaded = true;
         if (state && !changedDuringLoad) {
           try {
             if (state.plan === null) localStorage.removeItem(PLAN);
@@ -153,6 +171,8 @@ export function useCandidateSync() {
       })
       .finally(() => {
         loading = false;
+        if (active)
+          window.dispatchEvent(new CustomEvent(CANDIDATE_SETTLED, { detail: { ok: loaded } }));
       });
     return () => {
       active = false;

@@ -2,27 +2,22 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { ClerkProvider } from "@clerk/clerk-react";
-import Landing from "./pages/Landing";
 import Home from "./pages/Home";
 import Guidelines from "./pages/Guidelines";
-import Dashboard from "./pages/Dashboard";
 import FindMin from "./pages/findmin";
 
 import BalloonMathGame from "./pages/BalloonMath";
 import HiddenMaze from "./pages/HiddenMaze";
-import NotFound from "./pages/NotFound";
 import PlacementPage from "./pages/PlacementPage";
-import NowHiring from "./pages/jobs/NowHiring";
+import { Jobs } from "@/study/pages/Jobs";
 import { CommunicationRounds } from "./pages/communication-rounds";
 import { CommunicationRoundsP2 } from "./pages/communication-rounds-p2";
 import { CommunicationRoundsCapgemini } from "./pages/communication-rounds-capgemini";
-import { CommunicationPatternsPage } from "@/components/dashboard/CommunicationPatternsPage";
 import TermsOfService from "./pages/TermsOfService";
 import RefundPolicy from "./pages/RefundPolicy";
 import AboutUs from "./pages/AboutUs";
-import AIInterviewSelection from "./pages/AIInterviewSelection";
 import PremiumRoute from "@/components/PremiumRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import BuntyStatus from "@/components/BuntyStatus";
@@ -42,17 +37,10 @@ import BlogPost from "./pages/BlogPost";
 import BlogWrite from "./pages/BlogWrite";
 import BlogMyPosts from "./pages/BlogMyPosts";
 import BlogAdmin from "./pages/BlogAdmin";
-import CompaniesIndex from "./pages/companies/CompaniesIndex";
-import CompanyPage from "./pages/companies/CompanyPage";
 import TryInterview from "./pages/try/TryInterview";
 import TryCommunication from "./pages/try/TryCommunication";
-import PlanPage from "./pages/plan/PlanPage";
 import CoachesPage from "./pages/coaches/CoachesPage";
 import CoachPage from "./pages/coaches/CoachPage";
-import TodayPage from "./app/TodayPage";
-import ProblemsPage from "./app/ProblemsPage";
-import { ShellLayout } from "./app/AppShell";
-import WelcomePage from "./app/WelcomePage";
 import PathPage from "./app/PathPage";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ConsentBanner from "@/components/ConsentBanner";
@@ -66,9 +54,27 @@ import ForgeProfilePage from "./pages/ForgeProfilePage";
 import InfosysSEPage from "./pages/infosys-se/InfosysSEPage";
 import InfosysSEMock from "./pages/infosys-se/InfosysSEMock";
 import InfosysSPDSEPage from "./pages/infosys-sp-dse/InfosysSPDSEPage";
+import { Frame, Loading, RequireUser } from "@/study/ui";
+import { StudyLive } from "@/study/live";
+import { useStudy } from "@/study/store";
+import { Login, Signup } from "@/study/pages/Auth";
+import { Today } from "@/study/pages/Home";
+import { NotFound, Profile, Setup } from "@/study/pages/Account";
+import { PracticeList, PracticeSkill } from "@/study/pages/Practice";
+import { Mistakes, Progress } from "@/study/pages/Progress";
+import { MistakesRunner, Runner } from "@/study/pages/Runner";
+import { Check } from "@/study/pages/Check";
+import { CodingQuestions } from "@/study/pages/Coding";
+import { Plan } from "@/study/pages/Plan";
+import { CompanyList, CompanyPage } from "@/study/pages/Companies";
+import { FullPreview } from "@/study/pages/Full";
+import { FeedbackPage } from "@/study/pages/Feedback";
+import { Playbook } from "@/study/pages/Playbook";
+import { Pass, PassDone } from "@/study/pages/Pass";
+import { AiPractice, CommunicationHub, Games, InterviewHub } from "@/study/pages/Hubs";
+import { More } from "@/study/pages/More";
 import PrivateRoute from "@/components/PrivateRoute";
 import ScenarioInterviewGate from "@/components/ScenarioInterviewGate";
-import RadarPage from "./pages/RadarPage";
 import GeoSudo from "./pages/GeoSudo";
 import GridChallenge from "./pages/GridChallenge";
 import MotionChallenge from "./pages/MotionChallenge";
@@ -84,9 +90,6 @@ import DualTaskChallenge from "./pages/DualTaskChallenge";
 
 import { lazy, Suspense, useState } from "react";
 import BuntyClip from "@/components/BuntyClip";
-import BuntyCompanion from "@/components/BuntyCompanion";
-import CoachDock from "@/components/CoachDock";
-import GuidedTour from "@/app/GuidedTour";
 const AccentureGamesPage = lazy(() => import("@/pages/AccentureGamesPage"));
 const ArenaLayout = lazy(() => import("@/arena/ArenaLayout"));
 const ArenaStage = lazy(() => import("@/arena/ArenaStage"));
@@ -105,7 +108,6 @@ import CustomerSupport from "@/components/CustomerSupport";
 import { MetaPixelTracker } from "@/components/MetaPixelTracker";
 import CheckoutResume from "@/components/CheckoutResume";
 import ScrollToTop from "./components/ScrollToTop";
-import PremiumNudge from "@/components/PremiumNudge";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { captureEntry } from "@/lib/intent";
 import { InstallPrompt } from "@/components/InstallPrompt";
@@ -138,6 +140,37 @@ const CompanyGamesRedirect = () => {
   return <Navigate to={`/games?company=${encodeURIComponent(companyId)}`} replace />;
 };
 
+/** Referral links end on the dashboard with a note to open checkout. Everyone else goes Home. */
+const DashboardRedirect = () => {
+  const code = new URLSearchParams(useLocation().search).get("referral");
+  let paying = !!code;
+  try {
+    if (code) localStorage.setItem("referral_coupon", code);
+    paying ||= !!localStorage.getItem("auto_open_payment");
+  } catch {
+    /* storage is off */
+  }
+  return <Navigate to={paying ? "/pass" : "/today"} replace />;
+};
+
+/** Signed out, a plan starts with the free check. Older links ask for the check with `diagnostic=1`. */
+const PlanGate = () => {
+  const { ready, user } = useStudy();
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const check = params.get("diagnostic") === "1";
+  if (!check && !ready) return <Loading />;
+  if (check || !user) {
+    params.delete("diagnostic");
+    return <Navigate to={`/check${params.size ? `?${params}` : ""}`} replace />;
+  }
+  return <Plan />;
+};
+
+/** `npm run dev:ui` only. */
+const TestStudents =
+  import.meta.env.MODE === "mock" ? lazy(() => import("@/study/mock/TestStudents")) : null;
+
 const App = () => {
   const [legacyHost] = useState(() => isLegacyBrandHost());
   const [showSplash, setShowSplash] = useState(() => {
@@ -159,11 +192,11 @@ const App = () => {
     <ClerkProvider
       publishableKey={clerkPubKey}
       signInUrl="/login"
-      signUpUrl="/login"
+      signUpUrl="/signup"
       localization={clerkLocalization}
       appearance={{
         baseTheme: undefined,
-        variables: { colorPrimary: "#000000" },
+        variables: { colorPrimary: "#130e0b" },
       }}
     >
       <QueryClientProvider client={queryClient}>
@@ -181,32 +214,81 @@ const App = () => {
             }}
           >
             <MetaPixelTracker />
-            <PremiumNudge />
             <ScrollToTop />
+            <StudyLive />
             <CheckoutResume />
             <AnalyticsTracker />
             <InstallPrompt />
             <ConsentBanner />
-            <BuntyCompanion />
-            <CoachDock />
-            <GuidedTour />
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Landing />} />
+
+              {/* Focus screens: no menu competing with the task. */}
+              <Route element={<Frame />}>
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
+                <Route path="/check" element={<Check />} />
+                <Route path="/pass" element={<Pass />} />
+                <Route path="/feedback" element={<FeedbackPage />} />
+                <Route path="/playbook" element={<Playbook />} />
+                <Route path="/pass/done" element={<PassDone />} />
+                {TestStudents && (
+                  <Route
+                    path="/test"
+                    element={
+                      <Suspense fallback={<Loading>Loading</Loading>}>
+                        <TestStudents />
+                      </Suspense>
+                    }
+                  />
+                )}
+                <Route element={<RequireUser setup={false} />}>
+                  <Route path="/setup" element={<Setup />} />
+                </Route>
+                <Route element={<RequireUser />}>
+                  <Route path="/practice/:skill/start" element={<Runner />} />
+                  <Route path="/mistakes/start" element={<MistakesRunner />} />
+                </Route>
+              </Route>
+
+              {/* The student's own places, with the menu. */}
+              <Route element={<Frame nav />}>
+                <Route path="/companies" element={<CompanyList />} />
+                <Route path="/companies/:id" element={<CompanyPage />} />
+                <Route path="/coding-questions" element={<CodingQuestions />} />
+                <Route path="/full/:id" element={<FullPreview />} />
+                <Route path="/plan" element={<PlanGate />} />
+                <Route path="/ai" element={<AiPractice />} />
+                <Route path="/ai-interview" element={<InterviewHub />} />
+                <Route path="/game/communication-patterns" element={<CommunicationHub />} />
+                <Route path="/terms" element={<TermsOfService />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/refund" element={<RefundPolicy />} />
+                <Route path="/more" element={<More />} />
+                <Route path="/hiring" element={<Jobs />} />
+                <Route element={<RequireUser setup={false} />}>
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/games" element={<Games />} />
+                </Route>
+                <Route element={<RequireUser />}>
+                  <Route path="/today" element={<Today />} />
+                  <Route path="/practice" element={<PracticeList />} />
+                  <Route path="/progress" element={<Progress />} />
+                  <Route path="/mistakes" element={<Mistakes />} />
+                  <Route path="/practice/:skill" element={<PracticeSkill />} />
+                </Route>
+                <Route path="*" element={<NotFound />} />
+              </Route>
+              <Route path="/dashboard" element={<DashboardRedirect />} />
+              <Route path="/dashboard/:companyId" element={<CompanyGamesRedirect />} />
+              <Route path="/welcome" element={<Navigate to="/setup" replace />} />
+
               <Route path="/start/:company" element={<StartPage />} />
               <Route path="/oauth/google/callback" element={<GoogleOAuthCallback />} />
               {/* Admin keeps its own full-width console layout. */}
               <Route path="/admin" element={<BlogAdmin />} />
               <Route path="/admin/blog" element={<BlogAdmin />} />
               <Route path="/admin/connect" element={<Navigate to="/admin?tab=connect" replace />} />
-              <Route
-                path="/welcome"
-                element={
-                  <PrivateRoute>
-                    <WelcomePage />
-                  </PrivateRoute>
-                }
-              />
               {/* The code arena: live 1v1 and pair coding. Signed-in only, loaded on demand. */}
               <Route
                 path="/arena"
@@ -216,63 +298,37 @@ const App = () => {
                   </PrivateRoute>
                 }
               >
-                {/* Lobby screens keep the site's sidebar and top bar. */}
-                <Route element={<ArenaStage />}>
-                  <Route index element={<ArenaHome />} />
-                  <Route path="matchmaking" element={<ArenaMatchmaking />} />
-                  <Route path="session/:roomId/results" element={<ArenaResults />} />
-                  <Route path="profile" element={<Navigate to="/profile" replace />} />
-                  <Route path="leaderboard" element={<ArenaLeaderboard />} />
-                  <Route path="private-room" element={<ArenaPrivateRoom />} />
-                  <Route path="join/:code" element={<ArenaJoin />} />
+                {/* Lobby screens keep the site's menu. */}
+                <Route element={<Frame nav classic />}>
+                  <Route element={<ArenaStage />}>
+                    <Route index element={<ArenaHome />} />
+                    <Route path="matchmaking" element={<ArenaMatchmaking />} />
+                    <Route path="session/:roomId/results" element={<ArenaResults />} />
+                    <Route path="profile" element={<Navigate to="/profile" replace />} />
+                    <Route path="leaderboard" element={<ArenaLeaderboard />} />
+                    <Route path="private-room" element={<ArenaPrivateRoom />} />
+                    <Route path="join/:code" element={<ArenaJoin />} />
+                  </Route>
                 </Route>
                 {/* The live match (the code editor) is the only full-screen part. */}
                 <Route element={<ArenaSessionFrame />}>
                   <Route path="session/:roomId" element={<ArenaSession />} />
                 </Route>
               </Route>
-              {/* Every other screen shares one frame: the app shell (sidebar, top bar, tab bar). */}
-              <Route element={<ShellLayout />}>
+              {/* Pages built before the study flow: the same menu, with their own older styles inside. */}
+              <Route element={<Frame nav classic />}>
                 <Route
-                  path="/profile"
+                  path="/profile/activity"
                   element={
                     <PrivateRoute>
                       <MyProfile />
                     </PrivateRoute>
                   }
                 />
-                <Route
-                  path="/dashboard"
-                  element={
-                    <PrivateRoute>
-                      <Dashboard />
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/games"
-                  element={
-                    <PrivateRoute>
-                      <Dashboard forceGames />
-                    </PrivateRoute>
-                  }
-                />
-                <Route path="/dashboard/:companyId" element={<CompanyGamesRedirect />} />
-                <Route path="/terms" element={<TermsOfService />} />
-                <Route path="/privacy" element={<PrivacyPolicy />} />
-                <Route path="/refund" element={<RefundPolicy />} />
                 <Route path="/about" element={<AboutUs />} />
                 <Route
                   path="/coupon-stats"
                   element={<Navigate to="/admin?tab=payments" replace />}
-                />
-                <Route
-                  path="/ai-interview"
-                  element={
-                    <PremiumRoute>
-                      <AIInterviewSelection />
-                    </PremiumRoute>
-                  }
                 />
                 <Route
                   path="/ai-interview/:type"
@@ -313,25 +369,8 @@ const App = () => {
                     </PremiumRoute>
                   }
                 />
-                <Route
-                  path="/radar"
-                  element={
-                    <PremiumRoute>
-                      <RadarPage />
-                    </PremiumRoute>
-                  }
-                />
-                {/* Every company is data: the index, each company page and the plan are built from lib/companies.ts */}
-                <Route path="/companies" element={<CompaniesIndex />} />
-                <Route path="/companies/:company" element={<CompanyPage />} />
-                <Route
-                  path="/plan"
-                  element={
-                    <PrivateRoute>
-                      <PlanPage />
-                    </PrivateRoute>
-                  }
-                />
+                {/* Job match is part of the Jobs page now. */}
+                <Route path="/radar" element={<Navigate to="/hiring" replace />} />
                 <Route path="/coaches" element={<CoachesPage />} />
                 <Route path="/coaches/guruji" element={<CoachPage who="guruji" />} />
                 <Route path="/coaches/buddy" element={<CoachPage who="buddy" />} />
@@ -344,7 +383,6 @@ const App = () => {
                 </Route>
                 <Route path="/try/interview" element={<TryInterview />} />
                 <Route path="/try/communication" element={<TryCommunication />} />
-                <Route path="/hiring" element={<NowHiring />} />
                 <Route path="/placement" element={<PlacementPage />} />
                 <Route path="/placement/:code" element={<PlacementPage />} />
                 <Route path="/share" element={<Campaign />} />
@@ -510,16 +548,6 @@ const App = () => {
                   }
                 />
 
-                {/* Communication Pattern Selector */}
-                <Route
-                  path="/game/communication-patterns"
-                  element={
-                    <PrivateRoute>
-                      <CommunicationPatternsPage />
-                    </PrivateRoute>
-                  }
-                />
-
                 {/* Communication Game - Pattern 1 */}
                 <Route
                   path="/game/communication"
@@ -623,8 +651,6 @@ const App = () => {
                 />
                 <Route path="/infosys-sp-dse" element={<InfosysSPDSEPage />} />
 
-                {/* Coding Questions — Premium */}
-                <Route path="/coding-questions" element={<ProblemsPage />} />
                 <Route
                   path="/everyday-india-coding"
                   element={
@@ -662,14 +688,6 @@ const App = () => {
                   }
                 />
                 <Route
-                  path="/today"
-                  element={
-                    <PrivateRoute>
-                      <TodayPage />
-                    </PrivateRoute>
-                  }
-                />
-                <Route
                   path="/path"
                   element={
                     <PrivateRoute>
@@ -677,8 +695,6 @@ const App = () => {
                     </PrivateRoute>
                   }
                 />
-
-                <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
           </BrowserRouter>

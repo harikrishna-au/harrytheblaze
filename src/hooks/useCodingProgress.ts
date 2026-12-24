@@ -57,7 +57,8 @@ export function useCodingProgress() {
       const ids = new Set<string>(data.ids ?? []);
 
       if (cancelled) return;
-      setDone(ids);
+      // Keep anything ticked while a slow server was still answering.
+      setDone((prev) => new Set([...ids, ...prev]));
       setLoading(false);
     })();
     return () => {

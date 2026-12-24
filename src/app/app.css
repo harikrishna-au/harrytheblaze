@@ -1424,14 +1424,14 @@ a.ws-card:hover {
 .ws-row:hover {
   background: var(--raised);
 }
-.ws-row .st {
+.ws-row .ws-st {
   width: 44px;
   height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.ws-row .st button {
+.ws-row .ws-st button {
   width: 44px;
   height: 44px;
   display: grid;

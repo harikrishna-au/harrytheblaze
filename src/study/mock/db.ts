@@ -1,0 +1,127 @@
+import { useSyncExternalStore } from "react";
+import { addDays, todayISO } from "@/lib/companies";
+
+/** The pretend account and server for `npm run dev:ui`. The app itself runs its real code against this. */
+export interface MockDb {
+  user: { id: string; name: string; email: string } | null;
+  /** What the arena server keeps for this student. */
+  state: { plan: unknown; activity: Record<string, number> } | null;
+  coding: string[];
+  /** Bought the Infosys SE Playbook on its own. */
+  playbook: boolean;
+  /** Rows sent to the feedback table. */
+  feedback: Record<string, unknown>[];
+  /** Code editor questions: attempts and whether all tests passed. */
+  lab: Record<string, { attempts: number; solved: boolean }>;
+  profile: { is_premium: boolean; plan_type: string; premium_expires_at: string | null } | null;
+}
+
+const KEY = "study_mock_db_v1";
+const empty = (): MockDb => ({
+  user: null,
+  state: null,
+  coding: [],
+  playbook: false,
+  lab: {},
+  feedback: [],
+  profile: null,
+});
+
+let db: MockDb = (() => {
+  try {
+    return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) || "{}") };
+  } catch {
+    return empty();
+  }
+})();
+const listeners = new Set<() => void>();
+export const getDb = () => db;
+export function setDb(patch: Partial<MockDb>) {
+  db = { ...db, ...patch };
+  localStorage.setItem(KEY, JSON.stringify(db));
+  listeners.forEach((l) => l());
+}
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
+export const useDb = () => useSyncExternalStore(subscribe, getDb);
+
+export const signInAs = (name: string, email: string) =>
+  setDb({ ...empty(), user: { id: `user_${email}`, name, email } });
+
+const day = (n: number) => addDays(todayISO(), n);
+const PLAN = () => ({
+  company: "accenture",
+  drive: day(18),
+  start: day(-3),
+  ratings: { aptitude: 3, reasoning: 3, english: 2, coding: 3, cognitive: 4, interview: 2 },
+  done: [day(-3), day(-1)],
+  scores: {
+    cognitive: { right: 4, total: 5, at: day(-1) },
+    english: { right: 2, total: 5, at: day(-3) },
+    coding: { right: 3, total: 5, at: day(-2) },
+  },
+});
+const ASHA = { id: "user_asha", name: "Asha Rao", email: "asha@example.com" };
+const RETURNING = () => ({
+  user: ASHA,
+  state: { plan: PLAN(), activity: { [day(-3)]: 1, [day(-2)]: 2, [day(-1)]: 1 } },
+  coding: ["arr-1", "arr-2"],
+});
+
+export const TEST_USERS: Record<
+  string,
+  { label: string; note: string; to: string; db: () => Partial<MockDb> }
+> = {
+  guest: {
+    label: "Signed-out visitor",
+    note: "Opens the landing page, signed out.",
+    to: "/",
+    db: () => ({}),
+  },
+  fresh: {
+    label: "Just signed up, nothing set",
+    note: "Signed in as Asha Rao, ready for setup.",
+    to: "/today",
+    db: () => ({ user: ASHA }),
+  },
+  returning: {
+    label: "Returning free student, 18 days left",
+    note: "Accenture, 3 scores saved, no pass.",
+    to: "/today",
+    db: RETURNING,
+  },
+  infosys: {
+    label: "Infosys student, 12 days left",
+    note: "Preparing for Infosys, nothing bought yet.",
+    to: "/today",
+    db: () => ({
+      ...RETURNING(),
+      state: {
+        plan: { ...PLAN(), company: "infosys", drive: day(12) },
+        activity: { [day(-1)]: 1 },
+      },
+    }),
+  },
+  member: {
+    label: "Same student with a Drive Pass",
+    note: "Accenture, with every paid round open.",
+    to: "/today",
+    db: () => ({
+      ...RETURNING(),
+      profile: { is_premium: true, plan_type: "drive", premium_expires_at: `${day(60)}T00:00:00Z` },
+    }),
+  },
+};
+
+/** Replaces everything on this device, so each test student starts clean. */
+export function loadTestUser(id: string) {
+  localStorage.clear();
+  sessionStorage.clear();
+  sessionStorage.setItem("hasShownSplash", "true");
+  setDb({ ...empty(), ...TEST_USERS[id].db() });
+  window.location.assign(TEST_USERS[id].to);
+}

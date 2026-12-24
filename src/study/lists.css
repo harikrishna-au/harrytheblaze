@@ -1,0 +1,270 @@
+/* Every list in the study flow: rows in one quiet card, the title first, a small tag for what matters.
+   Inside a card a list drops its own frame, so there is never a box in a box. */
+.st .st-list {
+  overflow: clip;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.st .st-list > li {
+  position: relative;
+  border-block-end: 0;
+}
+/* The rule between rows stops short of the edges. */
+.st .st-list > li + li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 16px;
+  block-size: 1px;
+  background: var(--line-subtle);
+}
+.st .st-list :is(.st-row, .st-details > summary),
+.st .st-list > li.st-row {
+  min-block-size: 68px;
+  padding: 12px 16px;
+}
+.st :is(.st-card, .st-details) .st-list {
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.st .st-card .st-list > li::before {
+  inset-inline: 0;
+}
+.st .st-card .st-list :is(.st-row, .st-details > summary),
+.st .st-card .st-list > li.st-row {
+  min-block-size: 60px;
+  padding-inline: 0;
+}
+.st .st-row-t {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* ── Rows that open something ── */
+.st a.st-row:hover,
+.st button.st-row-btn:hover,
+.st .st-details > summary:hover {
+  background: var(--sel-tint);
+}
+.st a.st-row:hover .st-row-t {
+  text-decoration: none;
+}
+.st .st-card a.st-row:hover,
+.st .st-card button.st-row-btn:hover {
+  background: none;
+}
+.st .st-card a.st-row:hover .st-row-t,
+.st .st-card button.st-row-btn:hover .st-row-t {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.st .st-list :is(a, button, summary):focus-visible {
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st .st-row > svg:last-child {
+    transition: translate 160ms ease-out;
+  }
+  .st :is(a, button).st-row:hover > svg:last-child {
+    translate: 3px 0;
+  }
+}
+
+/* ── Tags ── */
+.st .st-tag {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 26px;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--ink-2);
+  background: var(--raised);
+  border-radius: 999px;
+}
+.st .st-tag.lock {
+  color: #5c4300;
+  background: #ffeec2;
+}
+.st .st-tag.good {
+  color: var(--good);
+  background: var(--good-tint);
+}
+.st .st-tag.high {
+  color: var(--sk-coding-fg);
+  background: var(--sk-coding-bg);
+}
+
+/* Phones: the tag drops under the text, so titles keep the full width. */
+@media (max-width: 719px) {
+  .st a.st-row:has(> .st-row-end > .st-tag) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0;
+    row-gap: 8px;
+  }
+  .st a.st-row:has(> .st-row-end > .st-tag) > :first-child:not(.st-row-main) {
+    grid-row: 1 / 3;
+    align-self: start;
+    margin-inline-end: 12px;
+  }
+  .st a.st-row:has(> .st-row-end > .st-tag) > .st-row-main {
+    grid-column: 2;
+  }
+  .st a.st-row > .st-row-end:has(> .st-tag) {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: start;
+  }
+  .st a.st-row:has(> .st-row-end > .st-tag) > svg:last-child {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    align-self: center;
+    margin-inline-start: 12px;
+  }
+}
+
+/* ── Coding questions ── */
+.st .st-list .st-details > summary.st-coding-topic-sum {
+  padding: 12px 16px;
+}
+.st .st-list > li > .st-details[open] {
+  padding-inline: 16px;
+}
+.st .st-list > li > .st-details[open] > summary {
+  margin-inline: -16px;
+}
+.st .st-level {
+  margin-inline-end: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.st .st-level.easy {
+  color: var(--good);
+}
+.st .st-level.medium {
+  color: var(--sk-aptitude-fg);
+}
+.st .st-level.hard {
+  color: var(--bad);
+}
+.st .st-coding-row-check input {
+  inline-size: 22px;
+  block-size: 22px;
+  accent-color: var(--good);
+}
+.st .st-coding-row-solved {
+  background: color-mix(in srgb, var(--good-tint) 55%, transparent);
+}
+.st .st-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-block-size: 44px;
+  padding-inline: 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+}
+.st .st-open:hover {
+  border-color: var(--ink);
+}
+.st .st-open svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+@media (max-width: 519px) {
+  .st .st-open {
+    inline-size: 44px;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+  }
+  .st .st-open svg {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+}
+
+/* ── Plan days ── */
+.st .st-tday-date {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.st .st-tday-rail {
+  padding-block-start: 22px;
+}
+.st .st-tday-body {
+  flex-wrap: nowrap;
+  margin-block-end: 10px;
+  padding: 12px 8px 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.st .st-tday-label {
+  flex-basis: 0;
+  align-items: center;
+}
+.st .st-tday.done .st-tday-body {
+  background: color-mix(in srgb, var(--good-tint) 55%, var(--surface));
+}
+.st .st-tday-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: var(--r-ctl);
+}
+.st .st-tday-go:hover {
+  background: var(--raised);
+}
+.st .st-tday-go svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+@media (max-width: 519px) {
+  .st .st-tday-go {
+    padding: 0;
+  }
+  .st .st-tday-go span {
+    display: none;
+  }
+}
+
+/* ── The 50-question list on the older page, to match ── */
+.st .st-classic .ws-list {
+  overflow: clip;
+  border-radius: 14px;
+}
+.st .st-classic .ws-row {
+  min-block-size: 60px;
+  border-color: var(--line-subtle);
+}
+.st .st-classic .ws-row:hover {
+  background: #f2ede3;
+}
+.st .st-classic .ws-row .ti a {
+  font-weight: 600;
+}
+.st .st-classic .ws-diff::before {
+  display: none;
+}

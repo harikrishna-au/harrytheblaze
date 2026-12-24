@@ -173,6 +173,35 @@ export const useAIInterview = () => {
   const openEndConfirmation = () => setShowEndConfirmation(true);
   const closeEndConfirmation = () => setShowEndConfirmation(false);
 
+  /** Ends the session on the server and reads its report. Asking again returns the saved report. */
+  const fetchReport = useCallback(async (): Promise<boolean> => {
+    if (!sessionId) return false;
+    try {
+      const response = await backendFetch(`${API_BASE_URL}/api/interview/end`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId }),
+      });
+      if (!response.ok) return false;
+      const { feedback: report } = await response.json();
+      if (!report) return false;
+      // Some versions of the server wrap the report, some do not.
+      setFeedback(report.feedback ? report : { feedback: report });
+      return true;
+    } catch (e) {
+      console.error("Error ending session:", e);
+      return false;
+    }
+  }, [sessionId]);
+
+  const [retryingReport, setRetryingReport] = useState(false);
+  const retryReport = async () => {
+    setRetryingReport(true);
+    if (!(await fetchReport()))
+      toast.error("The report is still not ready. Try again in a minute.");
+    setRetryingReport(false);
+  };
+
   const endInterview = useCallback(async () => {
     // Only a live interview can end, and only once (timer and button can both fire).
     if (phaseRef.current !== "live") return;
@@ -184,34 +213,10 @@ export const useAIInterview = () => {
     cancelAutoSubmit();
     stopRecording();
 
-    if (sessionId) {
-      try {
-        const response = await backendFetch(`${API_BASE_URL}/api/interview/end`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session_id: sessionId }),
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          track("interview_ended_early", { type: interviewTypeRef.current });
-          if (data.feedback) {
-            // Robust check: Ensure feedback is nested as expected by component
-            if (data.feedback.feedback) {
-              setFeedback(data.feedback);
-            } else {
-              // Wrap flat feedback in expected structure
-              setFeedback({ feedback: data.feedback });
-            }
-          }
-        }
-      } catch (e) {
-        console.error("Error ending session:", e);
-      }
-    }
+    if (await fetchReport()) track("interview_ended_early", { type: interviewTypeRef.current });
 
     setPhase("ended");
-  }, [sessionId]);
+  }, [fetchReport]);
 
   // Timer Logic - Must be after endInterview definition
   useEffect(() => {
@@ -463,6 +468,8 @@ export const useAIInterview = () => {
   };
 
   return {
+    retryReport,
+    retryingReport,
     resumeText,
     setResumeText,
     phase,

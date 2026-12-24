@@ -24,6 +24,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import SEO from "@/components/SEO";
 import AppShell from "@/app/AppShell";
+import { JobMatch } from "@/study/jobs/JobMatch";
 import BuntyStatus from "@/components/BuntyStatus";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
@@ -31,6 +32,7 @@ import { suggestTarget } from "@/lib/intent";
 import { diagnosticPath, matchCompany, rememberTarget } from "@/lib/targetCompany";
 
 type Opportunity = {
+  id: string;
   title: string;
   company: string | null;
   type: string;
@@ -101,7 +103,7 @@ export default function PlacementPage() {
     const q = (supabase as any)
       .from("jobs")
       .select(
-        "title,company,type,location,description,apply_url,package_lpa,skills_required,code,created_at,details",
+        "id,title,company,type,location,description,apply_url,package_lpa,skills_required,code,created_at,details",
       )
       .eq("active", true);
     const run = () => (isId ? q.eq("id", code) : q.ilike("code", clean(code))).maybeSingle();
@@ -508,11 +510,11 @@ function JobView({
         )}
         {!signedOut && (
           <Link
-            to="/radar"
+            to="/hiring"
             className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold"
             style={{ color: ACCENT_TEXT }}
           >
-            See all jobs on Job Radar <ArrowRight size={14} aria-hidden />
+            See all jobs <ArrowRight size={14} aria-hidden />
           </Link>
         )}
       </section>
@@ -525,7 +527,7 @@ function JobView({
         <div className="flex items-start gap-3 sm:gap-4">
           <div
             className="shrink-0 w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center text-2xl sm:text-3xl rounded-2xl font-display"
-            style={{ background: "#130e0b", color: "#f25820" }}
+            style={{ background: "#dcefe9", color: "#1f4d43" }}
             aria-hidden
           >
             {(job.company || job.title).charAt(0).toUpperCase()}
@@ -604,6 +606,10 @@ function JobView({
           )}
         </div>
       )}
+
+      <JobMatch
+        job={{ ...job, created_at: job.created_at ?? null, details: job.details ?? null }}
+      />
 
       {/* Preparation for this company, beside the application rather than instead of it */}
       {prep && (
@@ -847,9 +853,9 @@ function JobView({
                   d: "AI-built, ATS-friendly resume in minutes",
                 },
                 {
-                  to: "/radar",
+                  to: "/hiring",
                   icon: Radar,
-                  h: "Job Radar",
+                  h: "Job match",
                   d: "More openings matched to your skills",
                 },
               ].map(({ to, icon: Icon, h, d }) => (

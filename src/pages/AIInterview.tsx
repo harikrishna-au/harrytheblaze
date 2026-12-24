@@ -3,9 +3,10 @@ import PageWrapper from "@/components/PageWrapper";
 import { VisemeDisplay } from "@/components/nilo/VisemeDisplay";
 import { Clock, XCircle, MicOff, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useRecordOnFinish } from "@/hooks/useActivityResults";
 import { useAIInterview, type InterviewType } from "@/hooks/useAIInterview";
 import { ResumeCollection } from "@/components/nilo/ResumeCollection";
-import { InterviewFeedback } from "@/components/nilo/InterviewFeedback";
+import { InterviewFeedback, ratingOf } from "@/components/nilo/InterviewFeedback";
 import { EndInterviewConfirmation } from "@/components/nilo/EndInterviewConfirmation";
 
 import { useUser } from "@clerk/clerk-react";
@@ -54,7 +55,15 @@ const AIInterview = () => {
     showEndConfirmation,
     openEndConfirmation,
     closeEndConfirmation,
+    retryReport,
+    retryingReport,
   } = useAIInterview();
+
+  const rating = ratingOf(feedback);
+  useRecordOnFinish(`/ai-interview/${interviewType}`, interviewEnded && !!feedback, () => ({
+    score: rating,
+    total: rating === null ? null : 10,
+  }));
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -77,7 +86,6 @@ const AIInterview = () => {
   };
 
   const [hasStarted, setHasStarted] = useState(false);
-  const [showAudioTip, setShowAudioTip] = useState(true);
   const [questionNum, setQuestionNum] = useState(0);
 
   useEffect(() => {
@@ -126,7 +134,12 @@ const AIInterview = () => {
       </div>
 
       {interviewEnded ? (
-        <InterviewFeedback feedback={feedback} />
+        <InterviewFeedback
+          feedback={feedback}
+          title={interviewLabel[interviewType]}
+          retrying={retryingReport}
+          onRetry={retryReport}
+        />
       ) : isEnding ? (
         <PageWrapper>
           <div className="flex flex-col items-center justify-center min-h-[80vh] gap-6 animate-fade-in">
@@ -135,10 +148,10 @@ const AIInterview = () => {
               <div className="absolute inset-0 flex items-center justify-center"></div>
             </div>
             <div className="text-center space-y-3">
-              <h2 className="text-5xl font-serif text-stone-900">Generating Your Feedback...</h2>
-              <p className="text-stone-500 font-light">
-                Analysing your improved responses and generating a report.
-              </p>
+              <h2 className="text-3xl md:text-5xl font-serif text-stone-900">
+                Writing your report
+              </h2>
+              <p className="text-stone-500 font-light">The AI is reading your answers.</p>
               <p className="text-xs text-stone-400 animate-pulse tracking-widest uppercase">
                 This might take a few seconds
               </p>
@@ -232,45 +245,8 @@ const AIInterview = () => {
             </div>
           ) : (
             /* --- MAIN INTERVIEW UI --- */
-            <div className="flex flex-col items-center min-h-[calc(100vh-100px)] pt-6 pb-12 font-sans animate-in fade-in slide-in-from-bottom-4 duration-700">
-              {/* Earphone Recommendation Banner */}
-              {showAudioTip && (
-                <div className="w-full max-w-4xl px-4 mb-8 animate-in fade-in slide-in-from-top-2 duration-500">
-                  <div className="bg-white border border-stone-200 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-4">
-                      <div className="flex-shrink-0 w-8 h-8 bg-stone-100 rounded-full flex items-center justify-center">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="w-4 h-4 text-stone-500"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                          />
-                        </svg>
-                      </div>
-                      <p className="flex-1 text-xs text-stone-500 leading-relaxed">
-                        <span className="font-semibold text-stone-700">Tip:</span> Use earphones to
-                        prevent echo and ensure clear audio capture.
-                      </p>
-                      <button
-                        onClick={() => setShowAudioTip(false)}
-                        className="flex-shrink-0 w-6 h-6 flex items-center justify-center text-stone-300 hover:text-stone-500 transition-colors rounded-full hover:bg-stone-100"
-                        title="Dismiss"
-                      >
-                        <XCircle className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="w-full max-w-4xl px-4 mb-6 flex items-center justify-between">
+            <div className="flex flex-col items-center min-h-[calc(100vh-100px)] pt-3 sm:pt-6 pb-4 sm:pb-12 font-sans animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <div className="w-full max-w-4xl px-4 mb-3 sm:mb-6 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
                   <span className="text-xs font-bold text-stone-400 uppercase tracking-widest">
@@ -300,10 +276,10 @@ const AIInterview = () => {
                 </div>
               </div>
 
-              <div className="flex-1 w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-12 items-center px-4">
+              <div className="flex-1 w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-12 content-start md:items-center px-4">
                 {/* LEFT: Avatar */}
-                <div className="relative w-full flex flex-col items-center gap-4">
-                  <div className="relative w-full aspect-square flex items-center justify-center">
+                <div className="relative w-full flex flex-row md:flex-col items-center gap-4">
+                  <div className="relative w-24 shrink-0 md:w-full aspect-square flex items-center justify-center">
                     <div className="absolute inset-0 bg-gradient-to-b from-stone-100 to-white rounded-full blur-3xl -z-10 transform scale-90 opacity-60" />
                     <VisemeDisplay
                       text={textToSpeak}
@@ -324,9 +300,9 @@ const AIInterview = () => {
                 </div>
 
                 {/* RIGHT: Interaction Panel */}
-                <div className="flex flex-col gap-8 w-full max-w-lg mx-auto">
+                <div className="flex flex-col gap-4 md:gap-8 w-full max-w-lg mx-auto">
                   {/* AI Question Display */}
-                  <div className="bg-white p-8 rounded-2xl border border-stone-100 shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+                  <div className="bg-white p-5 md:p-8 rounded-2xl border border-stone-100 shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
                     <div
                       className={cn(
                         "absolute top-0 left-0 w-1 h-full transition-colors duration-500",
@@ -347,18 +323,19 @@ const AIInterview = () => {
                     </div>
                     <p
                       key={questionNum}
-                      className="text-xl md:text-2xl text-stone-800 font-serif leading-relaxed animate-in fade-in slide-in-from-bottom-2 duration-500"
+                      className="text-lg md:text-2xl text-stone-800 font-semibold leading-snug animate-in fade-in slide-in-from-bottom-2 duration-500"
                     >
                       {textToSpeak || "Waiting for question..."}
                     </p>
                   </div>
 
                   {/* User Input Area */}
-                  <div className="flex flex-col gap-6">
+                  <div className="flex flex-col gap-4 md:gap-6">
                     <textarea
                       ref={textareaRef}
-                      className="w-full min-h-[8rem] p-6 rounded-2xl border border-stone-200 bg-white focus:ring-1 focus:ring-stone-400 focus:border-stone-400 resize-none shadow-sm text-lg text-stone-700 placeholder:text-stone-300 overflow-hidden transition-all duration-200 ease-out"
-                      placeholder="Tap the mic to speak your answer..."
+                      className="w-full min-h-[7rem] p-4 md:p-6 rounded-2xl border border-stone-200 bg-white focus:ring-1 focus:ring-stone-400 focus:border-stone-400 resize-none shadow-sm text-lg text-stone-700 placeholder:text-stone-300 overflow-hidden transition-all duration-200 ease-out"
+                      aria-label="Your answer"
+                      placeholder="Speak, or type your answer here"
                       value={userResponse}
                       onChange={(e) => setUserResponse(e.target.value)}
                       disabled={status === "processing" || status === "speaking"}

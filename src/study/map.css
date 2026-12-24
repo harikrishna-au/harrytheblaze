@@ -1,0 +1,524 @@
+/* Round map (Part B): signature path across a company's reported rounds.
+   Uses tokens from study.css, scoped under .st with st- class prefixes.
+   Horizontal from 760px of its own width (container query), vertical below.
+   No gradients, blur, glow, or grouped vendor pseudo-elements. */
+
+.st .st-map-wrap {
+  container: roundmap / inline-size;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.st .st-map {
+  /* Light/page surface defaults (all >= 4.5:1 text contrast) */
+  --map-card-bg: var(--surface);
+  --map-card-border: var(--line);
+  --map-current-bg: var(--surface);
+  --map-current-border: var(--main);
+  --map-current-fg: var(--sk-coding-fg);
+  --map-ink: var(--ink);
+  --map-ink-2: var(--ink-2);
+  --map-good: var(--good);
+  --map-on-good: var(--on-pine);
+  --map-node-bg: var(--raised);
+  --map-node-border: var(--line);
+  --map-node-fg: var(--ink-2);
+  --map-line-solid: var(--good);
+  --map-line-neutral: var(--line);
+  --map-line-dashed: var(--field);
+  --map-bar-track: var(--line-subtle);
+  --map-bar-muted: var(--field);
+  display: grid;
+  gap: 14px;
+  min-inline-size: 0;
+}
+
+/* Inside the warm countdown panel on Home */
+.st .st-map.on-panel {
+  --map-card-bg: transparent;
+  --map-card-border: var(--panel-line);
+  --map-current-bg: var(--panel-surface);
+  --map-current-border: var(--main);
+  --map-current-fg: var(--sk-coding-fg);
+  --map-ink: var(--panel-ink);
+  --map-ink-2: var(--panel-ink-2);
+  --map-good: var(--good);
+  --map-on-good: var(--on-pine);
+  --map-node-bg: var(--panel-surface);
+  --map-node-border: var(--panel-line);
+  --map-node-fg: var(--panel-ink-2);
+  --map-line-solid: var(--good);
+  --map-line-neutral: var(--panel-line);
+  --map-line-dashed: var(--panel-ink-2);
+  --map-bar-track: var(--panel-track);
+  --map-bar-muted: var(--panel-ink-2);
+}
+
+/* Placement in the Home panel */
+.st .st-desk-map {
+  margin-block-start: 20px;
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--panel-line);
+  display: grid;
+  gap: 14px;
+  min-inline-size: 0;
+}
+.st .st-desk-map-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.st .st-desk-map-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--panel-ink);
+}
+.st .st-desk-map-meta {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--panel-ink-2);
+}
+
+/* Ordered list: vertical default (< 760px container width) */
+.st .st-map-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.st .st-map-step {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 14px;
+  min-inline-size: 0;
+}
+
+/* Rail: circular node + connecting line */
+.st .st-map-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.st .st-map-node {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--map-node-bg);
+  border: 1.5px solid var(--map-node-border);
+  color: var(--map-node-fg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.st .st-map-node svg {
+  inline-size: 16px;
+  block-size: 16px;
+  stroke-width: 2.5;
+}
+.st .st-map-step.is-ready .st-map-node {
+  background: var(--map-good);
+  border-color: var(--map-good);
+  color: var(--map-on-good);
+}
+.st .st-map-step.is-current .st-map-node {
+  background: var(--main);
+  border-color: var(--main);
+  color: var(--on-main);
+}
+
+/* Connecting line (vertical default: solid up to current, dashed after) */
+.st .st-map-line {
+  display: block;
+  flex: 1 1 auto;
+  inline-size: 0;
+  min-block-size: 16px;
+  margin-block: 6px;
+  border-inline-start: 2px solid var(--map-line-neutral);
+}
+.st .st-map-line.solid {
+  border-inline-start: 2px solid var(--map-line-solid);
+}
+.st .st-map-line.dashed {
+  border-inline-start: 2px dashed var(--map-line-dashed);
+}
+
+/* Draw-once motion (<= 500ms total across up to 5 rounds, opt-in only) */
+@media (prefers-reduced-motion: no-preference) {
+  .st .st-map-line {
+    transform-origin: top center;
+    animation: st-map-draw-y 240ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--seg-i, 0) * 65ms) both;
+  }
+}
+@keyframes st-map-draw-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes st-map-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Stop body wrapper (carries vertical spacing so the rail stretches cleanly) */
+.st .st-map-body {
+  padding-block-end: 16px;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+.st .st-map-step:last-child .st-map-body {
+  padding-block-end: 0;
+}
+
+/* Stop card */
+.st .st-map-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--map-card-bg);
+  border: 1px solid var(--map-card-border);
+  border-radius: 12px;
+  min-inline-size: 0;
+}
+.st .st-map.compact .st-map-card {
+  padding: 12px 14px;
+  gap: 8px;
+}
+.st .st-map-step.is-current .st-map-card {
+  background: var(--map-current-bg);
+  border-color: var(--map-current-border);
+  box-shadow: inset 0 0 0 1px var(--map-current-border);
+}
+
+.st .st-map-head {
+  display: grid;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+/* State word: "Ready", "You are here", "Later" */
+.st .st-map-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--map-ink-2);
+}
+.st .st-map-step.is-ready .st-map-state {
+  color: var(--map-good);
+}
+.st .st-map-step.is-current .st-map-state {
+  color: var(--map-current-fg);
+}
+.st .st-map-state-dot {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--main);
+  flex-shrink: 0;
+}
+
+/* Round title (explicit Inter to override global theme.css heading rules) */
+.st .st-map-name {
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  font-size: 1rem;
+  line-height: 1.35;
+  letter-spacing: -0.015em !important;
+  text-transform: none !important;
+  color: var(--map-ink);
+  overflow-wrap: break-word;
+  margin: 0;
+}
+.st .st-map.compact .st-map-name {
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.st .st-map-what {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--map-ink-2);
+  max-inline-size: 65ch;
+  overflow-wrap: break-word;
+  margin: 0;
+}
+
+/* Skill icons with names */
+.st .st-map-skills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-inline-size: 0;
+}
+.st .st-map-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--map-ink-2);
+  min-inline-size: 0;
+}
+.st .st-map-step.is-current .st-map-skill {
+  color: var(--map-ink);
+}
+.st .st-map-skill-ico {
+  display: grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  background: var(--tile-bg, var(--raised));
+  color: var(--tile-fg, var(--ink));
+}
+.st .st-map-skill-ico svg {
+  inline-size: 12px;
+  block-size: 12px;
+}
+
+/* Progress footer (percent / "Not started" + thin native <progress>) */
+.st .st-map-foot {
+  margin-block-start: auto;
+  padding-block-start: 4px;
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+}
+.st .st-map-pct-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.st .st-map-pct {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--map-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.st .st-map-step.is-current .st-map-pct {
+  color: var(--map-ink);
+}
+.st .st-map-step.is-ready .st-map-pct {
+  color: var(--map-good);
+}
+
+.st .st-map-bar {
+  --map-bar-fill: var(--map-bar-muted);
+  display: block;
+  inline-size: 100%;
+  block-size: 5px;
+  border-radius: 999px;
+  background: var(--map-bar-track);
+  overflow: clip;
+}
+.st .st-map-step.is-current .st-map-bar {
+  --map-bar-fill: var(--main);
+}
+.st .st-map-step.is-ready .st-map-bar {
+  --map-bar-fill: var(--map-good);
+}
+
+.st .st-map-prog {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  background: transparent;
+}
+/* Never group -webkit- and -moz- pseudo-elements in one rule */
+.st .st-map-prog::-webkit-progress-bar {
+  background: transparent;
+}
+.st .st-map-prog::-webkit-progress-value {
+  background: var(--map-bar-fill);
+  border-radius: 999px;
+}
+.st .st-map-prog::-moz-progress-bar {
+  background: var(--map-bar-fill);
+  border-radius: 999px;
+}
+
+/* Plain link on the current stop (Home) */
+.st .st-map-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 44px;
+  margin-block: -4px -8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--map-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  width: fit-content;
+  transition: color 140ms ease-out;
+}
+.st .st-map-action:hover {
+  text-decoration-thickness: 2px;
+}
+.st .st-map-action svg {
+  inline-size: 15px;
+  block-size: 15px;
+  flex-shrink: 0;
+}
+.st .st-map.on-panel .st-map-action:focus-visible {
+  outline: 2px solid var(--panel-ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* One-sentence legend underneath */
+.st .st-map-note {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--map-ink-2);
+  max-inline-size: 72ch;
+  margin: 0;
+}
+
+/* ── Horizontal layout from 760px of its own width (container query) ── */
+@container roundmap (min-width: 760px) {
+  .st .st-map-list {
+    grid-template-columns: repeat(var(--stops, 4), minmax(0, 1fr));
+    column-gap: 14px;
+    align-items: stretch;
+  }
+
+  .st .st-map-step {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    column-gap: 0;
+  }
+
+  .st .st-map-rail {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .st .st-map-line {
+    inline-size: auto;
+    block-size: 0;
+    min-block-size: 0;
+    margin-block: 0;
+    margin-inline: 8px -6px;
+    border-inline-start: 0;
+    border-block-start: 2px solid var(--map-line-neutral);
+  }
+  .st .st-map-line.solid {
+    border-inline-start: 0;
+    border-block-start: 2px solid var(--map-line-solid);
+  }
+  .st .st-map-line.dashed {
+    border-inline-start: 0;
+    border-block-start: 2px dashed var(--map-line-dashed);
+  }
+
+  .st .st-map-body {
+    flex: 1 1 auto;
+    padding-block-end: 0;
+  }
+
+  .st .st-map-card {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @container roundmap (min-width: 760px) {
+    .st .st-map-line {
+      transform-origin: left center;
+      animation: st-map-draw-x 240ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--seg-i, 0) * 65ms)
+        both;
+    }
+  }
+}
+
+/* ── Forced Colors Mode (High Contrast) ── */
+@media (forced-colors: active) {
+  .st .st-map-step.is-current .st-map-card {
+    border: 2px solid Highlight;
+    box-shadow: none;
+  }
+  .st .st-map-step.is-current .st-map-node {
+    border: 2px solid Highlight;
+  }
+  .st .st-map-step.is-ready .st-map-node {
+    border: 2px solid CanvasText;
+  }
+  .st .st-map-bar {
+    border: 1px solid CanvasText;
+  }
+  .st .st-map-prog {
+    forced-color-adjust: none;
+  }
+  .st .st-map-prog::-webkit-progress-value {
+    background: Highlight;
+  }
+  .st .st-map-prog::-moz-progress-bar {
+    background: Highlight;
+  }
+  .st .st-map-state-dot {
+    background: Highlight;
+  }
+}
+
+/* ── Today's task inside the Home panel ── */
+.st .st-desk-task {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-block-start: 20px;
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--panel-line);
+}
+.st .st-desk-task h2 {
+  font-size: 1.25rem;
+  color: var(--panel-ink);
+}
+.st .st-desk-task .st-btn {
+  grid-column: 1 / -1;
+}
+@media (min-width: 760px) {
+  .st .st-desk-task {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .st .st-desk-task .st-btn {
+    grid-column: auto;
+  }
+}

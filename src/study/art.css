@@ -1,0 +1,244 @@
+/* Drawn scenes and the picture cards on Practice and Companies. Flat colour only. */
+.st-art {
+  --art-mid: color-mix(in srgb, var(--art-ink) 30%, var(--art-bg));
+  --art-alt: var(--surface);
+  display: block;
+  flex-shrink: 0;
+  background: var(--art-bg);
+}
+.st-art.thumb {
+  inline-size: 64px;
+  block-size: 64px;
+  border-radius: var(--r-card);
+}
+@media (min-width: 640px) {
+  .st-art.thumb {
+    inline-size: 84px;
+    block-size: 84px;
+  }
+}
+.st-skill-card .st-art.thumb {
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--r-tile);
+}
+.st-countdown-co .st-art.thumb {
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--r-tile);
+}
+.st-art-aptitude {
+  --art-bg: var(--sk-aptitude-bg);
+  --art-ink: var(--sk-aptitude-fg);
+}
+.st-art-reasoning {
+  --art-bg: var(--sk-reasoning-bg);
+  --art-ink: var(--sk-reasoning-fg);
+}
+.st-art-english {
+  --art-bg: var(--sk-english-bg);
+  --art-ink: var(--sk-english-fg);
+}
+.st-art-coding {
+  --art-bg: var(--sk-coding-bg);
+  --art-ink: var(--sk-coding-fg);
+}
+.st-art-cognitive {
+  --art-bg: var(--sk-cognitive-bg);
+  --art-ink: var(--sk-cognitive-fg);
+}
+.st-art-interview {
+  --art-bg: var(--sk-interview-bg);
+  --art-ink: var(--sk-interview-fg);
+}
+/* Companies share one sunny ground, so they never read as a skill. */
+.st-art-company {
+  --art-bg: #ffeec2;
+  --art-ink: var(--pine);
+  --art-alt: #6fbfad;
+}
+
+/* Phones: a row with a square picture. From 640px: a card with the picture on top. */
+.st-art-grid {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.st-art-grid > li {
+  display: flex;
+  min-inline-size: 0;
+}
+.st-art-card {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  overflow: hidden;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.st-art-card .st-art {
+  inline-size: 96px;
+  block-size: 96px;
+  margin: 12px 0 12px 12px;
+  border-radius: var(--r-tile);
+}
+.st-art-card.target {
+  border-color: var(--pine);
+}
+.st-art-body {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+}
+.st-art-name {
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+.st-art-desc {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.st-art-foot {
+  margin-block-start: auto;
+  padding-block-start: 6px;
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.st-art-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pine);
+  font-weight: 600;
+}
+.st-art-target svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+@media (min-width: 640px) {
+  .st-art-grid {
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+  .st-art-card {
+    flex-direction: column;
+  }
+  .st-art-card .st-art {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 2 / 1;
+    margin: 0;
+    border-radius: 0;
+  }
+  .st-art-body {
+    padding: 16px;
+  }
+  .st-art-desc {
+    -webkit-line-clamp: 3;
+  }
+  /* The target company takes the full first row. */
+  .st-art-grid > .feature {
+    grid-column: 1 / -1;
+  }
+  .feature > .st-art-card {
+    flex-direction: row;
+  }
+  .feature > .st-art-card .st-art {
+    inline-size: 46%;
+    max-block-size: 220px;
+  }
+  .feature .st-art-body {
+    padding: 24px;
+    gap: 8px;
+  }
+  .feature .st-art-name {
+    font-size: 1.5rem;
+  }
+  .feature .st-art-desc {
+    font-size: 1rem;
+  }
+}
+
+/* ── Focus: the card under the pointer or keyboard comes forward, the other pictures fade back ──
+   Text never fades, so every card stays readable. The list item takes the hover, so a lifted card
+   cannot slip out from under the pointer. */
+.st-art-grid .st-art,
+.st-skill-grid .st-art {
+  transition: opacity 260ms ease-in-out;
+}
+.st-art-card:focus-visible,
+.st-skill-card:focus-visible {
+  border-color: var(--ink);
+}
+.st
+  :is(.st-art-grid, .st-skill-grid):has(> li > :focus-visible)
+  > li:not(:has(> :focus-visible))
+  .st-art {
+  opacity: var(--art-dim, 0.4);
+}
+@media (hover: hover) {
+  .st-art-grid > li:hover > .st-art-card,
+  .st-skill-grid > li:hover > .st-skill-card {
+    border-color: var(--ink);
+  }
+  .st
+    :is(.st-art-grid, .st-skill-grid):has(> li:hover)
+    > li:not(:hover, :has(> :focus-visible))
+    .st-art {
+    opacity: var(--art-dim, 0.4);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art-scene,
+  .art-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 320ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .st-art-card,
+  .st-skill-card {
+    transition:
+      translate 260ms cubic-bezier(0.65, 0, 0.35, 1),
+      border-color 200ms ease-in-out,
+      background-color 200ms ease-in-out;
+  }
+  :is(.st-art-card, .st-skill-card):focus-visible {
+    translate: 0 -4px;
+  }
+  :is(.st-art-card, .st-skill-card):focus-visible .art-scene {
+    transform: scale(1.05);
+  }
+  :is(.st-art-card, .st-skill-card):focus-visible .art-pop {
+    transform: scale(1.12);
+  }
+  @media (hover: hover) {
+    :is(.st-art-grid, .st-skill-grid) > li:hover > a {
+      translate: 0 -4px;
+    }
+    :is(.st-art-grid, .st-skill-grid) > li:hover .art-scene {
+      transform: scale(1.05);
+    }
+    :is(.st-art-grid, .st-skill-grid) > li:hover .art-pop {
+      transform: scale(1.12);
+    }
+  }
+  .st :is(.st-art-grid, .st-skill-grid) > li > a:active {
+    translate: 0 -1px;
+  }
+}

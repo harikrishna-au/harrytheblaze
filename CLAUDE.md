@@ -10,6 +10,26 @@ The Modern Web Guidance skill (from the Chrome team) is installed in `.claude/sk
 
 ## Look and feel
 
-- The site uses one visual language: the tokens in `src/app/app.css` (`.ws`), square corners, ruled cards with a hard shadow, orange accent, Anton headings. The code arena lobby follows the same tokens. Do not introduce a second theme.
-- Light and dark both follow the shell's theme switch.
-- Only the live code editor (`/arena/session/…`) is full-screen and always dark.
+- Light only. There is no dark mode, and no black banners, panels or buttons after the landing page. Only the live code editor (`/arena/session/…`) is full-screen and dark.
+- Every page after the landing page sits in one frame, `Frame` in `src/study/ui.tsx`: side menu, phone tabs, search. Do not add a second shell or theme.
+- Screens in `src/study/` use the tokens in `study.css`: Anton for page titles and big numbers, Inter for the rest, rounded cards, a coloured icon per skill, a warm panel for the one thing that matters, no hard shadows, one orange button per screen.
+- Pages built earlier use `<Frame classic />`, and `src/study/classic.css` recolours them to match. New work goes in `src/study/`.
+- The long legal notice lives on `/terms` (`src/study/pages/Legal.tsx`) and the landing page only. The frame's footer is four links. Do not add notices or test-build labels to every screen.
+- The landing page (`src/pages/Home.tsx`, `src/pages/home/`) keeps its own look.
+
+### Study flow (`src/study/`)
+
+- `store.ts` holds the state every screen reads. The plan, scores and practice days are saved in `htb_plan_v1` and `htb_activity_v1`, which `candidateSync` copies to the account. `live.tsx` feeds in the account, the pass and solved questions.
+- Everything for sale has one order page: `/pass` for passes, `/playbook` for the Infosys SE Playbook (₹99, also part of every active pass). `Offers.tsx` draws the offer cards. Link to these, do not open payment pop-ups.
+- One reminder to get a pass may slide in, at most once a day (`Reminder.tsx`): never during a question, game, interview or payment, and never on a page that already shows an offer.
+- Every AI-scored practice ends in `AiReport.tsx`.
+- Guruji (`src/study/guru/`) is the site's assistant, on every page with the menu. `brain.ts` answers from the student's own plan with plain rules; only a question no rule fits goes to the AI (`agent-guru`). `tours.ts` holds the site tour and "Explain this page": when a screen changes, check its stops still point at something (`data-guru="…"`). He never opens by himself. On phones his button is in the top bar.
+- Questions live in `sets.ts`: four sets of five per skill, the first two free. Wrong answers go to the mistakes notebook (`missed` on the plan) until answered right.
+- Jobs (`/hiring`, `pages/Jobs.tsx`, `src/study/jobs/`): one list with filters kept in the address, saved and applied roles, and a match score. `match.ts` holds the scoring as plain rules: no shared skill is 0, nothing is ever added for show, and every score can be explained. Free students see scores on the 3 newest roles, a pass shows all. `/radar` redirects here; `RadarPage.tsx` and `NowHiring.tsx` are no longer used.
+- `/more` (`pages/More.tsx`) is the site as a four-stage road with the student's own progress on each tool. A new tool goes into one of its stages; one with no score of its own also goes in `opened.ts`.
+- Page headers use `PageHeader art tone` with a scene from `Art.tsx`. New sections are styled in `sections.css`.
+- Other asks and offers live in the page and never open by themselves: `Ask.tsx` for feedback, `Offers.tsx` for passes, at most one of the two on a result screen. `rest()` and `resting()` in `src/lib/feedback.ts` keep them from repeating.
+- Prices come from `usePasses()`, never from `data.ts` directly.
+- `npm run dev:ui` runs the whole site with a pretend sign-in and backend (`src/study/mock/`). `/test` there switches between sample students. Only the network is faked, so it exercises the real code.
+- `npm run test:ui` tests the store, plan and questions.
+- The flow is in `docs/study-flow-handoff.md`, the design in `docs/study-flow-design-v2.md`.

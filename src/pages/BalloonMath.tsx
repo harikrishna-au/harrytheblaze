@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import PageWrapper from "@/components/PageWrapper";
 import Header from "@/components/Header";
 import { Flag } from "lucide-react";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
-import PaymentPopup from "@/components/PaymentPopup";
 import SampleNotice from "@/components/SampleNotice";
 import { useRecordOnFinish } from "@/hooks/useActivityResults";
 
@@ -26,21 +25,15 @@ const BalloonMathGame: React.FC = () => {
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(15); // Standard time for the round
-  // intro → instructions → playing → over;  playing → paywalled (free rounds used up) → over
-  const [phase, setPhase] = useState<"intro" | "instructions" | "playing" | "paywalled" | "over">(
-    "intro",
-  );
+  // intro → instructions → playing → over
+  const [phase, setPhase] = useState<"intro" | "instructions" | "playing" | "over">("intro");
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const [roundPerfect, setRoundPerfect] = useState(true);
-  const [showPaymentPopup, setShowPaymentPopup] = useState(false);
-  // Free players may never reach "over" (the run ends at the paywall), so the result is
-  // recorded at the paywall too; paywalled → over keeps this true, so it records once.
-  useRecordOnFinish("/game/balloon", phase === "paywalled" || phase === "over", () => ({
+  useRecordOnFinish("/game/balloon", phase === "over", () => ({
     score,
     total: round,
     label: "perfect rounds",
-    completed: phase === "over",
   }));
 
   const FREE_ROUNDS = 3;
@@ -162,7 +155,7 @@ const BalloonMathGame: React.FC = () => {
   };
 
   useEffect(() => {
-    if (phase !== "playing") return; // clock is frozen at the paywall and after the end
+    if (phase !== "playing") return; // clock is frozen after the end
     if (timeLeft > 0) {
       const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
       return () => clearTimeout(timer);
@@ -204,9 +197,7 @@ const BalloonMathGame: React.FC = () => {
 
   const nextRound = (success: boolean) => {
     if (!isPremium && round >= FREE_ROUNDS) {
-      // Non-premium: show paywall after 3 free rounds
-      setPhase("paywalled");
-      setShowPaymentPopup(true);
+      finishGame(); // the free rounds are used up: show the score, and there say what a pass opens
       return;
     }
     setRound((prev) => prev + 1);
@@ -351,12 +342,21 @@ const BalloonMathGame: React.FC = () => {
             </div>
 
             <p className="text-xl text-neutral-600">
-              {score >= 20
+              {score >= round * 0.8
                 ? "Excellent sorting skills! You are precise and fast."
-                : score >= 10
+                : score >= round * 0.5
                   ? "Good job! Keep practicing to improve your speed."
                   : "Keep practicing! Focus on identifying the smallest numbers first."}
             </p>
+
+            {!isPremium && (
+              <p className="text-sm text-neutral-600">
+                That was the {FREE_ROUNDS} free rounds. A pass opens every round, with no limit.{" "}
+                <Link to="/full/games" className="font-semibold underline underline-offset-4">
+                  See what is inside
+                </Link>
+              </p>
+            )}
 
             <Button
               onClick={() => navigate("/dashboard")}
@@ -374,7 +374,6 @@ const BalloonMathGame: React.FC = () => {
   return (
     <div className="min-h-screen w-full bg-white relative overflow-hidden flex flex-col pt-16">
       <Header />
-      <PaymentPopup isOpen={showPaymentPopup} onClose={() => setShowPaymentPopup(false)} />
       <div className="pt-6">
         <SampleNotice kind="games" place="fixed" />
       </div>

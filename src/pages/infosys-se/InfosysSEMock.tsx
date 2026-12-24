@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import {
   ArrowLeft,
@@ -19,9 +19,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import SEO from "@/components/SEO";
-import SePaymentPopup from "@/components/SePaymentPopup";
 import { useSeAccess } from "@/hooks/useSeAccess";
-import { SE_LIST_PRICE, SE_PRICE, rememberSeUnlock, seCall, takeSeUnlock } from "@/lib/sePremium";
+import { SE_LIST_PRICE, SE_PRICE, seCall, takeSeUnlock } from "@/lib/sePremium";
 import { SHOW_LIST_PRICES } from "@/lib/promo";
 import type { MockQuestion, MockSection } from "./mockTypes";
 
@@ -95,7 +94,7 @@ function scoreOf(section: MockSection, answers: Answers) {
 export default function InfosysSEMock() {
   const { isSignedIn, getToken } = useAuth();
   const { access, loading, refresh } = useSeAccess();
-  const [showPayment, setShowPayment] = useState(false);
+  const navigate = useNavigate();
   const [sections, setSections] = useState<MockSection[] | null>(null);
   const [fetching, setFetching] = useState(false);
   const [loadError, setLoadError] = useState("");
@@ -105,8 +104,8 @@ export default function InfosysSEMock() {
   // Back from sign-up: open the checkout they asked for (or just clear the flag if they already own the pack).
   useEffect(() => {
     if (loading || !isSignedIn) return;
-    if (takeSeUnlock(window.location.pathname) && !access) setShowPayment(true);
-  }, [loading, isSignedIn, access]);
+    if (takeSeUnlock(window.location.pathname) && !access) navigate("/playbook");
+  }, [loading, isSignedIn, access, navigate]);
 
   const [phase, setPhase] = useState<Phase>("intro");
   const [sIdx, setSIdx] = useState(0);
@@ -246,14 +245,7 @@ export default function InfosysSEMock() {
     }
   };
 
-  const unlock = () => {
-    if (!isSignedIn) {
-      rememberSeUnlock(window.location.pathname);
-      window.location.href = "/login";
-      return;
-    }
-    setShowPayment(true);
-  };
+  const unlock = () => navigate("/playbook");
 
   const choose = (q: MockQuestion, i: number) =>
     setAnswers((a) =>
@@ -672,12 +664,6 @@ export default function InfosysSEMock() {
 
       {/* ══ RESULT ══ */}
       {phase === "result" && renderResult()}
-
-      <SePaymentPopup
-        isOpen={showPayment}
-        onClose={() => setShowPayment(false)}
-        onUnlocked={refresh}
-      />
     </div>
   );
 

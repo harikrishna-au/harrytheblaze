@@ -6,6 +6,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       className="toaster group"
+      // Clear of the phone tab bar.
+      mobileOffset={{ bottom: 76 }}
       toastOptions={{
         classNames: {
           toast:

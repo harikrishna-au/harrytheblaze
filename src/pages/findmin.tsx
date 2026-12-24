@@ -415,15 +415,15 @@ export default function FindMin() {
         </div>
 
         {/* Start/End Icons (Decorative based on image) */}
-        <div className="absolute top-8 -left-12 text-neutral-800">
+        <div className="absolute top-8 -left-7 sm:-left-12 text-neutral-800">
           {/* Start Icon Placeholder */}
-          <div className="h-8 w-8 bg-neutral-800 rounded-full flex items-center justify-center text-white font-bold text-xs">
+          <div className="h-6 w-6 sm:h-8 sm:w-8 bg-neutral-800 rounded-full flex items-center justify-center text-white font-bold text-xs">
             S
           </div>
         </div>
-        <div className="absolute bottom-8 -right-12 text-neutral-800">
+        <div className="absolute bottom-8 -right-7 sm:-right-12 text-neutral-800">
           {/* End Icon Placeholder */}
-          <div className="h-8 w-8 bg-neutral-800 rounded-full flex items-center justify-center text-white font-bold text-xs">
+          <div className="h-6 w-6 sm:h-8 sm:w-8 bg-neutral-800 rounded-full flex items-center justify-center text-white font-bold text-xs">
             E
           </div>
         </div>

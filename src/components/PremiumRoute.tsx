@@ -1,9 +1,8 @@
-import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import BuntyStatus from "@/components/BuntyStatus";
-import PaymentPopup from "@/components/PaymentPopup";
+import { FULL_ITEMS } from "@/study/data";
 
 interface PremiumRouteProps {
   children: React.ReactNode;
@@ -13,8 +12,6 @@ const PremiumRoute = ({ children }: PremiumRouteProps) => {
   const { isSignedIn, isLoaded: isUserLoaded } = useUser();
   const { isPremium, loading: isPremiumLoading } = usePremiumStatus();
   const location = useLocation();
-  const navigate = useNavigate();
-  const [justPaid, setJustPaid] = useState(false);
 
   if (!isUserLoaded || isPremiumLoading) {
     return (
@@ -32,19 +29,16 @@ const PremiumRoute = ({ children }: PremiumRouteProps) => {
     return <Navigate to={`/login?return_to=${encodeURIComponent(returnTo)}`} replace />;
   }
 
-  // The server has verified a payment made here, so open the page they paid for straight away.
-  if (!isPremium && !justPaid) {
-    // Navigate here, not through a rendered <Navigate>, so a link inside the popup can still win.
-    // Go back to the page they came from; "default" means this was the first page they opened.
-    const leave = () =>
-      location.key === "default" ? navigate("/today", { replace: true }) : navigate(-1);
+  // Without a pass: the page that shows what this round has inside, or the passes themselves.
+  if (!isPremium) {
+    const here = `${location.pathname}${location.search}`;
+    const item = FULL_ITEMS.find(
+      (x) => location.pathname === x.to || location.pathname.startsWith(`${x.to}/`),
+    );
     return (
-      <PaymentPopup
-        isOpen={true}
-        onClose={leave}
-        onPaid={(verified) =>
-          verified ? setJustPaid(true) : navigate("/today", { replace: true })
-        }
+      <Navigate
+        to={item ? `/full/${item.id}` : `/pass?return_to=${encodeURIComponent(here)}`}
+        replace
       />
     );
   }

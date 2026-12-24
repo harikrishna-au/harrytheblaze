@@ -1,0 +1,640 @@
+/* Guruji: the button on every page, his panel, and the walk. Light only: the page behind fades, never darkens. */
+.gu-face {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--panel);
+  border-radius: 50%;
+}
+.gu-face > * {
+  inline-size: 100%;
+}
+/* The clip draws on a wider canvas. Only its own square shows. */
+.gu-face canvas {
+  max-inline-size: none;
+}
+
+.st .gu-launch {
+  position: fixed;
+  z-index: 24;
+  inset-inline-end: 24px;
+  inset-block-end: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 18px 5px 5px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgb(90 71 58 / 0.16);
+  cursor: pointer;
+}
+.st .gu-launch:hover {
+  border-color: var(--main);
+}
+/* The reminder uses the same corner. */
+.st:has(> .st-remind) > .gu-launch {
+  visibility: hidden;
+}
+.st .gu-launch[aria-expanded="true"] {
+  visibility: hidden;
+}
+.st .gu-top {
+  display: none;
+}
+.st-top-me svg {
+  display: none;
+}
+@media (max-width: 719px) {
+  .st .gu-launch {
+    display: none;
+  }
+  .st .gu-top {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .gu-top .gu-face {
+    outline: 1px solid var(--panel-line);
+  }
+  /* The bar is short of room, so the profile is its icon. */
+  .st .st-top-end {
+    gap: 0;
+  }
+  .st .st-top-end a.st-top-me {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    padding: 0;
+  }
+  .st-top-me svg {
+    display: block;
+    inline-size: 22px;
+    block-size: 22px;
+  }
+  .st-top-me span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ── Panel ── */
+.st .gu-panel {
+  position: fixed;
+  z-index: 40;
+  inset: auto 24px 24px auto;
+  margin: 0;
+  padding: 0;
+  inline-size: 408px;
+  max-inline-size: calc(100vw - 32px);
+  block-size: min(660px, calc(100vh - 48px));
+  max-block-size: none;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgb(90 71 58 / 0.22);
+}
+.st .gu-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.gu-panel::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(247 245 239 / 0.8);
+}
+@media (max-width: 719px) {
+  .st .gu-panel {
+    inset: auto 0 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 88vh;
+    block-size: 88dvh;
+    border-radius: 20px 20px 0 0;
+    border-inline: 0;
+    border-block-end: 0;
+  }
+}
+.gu-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px 10px 16px;
+  background: var(--panel);
+}
+/* The first thing he says is a greeting, so he gets room for it. */
+.gu-head.big {
+  align-items: flex-end;
+  gap: 14px;
+  padding: 16px 8px 16px 16px;
+}
+.gu-head.big .gu-x {
+  align-self: flex-start;
+  margin-block-start: -10px;
+}
+.gu-head .gu-face {
+  background: var(--panel-surface);
+}
+.gu-head-t {
+  flex: 1;
+  min-inline-size: 0;
+}
+.st .gu-head h2 {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+.gu-head h2:focus {
+  outline: none;
+}
+.st .gu-head.big h2 {
+  font-size: 1.375rem;
+  overflow-wrap: anywhere;
+}
+.gu-head p {
+  font-size: 0.8125rem;
+  color: var(--panel-ink-2);
+}
+.gu-head.big p {
+  font-size: 0.9375rem;
+}
+.gu-head.big .gu-head-t {
+  padding-block-end: 10px;
+}
+.st .gu-x {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 44px;
+  block-size: 44px;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.st .gu-x:hover {
+  color: var(--ink);
+}
+.gu-x svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.st .gu-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--panel-ink-2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.st .gu-new:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gu-new svg {
+  inline-size: 15px;
+  block-size: 15px;
+}
+
+/* Before the first question */
+.gu-home {
+  flex: 1;
+  min-block-size: 0;
+  padding: 16px 16px 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.gu-home > * + * {
+  margin-block-start: 14px;
+}
+.st .gu-home h3 {
+  font-size: 0.875rem;
+}
+.gu-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 14px 16px;
+  background: var(--panel-surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 16px;
+}
+.gu-today > div {
+  flex: 1 1 190px;
+}
+.gu-today p {
+  margin-block-start: 2px;
+  font-size: 0.875rem;
+  color: var(--panel-ink-2);
+}
+.gu-today.done {
+  background: var(--good-tint);
+  border-color: transparent;
+}
+.st .gu-today .st-btn {
+  padding-inline: 14px;
+  font-size: 0.9375rem;
+}
+.st :is(.gu-acts, .gu-tools, .gu-chips, .gu-strip) :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: start;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.st :is(.gu-acts, .gu-tools, .gu-chips, .gu-strip) :is(a, button):hover {
+  border-color: var(--ink);
+}
+:is(.gu-acts, .gu-tools, .gu-chips) svg {
+  inline-size: 16px;
+  block-size: 16px;
+  flex-shrink: 0;
+}
+.gu-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.st .gu-tiles button {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+}
+.st .gu-tiles button > svg {
+  box-sizing: border-box;
+  inline-size: 38px;
+  block-size: 38px;
+  padding: 9px;
+  color: #26427a;
+  background: #e5ebf6;
+  border-radius: 11px;
+}
+.st .gu-tiles button + button > svg {
+  color: var(--pine);
+  background: var(--pine-tint);
+}
+.gu-tiles button > span > * {
+  display: block;
+}
+.gu-tiles button > span > span {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.gu-chips {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.gu-chips li + li {
+  border-block-start: 1px solid var(--line-subtle);
+}
+.st .gu-chips button {
+  justify-content: space-between;
+  inline-size: 100%;
+  padding-inline: 4px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+.st .gu-chips button:hover {
+  background: var(--sel-tint);
+}
+
+.gu-home + .gu-form {
+  border-block-start: 1px solid var(--line-subtle);
+}
+
+/* The chat */
+.gu-log {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.gu-log:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+.gu-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.gu-say {
+  min-inline-size: 0;
+}
+.gu-say > p {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: 10px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line-subtle);
+  border-radius: 4px 16px 16px;
+  overflow-wrap: anywhere;
+}
+.gu-msg.me {
+  align-self: flex-end;
+  max-inline-size: 85%;
+}
+.gu-msg.me .gu-say > p {
+  background: var(--panel);
+  border-color: var(--panel-line);
+  border-radius: 16px 4px 16px 16px;
+}
+.gu-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 8px;
+}
+.gu-ai {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-block-start: 6px;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+.gu-ai svg {
+  inline-size: 13px;
+  block-size: 13px;
+}
+.gu-dot-box {
+  display: flex;
+  gap: 5px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--line-subtle);
+  border-radius: 4px 16px 16px;
+}
+.gu-dots i {
+  inline-size: 7px;
+  block-size: 7px;
+  background: var(--main);
+  border-radius: 50%;
+}
+/* Next questions and tools in one row that scrolls sideways, so the answer keeps the room. */
+.gu-strip {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 10px 16px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-block-start: 1px solid var(--line-subtle);
+}
+.gu-strip::-webkit-scrollbar {
+  display: none;
+}
+.gu-strip .gu-tools {
+  display: contents;
+}
+.st .gu-strip button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.st .gu-strip button:focus-visible {
+  outline-offset: -2px;
+}
+
+.gu-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.st .gu-form input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 48px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: 12px;
+}
+.st .gu-form input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+.st .gu-form button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 48px;
+  block-size: 48px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.st .gu-form button:disabled {
+  color: var(--field);
+  cursor: default;
+}
+.gu-form svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+/* ── The walk ── */
+.gu-light {
+  position: fixed;
+  z-index: 60;
+  inset: 0 auto auto 0;
+  border-radius: 18px;
+  outline: 3px solid var(--main);
+  box-shadow: 0 0 0 200vmax rgb(247 245 239 / 0.78);
+  pointer-events: none;
+}
+.gu-light[data-on="false"] {
+  inline-size: 0;
+  block-size: 0;
+  outline: 0;
+}
+.st .gu-stop {
+  position: fixed;
+  inset: 0 auto auto 0;
+  margin: 0;
+  padding: 14px 18px 18px;
+  inline-size: 372px;
+  max-inline-size: calc(100vw - 24px);
+  max-block-size: calc(100vh - 24px);
+  overflow-y: auto;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgb(90 71 58 / 0.26);
+}
+.gu-stop::backdrop {
+  background: transparent;
+}
+.gu-stop-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-end: -10px;
+}
+.gu-stop-top p {
+  flex: 1;
+  margin-inline-start: 8px;
+}
+.st .gu-stop h2 {
+  margin-block-start: 10px;
+  font-size: 1.1875rem;
+}
+.gu-stop h2:focus {
+  outline: none;
+}
+.gu-stop > p {
+  margin-block-start: 6px;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+.gu-bar {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: 5px;
+  margin-block: 16px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--raised);
+  overflow: hidden;
+}
+.gu-bar::-webkit-progress-bar {
+  background: var(--raised);
+}
+.gu-bar::-webkit-progress-value {
+  background: var(--main);
+}
+.gu-bar::-moz-progress-bar {
+  background: var(--main);
+}
+.gu-stop-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ── The card that offers the walk ── */
+.gu-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 16px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 18px;
+}
+.gu-banner .st-actions {
+  grid-column: 1 / -1;
+}
+.st .gu-banner h2 {
+  font-size: 1.0625rem;
+}
+@media (min-width: 720px) {
+  .gu-banner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .gu-banner .st-actions {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .st .gu-launch {
+    transition:
+      translate 160ms ease-out,
+      border-color 160ms ease-out;
+  }
+  .st .gu-launch:hover {
+    translate: 0 -2px;
+  }
+  .st .gu-panel[open] {
+    animation: gu-in 220ms ease-out;
+  }
+  .gu-light {
+    transition:
+      left 260ms ease-in-out,
+      top 260ms ease-in-out,
+      width 260ms ease-in-out,
+      height 260ms ease-in-out;
+  }
+  .gu-dots i {
+    animation: gu-dot 900ms ease-in-out infinite;
+  }
+  .gu-dots i:nth-of-type(2) {
+    animation-delay: 150ms;
+  }
+  .gu-dots i:nth-of-type(3) {
+    animation-delay: 300ms;
+  }
+}
+@keyframes gu-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@keyframes gu-dot {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (forced-colors: active) {
+  .gu-light {
+    outline-color: Highlight;
+  }
+}

@@ -391,7 +391,7 @@ export default function DualTaskChallenge() {
       <div style={{ background: "var(--color-paper)", minHeight: "100vh" }}>
         <Header />
         <div className="max-w-sm mx-auto px-4 pt-28 pb-12 text-center">
-          <h1 className="text-5xl font-serif text-stone-900 mb-1">Grid Challenge</h1>
+          <h1 className="text-5xl font-serif text-stone-900 mb-1">Dual Task Challenge</h1>
           <p className="text-[13px] text-stone-400 font-['Inter'] mb-6">
             Power of Attention & Memory
           </p>
@@ -459,7 +459,7 @@ export default function DualTaskChallenge() {
           <Trophy className="w-14 h-14 mx-auto text-amber-500 mb-4" />
           <h2 className="text-5xl font-serif text-stone-900 mb-2">Complete!</h2>
           <p className="text-stone-400 text-sm font-['Inter'] mb-8">
-            Grid Challenge, {TOTAL_LEVELS} levels
+            Dual Task Challenge, {TOTAL_LEVELS} levels
           </p>
           <div className="grid grid-cols-3 gap-3 mb-8">
             {(

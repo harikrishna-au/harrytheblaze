@@ -61,6 +61,38 @@ export async function fetchPrepareCoach(
   }
 }
 
+/** One question for Guruji that the site's own answers did not cover. */
+export interface GuruQuestion {
+  question: string;
+  company: string | null;
+  daysLeft: number | null;
+  weakest: string | null;
+  hasPass: boolean;
+}
+/** `go` holds page ids Guruji may link to. Null when the AI is off, over budget or has no answer. */
+export async function fetchGuru(
+  q: GuruQuestion,
+  getToken: TokenFn,
+): Promise<{ answer: string; go: string[] } | null> {
+  try {
+    const token = await getToken();
+    if (!token) return null;
+    const res = await fetch(FN("agent-guru"), {
+      method: "POST",
+      headers: headers(token),
+      body: JSON.stringify(q),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return typeof data?.answer === "string" && data.answer
+      ? { answer: data.answer, go: Array.isArray(data.go) ? data.go : [] }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface StudentEvent {
   kind:
     | "plan_day_done"
