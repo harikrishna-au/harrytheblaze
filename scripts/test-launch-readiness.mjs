@@ -120,17 +120,19 @@ test("a reasoning practice link never opens the paid mock for a free student", a
   assert.equal(practiceLink("reasoning", infosys, true).to, "/infosys-se/mock");
 });
 
-test("NANDHU_INSIGHTS is the only coupon on the Season Pass, at exactly 499", async () => {
+test("only the two INSIGHTS spellings work on the Season Pass, at exactly 499", async () => {
   const secrets = {
     COUPON_CODES_JSON: '{"NANDHU_INSIGHTS":199,"NANDU_INSIGHTS":149,"HARRY20":79}',
   };
   globalThis.Deno = { env: { get: (name) => secrets[name] } };
   const { passes, quote } = await loadTypeScript("supabase/functions/_shared/plans.ts");
   const { drive, season } = passes();
-  assert.deepEqual(quote(season, "NANDHU_INSIGHTS"), { amount: 499, coupon: "NANDHU_INSIGHTS" });
-  for (const code of ["", "NANDU_INSIGHTS", "HARRY20", "constructor"])
+  for (const code of ["NANDHU_INSIGHTS", "NANDU_INSIGHTS"])
+    assert.deepEqual(quote(season, code), { amount: 499, coupon: code });
+  for (const code of ["", "HARRY20", "constructor"])
     assert.deepEqual(quote(season, code), { amount: 699, coupon: null });
   assert.equal(quote(drive, "NANDHU_INSIGHTS").amount, 199);
+  assert.equal(quote(drive, "NANDU_INSIGHTS").amount, 149);
   assert.equal(quote(drive, "HARRY20").amount, 79);
 });
 
