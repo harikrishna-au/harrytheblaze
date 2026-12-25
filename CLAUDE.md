@@ -11,7 +11,7 @@ The Modern Web Guidance skill (from the Chrome team) is installed in `.claude/sk
 ## Look and feel
 
 - Light only. There is no dark mode, and no black banners, panels or buttons after the landing page. Only the live code editor (`/arena/session/…`) is full-screen and dark.
-- Every page after the landing page sits in one frame, `Frame` in `src/study/ui.tsx`: side menu, phone tabs, search. Do not add a second shell or theme.
+- Every page after the landing page sits in one frame, `Frame` in `src/study/ui.tsx`: side menu, phone tabs, search. Do not add a second shell or theme. Signed out, `Frame` shows a plain top bar with the public pages (`GUEST_LINKS`), never the student menu. A new page goes inside `RequireUser` unless visitors should open it; then add it to the public list in `scripts/test-study-flow.mjs`.
 - Screens in `src/study/` use the tokens in `study.css`: Anton for page titles and big numbers, Inter for the rest, rounded cards, a coloured icon per skill, a warm panel for the one thing that matters, no hard shadows, one orange button per screen.
 - Pages built earlier use `<Frame classic />`, and `src/study/classic.css` recolours them to match. New work goes in `src/study/`.
 - The long legal notice lives on `/terms` (`src/study/pages/Legal.tsx`) and the landing page only. The frame's footer is four links. Do not add notices or test-build labels to every screen.

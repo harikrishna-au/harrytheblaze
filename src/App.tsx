@@ -308,26 +308,26 @@ const App = () => {
                   </Route>
                 </Route>
 
-                {/* The student's own places, with the menu. */}
+                {/* Signed in these have the menu, signed out a plain top bar. New pages go inside RequireUser unless the public should see them. */}
                 <Route element={<Frame nav />}>
                   <Route path="/companies" element={<CompanyList />} />
                   <Route path="/companies/:id" element={<CompanyPage />} />
                   <Route path="/coding-questions" element={<CodingQuestions />} />
                   <Route path="/full/:id" element={<FullPreview />} />
                   <Route path="/plan" element={<PlanGate />} />
-                  <Route path="/ai" element={<AiPractice />} />
-                  <Route path="/ai-interview" element={<InterviewHub />} />
-                  <Route path="/game/communication-patterns" element={<CommunicationHub />} />
                   <Route path="/terms" element={<TermsOfService />} />
                   <Route path="/privacy" element={<PrivacyPolicy />} />
                   <Route path="/refund" element={<RefundPolicy />} />
-                  <Route path="/more" element={<More />} />
                   <Route path="/hiring" element={<Jobs />} />
                   <Route path="/placement" element={<JobPage />} />
                   <Route path="/placement/:code" element={<JobPage />} />
                   <Route element={<RequireUser setup={false} />}>
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/games" element={<Games />} />
+                    <Route path="/ai" element={<AiPractice />} />
+                    <Route path="/ai-interview" element={<InterviewHub />} />
+                    <Route path="/game/communication-patterns" element={<CommunicationHub />} />
+                    <Route path="/more" element={<More />} />
                   </Route>
                   <Route element={<RequireUser />}>
                     <Route path="/today" element={<Today />} />

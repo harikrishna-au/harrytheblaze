@@ -306,6 +306,18 @@
   padding-inline: 12px;
   min-block-size: 44px;
 }
+.st-top-end a.st-top-join {
+  padding-inline: 14px;
+  color: var(--ink);
+  font-weight: 600;
+  border: 1px solid var(--field);
+}
+/* A phone has room for one: Sign in opens on "Create account" for anyone new. */
+@media (max-width: 899px) {
+  .st-top-end a.st-top-join {
+    display: none;
+  }
+}
 .st-top-end a.st-top-pass:hover {
   background: var(--pine-tint);
   border-color: var(--pine);

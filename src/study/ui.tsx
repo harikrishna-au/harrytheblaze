@@ -17,6 +17,7 @@ import {
   Mic,
   Puzzle,
   RefreshCw,
+  Newspaper,
   Search as SearchIcon,
   Sparkles,
   Ticket,
@@ -29,6 +30,7 @@ import { ClassicStage } from "@/app/AppShell";
 import BuntyClip from "@/components/BuntyClip";
 import SEO from "@/components/SEO";
 import type { SkillId } from "@/lib/companies";
+import { hasAccountHere } from "./live";
 import { useStudy } from "./store";
 import { Guru, GuruTop } from "./guru/Guru";
 import { noteOpened } from "./opened";
@@ -109,6 +111,19 @@ const SIDE_LINKS: NavItem[] = [
   { to: "/hiring", label: "Jobs", icon: BriefcaseBusiness, owns: ["/hiring", "/placement"] },
   MORE,
 ];
+/** Signed out: only pages that open without an account. The student menu is for students. */
+const GUEST_LINKS: NavItem[] = [
+  COMPANIES_ITEM,
+  {
+    to: "/coding-questions",
+    label: "Coding",
+    icon: Code2,
+    owns: ["/coding-questions", "/full"],
+  },
+  { to: "/hiring", label: "Jobs", icon: BriefcaseBusiness, owns: ["/hiring", "/placement"] },
+  { to: "/pass", label: "Passes", icon: Ticket, owns: ["/pass"] },
+  { to: "/blog", label: "Blog", icon: Newspaper, owns: ["/blog"] },
+];
 /** Shown at the foot of the menu, so they belong to no item above. */
 const FOOT_PATHS = ["/profile", "/pass", "/login"];
 
@@ -116,7 +131,8 @@ const under = (path: string, prefix: string) => path === prefix || path.startsWi
 function currentIndex(items: NavItem[], path: string) {
   const i = items.findIndex((t) => t.owns.some((p) => under(path, p)));
   if (i >= 0) return i;
-  return FOOT_PATHS.some((p) => under(path, p)) ? -1 : items.length - 1;
+  // Only a list that ends in More has a home for everything else.
+  return items.at(-1) !== MORE || FOOT_PATHS.some((p) => under(path, p)) ? -1 : items.length - 1;
 }
 
 /** A menu whose highlight slides to the current item. */
@@ -340,11 +356,14 @@ export function PageHeader({
 }
 
 /**
- * nav: the normal frame. Without it (sign-in, questions, payment) nothing competes with the task.
+ * nav: the normal frame. Signed out it is a plain top bar with the public pages, never the student menu.
+ * Without it (sign-in, questions, payment) nothing competes with the task.
  * classic: the page was built before the study flow and needs its older styles.
  */
 export function Frame({ nav = false, classic = false }: { nav?: boolean; classic?: boolean }) {
-  const { user, pass } = useStudy();
+  const { user, pass, ready } = useStudy();
+  // Until the account has loaded, go by whether someone has signed in on this device before.
+  const guest = !user && (ready || !hasAccountHere());
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
   const searchRef = useRef<SearchDialogHandle>(null);
@@ -379,11 +398,11 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
       : "/games";
 
   return (
-    <div className={nav ? "st st-shell" : "st"} data-playing={playing || undefined}>
+    <div className={nav && !guest ? "st st-shell" : "st"} data-playing={playing || undefined}>
       <a href="#main" className="st-skip">
         Skip to content
       </a>
-      {nav && (
+      {nav && !guest && (
         <aside className="st-side" aria-label="Sidebar">
           <Link to={user ? "/today" : "/"} className="st-brand st-side-brand">
             <BrandLogo />
@@ -432,7 +451,7 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
           <Link to={user ? "/today" : "/"} className="st-brand">
             <BrandLogo />
           </Link>
-          {nav && <NavList items={TABS} className="st-nav" />}
+          {nav && <NavList items={guest ? GUEST_LINKS : TABS} className="st-nav" />}
           {nav && (
             <div className="st-top-end">
               <button
@@ -462,7 +481,12 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
                   </NavLink>
                 </>
               ) : (
-                <Link to="/login">Sign in</Link>
+                <>
+                  <Link to="/login">Sign in</Link>
+                  <Link to="/signup" className="st-top-join">
+                    Create free account
+                  </Link>
+                </>
               )}
             </div>
           )}
@@ -492,7 +516,7 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
       {nav && !playing && <Reminder />}
       {nav && <InstallCard />}
       {nav && <Guru quiet={playing} />}
-      {nav && <NavList items={TABS} className="st-tabs" icons />}
+      {nav && <NavList items={guest ? GUEST_LINKS : TABS} className="st-tabs" icons />}
       {nav && <SearchDialog ref={searchRef} />}
     </div>
   );

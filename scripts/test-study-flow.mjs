@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { build } from "esbuild";
 
@@ -517,4 +518,47 @@ test("saved roles and skills are kept before there is a plan, then move onto it"
   store.reloadSaved();
   assert.deepEqual(store.getState().jobs.saved, []);
   assert.deepEqual(savedPlan().jobs.applied, ["b"]);
+});
+
+test("every page is either locked or on the list of public pages", () => {
+  // Add a page here only when a visitor without an account should be able to open it.
+  const PUBLIC = new Set(
+    `/ /login /signup /check /pass /feedback /playbook /test /companies /companies/:id
+    /coding-questions /full/:id /terms /privacy /refund /hiring /placement /placement/:code
+    /start/:company /oauth/google/callback /about /coaches /coaches/guruji /coaches/buddy
+    /coaches/captain /accenture-cognitive-games /try/interview /try/communication /share /blog
+    /blog/:slug /hackwithinfy /infosys-se /infosys-sp-dse`.split(/\s+/),
+  );
+  // Only send people on, to a page that has its own rule, or check for themselves.
+  const PASS_ON =
+    /<(Navigate|DashboardRedirect|CompanyGamesRedirect|PlanGate|PassDone|BlogAdmin)\b/;
+  const LOCK = /<(RequireUser|PrivateRoute|PremiumRoute)\b/;
+  const app = readFileSync("src/App.tsx", "utf8");
+  const open = [];
+  const stack = [];
+  // Walk the route tags, so a page inside a locked group counts as locked.
+  const tag = /<Route\b|<\/Route>/g;
+  for (let m; (m = tag.exec(app));) {
+    if (m[0] === "</Route>") {
+      stack.pop();
+      continue;
+    }
+    let depth = 0;
+    let end = m.index;
+    for (; end < app.length; end++) {
+      if (app[end] === "{") depth++;
+      else if (app[end] === "}") depth--;
+      else if (app[end] === ">" && depth === 0) break;
+    }
+    const text = app.slice(m.index, end + 1);
+    const locked = LOCK.test(text) || stack.includes(true);
+    const path = text.match(/path="(\/[^"]*)"/)?.[1];
+    if (path && !locked && !PASS_ON.test(text)) open.push(path);
+    if (!text.endsWith("/>")) stack.push(locked);
+  }
+  assert.ok(open.length > 20, "the routes were read");
+  assert.deepEqual(
+    open.filter((p) => !PUBLIC.has(p)),
+    [],
+  );
 });

@@ -38,8 +38,8 @@ export function siteTour(f: GuruFacts): Stop[] {
         body: "Questions sorted from easy to hard. A good number are free, and your ticks are saved once you sign in.",
       },
       {
-        to: "/ai",
-        target: g("ai-first"),
+        to: "/try/interview",
+        target: "#main textarea",
         title: "Hear how you sound",
         body: "Answer one interview question out loud, free, and see what it missed.",
       },
