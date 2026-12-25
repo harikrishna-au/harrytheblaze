@@ -85,6 +85,12 @@ export const TEST_USERS: Record<
     to: "/",
     db: () => ({}),
   },
+  reel: {
+    label: "Signed-out visitor from a reel",
+    note: "Opens the Capgemini job a reel links to.",
+    to: "/placement/sample-capgemini?utm_source=instagram&utm_campaign=test-reel",
+    db: () => ({}),
+  },
   fresh: {
     label: "Just signed up, nothing set",
     note: "Signed in as Asha Rao, ready for setup.",
@@ -106,6 +112,41 @@ export const TEST_USERS: Record<
       state: {
         plan: { ...PLAN(), company: "infosys", drive: day(12) },
         activity: { [day(-1)]: 1 },
+      },
+    }),
+  },
+  several: {
+    label: "Capgemini student, three companies",
+    note: "Applied, 9 days left, mistakes waiting, plus Infosys and a company they added.",
+    to: "/today",
+    db: () => ({
+      ...RETURNING(),
+      state: {
+        plan: {
+          ...PLAN(),
+          company: "capgemini",
+          drive: day(9),
+          stage: "prepare",
+          missed: ["q-1", "q-2"],
+          own: [{ id: "own-northwind", name: "Northwind", rounds: ["aptitude", "interview"] }],
+          profiles: {
+            infosys: {
+              drive: day(24),
+              planStart: day(-1),
+              planDone: [],
+              diagnostic: null,
+              stage: "apply",
+            },
+            "own-northwind": {
+              drive: null,
+              planStart: day(0),
+              planDone: [],
+              diagnostic: null,
+              stage: null,
+            },
+          },
+        },
+        activity: { [day(-2)]: 1, [day(-1)]: 1 },
       },
     }),
   },

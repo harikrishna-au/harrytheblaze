@@ -17,11 +17,6 @@
     block-size: 84px;
   }
 }
-.st-skill-card .st-art.thumb {
-  inline-size: 56px;
-  block-size: 56px;
-  border-radius: var(--r-tile);
-}
 .st-countdown-co .st-art.thumb {
   inline-size: 56px;
   block-size: 56px;
@@ -178,30 +173,15 @@
 /* ── Focus: the card under the pointer or keyboard comes forward, the other pictures fade back ──
    Text never fades, so every card stays readable. The list item takes the hover, so a lifted card
    cannot slip out from under the pointer. */
-.st-art-grid .st-art,
-.st-skill-grid .st-art {
+.st-art-grid .st-art {
   transition: opacity 260ms ease-in-out;
 }
-.st-art-card:focus-visible,
-.st-skill-card:focus-visible {
+.st-art-card:focus-visible {
   border-color: var(--ink);
 }
-.st
-  :is(.st-art-grid, .st-skill-grid):has(> li > :focus-visible)
-  > li:not(:has(> :focus-visible))
-  .st-art {
-  opacity: var(--art-dim, 0.4);
-}
 @media (hover: hover) {
-  .st-art-grid > li:hover > .st-art-card,
-  .st-skill-grid > li:hover > .st-skill-card {
+  .st-art-grid > li:hover > .st-art-card {
     border-color: var(--ink);
-  }
-  .st
-    :is(.st-art-grid, .st-skill-grid):has(> li:hover)
-    > li:not(:hover, :has(> :focus-visible))
-    .st-art {
-    opacity: var(--art-dim, 0.4);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -211,34 +191,10 @@
     transform-origin: center;
     transition: transform 320ms cubic-bezier(0.65, 0, 0.35, 1);
   }
-  .st-art-card,
-  .st-skill-card {
+  .st-art-card {
     transition:
       translate 260ms cubic-bezier(0.65, 0, 0.35, 1),
       border-color 200ms ease-in-out,
       background-color 200ms ease-in-out;
-  }
-  :is(.st-art-card, .st-skill-card):focus-visible {
-    translate: 0 -4px;
-  }
-  :is(.st-art-card, .st-skill-card):focus-visible .art-scene {
-    transform: scale(1.05);
-  }
-  :is(.st-art-card, .st-skill-card):focus-visible .art-pop {
-    transform: scale(1.12);
-  }
-  @media (hover: hover) {
-    :is(.st-art-grid, .st-skill-grid) > li:hover > a {
-      translate: 0 -4px;
-    }
-    :is(.st-art-grid, .st-skill-grid) > li:hover .art-scene {
-      transform: scale(1.05);
-    }
-    :is(.st-art-grid, .st-skill-grid) > li:hover .art-pop {
-      transform: scale(1.12);
-    }
-  }
-  .st :is(.st-art-grid, .st-skill-grid) > li > a:active {
-    translate: 0 -1px;
   }
 }

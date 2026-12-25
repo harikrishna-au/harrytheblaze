@@ -157,7 +157,7 @@ export function CompanyPage() {
                   <h2 id="co-action-heading">Prepare for {company.name}</h2>
                   <p className="st-sub">
                     {state.user
-                      ? `Set ${company.name} as your target company and choose your drive date.`
+                      ? `Set ${company.name} as your target company and choose your test date.`
                       : `Start with a free 5-minute check for ${company.name}. No sign-in needed.`}
                   </p>
                 </div>

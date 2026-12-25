@@ -3,15 +3,12 @@ import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   Brain,
   BriefcaseBusiness,
-  Building2,
   Calculator,
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Code2,
   Home,
   ListChecks,
-  LayoutGrid,
   LogIn,
   MessageSquare,
   Mic,
@@ -20,7 +17,6 @@ import {
   Search as SearchIcon,
   Sparkles,
   Ticket,
-  TrendingUp,
   User,
   X,
   type LucideIcon,
@@ -36,6 +32,7 @@ import { noteLastPractice } from "@/app/lastPractice";
 import { InstallCard } from "./Install";
 import { Reminder } from "./Reminder";
 import { SearchDialog, type SearchDialogHandle } from "./Search";
+import { CompanySwitch } from "./CompanySwitch";
 import "./study.css";
 import "./lists.css";
 import "./shell.css";
@@ -49,73 +46,47 @@ interface NavItem {
   /** Address prefixes that belong to this item. */
   owns: string[];
 }
-const HOME: NavItem = { to: "/today", label: "Home", icon: Home, owns: ["/today"] };
-const PLAN: NavItem = { to: "/plan", label: "Plan", icon: CalendarDays, owns: ["/plan"] };
-const PRACTICE_PATHS = [
-  "/practice",
-  "/mistakes",
-  "/full",
-  "/games",
-  "/game",
-  "/accenture-cognitive-games",
-  "/try",
-];
-const COMPANIES_ITEM: NavItem = {
-  to: "/companies",
-  label: "Companies",
-  icon: Building2,
-  owns: ["/companies", "/infosys-se", "/infosys-sp-dse", "/hackwithinfy"],
-};
-const MORE: NavItem = { to: "/more", label: "More", icon: LayoutGrid, owns: [] };
-
-/** Phones and tablets: five places. Anything not owned by the others lives under More. */
-const TABS: NavItem[] = [
-  HOME,
+/** Four places, the same on phones and computers. Anything else opens from Home, Guruji or search. */
+const PLACES: NavItem[] = [
+  { to: "/today", label: "Home", icon: Home, owns: ["/today", "/companies", "/more"] },
   {
     to: "/practice",
     label: "Practice",
     icon: ListChecks,
     owns: [
-      ...PRACTICE_PATHS,
+      "/practice",
+      "/mistakes",
+      "/full",
+      "/games",
+      "/game",
+      "/accenture-cognitive-games",
+      "/try",
       "/coding-questions",
       "/everyday-india-coding",
-      "/ai",
+      "/arena",
       "/ai-interview",
+      "/infosys-se",
+      "/infosys-sp-dse",
+      "/hackwithinfy",
     ],
   },
-  PLAN,
-  COMPANIES_ITEM,
-  MORE,
-];
-const SIDE_LINKS: NavItem[] = [
-  HOME,
-  { to: "/practice", label: "Practice", icon: ListChecks, owns: PRACTICE_PATHS },
-  PLAN,
-  { to: "/progress", label: "Progress", icon: TrendingUp, owns: ["/progress"] },
-  COMPANIES_ITEM,
   {
-    to: "/coding-questions",
-    label: "Coding",
-    icon: Code2,
-    owns: ["/coding-questions", "/everyday-india-coding"],
-  },
-  {
-    to: "/ai",
-    label: "AI practice",
+    to: "/guruji",
+    label: "Guruji",
     icon: Sparkles,
-    owns: ["/ai", "/ai-interview", "/coaches", "/forge", "/radar"],
+    owns: ["/guruji", "/plan", "/progress", "/ai", "/coaches"],
   },
-  { to: "/hiring", label: "Jobs", icon: BriefcaseBusiness, owns: ["/hiring", "/placement"] },
-  MORE,
+  {
+    to: "/hiring",
+    label: "Jobs",
+    icon: BriefcaseBusiness,
+    owns: ["/hiring", "/placement", "/forge", "/connect", "/placed-guru"],
+  },
 ];
-/** Shown at the foot of the menu, so they belong to no item above. */
-const FOOT_PATHS = ["/profile", "/pass", "/login"];
-
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 function currentIndex(items: NavItem[], path: string) {
   const i = items.findIndex((t) => t.owns.some((p) => under(path, p)));
-  if (i >= 0) return i;
-  return FOOT_PATHS.some((p) => under(path, p)) ? -1 : items.length - 1;
+  return i;
 }
 
 /** A menu whose highlight slides to the current item. */
@@ -154,6 +125,9 @@ function NavList({
     </nav>
   );
 }
+
+const OPEN_SEARCH = "st:search";
+export const openSiteSearch = () => window.dispatchEvent(new Event(OPEN_SEARCH));
 
 const SHORTCUT_HINT =
   typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent)
@@ -370,6 +344,12 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
   }, [nav]);
 
   const openSearch = () => searchRef.current?.open();
+  // Pages can offer search too: phones have no search button in the bar.
+  useEffect(() => {
+    const open = () => searchRef.current?.open();
+    window.addEventListener(OPEN_SEARCH, open);
+    return () => window.removeEventListener(OPEN_SEARCH, open);
+  }, []);
   // While a game or an interview is on, a phone gives it the whole screen.
   const playing = /^\/(game\/(?!communication-patterns)|ai-interview\/)/.test(pathname);
 
@@ -389,6 +369,7 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
           <Link to={user ? "/today" : "/"} className="st-brand st-side-brand">
             <BrandLogo />
           </Link>
+          <CompanySwitch wide />
           <button
             type="button"
             className="st-side-search"
@@ -401,7 +382,7 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
               {SHORTCUT_HINT}
             </kbd>
           </button>
-          <NavList items={SIDE_LINKS} className="st-side-nav" icons />
+          <NavList items={PLACES} className="st-side-nav" icons />
           <div className="st-side-foot">
             {user ? (
               <>
@@ -430,10 +411,11 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
       )}
       <header className="st-top">
         <div className="st-top-in">
-          <Link to={user ? "/today" : "/"} className="st-brand">
+          <Link to={user ? "/today" : "/"} className={`st-brand${nav && user ? " mark" : ""}`}>
             <BrandLogo />
           </Link>
-          {nav && <NavList items={TABS} className="st-nav" />}
+          {nav && <CompanySwitch />}
+          {nav && <NavList items={PLACES} className="st-nav" />}
           {nav && (
             <div className="st-top-end">
               <button
@@ -492,7 +474,7 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
       {nav && !playing && <Reminder />}
       {nav && <InstallCard />}
       {nav && <Guru quiet={playing} />}
-      {nav && <NavList items={TABS} className="st-tabs" icons />}
+      {nav && <NavList items={PLACES} className="st-tabs" icons />}
       {nav && <SearchDialog ref={searchRef} />}
     </div>
   );

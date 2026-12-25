@@ -247,7 +247,7 @@ export const SearchDialog = forwardRef<SearchDialogHandle>(function SearchDialog
       list.push({
         to: "/profile",
         label: "Profile",
-        sub: "Company, drive date, pass and account",
+        sub: "Company, test date, pass and account",
         keywords: ["account", "settings"],
         icon: User,
       });

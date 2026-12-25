@@ -31,23 +31,6 @@
   inline-size: 22px;
   block-size: 22px;
 }
-.st .hc-code {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 14px 16px;
-}
-.st .hc-code h2 {
-  font-size: 1.125rem;
-}
-.hc-code > .st-actions {
-  grid-column: 1 / -1;
-}
-.st .hc-code .st-btn[aria-pressed="true"] {
-  color: var(--good);
-  background: var(--good-tint);
-  border-color: var(--good);
-}
 .hc-list {
   list-style: none;
   margin: 10px 0 0;

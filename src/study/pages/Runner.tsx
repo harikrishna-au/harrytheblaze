@@ -63,7 +63,7 @@ export function MistakesRunner() {
       name="Mistakes"
       back={{ to: "/mistakes", label: "Mistakes" }}
       items={items}
-      onSave={saveAnswers}
+      onSave={(answers) => saveAnswers(answers, "mistakes")}
       notebook
     />
   );

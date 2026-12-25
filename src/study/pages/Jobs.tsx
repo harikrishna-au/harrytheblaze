@@ -10,6 +10,7 @@ import { JobCard, ProfileDialog } from "../jobs/parts";
 import { FREE_SCORES, useJobProfile, useJobs } from "../jobs/useJobs";
 import { usePasses } from "../pricing";
 import { SearchBox } from "../SearchBox";
+import { Seniors } from "../HomeCards";
 import { useStudy } from "../store";
 import { Page, PageHeader } from "../ui";
 import "../jobs/jobs.css";
@@ -337,6 +338,8 @@ export function Jobs() {
           </p>
         )}
       </section>
+
+      <Seniors />
 
       {editing && state !== "loading" && (
         <ProfileDialog jobs={jobs} me={me} onClose={() => param("edit", null)} />

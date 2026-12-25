@@ -98,7 +98,7 @@ export function Plan() {
         <section className="st-card st-stack">
           <h2>No company chosen yet</h2>
           <p className="st-sub">
-            Choose the company you are preparing for and, if you know it, your drive date.
+            Choose the company you are preparing for and, if you know it, your test date.
           </p>
           <div className="st-actions">
             <Link to="/setup?return_to=/plan" className="st-btn main">
@@ -136,8 +136,8 @@ export function Plan() {
           ? `1 day until ${niceDate(state.drive)}`
           : daysLeft === 0
             ? `Drive day, ${niceDate(state.drive)}`
-            : `Drive date passed (${niceDate(state.drive)})`
-      : "Two-week plan, no drive date set";
+            : `Test date passed (${niceDate(state.drive)})`
+      : "Two-week plan, no test date set";
 
   return (
     <Page title="Plan" wide>
@@ -149,7 +149,7 @@ export function Plan() {
           <>
             {driveSummary} ·{" "}
             <Link to="/setup?return_to=/plan" className="st-link">
-              {state.drive ? "Edit" : "Add drive date"}
+              {state.drive ? "Edit" : "Add test date"}
             </Link>
           </>
         }
@@ -261,7 +261,7 @@ export function Plan() {
                 </>
               ) : state.drive && daysLeft !== null && daysLeft < 0 ? (
                 <>
-                  <h2 id="plan-empty-heading">This drive date has passed</h2>
+                  <h2 id="plan-empty-heading">This test date has passed</h2>
                   <p className="st-sub">
                     Your {company.name} drive was set for {niceDate(state.drive)}. Set a new date or
                     pick your next company to build a fresh plan.
@@ -276,7 +276,7 @@ export function Plan() {
                 <>
                   <h2 id="plan-empty-heading">No upcoming days left in this window</h2>
                   <p className="st-sub">
-                    Start a fresh schedule from today, or add a drive date to count down to.
+                    Start a fresh schedule from today, or add a test date to count down to.
                   </p>
                   <div className="st-actions">
                     <button
@@ -287,7 +287,7 @@ export function Plan() {
                       Start a fresh plan
                     </button>
                     <Link to="/setup?return_to=/plan" className="st-btn">
-                      Set drive date
+                      Set test date
                     </Link>
                   </div>
                 </>

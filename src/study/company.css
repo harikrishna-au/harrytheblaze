@@ -1,0 +1,731 @@
+/* The company on screen, the sheet that changes it, the stage bar, and the company's Home. */
+
+/* ── Switch ── */
+.st .co-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 4px 10px 4px 5px;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  background: var(--panel-surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.st .co-switch:hover {
+  border-color: var(--field);
+}
+.st .co-switch .st-mono-tile {
+  border-radius: 999px;
+}
+.co-switch-t {
+  min-inline-size: 0;
+  text-align: start;
+}
+.co-switch-t strong {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.co-switch-t small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+.co-switch > svg {
+  flex-shrink: 0;
+  inline-size: 16px;
+  block-size: 16px;
+}
+.st .co-switch.wide {
+  inline-size: 100%;
+  padding: 8px 12px 8px 8px;
+  border-radius: 14px;
+}
+.st .co-switch.wide .st-mono-tile {
+  border-radius: 10px;
+}
+.co-switch.wide .co-switch-t {
+  flex: 1;
+}
+.st-top .co-switch {
+  max-inline-size: 200px;
+}
+
+/* ── Sheet: from the bottom on phones, in the middle on wide screens ── */
+.st .co-sheet {
+  inline-size: min(480px, calc(100vw - 32px));
+  max-block-size: min(86vh, 760px);
+  max-block-size: min(86dvh, 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.co-sheet > * + * {
+  margin-block-start: 14px;
+}
+.co-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.co-mine {
+  list-style: none;
+  margin-inline: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.co-mine li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.st .co-row {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 64px;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.st .co-row:hover {
+  border-color: var(--field);
+}
+.st .co-row[aria-current] {
+  background: var(--panel);
+  border-color: var(--panel-line);
+}
+.co-row > svg {
+  flex-shrink: 0;
+  inline-size: 20px;
+  block-size: 20px;
+}
+.st .co-add h2 {
+  font-size: 1rem;
+}
+.co-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+.st .co-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding-inline: 12px 16px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.st .co-chip:hover {
+  border-color: var(--ink);
+}
+.co-chip svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+.co-own {
+  margin-block-start: 16px;
+  padding: 16px;
+  background: var(--panel-surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 16px;
+}
+.co-own > * + * {
+  margin-block-start: 12px;
+}
+.st .co-own .st-label {
+  display: block;
+  margin-block: 0 8px;
+  padding: 0;
+}
+.st .co-own .st-input {
+  margin: 0;
+}
+.st .co-own fieldset {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+.co-own .co-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.co-own .co-picks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 14px;
+  font-size: 0.9375rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.co-own .co-picks label:has(:checked) {
+  background: var(--pine-tint);
+  border-color: var(--pine);
+}
+.co-own .co-picks input {
+  inline-size: 18px;
+  block-size: 18px;
+  accent-color: var(--pine);
+}
+.st .co-all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.st .co-all:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.co-all svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+@media (max-width: 719px) {
+  .st .co-sheet {
+    inline-size: 100%;
+    max-inline-size: none;
+    margin: auto 0 0;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 22px 22px 0 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .co-sheet[open] {
+      animation: co-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+}
+@keyframes co-up {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+
+/* ── Stage bar ── */
+.sg-bar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.sg-bar li {
+  position: relative;
+}
+/* The road between two stops, solid behind them. */
+.sg-bar li + li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 21px;
+  inset-inline: calc(-50% + 20px) calc(50% + 20px);
+  block-size: 3px;
+  background: var(--panel-line);
+  border-radius: 3px;
+}
+.sg-bar li:is(.past, .now)::before {
+  background: var(--pine);
+}
+.st .sg-bar button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  inline-size: 100%;
+  min-block-size: 60px;
+  padding: 6px 0 4px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--panel-ink-2);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.sg-dot {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  background: var(--panel-surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 50%;
+}
+.sg-dot svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+.sg-bar .past .sg-dot {
+  color: var(--on-pine);
+  background: var(--pine);
+  border-color: var(--pine);
+}
+.st .sg-bar .now button {
+  font-weight: 700;
+  color: var(--panel-ink);
+}
+.sg-bar .now .sg-dot {
+  color: var(--panel-ink);
+  background: var(--surface);
+  border: 3px solid var(--pine);
+}
+.st .sg-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 14px;
+  max-inline-size: none;
+  font-size: 0.875rem;
+  color: var(--panel-ink-2);
+}
+.st .sg-next .st-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--panel-ink);
+  background: none;
+  border: 0;
+}
+
+/* ── Company Home ── */
+.st .hm-top {
+  padding: 18px 16px 16px;
+  background: var(--panel);
+  border-radius: 24px;
+}
+.hm-top > * + * {
+  margin-block-start: 14px;
+}
+.hm-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+}
+.st .hm-head h1 {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  line-height: 1.06;
+}
+.st .hm-head h1 .st-num-hero {
+  font-size: inherit;
+  line-height: inherit;
+  color: #b53a0b;
+}
+.st .hm-head .st-ring {
+  --ring-size: 84px;
+}
+.hm-ring {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.st .hm-now {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  background: var(--panel-surface);
+  border-radius: 18px;
+}
+.hm-guru {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.st .hm-guru p {
+  font-size: 0.9375rem;
+  color: var(--panel-ink-2);
+}
+.st .hm-now h2 {
+  font-size: 1.25rem;
+}
+.hm-steps {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0 0;
+  display: grid;
+  gap: 2px;
+  border-block-start: 1px solid var(--panel-line);
+}
+.hm-steps li > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  font-size: 0.9375rem;
+  color: var(--panel-ink-2);
+}
+.st .hm-steps a:hover {
+  color: var(--panel-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hm-steps .now {
+  font-weight: 600;
+  color: var(--panel-ink);
+}
+.hm-steps .ok {
+  color: var(--good);
+}
+.hm-tick {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 24px;
+  block-size: 24px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--panel-line);
+  border-radius: 50%;
+}
+.hm-steps .now .hm-tick {
+  color: var(--on-main);
+  background: var(--main);
+  border-color: var(--main);
+}
+.hm-steps .ok .hm-tick {
+  color: var(--surface);
+  background: var(--good);
+  border-color: var(--good);
+}
+.hm-tick svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+.hm-cols {
+  display: grid;
+  gap: 24px;
+}
+.hm-main > * + * {
+  margin-block-start: 28px;
+}
+.hm-side > * + * {
+  margin-block-start: 16px;
+}
+@media (min-width: 720px) {
+  .st .hm-top {
+    padding: 26px 30px 24px;
+  }
+  .hm-top > * + * {
+    margin-block-start: 20px;
+  }
+  .st .hm-now {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 16px 28px;
+    padding: 20px 22px;
+  }
+  .hm-now > .st-btn {
+    justify-self: start;
+  }
+  .st .hm-steps {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-content: center;
+    padding: 0 0 0 26px;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--panel-line);
+  }
+  .st .hm-head .st-ring {
+    --ring-size: 104px;
+  }
+}
+@media (min-width: 960px) {
+  .hm-cols {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 28px;
+  }
+  .hm-side {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .hm-main {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .hm-offer {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .hm-cols:not(:has(.hm-side)) .hm-offer {
+    grid-row: 1;
+  }
+}
+
+/* The newest role at the company. */
+.st .hm-job {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  background: #dcefe9;
+  border-radius: 20px;
+}
+.hm-job-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.st .hm-job h2 {
+  font-size: 1.125rem;
+}
+.st .hm-job h3 {
+  font-size: 1.0625rem;
+}
+.st .hm-job .hm-when {
+  display: flex;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.hm-when svg {
+  flex-shrink: 0;
+  inline-size: 17px;
+  block-size: 17px;
+  margin-block-start: 2px;
+}
+.hm-asks {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hm-asks li > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 32px;
+  padding-inline: 11px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #1f4d43;
+  background: var(--surface);
+  border-radius: 999px;
+}
+.hm-asks svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+/* Rounds as short rows. */
+.hm-rounds {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.st .hm-round {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 14px;
+  min-block-size: 64px;
+  padding: 12px 14px;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.st .hm-round:hover {
+  border-color: var(--field);
+}
+.hm-round-n {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  font-family: var(--font-display);
+  color: var(--ink-2);
+  background: var(--raised);
+  border-radius: 50%;
+}
+.hm-round.here .hm-round-n {
+  color: var(--on-main);
+  background: var(--main);
+}
+.hm-round.ready .hm-round-n {
+  color: var(--surface);
+  background: var(--good);
+}
+.hm-round-n svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+.hm-round-s {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.hm-round.ready .hm-round-s {
+  color: var(--good);
+}
+
+/* Every tool, small. */
+.hm-tools {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+}
+.hm-tools > li {
+  display: flex;
+}
+.st .hm-tool {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.st .hm-tool:hover {
+  border-color: var(--field);
+}
+.hm-tool-i {
+  display: grid;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  color: var(--pine);
+  background: var(--pine-tint);
+  border-radius: 11px;
+}
+.hm-tool-i svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.hm-tool-n {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.hm-tool-f {
+  margin-block-start: auto;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.hm-tool-f.lock {
+  align-self: flex-start;
+  padding: 2px 9px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #5c4300;
+  background: #ffeec2;
+  border-radius: 999px;
+}
+@media (max-width: 359px) {
+  .hm-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .sg-bar .now .sg-dot {
+    border-color: Highlight;
+  }
+}
+
+/* Guruji's page. */
+.st .gp-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px 18px;
+}
+.gp-top > * + * {
+  margin-block-start: 0;
+}
+.gp-top > .gp-ask {
+  grid-column: 1 / -1;
+}
+.gp-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ft-co {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Practice: search, since phones have no search button in the bar. */
+.st .pr-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  min-block-size: 50px;
+  padding-inline: 16px;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  text-align: start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.st .pr-search:hover {
+  border-color: var(--field);
+}
+.pr-search svg {
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+}
+@media (min-width: 1100px) {
+  .st .pr-search {
+    display: none;
+  }
+}

@@ -2,13 +2,13 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useClerk } from "@clerk/clerk-react";
 import { CheckCircle2, ChevronRight } from "lucide-react";
-import { COMPANIES, daysBetween, getCompany, todayISO } from "@/lib/companies";
+import { COMPANIES, GENERAL, daysBetween, getCompany, todayISO } from "@/lib/companies";
 import { readTarget, rememberTarget } from "@/lib/targetCompany";
 import { useOnboarding } from "@/app/onboarding";
 import { track } from "@/lib/analytics";
 import { safeReturnPath } from "@/lib/authReturn";
 import { openSupport } from "@/lib/support";
-import { targetCompany, update, useStudy } from "../store";
+import { companyPatch, targetCompany, update, useStudy } from "../store";
 import { passName, usePasses } from "../pricing";
 import { CompanyTile, Page, PageHeader, RowLink, niceDate } from "../ui";
 
@@ -33,12 +33,18 @@ export function Setup() {
     return fromQuery ?? fromState ?? readTarget()?.id ?? answered ?? "";
   });
   const [drive, setDrive] = useState<string>(() => s.drive ?? "");
-  const [noDate, setNoDate] = useState<boolean>(() => editing && s.drive === null);
-  // Came from a company's own page: show that choice instead of asking again.
-  const [picking, setPicking] = useState(
-    () => !getCompany(new URLSearchParams(search).get("company") ?? undefined),
-  );
+  // Never ticked for them: the date is what makes the plan theirs, so they are asked for it.
+  const [noDate, setNoDate] = useState(false);
   const chosen = getCompany(company);
+  // The company is known already, from their link or their plan: show it instead of asking again.
+  const [picking, setPicking] = useState(!chosen);
+  /** Each company has its own date. */
+  const pick = (id: string) => {
+    setCompany(id);
+    const date = id === s.company ? s.drive : (s.profiles[id]?.drive ?? null);
+    setDrive(date ?? "");
+    setNoDate(false);
+  };
   const [errors, setErrors] = useState<{ company?: string; drive?: string }>({});
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -51,7 +57,7 @@ export function Setup() {
     }
     if (!noDate) {
       if (!drive) {
-        nextErrors.drive = "Enter your drive date, or select “I don’t know the date yet”.";
+        nextErrors.drive = "Enter your test date, or select “I don’t know the date yet”.";
       } else if (!/^\d{4}-\d{2}-\d{2}$/.test(drive) || drive < today) {
         nextErrors.drive = "Choose today or a future date.";
       }
@@ -71,16 +77,14 @@ export function Setup() {
     const nextDrive = noDate ? null : drive;
     const changedCompany = editing && s.company !== company;
     rememberTarget(company);
+    // A company they prepared for before comes back with its own finished days.
+    const moved = companyPatch(s, company, today);
     update({
-      company,
+      ...moved,
       drive: nextDrive,
-      // Skill ratings carry over to a new company. Its readiness number does not.
-      ...(s.diagnostic && s.company && s.company !== company ? { diagnostic: null } : {}),
-      ...(!editing || changedCompany
-        ? { planStart: today, planDone: [] }
-        : s.drive !== nextDrive
-          ? { planStart: today }
-          : {}),
+      ...((moved.drive !== undefined ? moved.drive : s.drive) !== nextDrive
+        ? { planStart: today }
+        : {}),
     });
     // The coaches and older pages read the target company from here.
     void onboarding.save({ companies: [company] });
@@ -103,12 +107,14 @@ export function Setup() {
               }
             : undefined
         }
-        title={editing ? "Your company and drive date" : "Set up your plan"}
-        sub={
-          editing
-            ? "Changing these updates your daily plan."
-            : "Two quick choices so your daily practice matches your drive."
+        title={
+          chosen && !picking && !s.drive
+            ? `When is your ${chosen === GENERAL ? "first" : chosen.name} test?`
+            : editing
+              ? "Your company and test date"
+              : "Set up your plan"
         }
+        sub="Your plan fits the days you have. You can change this any time."
       />
 
       <form className="st-stack-lg" onSubmit={onSubmit} noValidate>
@@ -131,7 +137,7 @@ export function Setup() {
               aria-describedby={errors.company ? "company-error" : undefined}
             >
               <legend className="st-label">Which company are you preparing for?</legend>
-              {COMPANIES.map((c) => (
+              {[...COMPANIES, GENERAL].map((c) => (
                 <label key={c.id} className="st-choice">
                   <input
                     type="radio"
@@ -139,12 +145,12 @@ export function Setup() {
                     value={c.id}
                     checked={company === c.id}
                     onChange={() => {
-                      setCompany(c.id);
+                      pick(c.id);
                       if (errors.company) setErrors((prev) => ({ ...prev, company: undefined }));
                     }}
                   />
                   <CompanyTile name={c.name} id={c.id} size="sm" />
-                  <span>{c.name}</span>
+                  <span>{c === GENERAL ? "Not sure yet" : c.name}</span>
                 </label>
               ))}
             </fieldset>
@@ -158,7 +164,7 @@ export function Setup() {
 
         <div className="st-tight">
           <div className="st-field">
-            <label htmlFor="drive-date">Drive date</label>
+            <label htmlFor="drive-date">Test date</label>
             <input
               id="drive-date"
               name="drive"
@@ -205,7 +211,7 @@ export function Setup() {
 
         <div>
           <button type="submit" className="st-btn main wide">
-            {editing ? "Save changes" : "Continue"}
+            {editing && s.drive ? "Save changes" : "Show my plan"}
           </button>
         </div>
       </form>
@@ -230,7 +236,7 @@ export function Profile() {
       />
 
       <section className="st-card quiet" aria-labelledby="profile-study">
-        <h2 id="profile-study">Company and drive date</h2>
+        <h2 id="profile-study">Company and test date</h2>
         <ul className="st-list">
           <li>
             <RowLink
@@ -245,8 +251,8 @@ export function Profile() {
                 s.drive
                   ? `Drive on ${niceDate(s.drive)}`
                   : company
-                    ? "No drive date yet"
-                    : "Choose your company and drive date"
+                    ? "No test date yet"
+                    : "Choose your company and test date"
               }
               end="Edit"
             />

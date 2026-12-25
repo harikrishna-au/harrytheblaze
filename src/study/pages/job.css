@@ -1,0 +1,267 @@
+/* A job's own page: where most people arrive, nearly all of them on a phone. */
+.st .jp-hero {
+  padding: 18px 16px;
+  background: #dcefe9;
+  border-radius: 24px;
+}
+.jp-hero > * + * {
+  margin-block-start: 12px;
+}
+.jp-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.st .jp-hero h1 {
+  font-size: clamp(1.875rem, 1.4rem + 2.4vw, 3rem);
+  line-height: 1.1;
+  overflow-wrap: break-word;
+}
+.st .jp-tag {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--good);
+}
+.jp-tag::before {
+  content: "";
+  inline-size: 9px;
+  block-size: 9px;
+  background: currentcolor;
+  border-radius: 50%;
+}
+.st .jp-tag.closed {
+  color: var(--bad);
+}
+.st .jp-share {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.jp-share svg {
+  inline-size: 19px;
+  block-size: 19px;
+}
+.st .jp-when {
+  display: flex;
+  gap: 9px;
+  padding: 11px 13px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  background: var(--surface);
+  border-radius: 12px;
+}
+.jp-when svg {
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 3px;
+}
+.jp-actions {
+  display: grid;
+  gap: 10px;
+}
+.st .jp-actions .st-btn {
+  min-block-size: 52px;
+}
+.st .jp-went {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.jp-rounds,
+.jp-rounds ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.jp-rounds {
+  margin-block-start: 14px;
+}
+.jp-rounds > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  padding-block-end: 18px;
+}
+.jp-rounds > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-block: 40px 4px;
+  inset-inline-start: 17px;
+  inline-size: 2px;
+  background: var(--line);
+}
+.st .jp-rounds h3 {
+  padding-block-start: 6px;
+  font-size: 1.0625rem;
+}
+.jp-rounds ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-block-start: 8px;
+}
+.jp-rounds ul li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.st .jp-rounds .st-tile-sm {
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 8px;
+}
+.jp-asks .hm-asks li > * {
+  background: #dcefe9;
+}
+.jp-facts {
+  margin: 12px 0 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.jp-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+  gap: 14px;
+  padding: 13px 16px;
+}
+.jp-facts > div + div {
+  border-block-start: 1px solid var(--line-subtle);
+}
+.jp-facts dt {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.jp-facts dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+.jp-mores {
+  margin-block-start: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.jp-more + .jp-more {
+  border-block-start: 1px solid var(--line-subtle);
+}
+.st .jp-more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 54px;
+  padding: 10px 16px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.jp-more summary::-webkit-details-marker {
+  display: none;
+}
+.jp-more summary::after {
+  content: "";
+  flex-shrink: 0;
+  inline-size: 9px;
+  block-size: 9px;
+  margin-block-start: -5px;
+  border: solid var(--ink-2);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+.jp-more[open] summary::after {
+  margin-block-start: 5px;
+  rotate: 225deg;
+}
+.st .jp-more > div {
+  padding: 0 16px 16px;
+  color: var(--ink-2);
+}
+.jp-bullets {
+  margin: 0;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+.jp-bullets.num {
+  list-style: decimal;
+}
+.jp-bullets li + li {
+  margin-block-start: 6px;
+}
+.st .jp-send h2 {
+  font-size: 1rem;
+}
+.jp-bar {
+  position: sticky;
+  z-index: 15;
+  inset-block-end: 0;
+  margin-inline: -16px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-block-start: 1px solid var(--line);
+}
+/* Signed in, the four places sit under it. */
+.st-shell .jp-bar {
+  inset-block-end: calc(57px + env(safe-area-inset-bottom));
+  padding-block-end: 10px;
+}
+.st .jp-bar .st-btn {
+  inline-size: 100%;
+  min-block-size: 50px;
+}
+.jp-sheet > * + * {
+  margin-block-start: 14px;
+}
+.st .jp-sheet .st-action-link {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+@media (min-width: 720px) {
+  .st .jp-hero {
+    padding: 28px 32px;
+  }
+  .jp-actions {
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+  .st .jp-actions .st-btn {
+    padding-inline: 26px;
+  }
+  .jp-bar {
+    display: none;
+  }
+}
+@media (max-width: 719px) {
+  .st .jp-sheet {
+    inline-size: 100%;
+    max-inline-size: none;
+    margin: auto 0 0;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 22px 22px 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jp-more summary::after {
+    transition: rotate 160ms ease-out;
+  }
+}

@@ -51,9 +51,9 @@ export function siteTour(f: GuruFacts): Stop[] {
       },
       {
         to: "/companies",
-        target: ".gu-launch, .gu-top",
+        target: ".gu-launch, .gu-top, a[href='/guruji']",
         title: "Your turn",
-        body: "Create a free account and I will turn your drive date into one task a day.",
+        body: "Create a free account and I will turn your test date into one task a day.",
         mood: "happy",
       },
     ];
@@ -62,15 +62,27 @@ export function siteTour(f: GuruFacts): Stop[] {
     {
       to: "/today",
       target: g("task"),
-      title: "One task a day",
-      body: `Home always has one orange button. That is today’s task for ${company}. If you only do one thing, do that.`,
+      title: "One step at a time",
+      body: `Home always has one orange button: your next step for ${company}. Finish it and the next one opens. Three small steps make a day.`,
       mood: "namaste",
     },
     {
       to: "/today",
+      target: g("stage"),
+      title: "Where you are",
+      body: "From applying to the result. Tap here when you have applied or finished the test, and my plan moves with you.",
+    },
+    {
+      to: "/today",
       target: g("rounds"),
-      title: `Your road to ${company}`,
-      body: "The rounds in order. A round turns ready when you score 3 out of 5 or better in each of its skills.",
+      title: `The ${company} rounds`,
+      body: "In order, with how far you are. Tap one to practise what it needs most.",
+    },
+    {
+      to: "/today",
+      target: g("tools"),
+      title: `Everything for ${company}`,
+      body: "Every tool that fits this company, with where you are in each. To change or add a company, tap its name at the top.",
     },
     {
       to: "/plan",
@@ -81,8 +93,8 @@ export function siteTour(f: GuruFacts): Stop[] {
     {
       to: "/practice",
       target: g("skills"),
-      title: "Six skills",
-      body: `Everything placement drives test. The ones ${company} cares about most come first.`,
+      title: "Only what counts",
+      body: `The skills ${company} tests, heaviest first.`,
     },
     {
       to: `/practice/${weak}`,
@@ -126,7 +138,7 @@ export function siteTour(f: GuruFacts): Stop[] {
         ]),
     {
       to: "/today",
-      target: ".gu-launch, .gu-top",
+      target: ".gu-launch, .gu-top, a[href='/guruji']",
       title: "I am always here",
       body: "Tap me on any page to ask a question, or to explain what you are looking at. Now, today’s task.",
       mood: "happy",
@@ -141,22 +153,32 @@ const PAGES: Array<[RegExp, (f: GuruFacts) => Stop[]]> = [
       {
         target: g("desk"),
         title: "Your day at a glance",
-        body: "Days left, how ready you are, and the one task for today.",
+        body: "Days left, where you are with this job, and the one step to do now.",
       },
       {
         target: g("rounds"),
-        title: "Your road",
-        body: "Each round and how close you are. “You are here” is the first one not ready yet.",
+        title: "The rounds",
+        body: "Each round and how close you are. The orange number is the first one not ready yet.",
       },
       {
-        target: ".st-daily",
-        title: "Question of the day",
-        body: "One free question, answered right here. It counts as practice for today.",
+        target: g("tools"),
+        title: "Every tool for this company",
+        body: "Each one shows where you are with it. The others are under “Every tool”.",
+      },
+    ],
+  ],
+  [
+    /^\/guruji$/,
+    () => [
+      {
+        target: ".gp-top",
+        title: "Ask me here",
+        body: "What to do, how a company tests, where something is. I know your plan.",
       },
       {
-        target: ".st-week",
-        title: "Your week",
-        body: "A tick for every day you practised. The orange ring is today.",
+        target: ".hm-rounds",
+        title: "Today, with the reasons",
+        body: "Each step says why it is there. Tap one to start it.",
       },
     ],
   ],
@@ -170,8 +192,8 @@ const PAGES: Array<[RegExp, (f: GuruFacts) => Stop[]]> = [
       },
       {
         target: g("skills"),
-        title: "The six skills",
-        body: "Open one to see its sets, habits that help and where your company tests it.",
+        title: "What your company tests",
+        body: "Open a skill to see its sets, habits that help and where it comes up.",
       },
       {
         target: g("full"),
@@ -296,7 +318,7 @@ const PAGES: Array<[RegExp, (f: GuruFacts) => Stop[]]> = [
       {
         target: ".st-games",
         title: "Pick a game",
-        body: "Grouped by the company they are modelled on, yours first. Each one explains its rules before the clock starts.",
+        body: "Modelled on your company’s round. Each one explains its rules before the clock starts.",
       },
     ],
   ],

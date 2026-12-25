@@ -1,48 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Lock, X } from "lucide-react";
-import { useSeAccess } from "@/hooks/useSeAccess";
+import { X } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { daysBetween, todayISO } from "@/lib/companies";
 import { rest, resting } from "@/lib/feedback";
-import { SE_PRICE } from "@/lib/sePremium";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
-import { mainFullItem } from "./data";
 import { usePasses } from "./pricing";
 import { targetCompany, useStudy } from "./store";
 
 const LOCKED = TOTAL_PROBLEMS - FREE_COUNT;
-
-/** What a free student is missing, said once under the countdown. Always there, never in the way. */
-export function FreePlan() {
-  const { pass, company } = useStudy();
-  const { drive } = usePasses();
-  const playbook = useSeAccess();
-  if (pass) return null;
-  const infosys = company === "infosys";
-  if (infosys && (playbook.loading || playbook.access)) return null;
-  const first = infosys ? "Infosys SE mock" : mainFullItem(company).name;
-  const missing = [
-    first,
-    ...(first === "AI mock interview" ? ["harder game levels"] : ["AI mock interview"]),
-    `${LOCKED} coding questions`,
-  ];
-  return (
-    <aside className="st-free" aria-label="Your plan">
-      <Lock aria-hidden="true" />
-      <p>
-        <strong>You are on the free plan.</strong> Still locked: {missing.join(", ")}.
-      </p>
-      <Link
-        to="/pass"
-        className="st-btn"
-        onClick={() => track("offer_click", { offer: "free_plan" })}
-      >
-        Unlock from ₹{infosys ? SE_PRICE : drive.price}
-      </Link>
-    </aside>
-  );
-}
 
 /** Pages where a reminder may appear: browsing, never in the middle of a question, game or payment. */
 const OK_HERE =

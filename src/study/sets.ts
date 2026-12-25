@@ -1,4 +1,4 @@
-import { SKILL_IDS, daysBetween, type SkillId } from "@/lib/companies";
+import { SKILL_IDS, daysBetween, type Company, type SkillId } from "@/lib/companies";
 import { questionsFor, type Question } from "./data";
 import type { QuestionType } from "./questionTypes";
 
@@ -851,17 +851,27 @@ export function nextSet(
   return [...open].sort((a, b) => share(a) - share(b))[0];
 }
 
-/** One free question a day, the same for everyone on that date, moving through the skills. */
-export function dailyQuestion(date: string): Placed {
-  const n = Math.max(0, daysBetween("2026-01-01", date));
-  const skill = SKILL_IDS[n % SKILL_IDS.length];
-  // Memory questions need the full question screen, so the daily one skips them.
-  const pool = setsFor(skill)
+/** Free questions that work anywhere. Memory questions need the full question screen, so they are left out. */
+const freeQuestions = (skill: SkillId) =>
+  setsFor(skill)
     .filter((s) => s.free)
     .flatMap((s) => s.questions)
     .map((q) => PLACED.get(q.id)!)
     .filter((p) => !/^(Remember|Read this once)/.test(p.question.prompt));
-  return pool[Math.floor(n / SKILL_IDS.length) % pool.length];
+
+/** One free question a day, the same for everyone on that date, moving through the skills given. */
+export function dailyQuestion(date: string, skills: readonly SkillId[] = SKILL_IDS): Placed {
+  const n = Math.max(0, daysBetween("2026-01-01", date));
+  const pool = freeQuestions(skills[n % skills.length]);
+  return pool[Math.floor(n / skills.length) % pool.length];
+}
+
+/** Three free questions for a first try, in the order this company's rounds test them. */
+export function tryQuestions(company: Company): Placed[] {
+  const order = [...new Set(company.rounds.flatMap((r) => r.skills))];
+  // An interview is better tried out loud, so it only fills a gap.
+  const skills = [...order.filter((s) => s !== "interview"), "interview" as const].slice(0, 3);
+  return skills.map((s) => freeQuestions(s)[0]);
 }
 
 /** Three habits per skill, shown beside its sets. */

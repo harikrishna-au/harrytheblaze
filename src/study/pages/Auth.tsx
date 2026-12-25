@@ -16,12 +16,9 @@ import "../auth.css";
 /** Beside the form: what happens next for someone new, what is waiting for someone coming back. */
 const PANEL = {
   up: {
-    line: "Calm daily practice built around your drive date.",
+    line: "Calm daily practice built around your test date.",
     items: [
-      [
-        "Pick your company and drive date",
-        "We order the six skills by what your drive tests most.",
-      ],
+      ["Pick your company and test date", "We order the six skills by what your drive tests most."],
       [
         "Take the 5-minute readiness check",
         "Spot your weak areas before you spend weeks guessing.",

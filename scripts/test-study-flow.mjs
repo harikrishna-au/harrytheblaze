@@ -17,6 +17,9 @@ const { outputFiles } = await build({
       export { questionsFor } from "./src/study/data";
       export * as sets from "./src/study/sets";
       export { milestones } from "./src/study/progress";
+      export * as drive from "./src/study/drive";
+      export { setOwnCompanies, roundSkills, GENERAL } from "./src/lib/companies";
+      export { rememberTarget } from "./src/lib/targetCompany";
       export * as guru from "./src/study/guru/brain";
       export * as jobs from "./src/study/jobs/match";
       export * as tips from "./src/study/guru/tips";
@@ -517,4 +520,175 @@ test("saved roles and skills are kept before there is a plan, then move onto it"
   store.reloadSaved();
   assert.deepEqual(store.getState().jobs.saved, []);
   assert.deepEqual(savedPlan().jobs.applied, ["b"]);
+});
+
+const user = { id: "u1", name: "Asha Rao", email: "a@example.com" };
+/** Starts from an empty device with this student signed in. */
+const start = (target) => {
+  kept.clear();
+  m.store.publish({ user: null, ready: false, syncFailed: false });
+  m.store.reloadSaved();
+  if (target) m.rememberTarget(target);
+};
+
+test("a company from a link becomes the plan at sign-up, and only when there is no plan", () => {
+  start("capgemini");
+  m.store.publish({ user, ready: false });
+  assert.equal(m.store.getState().company, null, "waits until the saved plan has been looked for");
+  m.store.publish({ ready: true, syncFailed: true });
+  assert.equal(m.store.getState().company, null, "a failed load is not an empty account");
+  m.store.publish({ syncFailed: false });
+  assert.equal(m.store.getState().company, "capgemini");
+  assert.equal(m.store.getState().drive, null);
+  m.rememberTarget("infosys");
+  m.store.publish({ ready: true });
+  assert.equal(m.store.getState().company, "capgemini", "browsing never changes a plan");
+});
+
+test("each company keeps its own date, days and stage, and scores are shared", () => {
+  start("capgemini");
+  m.store.publish({ user, ready: true });
+  const later = "2099-05-01";
+  m.store.update({ drive: later, planDone: ["2026-12-01"], stage: "test" });
+  m.store.saveScore("english", 4, 5);
+  m.store.switchCompany("infosys");
+  let s = m.store.getState();
+  assert.deepEqual([s.company, s.drive, s.planDone, s.stage], ["infosys", null, [], null]);
+  assert.equal(s.scores.english.right, 4);
+  m.store.switchCompany("capgemini");
+  s = m.store.getState();
+  assert.equal(s.drive, later);
+  assert.ok(s.planDone.includes("2026-12-01"));
+  assert.equal(s.stage, "test");
+  assert.deepEqual(Object.keys(s.profiles), ["infosys"]);
+});
+
+test("a student can add any company, with only the rounds they ticked", () => {
+  start("tcs");
+  m.store.publish({ user, ready: true });
+  m.store.addOwnCompany("  Acme  Labs ", ["aptitude", "interview"]);
+  const s = m.store.getState();
+  assert.equal(s.company, "own-acme-labs");
+  assert.deepEqual(m.roundSkills(m.getCompany(s.company)), ["aptitude", "reasoning", "interview"]);
+  // It comes back from the saved record alone, as on another device.
+  m.setOwnCompanies([]);
+  m.store.reloadSaved();
+  assert.equal(m.store.getState().company, "own-acme-labs");
+  m.store.switchCompany("tcs");
+  m.store.removeCompany("own-acme-labs");
+  assert.equal(m.getCompany("own-acme-labs"), undefined);
+  assert.ok(!m.COMPANIES.some((c) => c.id.startsWith("own-") || c.id === "general"));
+});
+
+test("questions tried before an account are kept, and wrong ones reach the notebook", () => {
+  start("capgemini");
+  const three = m.sets.tryQuestions(m.getCompany("capgemini"));
+  assert.equal(three.length, 3);
+  for (const c of [...m.COMPANIES, m.GENERAL]) {
+    const tested = m.roundSkills(c);
+    for (const q of m.sets.tryQuestions(c)) assert.ok(tested.includes(q.skill), c.id);
+  }
+  m.store.saveTry(
+    "capgemini",
+    three.map((x, i) => ({ id: x.question.id, right: i > 0 })),
+  );
+  m.store.publish({ user, ready: true });
+  assert.deepEqual(m.store.getState().missed, [three[0].question.id]);
+});
+
+test("a plan never spends a day on a skill the company does not test", () => {
+  for (const c of [...m.COMPANIES, m.GENERAL]) {
+    const tested = m.roundSkills(c);
+    const plan = m.buildPlan(c, m.defaultRatings(), "2027-01-01", "2027-01-22");
+    for (const d of plan) if (d.skill) assert.ok(tested.includes(d.skill), `${c.id} ${d.skill}`);
+  }
+});
+
+const day0 = "2027-01-10";
+const facts0 = (x = {}) => ({
+  company: "capgemini",
+  drive: "2027-01-20",
+  stage: "prepare",
+  jobs: { skills: [], types: [], cities: [], saved: [], applied: [] },
+  log: { date: day0, done: [] },
+  ratings: m.defaultRatings(),
+  scores: {},
+  missed: [],
+  planStart: day0,
+  planDone: [],
+  ...x,
+});
+const capJob = (last) =>
+  role({ id: "j1", company: "Capgemini", details: last ? { important_dates: last } : null });
+
+test("Guruji picks the next step by fixed rules, three a day at most", () => {
+  const cap = m.getCompany("capgemini");
+  const plan = (x, job = null) => m.drive.dayPlan(cap, facts0(x), job, day0);
+  const ids = (x, job) => plan(x, job).steps.map((s) => s.id);
+
+  const open = capJob("Last date to apply: 12 January 2027");
+  assert.equal(plan({ stage: "apply" }, open).next.id, "apply");
+  assert.match(plan({ stage: "apply" }, open).next.why, /2 days/);
+  // Closed, or already applied: no longer asked.
+  assert.ok(
+    !ids({ stage: "apply" }, capJob("Last date to apply: 9 January 2027")).includes("apply"),
+  );
+  const applied = { ...facts0().jobs, applied: ["j1"] };
+  assert.ok(!ids({ stage: null, jobs: applied }, open).includes("apply"));
+
+  assert.equal(plan({ ratings: null }).next.id, "check");
+  assert.deepEqual(ids({ missed: ["a"] }), ["skill", "mistakes", "round"]);
+  assert.deepEqual(ids({ drive: "2027-01-11", missed: ["a"] }), ["mistakes", "rest"]);
+  assert.equal(plan({ stage: "interview" }).next.skill, "interview");
+  assert.equal(plan({ stage: "result" }).next, null);
+  for (const c of [...m.COMPANIES, m.GENERAL]) {
+    const d = m.drive.dayPlan(
+      c,
+      facts0({ company: c.id, ratings: null, missed: ["a"] }),
+      open,
+      day0,
+    );
+    assert.ok(d.steps.length <= 3 && d.next && d.say, c.id);
+    for (const s of d.steps) assert.ok(s.why && s.to.startsWith("/") && s.action, c.id);
+  }
+});
+
+test("finishing a step opens the next one, and the day ends", () => {
+  const cap = m.getCompany("capgemini");
+  const at = (done, x = {}) =>
+    m.drive.dayPlan(cap, facts0({ log: { date: day0, done }, missed: ["a"], ...x }), null, day0);
+  const first = at([]);
+  const second = at([`skill:${first.next.skill}`]);
+  assert.equal(second.next.id, "mistakes");
+  assert.equal(second.steps.length, 3);
+  const third = at([`skill:${first.next.skill}`, "mistakes"], { missed: [] });
+  assert.equal(third.next.id, "round");
+  const all = at([`skill:${first.next.skill}`, "mistakes", `skill:${third.next.skill}`], {
+    missed: [],
+  });
+  assert.equal(all.next, null);
+  assert.match(all.say, /done/i);
+  // Yesterday's finished steps do not count today.
+  const old = facts0({ log: { date: "2027-01-09", done: ["mistakes"] }, missed: ["a"] });
+  assert.ok(m.drive.dayPlan(cap, old, null, day0).steps.every((s) => !s.done));
+});
+
+test("a job counts as open until the day its listing names has passed", () => {
+  const { isOpen, companyJobs } = m.drive;
+  assert.equal(isOpen(capJob("Last date to apply: 10 January 2027"), day0), true);
+  assert.equal(isOpen(capJob("Last date to apply: 9 January 2027"), day0), false);
+  assert.equal(isOpen(capJob(null), day0), true);
+  const jobs = [
+    role({
+      id: "old",
+      company: "Capgemini",
+      details: { important_dates: "Last date: 1 Jan 2027" },
+    }),
+    role({ id: "new", company: "Capgemini India", details: null }),
+    role({ id: "no", company: "Infosys", details: null }),
+  ];
+  assert.deepEqual(
+    companyJobs(jobs, "capgemini", day0).map((j) => j.id),
+    ["new", "old"],
+  );
 });

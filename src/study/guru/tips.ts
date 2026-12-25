@@ -23,9 +23,9 @@ export function tipFor(path: string, f: GuruFacts): Tip | null {
     if (drive)
       return {
         mood: "point",
-        text: `${days(drive.daysLeft!)} to ${drive.company!.name}. Start with today’s task.`,
+        text: `${days(drive.daysLeft!)} to ${drive.company!.name}. Start with the orange button.`,
       };
-    return { mood: "namaste", text: "Good to see you. Start with today’s task." };
+    return { mood: "namaste", text: "Good to see you. Start with the orange button." };
   }
   if (path === "/coding-questions")
     return { mood: "think", text: "Stuck on one? Try another topic, then come back to it." };
@@ -38,7 +38,7 @@ export function tipFor(path: string, f: GuruFacts): Tip | null {
   if (path === "/plan")
     return f.weakest && drive
       ? { mood: "think", text: "I put your weaker rounds first, while there is time." }
-      : { mood: "think", text: "Add your drive date and I will shape your days around it." };
+      : { mood: "think", text: "Add your test date and I will shape your days around it." };
   if (path === "/mistakes")
     return f.missed
       ? { mood: "happy", text: "Every one you put right here is a mark on the day." }

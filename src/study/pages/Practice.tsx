@@ -1,14 +1,17 @@
 import { Link, useParams } from "react-router-dom";
-import { Check, Lock, NotebookPen, Target } from "lucide-react";
-import { SKILLS, SKILL_IDS, type SkillId } from "@/lib/companies";
+import { Check, Lock, NotebookPen, Search, Target } from "lucide-react";
+import { GENERAL, SKILLS, SKILL_IDS, roundSkills, type SkillId } from "@/lib/companies";
 import { CODING_TOPICS, FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { SE_PRICE } from "@/lib/sePremium";
 import { SceneArt, SkillArt } from "../Art";
 import { SHORT_LABEL, FREE_EXTRAS, FULL_ITEMS, fullItemsFor } from "../data";
-import { HABITS, QUESTION_COUNT, SET_COUNT, findQuestion, nextSet, setsFor } from "../sets";
+import { HABITS, findQuestion, nextSet, setsFor } from "../sets";
+import { dayPlan } from "../drive";
 import { targetCompany, useStudy } from "../store";
 import { usePasses } from "../pricing";
-import { Page, PageHeader, RowLink, ScoreBar, SkillTile, niceDate } from "../ui";
+import { Page, PageHeader, RowLink, ScoreBar, SkillTile, niceDate, openSiteSearch } from "../ui";
+import { DailyQuestion } from "../Daily";
+import { ContinueCard } from "../HomeCards";
 import { NotFound } from "./Account";
 
 const isSkillId = (value: string | undefined): value is SkillId =>
@@ -20,19 +23,25 @@ export function PracticeList() {
   const passes = usePasses();
   const solvedCount = state.solved.length + state.lab.length;
 
+  // Only what this company tests. General has all six.
   const ordered = company
-    ? [...SKILL_IDS].sort(
+    ? roundSkills(company).sort(
         (a, b) =>
           (company.weight[b] ?? 1) - (company.weight[a] ?? 1) ||
           SKILL_IDS.indexOf(a) - SKILL_IDS.indexOf(b),
       )
     : SKILL_IDS;
-  // Not started first, then the lowest score, in the company's own order.
+  // The same skill Guruji has for today, so the two never disagree.
   const share = (id: SkillId) => {
     const x = state.scores[id];
     return x && x.total ? x.right / x.total : -1;
   };
-  const weakest = [...ordered].sort((a, b) => share(a) - share(b))[0];
+  const today = company && dayPlan(company, state, null).steps.find((x) => x.id === "skill");
+  const weakest =
+    today && !today.done && today.skill
+      ? today.skill
+      : [...ordered].sort((a, b) => share(a) - share(b))[0];
+  const setCount = ordered.flatMap(setsFor).length;
   const next = nextSet(weakest, state.sets, !!state.pass);
 
   return (
@@ -41,8 +50,14 @@ export function PracticeList() {
         art={<SceneArt scene="practice" />}
         tone="practice"
         title="Practice"
-        sub={`${QUESTION_COUNT} questions in ${SET_COUNT} short sets, each answer explained. Five questions take about five minutes.`}
+        sub={`${setCount * 5} questions in ${setCount} short sets, each answer explained. Five questions take about five minutes.`}
       />
+
+      <button type="button" className="pr-search" onClick={openSiteSearch}>
+        <Search aria-hidden="true" /> Search practice, questions and pages
+      </button>
+
+      <ContinueCard />
 
       <ul className="st-quick" data-guru="quick">
         <li>
@@ -88,8 +103,10 @@ export function PracticeList() {
 
       <section aria-labelledby="skills-h" data-guru="skills">
         <div className="st-split">
-          <h2 id="skills-h">The six skills</h2>
-          {company && <span className="st-small">{company.name} tests the first ones most</span>}
+          <h2 id="skills-h">
+            {company && company !== GENERAL ? `What ${company.name} tests` : "The six skills"}
+          </h2>
+          {company && company !== GENERAL && <span className="st-small">Heaviest first</span>}
         </div>
         <ul className="st-art-grid">
           {ordered.map((id) => {
@@ -130,6 +147,8 @@ export function PracticeList() {
         </ul>
       </section>
 
+      <DailyQuestion skills={ordered} />
+
       <section aria-labelledby="full-list-h" data-guru="full">
         <div className="st-split">
           <h2 id="full-list-h">Full rounds{company ? ` for ${company.name}` : ""}</h2>
@@ -151,7 +170,9 @@ export function PracticeList() {
               />
             </li>
           )}
-          {FULL_ITEMS.filter((x) => !x.company || x.company === company?.id).map((x) => (
+          {FULL_ITEMS.filter(
+            (x) => (!x.company || x.company === company?.id) && ordered.includes(x.skill),
+          ).map((x) => (
             <li key={x.id}>
               <RowLink
                 to={state.pass ? x.to : `/full/${x.id}`}

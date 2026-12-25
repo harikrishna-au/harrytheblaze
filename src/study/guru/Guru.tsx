@@ -11,7 +11,7 @@ import { useStudy } from "../store";
 import { GURU_PAGES, answer, suggestions, type GuruAction, type GuruFacts } from "./brain";
 import { Face } from "./Face";
 import { guruFacts } from "./facts";
-import { getGuru, markTourSeen, say, setGuru, setTour, tourSeen, useGuru } from "./store";
+import { getGuru, say, setGuru, setTour, useGuru } from "./store";
 import { Tour } from "./Tour";
 import { hushTips, useLively, useOnPhone, useTipTimer } from "./useLively";
 import { pageTour, siteTour } from "./tours";
@@ -57,7 +57,8 @@ export function Guru({ quiet }: { quiet: boolean }) {
   if (quiet) return null;
   return (
     <>
-      {!phone && (
+      {/* On Home and his own page he is already in the page. */}
+      {!phone && !/^\/(today|guruji)$/.test(pathname) && (
         <button
           type="button"
           className="gu-launch"
@@ -388,29 +389,40 @@ function Panel({ facts, path }: { facts: GuruFacts; path: string }) {
   );
 }
 
-/** Home, until the first tour is taken or put off: one line and one button, in the page. */
-export function GuruInvite() {
+/** Opens the chat, with the questions that fit this student as one tap each. */
+export function AskGuru() {
   const facts = useFacts();
-  useGuru();
-  if (tourSeen()) return null;
+  const { pathname } = useLocation();
+  const [asked, setAsked] = useState<string | null>(null);
+  const { open } = useGuru();
+  // The chat answers it once it is open.
+  useEffect(() => {
+    if (!asked || !open) return;
+    setAsked(null);
+    say({ who: "me", text: asked });
+    say({ who: "guru", ...answer(asked, facts) });
+  }, [asked, open, facts]);
   return (
-    <aside className="gu-banner" aria-label="Guruji">
-      <Face size={72} mood="namaste" play />
-      <div className="st-tight">
-        <h2>First time here? Let me show you around</h2>
-        <p className="st-small">
-          I am Guruji. Two minutes, on the real pages, and you can stop any time.
-        </p>
-      </div>
-      <div className="st-actions">
-        <button type="button" className="st-btn" onClick={() => startTour(facts)}>
-          Start the tour
-        </button>
-        <button type="button" className="st-link" onClick={markTourSeen}>
-          Maybe later
-        </button>
-      </div>
-    </aside>
+    <div className="gp-ask">
+      <button type="button" className="st-btn main" onClick={() => setGuru({ open: true })}>
+        Ask me anything
+      </button>
+      {suggestions(facts, pathname)
+        .slice(0, 2)
+        .map((q) => (
+          <button
+            key={q}
+            type="button"
+            className="co-chip"
+            onClick={() => {
+              setAsked(q);
+              setGuru({ open: true });
+            }}
+          >
+            {q}
+          </button>
+        ))}
+    </div>
   );
 }
 

@@ -60,6 +60,9 @@ export function useLively(path: string, facts: GuruFacts, quiet: boolean) {
   useEffect(() => {
     setGuru({ tip: null });
     if (quiet) return;
+    // Home and his own page already carry his words. On a phone a bubble would cover what they opened,
+    // so there he only speaks up when something is finished.
+    if (/^\/(today|guruji)$/.test(path) || (phone && !finished.current)) return;
     const t = setTimeout(() => {
       const g = getGuru();
       if (g.open || g.tour || resting(TIPS)) return;
@@ -83,7 +86,7 @@ export function useLively(path: string, facts: GuruFacts, quiet: boolean) {
       }
     }, 1800);
     return () => clearTimeout(t);
-  }, [path, quiet, say]);
+  }, [path, quiet, phone, say]);
 
   // Finished something: he says so once they are back on a page with him on it.
   useEffect(() => {

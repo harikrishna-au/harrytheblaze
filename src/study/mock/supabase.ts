@@ -28,7 +28,42 @@ const job = (
   details,
 });
 /** Made-up roles in the shapes real ones come in: no pay, no skills, several cities, years asked. */
+const soon = (n: number) =>
+  new Date(Date.now() + n * 86_400_000).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 const JOBS = [
+  // The shape of the role most reels lead to: no skills listed, a last date, several tracks.
+  {
+    ...job(
+      30,
+      "Software Engineer, campus drive",
+      "Capgemini",
+      "Full-time",
+      "PAN India",
+      null,
+      1,
+      [],
+      {
+        important_dates: `Last date to apply: ${soon(2)}`,
+        eligibility:
+          "Allowed batch::2027 passout batch only\nBacklogs::No backlogs\nDocuments::DigiLocker account and Aadhaar-linked mobile",
+        pay_tracks: "Track one::₹5 LPA\nTrack two::₹9 LPA",
+        hiring_workflow:
+          "Application\nResume shortlisting\nEnglish assessment\nTechnical assessment\nInterview\nOffer",
+        salary: "₹5,00,000 to ₹9,00,000 per year, depending on your track",
+      },
+    ),
+    code: "sample-capgemini",
+  },
+  {
+    ...job(31, "Programmer Trainee", "Cognizant", "Full-time", "Chennai", 4, 20, ["Java", "SQL"], {
+      important_dates: `Last date to apply: ${soon(-4)}`,
+    }),
+    code: "sample-closed",
+  },
   job(
     1,
     "Associate Software Engineer",

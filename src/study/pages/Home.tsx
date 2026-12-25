@@ -1,140 +1,34 @@
-import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, Check, ChevronRight, Target } from "lucide-react";
+import { ArrowRight, Check, Clock } from "lucide-react";
 import {
-  SKILL_IDS,
-  SKILLS,
-  addDays,
-  buildPlan,
+  GENERAL,
   daysBetween,
   readiness,
-  streak,
+  testRounds,
   todayISO,
   type Company,
-  type PlanDay,
   type SkillId,
 } from "@/lib/companies";
-import { SkillArt } from "../Art";
-import { CoachNote } from "../CoachNote";
-import { DailyQuestion } from "../Daily";
-import { SHORT_LABEL } from "../data";
-import { GuruInvite } from "../guru/Guru";
-import { CodingToday, ContinueCard, HomeAlert, OpenRoles, Seniors } from "../HomeCards";
-import WeeklyShareCard from "@/pages/plan/WeeklyShareCard";
-import { summarizeReadiness } from "@/pages/plan/diagnostic";
-import { FreePlan } from "../Reminder";
 import { Offers } from "../Offers";
-import { RoundMap } from "../RoundMap";
-import {
-  taskFor,
-  defaultRatings,
-  planEnd,
-  targetCompany,
-  useStudy,
-  type StudyState,
-} from "../store";
-import { Page, Ring, ScoreBar, SkillTile, niceDate } from "../ui";
+import { SHORT_LABEL } from "../data";
+import { companyJobs, dayPlan, isOpen, stageOf } from "../drive";
+import { Face } from "../guru/Face";
+import { HomeAlert } from "../HomeCards";
+import { deadlineOf, matchJob, type Job } from "../jobs/match";
+import { jobPath, payText } from "../jobs/parts";
+import { useJobProfile, useJobs } from "../jobs/useJobs";
+import { roundSteps } from "../progress";
+import { StageBar } from "../StageBar";
+import { targetCompany, useStudy, type Stage, type StudyState } from "../store";
+import { useCompanyTools } from "../tools";
+import { Page, Ring, niceDate } from "../ui";
+import "../company.css";
 
-/** Skills listed in this company's rounds, ordered by weakness and importance. */
-function companySkills(company: Company, s: StudyState): SkillId[] {
-  const inRounds = new Set<SkillId>(company.rounds.flatMap((r) => r.skills));
-  const list = SKILL_IDS.filter((id) => inRounds.has(id));
-  const base = list.length ? list : [...SKILL_IDS];
-
-  const strength = (skill: SkillId) => {
-    const score = s.scores[skill];
-    if (score && score.total > 0) return score.right / score.total;
-    const rating = s.ratings?.[skill];
-    if (rating !== undefined) return (Math.min(5, Math.max(1, rating)) - 1) / 4;
-    return 0;
-  };
-
-  const need = (skill: SkillId) => (company.weight[skill] ?? 1) * (1 - strength(skill));
-
-  return [...base].sort(
-    (a, b) =>
-      need(b) - need(a) ||
-      (company.weight[b] ?? 1) - (company.weight[a] ?? 1) ||
-      a.localeCompare(b),
-  );
-}
-
-const shortWeekday = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" });
-
-const shortDay = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-
-function planDayLabel(day: PlanDay): string {
-  if (day.skill) return SHORT_LABEL[day.skill];
-  return day.kind === "revision" ? "Revision" : "Rest day";
-}
-
-/** Counts up once under prefers-reduced-motion: no-preference; real number stays in HTML for screen readers. */
-function DaysLeftNumber({ value }: { value: number }) {
-  const [shown, setShown] = useState(value);
-  const completedFor = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (value <= 0 || completedFor.current === value) {
-      setShown(value);
-      return;
-    }
-    if (
-      typeof window === "undefined" ||
-      typeof window.matchMedia !== "function" ||
-      !window.matchMedia("(prefers-reduced-motion: no-preference)").matches
-    ) {
-      completedFor.current = value;
-      setShown(value);
-      return;
-    }
-    const duration = 450;
-    const start = performance.now();
-    let raf = 0;
-    let cancelled = false;
-    const tick = (now: number) => {
-      if (cancelled) return;
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setShown(Math.round(eased * value));
-      if (t < 1) {
-        raf = requestAnimationFrame(tick);
-      } else {
-        completedFor.current = value;
-      }
-    };
-    setShown(0);
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(raf);
-    };
-  }, [value]);
-
-  if (shown === value) {
-    return <span className="st-num st-num-hero">{value}</span>;
-  }
-  return (
-    <span className="st-num st-num-hero" style={{ minInlineSize: `${String(value).length}ch` }}>
-      <span className="sr">{value}</span>
-      <span aria-hidden="true">{shown}</span>
-    </span>
-  );
-}
-
-const greeting = () => {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-};
-
+/** The student's place for one company: what to do now, its open job, its rounds and all of its tools. */
 export function Today() {
-  const [sharing, setSharing] = useState(false);
   const s = useStudy();
   const company = targetCompany(s);
-  const today = todayISO();
-
-  if (!company) {
+  if (!company)
     return (
       <Page title="Home" narrow>
         <div className="st-card st-stack">
@@ -150,382 +44,290 @@ export function Today() {
         </div>
       </Page>
     );
-  }
+  return <CompanyHome company={company} s={s} />;
+}
 
-  const firstName = s.user?.name.trim().split(" ")[0] || "there";
-  const skills = companySkills(company, s);
-  const weakest = skills[0];
-  const hasCheck = s.ratings !== null;
-  const readinessScore = s.ratings ? readiness(company, s.ratings) : null;
-  const plan = buildPlan(company, s.ratings ?? defaultRatings(), s.planStart, planEnd(s));
-  const todayTask = plan.find((d) => d.date === today);
-  const doneToday = s.planDone.includes(today);
-  const daysLeft = s.drive ? daysBetween(today, s.drive) : null;
-
-  let actionHeading: string;
-  let actionBody: string;
-  let actionLabel: string;
-  let actionTo: string;
-  let actionSkill: SkillId | null = null;
-
-  if (!hasCheck) {
-    actionHeading = "Take a 5-minute check";
-    actionBody = `10 short questions across ${company.name}’s rounds so your daily plan starts in the right place.`;
-    actionLabel = "Start 5-minute check";
-    actionTo = `/check?company=${company.id}`;
-  } else if (doneToday) {
-    actionHeading = "Today’s task is done";
-    actionBody = `Want to do more? Your weakest area for ${company.name} is ${SHORT_LABEL[weakest].toLowerCase()}.`;
-    ({ to: actionTo, action: actionLabel } = taskFor(weakest, SHORT_LABEL[weakest]));
-    actionSkill = weakest;
-  } else if (todayTask?.kind === "skill" && todayTask.skill) {
-    actionHeading = `Today: ${SHORT_LABEL[todayTask.skill].toLowerCase()}`;
-    actionBody = todayTask.title;
-    ({ to: actionTo, action: actionLabel } = taskFor(
-      todayTask.skill,
-      SHORT_LABEL[todayTask.skill],
-    ));
-    actionSkill = todayTask.skill;
-  } else if (todayTask?.kind === "revision") {
-    actionHeading = "Today: revision";
-    actionBody = todayTask.title;
-    ({ to: actionTo, action: actionLabel } = taskFor(weakest, SHORT_LABEL[weakest]));
-    actionSkill = weakest;
-  } else if (todayTask?.kind === "rest") {
-    actionHeading = "Today: rest";
-    actionBody = todayTask.title;
-    actionLabel = "See your plan";
-    actionTo = "/plan";
-  } else if (daysLeft !== null && daysLeft === 0) {
-    actionHeading = `Your ${company.name} drive is today`;
-    actionBody = `Keep it light. Do a quick warm-up on ${SHORT_LABEL[weakest].toLowerCase()} if you want.`;
-    ({ to: actionTo, action: actionLabel } = taskFor(weakest, SHORT_LABEL[weakest]));
-    actionSkill = weakest;
-  } else if (daysLeft !== null && daysLeft < 0) {
-    actionHeading = "Your drive date has passed";
-    actionBody = "Set a new drive date to refresh your plan, or keep practising.";
-    actionLabel = "Update drive date";
-    actionTo = "/setup";
-  } else {
-    actionHeading = `Focus on ${SHORT_LABEL[weakest].toLowerCase()}`;
-    actionBody = SKILLS[weakest].task;
-    ({ to: actionTo, action: actionLabel } = taskFor(weakest, SHORT_LABEL[weakest]));
-    actionSkill = weakest;
-  }
-
-  const week = [-6, -5, -4, -3, -2, -1, 0].map((offset) => {
-    const date = addDays(today, offset);
-    return {
-      date,
-      label: shortWeekday(date),
-      on: s.days.includes(date),
-      isToday: date === today,
-    };
-  });
-  const activeDays = week.filter((d) => d.on).length;
-  const solvedCount = s.solved.length + s.lab.length;
-  const run = streak(s.days, today);
-  const nextThree = plan.filter((d) => d.date > today).slice(0, 3);
+function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
+  const { jobs } = useJobs();
+  const roles = companyJobs(jobs, company.id);
+  const job = roles.find((j) => isOpen(j)) ?? null;
+  const stage = stageOf(s, job);
+  const day = dayPlan(company, s, job);
+  const ready = s.ratings ? readiness(company, s.ratings) : null;
 
   return (
     <Page title="Home" wide>
-      {sharing && (
-        <WeeklyShareCard
-          company={company}
-          daysLeft={daysLeft ?? daysBetween(today, planEnd(s))}
-          today={today}
-          streakCount={run}
-          doneDates={s.planDone}
-          activityDates={s.days}
-          summary={summarizeReadiness(
-            company,
-            {
-              ratings: s.ratings ?? defaultRatings(),
-              // The same number Home shows, without the plan bonus the older page added.
-              done: [],
-              diagnostic: s.diagnostic ?? undefined,
-            },
-            today,
-          )}
-          topGapSkill={weakest}
-          onClose={() => setSharing(false)}
-        />
-      )}
-      {/* The day at a glance: how long is left, how ready they are, and the one thing to do now. */}
-      <section className="st-hero" aria-label={`${company.name} countdown`} data-guru="desk">
-        <div className="st-hero-main">
-          <p className="st-hero-hi">
-            {greeting()}, {firstName}
-          </p>
-          <h1>
-            {daysLeft === null ? (
-              <>Getting ready for {company.name}</>
-            ) : daysLeft > 0 ? (
-              <>
-                <DaysLeftNumber value={daysLeft} /> {daysLeft === 1 ? "day" : "days"} to{" "}
-                {company.name}
-              </>
-            ) : daysLeft === 0 ? (
-              <>{company.name} is today</>
-            ) : (
-              <>Your {company.name} date has passed</>
-            )}
-          </h1>
-          <p className="st-desk-sub">
-            {s.drive ? `Drive on ${niceDate(s.drive)}` : "No drive date yet"} ·{" "}
-            <Link to="/setup" className="st-link">
-              {s.drive ? "Edit" : "Add your date"}
-            </Link>
-          </p>
-        </div>
-        <div className="st-hero-ring">
-          <Ring
-            value={readinessScore}
-            display={readinessScore === null ? "—" : `${readinessScore}`}
-            sub={readinessScore === null ? "No check" : "/ 100"}
-            label={
-              readinessScore === null
-                ? "Readiness not checked yet"
-                : `Estimated readiness for ${company.name}`
-            }
-            valueText={readinessScore === null ? undefined : `${readinessScore} out of 100`}
-            tone={readinessScore !== null && readinessScore >= 75 ? "good" : "main"}
-            onPanel
-          />
-          <p className="st-hero-cap">
-            <strong>Readiness</strong>
-            <span>
-              {readinessScore === null
-                ? "5-minute check"
-                : s.diagnostic
-                  ? "From your check"
-                  : "From your ratings"}
-            </span>
-          </p>
-        </div>
-        <section className="st-hero-task" aria-labelledby="today-action" data-guru="task">
-          {actionSkill ? (
-            <SkillTile skill={actionSkill} size="md" />
-          ) : (
-            <span className="st-tile st-tile-neutral st-tile-md" aria-hidden="true">
-              {!hasCheck ? <Target /> : <CalendarDays />}
-            </span>
-          )}
-          <div className="st-tight">
-            <h2 id="today-action">{actionHeading}</h2>
-            <p className="st-desk-sub">{actionBody}</p>
+      <section className="hm-top" aria-label={`${company.name} today`} data-guru="desk">
+        <div className="hm-head">
+          <div>
+            <h1>
+              <Countdown company={company} drive={s.drive} stage={stage} />
+            </h1>
+            <p className="st-desk-sub">
+              {s.drive ? `Test on ${niceDate(s.drive)}` : "No test date yet"} ·{" "}
+              <Link to="/setup" className="st-link">
+                {s.drive ? "Change" : "Add your date"}
+              </Link>
+            </p>
           </div>
-          <Link to={actionTo} className="st-btn main">
-            {actionLabel}
-          </Link>
+          <div className="hm-ring">
+            <Ring
+              value={ready}
+              display={ready === null ? "—" : `${ready}`}
+              sub={ready === null ? "No check" : "/ 100"}
+              label={
+                ready === null
+                  ? "Readiness not checked yet"
+                  : `Estimated readiness for ${company.name}`
+              }
+              valueText={ready === null ? undefined : `${ready} out of 100`}
+              tone={ready !== null && ready >= 75 ? "good" : "main"}
+              onPanel
+            />
+            <span aria-hidden="true">Readiness</span>
+          </div>
+        </div>
+
+        <StageBar company={company} stage={stage} job={job} />
+
+        <section className="hm-now" aria-labelledby="now-h" data-guru="task">
+          <div className="hm-guru">
+            <Face size={48} mood={day.next ? "point" : "happy"} />
+            <p>{day.say}</p>
+          </div>
+          <div className="st-tight">
+            <h2 id="now-h">
+              {day.next?.title ?? (stage === "result" ? "Tell me how it went" : "Done for today")}
+            </h2>
+            <p className="st-desk-sub">
+              {day.next?.why ??
+                (stage === "result"
+                  ? "Pick your result above. Then add your next company from the top."
+                  : "Want more? Every tool is below.")}
+            </p>
+          </div>
+          {day.next && (
+            <Link to={day.next.to} className="st-btn main">
+              {day.next.action} <ArrowRight aria-hidden="true" />
+            </Link>
+          )}
+          {day.steps.length > 1 && (
+            <ol className="hm-steps" aria-label="Today’s steps">
+              {day.steps.map((x, i) => (
+                <li key={x.id}>
+                  {x.done || x === day.next ? (
+                    <span className={x.done ? "ok" : "now"}>
+                      <Tick done={x.done} n={i + 1} /> {x.title}
+                      {x.done && <span className="sr">, done</span>}
+                    </span>
+                  ) : (
+                    <Link to={x.to}>
+                      <Tick done={false} n={i + 1} /> {x.title}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
       </section>
 
       <HomeAlert />
 
-      <GuruInvite />
-
-      <section className="st-card st-rounds-card" aria-labelledby="home-rounds" data-guru="rounds">
-        <div className="st-split">
-          <h2 id="home-rounds">Your road to {company.name}</h2>
-          <Link to={`/companies/${company.id}`} className="st-action-link">
-            About these rounds
-          </Link>
+      <div className="hm-cols">
+        {job && (
+          <aside className="hm-side" aria-label={`Jobs at ${company.name}`}>
+            <JobNow company={company} job={job} more={roles.length - 1} />
+          </aside>
+        )}
+        <div className="hm-main">
+          <Rounds company={company} s={s} />
+          <Tools company={company} />
         </div>
-        <RoundMap
-          company={company}
-          scores={s.scores}
-          compact
-          showAction={false}
-          labelledBy="home-rounds"
-        />
-      </section>
-
-      <FreePlan />
-
-      {daysLeft !== null && daysLeft < 0 && (
-        <section className="st-card quiet st-split" aria-labelledby="after-drive-h">
-          <div className="st-tight">
-            <h2 id="after-drive-h">How did the {company.name} drive go?</h2>
-            <p className="st-small">
-              Log it in a few taps and see what to fix first. Or tell us what helped.
-            </p>
-          </div>
-          <div className="st-actions">
-            <Link to="/coaches/buddy" className="st-btn">
-              Log my drive
-            </Link>
-            <Link to="/feedback" className="st-action-link">
-              Tell us what helped
-            </Link>
-          </div>
-        </section>
-      )}
-
-      <div className="st-cols">
-        <div className="st-col-main">
-          <DailyQuestion />
-          <CodingToday company={company} />
-
-          {/* Skills grid (>= 640px cards, rows on phones) */}
-          <section aria-labelledby="today-skills">
-            <div className="st-split">
-              <h2 id="today-skills">Skills for {company.name}</h2>
-              <Link to="/practice" className="st-action-link">
-                All skills
-              </Link>
-            </div>
-            <ul className="st-skill-grid">
-              {skills.map((skill) => {
-                const score = s.scores[skill];
-                return (
-                  <li key={skill}>
-                    <Link to={`/practice/${skill}`} className="st-skill-card">
-                      <SkillArt skill={skill} thumb />
-                      <span className="st-skill-body">
-                        <span className="st-skill-top">
-                          <span className="st-skill-name">{SHORT_LABEL[skill]}</span>
-                          <span className="st-skill-score">
-                            {score
-                              ? `${score.right} / ${score.total}`
-                              : skill === "coding" && solvedCount > 0
-                                ? `${solvedCount} solved`
-                                : "Not started"}
-                          </span>
-                        </span>
-                        <ScoreBar
-                          value={score ? score.right : null}
-                          max={score ? score.total : 5}
-                          label={
-                            score
-                              ? `${SHORT_LABEL[skill]}: ${score.right} of ${score.total}`
-                              : `${SHORT_LABEL[skill]}: not started`
-                          }
-                        />
-                      </span>
-                      <ChevronRight className="st-skill-chev" aria-hidden="true" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
+        <div className="hm-offer">
           <Offers
             place="home"
             companyId={company.id}
             title={
-              doneToday
-                ? "Today is done. Want the full rounds?"
-                : daysLeft !== null && daysLeft > 0 && daysLeft <= 14
-                  ? `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left. Practise the full rounds`
-                  : `Full practice for ${company.name}`
+              company.id === GENERAL.id ? "Full practice" : `Full practice for ${company.name}`
             }
           />
-          <OpenRoles company={company} />
-          <CoachNote company={company} />
         </div>
-
-        <aside className="st-col-side" aria-label="Progress and plan">
-          <ContinueCard />
-          <Link to="/mistakes" className="st-nudge">
-            <span className="st-nudge-n" aria-hidden="true">
-              {s.missed.length}
-            </span>
-            <span className="st-row-main">
-              <span className="st-row-t">Mistakes notebook</span>
-              <span className="st-small">
-                {s.missed.length
-                  ? `${s.missed.length} ${s.missed.length === 1 ? "question" : "questions"} to put right`
-                  : "Wrong answers are kept here to redo"}
-              </span>
-            </span>
-            <ChevronRight aria-hidden="true" />
-          </Link>
-
-          {/* Week with honest day count */}
-          <section className="st-card quiet" aria-labelledby="today-week">
-            <div className="st-split">
-              <h2 id="today-week" style={{ fontSize: "1rem" }}>
-                Last 7 days
-              </h2>
-              <span className="st-small">
-                {run > 1 ? `${run} days in a row` : `${activeDays} of 7 active`}
-              </span>
-            </div>
-            <ul className="st-week">
-              {week.map((d) => (
-                <li key={d.date}>
-                  <span className="sr">
-                    {niceDate(d.date)}
-                    {d.isToday ? " (today)" : ""}: {d.on ? "practised" : "no practice"}
-                  </span>
-                  <div aria-hidden="true">{d.label}</div>
-                  <span
-                    aria-hidden="true"
-                    className={
-                      [d.on && "on", d.isToday && "today"].filter(Boolean).join(" ") || undefined
-                    }
-                  >
-                    {d.on && <Check />}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="st-split">
-              <Link to="/progress" className="st-action-link">
-                All progress
-              </Link>
-              {activeDays > 0 && (
-                <button type="button" className="st-link st-small" onClick={() => setSharing(true)}>
-                  Share my week
-                </button>
-              )}
-            </div>
-          </section>
-
-          {/* Next three plan days */}
-          <section className="st-card quiet" aria-labelledby="today-plan-preview">
-            <div className="st-split">
-              <h2 id="today-plan-preview" style={{ fontSize: "1rem" }}>
-                Next on your plan
-              </h2>
-              <Link to="/plan" className="st-action-link">
-                Full plan
-              </Link>
-            </div>
-            {nextThree.length > 0 ? (
-              <ol className="st-mini-plan">
-                {nextThree.map((day) => (
-                  <li key={day.date}>
-                    {day.skill ? (
-                      <SkillTile skill={day.skill} size="sm" />
-                    ) : (
-                      <span className="st-tile st-tile-neutral st-tile-sm" aria-hidden="true">
-                        <CalendarDays />
-                      </span>
-                    )}
-                    <span className="st-row-main">
-                      <span className="st-row-t">
-                        {shortDay(day.date)} · {planDayLabel(day)}
-                      </span>
-                      <span className="st-small">{day.title}</span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="st-small" style={{ marginTop: 10 }}>
-                No upcoming days scheduled.{" "}
-                <Link to="/plan" className="st-link">
-                  Open plan
-                </Link>
-              </p>
-            )}
-          </section>
-          <Seniors />
-        </aside>
       </div>
     </Page>
+  );
+}
+
+const Tick = ({ done, n }: { done: boolean; n: number }) => (
+  <span className="hm-tick" aria-hidden="true">
+    {done ? <Check /> : n}
+  </span>
+);
+
+function Countdown({
+  company,
+  drive,
+  stage,
+}: {
+  company: Company;
+  drive: string | null;
+  stage: Stage;
+}) {
+  const name = company.name;
+  if (stage === "test") return <>Waiting to hear from {name}</>;
+  if (stage === "interview") return <>Next: your {name} interview</>;
+  if (stage === "result") return <>Your {name} result</>;
+  const left = drive ? daysBetween(todayISO(), drive) : null;
+  if (left === null) return <>Getting ready for {name}</>;
+  if (left === 0) return <>{name} is today</>;
+  if (left < 0) return <>Your {name} date has passed</>;
+  return (
+    <>
+      <span className="st-num st-num-hero">{left}</span> {left === 1 ? "day" : "days"} to {name}
+    </>
+  );
+}
+
+/** The newest open role here, with what it asks for. Only facts from the listing. */
+function JobNow({ company, job, more }: { company: Company; job: Job; more: number }) {
+  const me = useJobProfile();
+  const { jobs } = useStudy();
+  const knows = me.skills.length > 0;
+  const match = matchJob(job, me);
+  const asked = [...match.have, ...match.missing];
+  const deadline = deadlineOf(job);
+  const facts = [job.type, payText(job), job.location].filter(Boolean).join(" · ");
+  return (
+    <section className="hm-job" aria-labelledby="job-h" data-guru="job">
+      <div className="hm-job-top">
+        <h2 id="job-h">Open at {company.name}</h2>
+        {jobs.applied.includes(job.id) && (
+          <span className="st-tag good">
+            <Check aria-hidden="true" /> Applied
+          </span>
+        )}
+      </div>
+      <div className="st-tight">
+        <h3>{job.title}</h3>
+        {facts && <p className="st-small">{facts}</p>}
+      </div>
+      {deadline && (
+        <p className="hm-when">
+          <Clock aria-hidden="true" /> {deadline}
+        </p>
+      )}
+      {asked.length > 0 && (
+        <div>
+          <p className="st-small">{knows ? "Skills they ask, and yours" : "Skills they ask"}</p>
+          <ul className="hm-asks">
+            {asked.slice(0, 8).map((x) => (
+              <li key={x}>
+                <span>
+                  {knows && match.have.includes(x) && <Check aria-hidden="true" />}
+                  {x}
+                  {knows && (
+                    <span className="sr">
+                      {match.have.includes(x) ? ", you have this" : ", not on your list"}
+                    </span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {!knows && (
+            <Link to="/hiring?edit=1" className="st-action-link">
+              Add your skills to compare
+            </Link>
+          )}
+        </div>
+      )}
+      <Link to={jobPath(job)} className="st-btn wide">
+        See the job
+      </Link>
+      {more > 0 && (
+        <Link to={`/hiring?q=${encodeURIComponent(company.name)}`} className="st-action-link">
+          {more} more at {company.name}
+        </Link>
+      )}
+    </section>
+  );
+}
+
+/** One row a round: what it tests and how far they are. Tapping it opens the practice it needs most. */
+function Rounds({ company, s }: { company: Company; s: StudyState }) {
+  const steps = roundSteps({ ...company, rounds: testRounds(company) }, s.scores);
+  return (
+    <section aria-labelledby="rounds-h" data-guru="rounds">
+      <div className="st-split">
+        <h2 id="rounds-h">
+          {company.id === GENERAL.id ? "What drives test" : `${company.name} rounds`}
+        </h2>
+        {company.tips.length > 0 && (
+          <Link to={`/companies/${company.id}`} className="st-action-link">
+            About these rounds
+          </Link>
+        )}
+      </div>
+      <ol className="hm-rounds">
+        {steps.map((r, i) => (
+          <li key={r.name}>
+            <Link
+              to={`/practice/${r.next}`}
+              className={`hm-round${r.status === "ready" ? " ready" : r.status === "current" ? " here" : ""}`}
+            >
+              <span className="hm-round-n" aria-hidden="true">
+                {r.status === "ready" ? <Check /> : i + 1}
+              </span>
+              <span className="st-row-main">
+                <span className="st-row-t">{r.name}</span>
+                <span className="st-small">
+                  {r.skills.map((k: SkillId) => SHORT_LABEL[k]).join(", ")}
+                </span>
+              </span>
+              <span className="hm-round-s">
+                {r.status === "ready"
+                  ? "Good so far"
+                  : r.practised
+                    ? `${r.percent}%`
+                    : "Not started"}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function Tools({ company }: { company: Company }) {
+  const tools = useCompanyTools(company);
+  return (
+    <section aria-labelledby="tools-h" data-guru="tools">
+      <div className="st-split">
+        <h2 id="tools-h">
+          {company.id === GENERAL.id ? "All your tools" : `Everything for ${company.name}`}
+        </h2>
+        {company.id !== GENERAL.id && (
+          <Link to="/more" className="st-action-link">
+            Every tool
+          </Link>
+        )}
+      </div>
+      <ul className="hm-tools">
+        {tools.map((t) => (
+          <li key={t.to}>
+            <Link to={t.to} className="hm-tool">
+              <span className="hm-tool-i" aria-hidden="true">
+                <t.icon />
+              </span>
+              <span className="hm-tool-n">{t.name}</span>
+              <span className={`hm-tool-f${t.lock ? " lock" : ""}`}>
+                {t.lock ?? t.now ?? "Not tried yet"}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

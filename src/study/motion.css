@@ -15,23 +15,9 @@
   background: var(--tile-fg, var(--ink));
   clip-path: circle(0 at 0 100%);
 }
-.st
-  :is(.st-row, .st-mini-plan > li, .st-tday-body, .st-task-head, .st-desk-task):is(
-    :hover,
-    :focus-visible,
-    :has(:focus-visible)
-  )
-  .st-tile,
 .st .st-search-item[aria-selected="true"] .st-tile {
   color: var(--tile-bg, var(--raised));
 }
-.st
-  :is(.st-row, .st-mini-plan > li, .st-tday-body, .st-task-head, .st-desk-task):is(
-    :hover,
-    :focus-visible,
-    :has(:focus-visible)
-  )
-  .st-tile::before,
 .st .st-search-item[aria-selected="true"] .st-tile::before {
   clip-path: circle(150% at 0 100%);
 }
@@ -50,14 +36,6 @@
   }
 
   /* Each part names its animation in --anim; it only runs while the row is active, so it replays. */
-  .st
-    :is(.st-row, .st-mini-plan > li, .st-tday-body, .st-task-head, .st-desk-task):is(
-      :hover,
-      :focus-visible,
-      :has(:focus-visible)
-    )
-    .st-tile
-    :is(svg, svg *),
   .st .st-search-item[aria-selected="true"] .st-tile :is(svg, svg *) {
     animation: var(--anim, none) 560ms ease-in-out var(--wait, 0s);
   }

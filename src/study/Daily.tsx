@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, X } from "lucide-react";
 import { track } from "@/lib/analytics";
-import { todayISO } from "@/lib/companies";
+import { todayISO, type SkillId } from "@/lib/companies";
 import { SHORT_LABEL } from "./data";
 import { CodeBox, FigureView, OptionText } from "./Question";
 import { typeOf } from "./questionTypes";
@@ -23,11 +23,11 @@ const readPick = (day: string): number | null => {
   }
 };
 
-/** One question a day, answered right here on Home. */
-export function DailyQuestion() {
+/** One question a day from the skills given, answered right in the page. */
+export function DailyQuestion({ skills }: { skills: readonly SkillId[] }) {
   const today = todayISO();
   const [pick, setPick] = useState(() => readPick(today));
-  const { question, skill } = dailyQuestion(today);
+  const { question, skill } = dailyQuestion(today, skills);
   const { ask, figure } = typeOf(question);
   const right = pick === question.correctIndex;
 

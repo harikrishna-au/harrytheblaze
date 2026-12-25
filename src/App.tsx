@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { ClerkProvider } from "@clerk/clerk-react";
 
-import PlacementPage from "./pages/PlacementPage";
+import { JobPage } from "@/study/pages/Job";
 import PremiumRoute from "@/components/PremiumRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import BuntyStatus from "@/components/BuntyStatus";
@@ -17,14 +17,14 @@ import {
 } from "@/components/BrandMigration";
 import ConsentBanner from "@/components/ConsentBanner";
 import { Frame, Loading, RequireUser } from "@/study/ui";
-import { StudyLive } from "@/study/live";
+import { StudyLive, hasAccountHere } from "@/study/live";
 import { useStudy } from "@/study/store";
 import PrivateRoute from "@/components/PrivateRoute";
 import ScenarioInterviewGate from "@/components/ScenarioInterviewGate";
 
 import { lazy, Suspense, useState } from "react";
 import BuntyClip from "@/components/BuntyClip";
-// Every page is its own download, fetched when it is opened. PlacementPage stays in the main file because
+// Every page is its own download, fetched when it is opened. JobPage stays in the main file because
 // most visitors land on a job link and should not wait for a second download.
 const Home = lazy(() => import("./pages/Home"));
 const Guidelines = lazy(() => import("./pages/Guidelines"));
@@ -112,6 +112,12 @@ const FullPreview = lazy(() =>
 );
 const FeedbackPage = lazy(() =>
   import("@/study/pages/Feedback").then((m) => ({ default: m.FeedbackPage })),
+);
+const GurujiPage = lazy(() =>
+  import("@/study/pages/Guruji").then((m) => ({ default: m.GurujiPage })),
+);
+const FirstTry = lazy(() =>
+  import("@/study/pages/FirstTry").then((m) => ({ default: m.FirstTry })),
 );
 const Playbook = lazy(() =>
   import("@/study/pages/Playbook").then((m) => ({ default: m.Playbook })),
@@ -217,6 +223,11 @@ const PlanGate = () => {
   return <Plan />;
 };
 
+const JobFrame = () => {
+  const { user } = useStudy();
+  return <Frame nav={!!user || hasAccountHere()} />;
+};
+
 /** `npm run dev:ui` only. */
 const TestStudents =
   import.meta.env.MODE === "mock" ? lazy(() => import("@/study/mock/TestStudents")) : null;
@@ -278,6 +289,7 @@ const App = () => {
                   <Route path="/login" element={<Login />} />
                   <Route path="/signup" element={<Signup />} />
                   <Route path="/check" element={<Check />} />
+                  <Route path="/prepare/:company" element={<FirstTry />} />
                   <Route path="/pass" element={<Pass />} />
                   <Route path="/feedback" element={<FeedbackPage />} />
                   <Route path="/playbook" element={<Playbook />} />
@@ -301,6 +313,12 @@ const App = () => {
                   </Route>
                 </Route>
 
+                {/* Where most people arrive. The menu waits until they have an account. */}
+                <Route element={<JobFrame />}>
+                  <Route path="/placement" element={<JobPage />} />
+                  <Route path="/placement/:code" element={<JobPage />} />
+                </Route>
+
                 {/* The student's own places, with the menu. */}
                 <Route element={<Frame nav />}>
                   <Route path="/companies" element={<CompanyList />} />
@@ -322,6 +340,7 @@ const App = () => {
                   </Route>
                   <Route element={<RequireUser />}>
                     <Route path="/today" element={<Today />} />
+                    <Route path="/guruji" element={<GurujiPage />} />
                     <Route path="/practice" element={<PracticeList />} />
                     <Route path="/progress" element={<Progress />} />
                     <Route path="/mistakes" element={<Mistakes />} />
@@ -436,8 +455,6 @@ const App = () => {
                   </Route>
                   <Route path="/try/interview" element={<TryInterview />} />
                   <Route path="/try/communication" element={<TryCommunication />} />
-                  <Route path="/placement" element={<PlacementPage />} />
-                  <Route path="/placement/:code" element={<PlacementPage />} />
                   <Route path="/share" element={<Campaign />} />
                   <Route path="/campaign" element={<Navigate to="/share" replace />} />
                   <Route

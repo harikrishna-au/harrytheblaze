@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AudioLines, FileText, HeartHandshake, Mic, Sparkles, Target } from "lucide-react";
 import { GROUPS } from "@/components/dashboard/CognitiveGamesPage";
@@ -30,9 +31,12 @@ export function Games() {
     getCompany(new URLSearchParams(search).get("company") ?? undefined)?.id ??
     state.company ??
     readTarget()?.id;
-  const groups = [...GROUPS].sort((a, b) => Number(b.id === mine) - Number(a.id === mine));
-  const played = GROUPS.flatMap((g) => g.games).filter((g) => results[g.path]).length;
-  const total = GROUPS.flatMap((g) => g.games).length;
+  // A company with games of its own shows only those. The rest are one tap away.
+  const own = GROUPS.find((g) => g.id === mine);
+  const [all, setAll] = useState(!own);
+  const groups = own && !all ? [own] : GROUPS;
+  const played = groups.flatMap((g) => g.games).filter((g) => results[g.path]).length;
+  const total = groups.flatMap((g) => g.games).length;
 
   return (
     <Page title="Cognitive games" wide>
@@ -75,6 +79,11 @@ export function Games() {
           </ul>
         </section>
       ))}
+      {own && !all && (
+        <button type="button" className="st-btn wide" onClick={() => setAll(true)}>
+          Show games for other companies too
+        </button>
+      )}
     </Page>
   );
 }

@@ -691,3 +691,17 @@
     border-color: ButtonText;
   }
 }
+
+/* ── Phones: the company takes the place of the wordmark, and search moves to the Practice page ── */
+@media (max-width: 719px) {
+  .st .st-brand.mark {
+    inline-size: 32px;
+    overflow: hidden;
+  }
+  .st .st-brand.mark .st-logo {
+    max-inline-size: none;
+  }
+  .st .st-brand.mark ~ .st-top-end :is(.st-top-search, .st-top-pass) {
+    display: none;
+  }
+}

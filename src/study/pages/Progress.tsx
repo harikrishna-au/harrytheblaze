@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import {
   Award,
@@ -9,7 +9,17 @@ import {
   ListChecks,
   type LucideIcon,
 } from "lucide-react";
-import { SKILL_IDS, SKILLS, addDays, readiness, streak, todayISO } from "@/lib/companies";
+import {
+  SKILL_IDS,
+  SKILLS,
+  addDays,
+  daysBetween,
+  readiness,
+  streak,
+  todayISO,
+} from "@/lib/companies";
+import WeeklyShareCard from "@/pages/plan/WeeklyShareCard";
+import { summarizeReadiness } from "@/pages/plan/diagnostic";
 import { useActivityResults } from "@/hooks/useActivityResults";
 import { formatBestScore } from "@/lib/activityResults";
 import { GROUPS } from "@/components/dashboard/CognitiveGamesPage";
@@ -19,7 +29,8 @@ import { milestones } from "../progress";
 import { RoundMap } from "../RoundMap";
 import { typeOf } from "../questionTypes";
 import { SET_COUNT, findQuestion, setsFor, type Placed } from "../sets";
-import { targetCompany, useStudy } from "../store";
+import { companySkills } from "../drive";
+import { defaultRatings, planEnd, targetCompany, useStudy } from "../store";
 import { Page, PageHeader, Ring, RowLink, ScoreBar, SkillTile, niceDate } from "../ui";
 
 const WEEKS = 6;
@@ -69,6 +80,7 @@ function Calendar({ days }: { days: string[] }) {
 /** Everything a student has done, in one place, and what is still open. */
 export function Progress() {
   const s = useStudy();
+  const [sharing, setSharing] = useState(false);
   const company = targetCompany(s);
   const results = useActivityResults();
   const run = streak(s.days, todayISO());
@@ -100,6 +112,34 @@ export function Progress() {
             : "Your scores, streak and milestones collect here from your first practice."
         }
       />
+
+      {sharing && company && (
+        <WeeklyShareCard
+          company={company}
+          daysLeft={daysBetween(todayISO(), planEnd(s))}
+          today={todayISO()}
+          streakCount={run}
+          doneDates={s.planDone}
+          activityDates={s.days}
+          summary={summarizeReadiness(
+            company,
+            {
+              ratings: s.ratings ?? defaultRatings(),
+              // The same number Home shows, without the plan bonus the older page added.
+              done: [],
+              diagnostic: s.diagnostic ?? undefined,
+            },
+            todayISO(),
+          )}
+          topGapSkill={companySkills(company, s)[0]}
+          onClose={() => setSharing(false)}
+        />
+      )}
+      {company && s.days.length > 0 && (
+        <button type="button" className="st-btn" onClick={() => setSharing(true)}>
+          Share my week
+        </button>
+      )}
 
       <ul className="st-stats" data-guru="stats">
         {stats.map((x) => (

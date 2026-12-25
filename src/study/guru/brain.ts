@@ -149,7 +149,7 @@ const RULES: Rule[] = [
   when(
     /\b(change|edit|update|switch|set)\b.*\b(company|date|drive)\b|\b(company|drive date)\b.*\b(change|edit|update)\b/,
     () => ({
-      text: "You can change your company or drive date any time. Your scores stay, and the plan is worked out again.",
+      text: "You can change your company or test date any time. Your scores stay, and the plan is worked out again.",
       actions: [{ label: "Change company or date", to: "/setup" }],
     }),
   ),
@@ -175,7 +175,7 @@ const RULES: Rule[] = [
         };
       if (!f.ready || !f.today)
         return {
-          text: "Tell me your company and drive date first. Then you get one clear task a day.",
+          text: "Tell me your company and test date first. Then you get one clear task a day.",
           actions: [setup],
         };
       return f.today.done
@@ -242,7 +242,7 @@ const RULES: Rule[] = [
       text:
         f.daysLeft !== null && f.daysLeft > 0 && f.company
           ? `${days(f.daysLeft)} to your ${f.company.name} drive. Your plan gives each one a single task.`
-          : "Your plan gives every day one task, with your weakest skills more often. Add your drive date and it counts down to it.",
+          : "Your plan gives every day one task, with your weakest skills more often. Add your test date and it counts down to it.",
       actions: f.ready ? go("plan") : [setup],
     }),
   ),

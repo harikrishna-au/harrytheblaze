@@ -213,7 +213,7 @@ export function Check() {
               <div className="st-tight">
                 <h2 id="check-next-h">Finish setting up your plan</h2>
                 <p className="st-sub">
-                  Add your drive date for {company.name} so we can schedule your daily tasks.
+                  Add your test date for {company.name} so we can schedule your daily tasks.
                 </p>
               </div>
               <div className="st-actions">

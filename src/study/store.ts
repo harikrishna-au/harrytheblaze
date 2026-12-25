@@ -5,11 +5,14 @@ import {
   buildPlan,
   daysBetween,
   getCompany,
+  setOwnCompanies,
   todayISO,
+  type OwnCompany,
   type Ratings,
   type SkillId,
 } from "@/lib/companies";
 import { track } from "@/lib/analytics";
+import { readTarget } from "@/lib/targetCompany";
 import { saveCandidatePart } from "@/app/candidateSync";
 import type { DiagnosticRecord, SavedPlan } from "@/pages/plan/diagnostic";
 import type { Tier } from "@/hooks/usePremiumStatus";
@@ -37,6 +40,24 @@ export interface JobsState {
 }
 const NO_JOBS: JobsState = { skills: [], types: [], cities: [], saved: [], applied: [] };
 
+/** Where a student is with one company's job. They move it on themselves; nothing is guessed. */
+export type Stage = "apply" | "prepare" | "test" | "interview" | "result";
+export const STAGES: Stage[] = ["apply", "prepare", "test", "interview", "result"];
+
+/** What belongs to one company. Scores, sets and mistakes are about the student, so all companies share them. */
+export interface Profile {
+  drive: string | null;
+  planStart: string;
+  planDone: string[];
+  diagnostic: DiagnosticRecord | null;
+  stage: Stage | null;
+}
+/** What was finished today: "check", "apply", "mistakes" and "skill:coding". */
+export interface DayLog {
+  date: string;
+  done: string[];
+}
+
 export interface StudyState {
   /** False until we know who this is and their saved plan has arrived. Screens that need either wait for it. */
   ready: boolean;
@@ -44,6 +65,13 @@ export interface StudyState {
   syncFailed: boolean;
   user: { id: string; name: string; email: string } | null;
   company: string | null;
+  /** The other companies they are preparing for, by id. The one on screen is in the fields below. */
+  profiles: Record<string, Profile>;
+  /** Companies they added by name. */
+  own: OwnCompany[];
+  /** Null until they say where they are. */
+  stage: Stage | null;
+  log: DayLog;
   /** Null when the student does not know the date yet. */
   drive: string | null;
   setupDone: boolean;
@@ -74,6 +102,10 @@ interface StudyPlan extends SavedPlan {
   sets?: StudyState["sets"];
   missed?: string[];
   jobs?: Partial<JobsState>;
+  own?: OwnCompany[];
+  profiles?: Record<string, Partial<Profile>>;
+  stage?: Stage | null;
+  log?: DayLog;
   /** True when `ratings` are only the neutral defaults, because no check was taken. */
   unrated?: boolean;
 }
@@ -86,6 +118,8 @@ const ACTIVITY = "htb_activity_v1";
 const DRAFT = "st_check_draft_v1";
 /** The same for the Jobs page, which is open to everyone. */
 const JOBS_DRAFT = "st_jobs_draft_v1";
+/** Questions tried from a job or company link before there is an account. */
+const TRY = "st_try_v1";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 interface Draft {
@@ -106,6 +140,8 @@ export const defaultRatings = () => Object.fromEntries(SKILL_IDS.map((s) => [s, 
 
 function readPlan(): StudyPlan | null {
   const p = readJson<StudyPlan>(PLAN);
+  // Before anything looks a company up: the plan may be for one they added.
+  setOwnCompanies(Array.isArray(p?.own) ? p.own : []);
   return p && getCompany(p.company) && DATE.test(p.drive) && DATE.test(p.start) ? p : null;
 }
 
@@ -137,6 +173,40 @@ export function currentStart(start: string, drive: string | null, today = todayI
   return from;
 }
 
+/** Saved profiles from any version of the site: unknown companies and broken dates are dropped. */
+function readProfiles(plan: StudyPlan | null): Record<string, Profile> {
+  const out: Record<string, Profile> = {};
+  for (const [id, p] of Object.entries(plan?.profiles ?? {})) {
+    if (!p || !getCompany(id) || id === plan?.company) continue;
+    const drive = p.drive && DATE.test(p.drive) ? p.drive : null;
+    out[id] = {
+      drive,
+      planStart: currentStart(
+        p.planStart && DATE.test(p.planStart) ? p.planStart : todayISO(),
+        drive,
+      ),
+      planDone: Array.isArray(p.planDone) ? p.planDone : [],
+      diagnostic: p.diagnostic ?? null,
+      stage: p.stage && STAGES.includes(p.stage) ? p.stage : null,
+    };
+  }
+  return out;
+}
+const readLog = (plan: StudyPlan | null): DayLog => {
+  const today = todayISO();
+  return plan?.log?.date === today && Array.isArray(plan.log.done)
+    ? plan.log
+    : { date: today, done: [] };
+};
+interface Tried {
+  company: string;
+  answers: Array<{ id: string; right: boolean }>;
+}
+const readTried = () => {
+  const t = readJson<Tried>(TRY);
+  return t && getCompany(t.company) && Array.isArray(t.answers) ? t : null;
+};
+
 /** The part of the state kept in the saved records. */
 function readSaved() {
   const plan = readPlan();
@@ -145,12 +215,20 @@ function readSaved() {
   const rated = plan && !plan.unrated ? { ...defaultRatings(), ...plan.ratings } : null;
   return {
     company: plan?.company ?? null,
+    own: Array.isArray(plan?.own) ? plan.own : [],
+    profiles: readProfiles(plan),
+    stage: plan?.stage && STAGES.includes(plan.stage) ? plan.stage : null,
+    log: readLog(plan),
     drive,
     setupDone: !!plan,
     scores: plan?.scores ?? {},
     lab: plan?.lab ?? [],
     sets: plan?.sets ?? {},
-    missed: Array.isArray(plan?.missed) ? plan.missed : [],
+    missed: Array.isArray(plan?.missed)
+      ? plan.missed
+      : plan
+        ? []
+        : (readTried()?.answers ?? []).filter((a) => !a.right).map((a) => a.id),
     jobs: { ...NO_JOBS, ...(plan?.jobs ?? readJson<Partial<JobsState>>(JOBS_DRAFT) ?? {}) },
     ratings: rated ?? draft?.ratings ?? null,
     diagnostic: plan?.diagnostic ?? draft?.diagnostic ?? null,
@@ -177,7 +255,22 @@ const set = (patch: Partial<StudyState>) => {
 /** For live.tsx only: facts that come from the account. */
 export const publish = (
   patch: Partial<Pick<StudyState, "ready" | "syncFailed" | "user" | "solved" | "pass">>,
-) => set(patch);
+) => {
+  state = { ...state, ...patch };
+  startFromLink();
+  set({});
+};
+
+/**
+ * Someone who came from a company's job, reel or page already told us the company, so they are not asked
+ * again: their plan starts with it and only the date is missing. Only once we are sure they have no plan.
+ */
+function startFromLink() {
+  const target = readTarget();
+  if (!state.user || !state.ready || state.syncFailed || state.setupDone || !target) return;
+  update({ company: target.id, drive: null, planStart: todayISO(), planDone: [] });
+  track("plan_created", { company: target.id, days_left: null, from: "link" });
+}
 export const accountId = () => state.user?.id ?? null;
 /** The saved records changed somewhere else: another page, another tab, or the account. */
 export const reloadSaved = () => set(readSaved());
@@ -199,6 +292,10 @@ type PlanPatch = Partial<
   Pick<
     StudyState,
     | "company"
+    | "own"
+    | "profiles"
+    | "stage"
+    | "log"
     | "drive"
     | "lab"
     | "sets"
@@ -232,16 +329,80 @@ export function update(patch: PlanPatch) {
     sets: next.sets,
     missed: next.missed,
     jobs: next.jobs,
+    own: next.own,
+    profiles: next.profiles,
+    stage: next.stage,
+    log: next.log,
   };
   saveCandidatePart("plan", plan);
   try {
     localStorage.removeItem(DRAFT);
     localStorage.removeItem(JOBS_DRAFT);
+    localStorage.removeItem(TRY);
   } catch {
     /* storage is off */
   }
   reloadSaved();
 }
+
+/**
+ * Puts another company on screen. The one being left keeps its date, plan and stage, and gets them back when
+ * the student returns to it.
+ */
+export function companyPatch(
+  s: Pick<
+    StudyState,
+    "company" | "profiles" | "drive" | "planStart" | "planDone" | "diagnostic" | "stage"
+  >,
+  id: string,
+  today = todayISO(),
+): PlanPatch {
+  if (s.company === id) return {};
+  const { [id]: kept, ...others } = s.profiles;
+  const { drive, planStart, planDone, diagnostic, stage } = s;
+  return {
+    company: id,
+    profiles: s.company
+      ? { ...others, [s.company]: { drive, planStart, planDone, diagnostic, stage } }
+      : others,
+    ...(kept ?? { drive: null, planStart: today, planDone: [], diagnostic: null, stage: null }),
+  };
+}
+export function switchCompany(id: string) {
+  if (!getCompany(id) || state.company === id) return;
+  const known = id in state.profiles;
+  update(companyPatch(state, id));
+  track(known ? "company_switched" : "company_added", { company: id });
+}
+export function removeCompany(id: string) {
+  const { [id]: _gone, ...profiles } = state.profiles;
+  update({ profiles, own: state.own.filter((c) => c.id !== id) });
+}
+/** Adds a company we have no page for, with the rounds the student ticked, and puts it on screen. */
+export function addOwnCompany(name: string, rounds: string[]) {
+  const clean = name.replace(/\s+/g, " ").trim().slice(0, 40);
+  const slug = clean
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  if (!slug || !rounds.length) return;
+  const id = `own-${slug}`;
+  const own = [...state.own.filter((c) => c.id !== id), { id, name: clean, rounds }];
+  setOwnCompanies(own);
+  update({ ...companyPatch(state, id), own });
+  track("company_added", { company: "own" });
+}
+export function setStage(stage: Stage) {
+  update({ stage });
+  track("stage_set", { company: state.company, stage });
+}
+
+/** Adds to what was finished today. */
+const logged = (...what: string[]): DayLog => {
+  const today = todayISO();
+  const before = state.log.date === today ? state.log.done : [];
+  return { date: today, done: [...new Set([...before, ...what])] };
+};
 
 /** Counts today as a day with practice. */
 export function markToday() {
@@ -255,13 +416,7 @@ export function markToday() {
 /** Keeps a finished readiness check: on the plan, or on this device until there is one. */
 export function saveCheck(company: string, ratings: Ratings, diagnostic: DiagnosticRecord) {
   if (state.user && state.setupDone) {
-    const changed = state.company !== company;
-    update({
-      company,
-      ratings,
-      diagnostic,
-      ...(changed ? { planStart: todayISO(), planDone: [] } : {}),
-    });
+    update({ ...companyPatch(state, company), ratings, diagnostic, log: logged("check") });
   } else {
     try {
       localStorage.setItem(DRAFT, JSON.stringify({ company, ratings, diagnostic }));
@@ -311,27 +466,43 @@ export function saveSet(
     sets: { ...state.sets, [setId]: score },
     missed: missedAfter(state.missed, answers),
     planDone: planDoneAfter(state, skill),
+    log: logged(`skill:${skill}`),
   });
   markToday();
 }
 
 /** Answers outside a set: the daily question and the mistakes notebook. They do not change a skill's score. */
-export function saveAnswers(answers: Array<{ id: string; right: boolean }>) {
-  update({ missed: missedAfter(state.missed, answers) });
+export function saveAnswers(answers: Array<{ id: string; right: boolean }>, step?: "mistakes") {
+  update({
+    missed: missedAfter(state.missed, answers),
+    ...(step ? { log: logged(step) } : {}),
+  });
   markToday();
+}
+
+/** The free questions on a job or company link. Without an account they wait here until there is one. */
+export function saveTry(company: string, answers: Tried["answers"]) {
+  if (state.user && state.setupDone) return saveAnswers(answers);
+  try {
+    localStorage.setItem(TRY, JSON.stringify({ company, answers } satisfies Tried));
+  } catch {
+    /* the result is still on screen */
+  }
+  reloadSaved();
 }
 
 export function saveScore(skill: SkillId, right: number, total: number) {
   update({
     scores: { ...state.scores, [skill]: { right, total, at: todayISO() } },
     planDone: planDoneAfter(state, skill),
+    log: logged(`skill:${skill}`),
   });
   markToday();
 }
 
 /** Practice that has no score still counts: the day, and today's task when it is for this skill. */
 export function completeToday(skill: SkillId) {
-  update({ planDone: planDoneAfter(state, skill) });
+  update({ planDone: planDoneAfter(state, skill), log: logged(`skill:${skill}`) });
   markToday();
 }
 
@@ -383,9 +554,8 @@ export function saveJobs(patch: Partial<JobsState>) {
   }
   set({ jobs });
 }
-export const toggleJob = (list: "saved" | "applied", id: string) =>
-  saveJobs({
-    [list]: state.jobs[list].includes(id)
-      ? state.jobs[list].filter((x) => x !== id)
-      : [id, ...state.jobs[list]],
-  });
+export function toggleJob(list: "saved" | "applied", id: string) {
+  const on = !state.jobs[list].includes(id);
+  saveJobs({ [list]: on ? [id, ...state.jobs[list]] : state.jobs[list].filter((x) => x !== id) });
+  if (list === "applied" && on && state.company) update({ log: logged("apply") });
+}
