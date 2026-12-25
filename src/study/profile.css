@@ -76,8 +76,7 @@
 .pf-card.pass {
   background: #fff0cf;
 }
-.pf-card .i3,
-.pf-card .co-pic {
+.pf-card .i3 {
   background: var(--surface);
 }
 .pf-card-top {
@@ -120,14 +119,15 @@
 }
 .pf-others {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: #6b6f7d;
 }
-.pf-others .st-small {
-  margin-inline-start: 6px;
-}
-.pf-others b {
-  font-size: 0.75rem;
+.st .pf-others .st-small {
+  font-family: var(--font-sans);
 }
 .pf-bar {
   display: block;
@@ -532,16 +532,25 @@
 /* ── Setup ── */
 .su-co {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding: 14px;
+  padding: 14px 14px 14px 20px;
   background: var(--surface);
   border-radius: 28px;
   box-shadow: var(--lift);
 }
-.st .su-co h2 {
-  font-size: 1.25rem;
+/* The company's name in the same big letters it was picked in. */
+.st :is(.su-co h2, .pf-card.co h2) {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: 0.005em !important;
+  overflow-wrap: anywhere;
+}
+.pf-card.co .pf-card-top {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .dc,
 .dd-side {

@@ -5,7 +5,7 @@ import { readTarget, rememberTarget } from "@/lib/targetCompany";
 import { useOnboarding } from "@/app/onboarding";
 import { track } from "@/lib/analytics";
 import { safeReturnPath } from "@/lib/authReturn";
-import { CompanyPic, CompanyPicker } from "../CompanyPic";
+import { CompanyPicker } from "../CompanyPicker";
 import { DriveCalendar } from "../DriveCalendar";
 import { companyPatch, update, useStudy } from "../store";
 import { Page, PageHeader, niceDate } from "../ui";
@@ -121,7 +121,6 @@ export function Setup() {
       <form className="st-stack-lg" onSubmit={onSubmit} noValidate>
         {!picking && chosen ? (
           <div className="su-co">
-            <CompanyPic id={chosen.id} size={72} />
             <div>
               <h2>{chosen.name}</h2>
               <p className="st-small">{chosen.line}</p>
@@ -133,7 +132,7 @@ export function Setup() {
         ) : (
           <div>
             <fieldset
-              className="cpk-grid"
+              className="cpk-row"
               onPointerDown={() => (tapped.current = true)}
               onKeyDown={() => (tapped.current = false)}
               aria-invalid={!!errors.company}

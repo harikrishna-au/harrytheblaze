@@ -10,10 +10,9 @@ import {
   MessageSquareHeart,
   type LucideIcon,
 } from "lucide-react";
-import { GENERAL, daysBetween, streak, todayISO } from "@/lib/companies";
+import { GENERAL, daysBetween, getCompany, streak, todayISO } from "@/lib/companies";
 import { openSupport } from "@/lib/support";
 import { CLERK_COLOURS } from "../clerkLook";
-import { CompanyPic } from "../CompanyPic";
 import { Icon3d, type IconName } from "../Icon3d";
 import { passName, usePasses } from "../pricing";
 import { targetCompany, useStudy } from "../store";
@@ -124,7 +123,6 @@ export function Profile() {
       <div className="pf-two">
         <section className="pf-card co" aria-labelledby="pf-co">
           <div className="pf-card-top">
-            <CompanyPic id={company?.id ?? GENERAL.id} size={64} />
             <div>
               <h2 id="pf-co">
                 {!company
@@ -164,12 +162,11 @@ export function Profile() {
           )}
           {others.length > 0 && (
             <p className="pf-others">
+              <span className="st-small">Also in your list</span>
               {others.slice(0, 4).map((id) => (
-                <CompanyPic key={id} id={id} size={32} />
+                <span key={id}>{getCompany(id)?.name}</span>
               ))}
-              <span className="st-small">
-                {others.length} more {others.length === 1 ? "company" : "companies"} in your list
-              </span>
+              {others.length > 4 && <span className="st-small">+{others.length - 4} more</span>}
             </p>
           )}
         </section>

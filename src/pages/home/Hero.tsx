@@ -4,7 +4,7 @@ import { ArrowRight, PencilLine } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { GENERAL, getCompany } from "@/lib/companies";
 import { diagnosticPath, rememberTarget } from "@/lib/targetCompany";
-import { CompanyPicker } from "@/study/CompanyPic";
+import { CompanyPicker } from "@/study/CompanyPicker";
 import { Roll } from "./Roll";
 
 /** Where the one orange button goes: three questions of their company, before any account. */
@@ -50,7 +50,7 @@ export default function Hero({
         </p>
       </div>
 
-      <fieldset className="hero-cos">
+      <fieldset className="cpk-row hero-cos">
         <legend className="sr">Which company are you preparing for?</legend>
         <CompanyPicker name="landing-company" value={id} onPick={pick} other="Any other" />
       </fieldset>
