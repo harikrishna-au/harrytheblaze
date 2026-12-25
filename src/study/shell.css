@@ -705,3 +705,66 @@
     display: none;
   }
 }
+
+/* ── Frosted bars. Only the menus float over the page, so only they are see-through ── */
+@media (max-width: 1099px) {
+  .st .st-top {
+    background: rgb(247 245 239 / 0.94);
+    border-block-end-color: transparent;
+  }
+}
+@media (max-width: 719px) {
+  .st .st-tabs {
+    inset-block-end: calc(10px + env(safe-area-inset-bottom));
+    margin-inline: 12px;
+    padding: 5px;
+    background: rgb(253 252 249 / 0.96);
+    border: 1px solid rgb(60 40 20 / 0.08);
+    border-radius: 999px;
+    box-shadow:
+      0 2px 6px rgb(60 40 20 / 0.08),
+      0 12px 32px rgb(60 40 20 / 0.18);
+  }
+  .st .st-tabs a {
+    min-block-size: 54px;
+    border-radius: 999px;
+  }
+  .st .st-tabs a[aria-current="page"] {
+    color: #9c340b;
+  }
+  /* The marker becomes a soft pill behind the current place. */
+  .st .st-tabs::after {
+    inset-block: 5px;
+    inset-inline-start: 5px;
+    inline-size: calc((100% - 10px) / var(--n));
+    block-size: auto;
+    background: var(--panel);
+    border-radius: 999px;
+    clip-path: none;
+  }
+  .st .st-tabs {
+    isolation: isolate;
+  }
+  /* Room for the page's end above the floating bar. */
+  .st.st-shell .st-foot {
+    padding-block-end: 24px;
+  }
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+    @media (max-width: 1099px) {
+      .st .st-top {
+        background: rgb(247 245 239 / 0.72);
+        -webkit-backdrop-filter: blur(22px) saturate(1.5);
+        backdrop-filter: blur(22px) saturate(1.5);
+      }
+    }
+    @media (max-width: 719px) {
+      .st .st-tabs {
+        background: rgb(253 252 249 / 0.74);
+        -webkit-backdrop-filter: blur(26px) saturate(1.6);
+        backdrop-filter: blur(26px) saturate(1.6);
+      }
+    }
+  }
+}

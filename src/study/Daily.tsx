@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Check, X } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { todayISO, type SkillId } from "@/lib/companies";
@@ -31,6 +31,13 @@ export function DailyQuestion({ skills }: { skills: readonly SkillId[] }) {
   const { ask, figure } = typeOf(question);
   const right = pick === question.correctIndex;
 
+  // Opened from Home's card: go straight to it. The page itself always starts at the top.
+  const { hash } = useLocation();
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (hash === "#daily-h") box.current?.scrollIntoView({ block: "center" });
+  }, [hash]);
+
   const answer = (i: number) => {
     if (pick !== null) return;
     setPick(i);
@@ -44,7 +51,7 @@ export function DailyQuestion({ skills }: { skills: readonly SkillId[] }) {
   };
 
   return (
-    <section className={`st-daily st-tile-${skill}`} aria-labelledby="daily-h">
+    <section ref={box} className={`st-daily st-tile-${skill}`} aria-labelledby="daily-h">
       <div className="st-daily-top">
         <SkillTile skill={skill} size="sm" />
         <h2 id="daily-h">Question of the day</h2>

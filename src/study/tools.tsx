@@ -26,6 +26,7 @@ import { COMMUNICATION_ROUND } from "@/lib/targetCompany";
 import { FREE_IDS, FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { companyPool } from "@/pages/coding-questions/companySets";
 import { SceneArt, SkillArt } from "./Art";
+import type { IconName } from "./Icon3d";
 import { openedTools } from "./opened";
 import { FREE_SET_COUNT, SET_COUNT, setsFor } from "./sets";
 import { useStudy } from "./store";
@@ -35,6 +36,8 @@ export interface Tool {
   name: string;
   what: string;
   icon: LucideIcon;
+  /** Its drawing, for places with room for one. */
+  art: IconName;
   /** How far along the student is, in their own numbers. Null when they have not tried it. */
   now: string | null;
   /** 0 to 1, for tools that can be finished. */
@@ -98,6 +101,7 @@ export function useStages(): Stage[] {
           name: "Practice sets",
           what: "Five questions at a time, every answer explained",
           icon: ListChecks,
+          art: "sets",
           ...count(Math.min(Object.keys(s.sets).length, setTotal), setTotal, "sets"),
           // Scores from before sets were counted one by one still show.
           ...(!Object.keys(s.sets).length && scored
@@ -109,6 +113,7 @@ export function useStages(): Stage[] {
           name: "Coding questions",
           what: "By topic, easy to hard",
           icon: Code2,
+          art: "coding",
           skills: ["coding"],
           ...count(Math.min(s.solved.length, codingTotal), codingTotal, "solved"),
         },
@@ -117,6 +122,7 @@ export function useStages(): Stage[] {
           name: "Coding lab",
           what: "Write and run code right here",
           icon: Terminal,
+          art: "lab",
           skills: ["coding"],
           ...count(Math.min(s.lab.length, LAB_COUNT), LAB_COUNT, "solved"),
         },
@@ -125,6 +131,7 @@ export function useStages(): Stage[] {
           name: "Cognitive games",
           what: "Short timed games, as in the assessments",
           icon: Brain,
+          art: "games",
           skills: ["cognitive"],
           ...count(games.filter((g) => results[g.path]).length, games.length, "played"),
         },
@@ -142,6 +149,7 @@ export function useStages(): Stage[] {
           name: "Mock interview",
           what: "Speak to an AI interviewer and see what to fix",
           icon: Mic,
+          art: "mic",
           skills: ["interview"],
           now: best("/ai-interview", "/try/interview"),
         },
@@ -150,6 +158,7 @@ export function useStages(): Stage[] {
           name: "Speaking rounds",
           what: "Read, listen, repeat and write on the clock",
           icon: AudioLines,
+          art: "speaking",
           skills: ["english"],
           now: best(
             "/game/communication",
@@ -172,6 +181,7 @@ export function useStages(): Stage[] {
           name: "Readiness check",
           what: "10 questions across the rounds, 5 minutes",
           icon: Target,
+          art: "check",
           now: s.ratings ? "Taken" : opened("/check"),
         },
         {
@@ -179,6 +189,7 @@ export function useStages(): Stage[] {
           name: "Mistakes notebook",
           what: "Redo what you got wrong until it is right",
           icon: NotebookPen,
+          art: "mistakes",
           now: s.missed.length
             ? `${s.missed.length} to put right`
             : Object.keys(s.sets).length
@@ -190,6 +201,7 @@ export function useStages(): Stage[] {
           name: "Infosys full mock",
           what: "54 questions against the clock",
           icon: Timer,
+          art: "mock",
           only: "infosys",
           now: playbook.access ? "Yours" : null,
           lock: playbook.access || hasPass ? undefined : `₹${SE_PRICE}`,
@@ -199,6 +211,7 @@ export function useStages(): Stage[] {
           name: "HackWithInfy guide",
           what: "Syllabus, tips and past problems for the coding routes",
           icon: Trophy,
+          art: "guide",
           only: "infosys",
           now: null,
         },
@@ -207,6 +220,7 @@ export function useStages(): Stage[] {
           name: "Compete with friends",
           what: "Solve one problem live, side by side",
           icon: Swords,
+          art: "arena",
           skills: ["coding"],
           now: opened("/arena"),
         },
@@ -224,6 +238,7 @@ export function useStages(): Stage[] {
           name: "Jobs and match score",
           what: "Open roles, scored against your skills",
           icon: BriefcaseBusiness,
+          art: "jobs",
           now: s.jobs.applied.length
             ? `${s.jobs.applied.length} applied`
             : s.jobs.saved.length
@@ -235,6 +250,7 @@ export function useStages(): Stage[] {
           name: "Resume builder",
           what: "Upload yours, then improve it line by line",
           icon: FileText,
+          art: "resume",
           now: opened("/forge"),
           lock,
         },
@@ -243,6 +259,7 @@ export function useStages(): Stage[] {
           name: "Talk to a senior",
           what: "A 1:1 call with someone already placed",
           icon: Users,
+          art: "senior",
           now: opened("/connect"),
         },
       ],

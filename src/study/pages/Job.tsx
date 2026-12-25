@@ -22,7 +22,8 @@ import { JobMatch } from "../jobs/JobMatch";
 import { deadlineOf, type Job } from "../jobs/match";
 import { jobPath, payText, postedText } from "../jobs/parts";
 import { switchCompany, toggleJob, useStudy } from "../store";
-import { CompanyTile, Loading, Page, SkillTile } from "../ui";
+import { Icon3d, skillArt } from "../Icon3d";
+import { CompanyTile, Loading, Page } from "../ui";
 import "../jobs/jobs.css";
 import "../homecards.css";
 import "./job.css";
@@ -555,16 +556,15 @@ function TestAhead({ company, skills }: { company: Company; skills: string[] }) 
       <ol className="jp-rounds">
         {testRounds(company).map((r, i) => (
           <li key={r.name}>
-            <span className="hm-round-n" aria-hidden="true">
-              {i + 1}
+            <span className="hm-round-pic" aria-hidden="true">
+              <Icon3d name={skillArt(r.skills[0])} size={60} />
+              <span className="hm-round-n">{i + 1}</span>
             </span>
             <div>
               <h3>{r.name}</h3>
               <ul>
                 {r.skills.map((k) => (
-                  <li key={k}>
-                    <SkillTile skill={k} size="sm" /> {SHORT_LABEL[k]}
-                  </li>
+                  <li key={k}>{SHORT_LABEL[k]}</li>
                 ))}
               </ul>
             </div>

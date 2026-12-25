@@ -15,6 +15,8 @@ export interface GuruState {
   open: boolean;
   messages: Message[];
   thinking: boolean;
+  /** A question typed on a page. The chat asks it as soon as it opens. */
+  pending: string | null;
   /** What he is doing in his corner, and the line beside him. `n` replays a move he just made. */
   act: { mood: GuruMood; loop: boolean; n: number };
   tip: string | null;
@@ -37,6 +39,7 @@ let state: GuruState = {
   open: false,
   messages: [],
   thinking: false,
+  pending: null,
   act: { mood: "idle", loop: false, n: 0 },
   tip: null,
   tour: readTour(),

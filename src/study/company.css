@@ -326,8 +326,8 @@
 /* ── Company Home ── */
 .st .hm-top {
   padding: 18px 16px 16px;
-  background: var(--panel);
-  border-radius: 24px;
+  background: linear-gradient(170deg, #ffe3cd, #ffeedd 55%, #fff3e6);
+  border-radius: 30px;
 }
 .hm-top > * + * {
   margin-block-start: 14px;
@@ -361,16 +361,19 @@
   display: grid;
   gap: 14px;
   padding: 16px;
-  background: var(--panel-surface);
-  border-radius: 18px;
+  background: var(--surface);
+  border-radius: 24px;
+  box-shadow: var(--lift);
 }
-.hm-guru {
-  display: flex;
+.hm-lead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
-.st .hm-guru p {
-  font-size: 0.9375rem;
+.st .hm-say {
+  font-size: 0.875rem;
+  line-height: 1.4;
   color: var(--panel-ink-2);
 }
 .st .hm-now h2 {
@@ -495,8 +498,8 @@
   display: grid;
   gap: 12px;
   padding: 18px;
-  background: #dcefe9;
-  border-radius: 20px;
+  background: linear-gradient(170deg, #d5ede5, #e6f4ef);
+  border-radius: 26px;
 }
 .hm-job-top {
   display: flex;
@@ -561,15 +564,32 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px 14px;
-  min-block-size: 64px;
-  padding: 12px 14px;
+  min-block-size: 76px;
+  padding: 10px 14px 10px 10px;
   color: inherit;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 22px;
+  box-shadow: var(--lift);
 }
-.st .hm-round:hover {
-  border-color: var(--field);
+.hm-round-pic {
+  position: relative;
+  align-self: center;
+}
+.jp-rounds .hm-round-pic {
+  align-self: start;
+}
+.hm-round-pic .hm-round-n {
+  position: absolute;
+  inset-block-end: -4px;
+  inset-inline-end: -6px;
+  inline-size: 26px;
+  block-size: 26px;
+  font-size: 0.8125rem;
+  border: 2px solid var(--surface);
+}
+.st .hm-round-pic .hm-round-n svg {
+  inline-size: 13px;
+  block-size: 13px;
 }
 .hm-round-n {
   display: grid;
@@ -602,74 +622,15 @@
   color: var(--good);
 }
 
-/* Every tool, small. */
-.hm-tools {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
-}
-.hm-tools > li {
-  display: flex;
-}
-.st .hm-tool {
-  flex: 1;
-  min-inline-size: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px;
-  color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
-.st .hm-tool:hover {
-  border-color: var(--field);
-}
-.hm-tool-i {
-  display: grid;
-  place-items: center;
-  inline-size: 38px;
-  block-size: 38px;
-  color: var(--pine);
-  background: var(--pine-tint);
-  border-radius: 11px;
-}
-.hm-tool-i svg {
-  inline-size: 20px;
-  block-size: 20px;
-}
-.hm-tool-n {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.hm-tool-f {
-  margin-block-start: auto;
-  font-size: 0.8125rem;
-  line-height: 1.35;
-  color: var(--ink-2);
-}
-.hm-tool-f.lock {
-  align-self: flex-start;
-  padding: 2px 9px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #5c4300;
-  background: #ffeec2;
-  border-radius: 999px;
-}
-@media (max-width: 359px) {
-  .hm-tools {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (forced-colors: active) {
   .sg-bar .now .sg-dot {
     border-color: Highlight;
+  }
+}
+
+@media (min-width: 900px) {
+  .hm-rounds.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -680,16 +641,36 @@
   align-items: center;
   gap: 14px 18px;
 }
-.gp-top > * + * {
+.st .gp-top > * + * {
   margin-block-start: 0;
 }
-.gp-top > .gp-ask {
+.gp-top > .ask {
   grid-column: 1 / -1;
 }
-.gp-ask {
+.gp-how {
+  background: var(--surface);
+  border-radius: 22px;
+  box-shadow: var(--lift);
+}
+.st .gp-how summary {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 56px;
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gp-how svg {
+  inline-size: 19px;
+  block-size: 19px;
+  color: var(--pine);
+}
+.gp-how > div {
+  display: grid;
+  gap: 10px;
+  padding: 0 18px 18px;
+  color: var(--ink-2);
 }
 .ft-co {
   display: inline-flex;

@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
-import { ArrowRight, Footprints, LocateFixed, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUp,
+  Footprints,
+  LocateFixed,
+  RotateCcw,
+  Send,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { ALL } from "@/app/nav";
 import { fetchGuru } from "@/lib/agents";
 import { track } from "@/lib/analytics";
@@ -16,6 +25,7 @@ import { Tour } from "./Tour";
 import { hushTips, useLively, useOnPhone, useTipTimer } from "./useLively";
 import { pageTour, siteTour } from "./tours";
 import "./guru.css";
+import "../icon3d.css";
 
 const useFacts = () => guruFacts(useStudy(), usePasses());
 const onPhone = () => window.matchMedia("(max-width: 719px)").matches;
@@ -124,7 +134,7 @@ export function GuruTop() {
 }
 
 function Panel({ facts, path }: { facts: GuruFacts; path: string }) {
-  const { messages, thinking } = useGuru();
+  const { messages, thinking, pending } = useGuru();
   const { getToken } = useAuth();
   const dialog = useRef<HTMLDialogElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -187,6 +197,15 @@ function Panel({ facts, path }: { facts: GuruFacts; path: string }) {
       actions: r.go.flatMap((id) => (GURU_PAGES[id] ? [GURU_PAGES[id]] : [])),
     });
   };
+
+  // Asked on the page before the chat was open.
+  const asked = useRef(ask);
+  asked.current = ask;
+  useEffect(() => {
+    if (!pending) return;
+    setGuru({ pending: null });
+    void asked.current(pending);
+  }, [pending]);
 
   const act = (a: GuruAction) => {
     if ("to" in a) return onPhone() && close();
@@ -389,39 +408,44 @@ function Panel({ facts, path }: { facts: GuruFacts; path: string }) {
   );
 }
 
-/** Opens the chat, with the questions that fit this student as one tap each. */
-export function AskGuru() {
+/** Ask from the page itself: type, or tap a question that fits this student. The chat opens with the answer. */
+export function AskGuru({ chips = 4 }: { chips?: number }) {
   const facts = useFacts();
   const { pathname } = useLocation();
-  const [asked, setAsked] = useState<string | null>(null);
-  const { open } = useGuru();
-  // The chat answers it once it is open.
-  useEffect(() => {
-    if (!asked || !open) return;
-    setAsked(null);
-    say({ who: "me", text: asked });
-    say({ who: "guru", ...answer(asked, facts) });
-  }, [asked, open, facts]);
+  const ask = (q: string) => q.trim() && setGuru({ open: true, tip: null, pending: q });
   return (
-    <div className="gp-ask">
-      <button type="button" className="st-btn main" onClick={() => setGuru({ open: true })}>
-        Ask me anything
-      </button>
-      {suggestions(facts, pathname)
-        .slice(0, 2)
-        .map((q) => (
-          <button
-            key={q}
-            type="button"
-            className="co-chip"
-            onClick={() => {
-              setAsked(q);
-              setGuru({ open: true });
-            }}
-          >
-            {q}
-          </button>
-        ))}
+    <div className="ask" data-guru="ask">
+      <form
+        className="ask-row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const field = e.currentTarget.elements.namedItem("q") as HTMLInputElement;
+          ask(field.value);
+          field.value = "";
+        }}
+      >
+        <Face size={38} />
+        <input
+          name="q"
+          aria-label="Ask Guruji"
+          placeholder="Ask Guruji anything"
+          maxLength={300}
+          autoComplete="off"
+          enterKeyHint="send"
+        />
+        <button type="submit" className="ask-go" aria-label="Ask">
+          <ArrowUp aria-hidden="true" />
+        </button>
+      </form>
+      <div className="ask-chips">
+        {suggestions(facts, pathname)
+          .slice(0, chips)
+          .map((q) => (
+            <button key={q} type="button" onClick={() => ask(q)}>
+              {q}
+            </button>
+          ))}
+      </div>
     </div>
   );
 }

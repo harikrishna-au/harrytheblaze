@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { Check, Lock, NotebookPen, Search, Target } from "lucide-react";
+import { Check, Lock, Search } from "lucide-react";
 import { GENERAL, SKILLS, SKILL_IDS, roundSkills, type SkillId } from "@/lib/companies";
 import { CODING_TOPICS, FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { SE_PRICE } from "@/lib/sePremium";
@@ -7,6 +7,7 @@ import { SceneArt, SkillArt } from "../Art";
 import { SHORT_LABEL, FREE_EXTRAS, FULL_ITEMS, fullItemsFor } from "../data";
 import { HABITS, findQuestion, nextSet, setsFor } from "../sets";
 import { dayPlan } from "../drive";
+import { Icon3d, skillArt } from "../Icon3d";
 import { targetCompany, useStudy } from "../store";
 import { usePasses } from "../pricing";
 import { Page, PageHeader, RowLink, ScoreBar, SkillTile, niceDate, openSiteSearch } from "../ui";
@@ -62,7 +63,7 @@ export function PracticeList() {
       <ul className="st-quick" data-guru="quick">
         <li>
           <Link to={`/practice/${weakest}/start?set=${next.id}`} className="st-quick-card">
-            <SkillTile skill={weakest} size="md" />
+            <Icon3d name={skillArt(weakest)} size={60} />
             <span className="st-row-main">
               <span className="st-row-t">Your next set</span>
               <span className="st-small">
@@ -73,9 +74,7 @@ export function PracticeList() {
         </li>
         <li>
           <Link to="/mistakes" className="st-quick-card">
-            <span className="st-tile st-tile-neutral st-tile-md" aria-hidden="true">
-              <NotebookPen />
-            </span>
+            <Icon3d name="mistakes" size={60} />
             <span className="st-row-main">
               <span className="st-row-t">Mistakes notebook</span>
               <span className="st-small">
@@ -88,9 +87,7 @@ export function PracticeList() {
         </li>
         <li>
           <Link to={`/check${company ? `?company=${company.id}` : ""}`} className="st-quick-card">
-            <span className="st-tile st-tile-neutral st-tile-md" aria-hidden="true">
-              <Target />
-            </span>
+            <Icon3d name="check" size={60} />
             <span className="st-row-main">
               <span className="st-row-t">Readiness check</span>
               <span className="st-small">
@@ -163,7 +160,7 @@ export function PracticeList() {
             <li>
               <RowLink
                 to="/playbook"
-                lead={<SkillTile skill="aptitude" size="sm" />}
+                lead={<Icon3d name="guide" size={52} />}
                 title="Infosys SE Playbook and timed mock"
                 sub="86 solved questions and a full 54-question mock."
                 end={state.pass ? "Open" : `₹${SE_PRICE}`}
@@ -176,7 +173,7 @@ export function PracticeList() {
             <li key={x.id}>
               <RowLink
                 to={state.pass ? x.to : `/full/${x.id}`}
-                lead={<SkillTile skill={x.skill} size="sm" />}
+                lead={<Icon3d name={skillArt(x.skill)} size={52} />}
                 title={x.name}
                 sub={x.what}
                 end={state.pass ? "Open" : "With a pass"}

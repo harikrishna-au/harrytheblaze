@@ -1,8 +1,8 @@
 /* A job's own page: where most people arrive, nearly all of them on a phone. */
 .st .jp-hero {
   padding: 18px 16px;
-  background: #dcefe9;
-  border-radius: 24px;
+  background: linear-gradient(170deg, #d5ede5, #e6f4ef);
+  border-radius: 30px;
 }
 .jp-hero > * + * {
   margin-block-start: 12px;
@@ -99,8 +99,8 @@
 .jp-rounds > li:not(:last-child)::before {
   content: "";
   position: absolute;
-  inset-block: 40px 4px;
-  inset-inline-start: 17px;
+  inset-block: 66px 2px;
+  inset-inline-start: 29px;
   inline-size: 2px;
   background: var(--line);
 }
@@ -111,20 +111,16 @@
 .jp-rounds ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-block-start: 8px;
+  gap: 6px;
+  margin-block-start: 6px;
 }
 .jp-rounds ul li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
+  padding: 4px 11px;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--ink-2);
-}
-.st .jp-rounds .st-tile-sm {
-  inline-size: 28px;
-  block-size: 28px;
-  border-radius: 8px;
+  background: var(--raised);
+  border-radius: 999px;
 }
 .jp-asks .hm-asks li > * {
   background: #dcefe9;
@@ -132,8 +128,8 @@
 .jp-facts {
   margin: 12px 0 0;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 22px;
+  box-shadow: var(--lift);
 }
 .jp-facts > div {
   display: grid;
@@ -157,8 +153,8 @@
 .jp-mores {
   margin-block-start: 12px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 22px;
+  box-shadow: var(--lift);
 }
 .jp-more + .jp-more {
   border-block-start: 1px solid var(--line-subtle);
@@ -220,8 +216,10 @@
 }
 /* Signed in, the four places sit under it. */
 .st-shell .jp-bar {
-  inset-block-end: calc(57px + env(safe-area-inset-bottom));
-  padding-block-end: 10px;
+  inset-block-end: calc(82px + env(safe-area-inset-bottom));
+  padding-block: 0;
+  background: none;
+  border: 0;
 }
 .st .jp-bar .st-btn {
   inline-size: 100%;

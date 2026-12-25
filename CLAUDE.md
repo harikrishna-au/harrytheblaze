@@ -13,6 +13,9 @@ The Modern Web Guidance skill (from the Chrome team) is installed in `.claude/sk
 - Light only. There is no dark mode, and no black banners, panels or buttons after the landing page. Only the live code editor (`/arena/session/…`) is full-screen and dark.
 - Every page after the landing page sits in one frame, `Frame` in `src/study/ui.tsx`: side menu, phone tabs, company switch, search. Four places everywhere: Home, Practice, Guruji, Jobs (`PLACES`). Do not add a fifth. Do not add a second shell or theme.
 - Screens in `src/study/` use the tokens in `study.css`: Anton for page titles and big numbers, Inter for the rest, rounded cards, a coloured icon per skill, a warm panel for the one thing that matters, no hard shadows, one orange button per screen.
+- Icons: `Icon3d` (`src/study/Icon3d.tsx`, files in `public/icons3d`) draws each tool and skill on its own colour, from about 50 px up. Smaller places keep the line icons (`SkillTile`), and page bands and skill cards keep the flat scenes in `Art.tsx`. New drawings go through `scripts/make-icons3d.mjs`: soft clay render, on white, the tool's main colour with one orange accent.
+- Cards that open something use the soft shadow `--lift`, not an outline. Only floating menus (top bar, phone tabs) are frosted.
+- Say where AI is used. Guruji's steps are rules; anything AI wrote or scored says so.
 - Pages built earlier use `<Frame classic />`, and `src/study/classic.css` recolours them to match. New work goes in `src/study/`.
 - The long legal notice lives on `/terms` (`src/study/pages/Legal.tsx`) and the landing page only. The frame's footer is four links. Do not add notices or test-build labels to every screen.
 - The landing page (`src/pages/Home.tsx`, `src/pages/home/`) keeps its own look.

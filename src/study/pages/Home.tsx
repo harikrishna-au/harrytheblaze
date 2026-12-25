@@ -1,9 +1,13 @@
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Clock } from "lucide-react";
+import { ArrowRight, Check, Clock, Lock } from "lucide-react";
 import {
   GENERAL,
+  addDays,
   daysBetween,
   readiness,
+  roundSkills,
+  streak,
   testRounds,
   todayISO,
   type Company,
@@ -11,9 +15,14 @@ import {
 } from "@/lib/companies";
 import { Offers } from "../Offers";
 import { SHORT_LABEL } from "../data";
+import { FREE_IDS } from "@/pages/coding-questions/data";
+import { companyPool } from "@/pages/coding-questions/companySets";
 import { companyJobs, dayPlan, isOpen, stageOf } from "../drive";
+import { dailyQuestion } from "../sets";
 import { Face } from "../guru/Face";
-import { HomeAlert } from "../HomeCards";
+import { AskGuru } from "../guru/Guru";
+import { HomeAlert, Seniors } from "../HomeCards";
+import { Icon3d, skillArt, stepArt } from "../Icon3d";
 import { deadlineOf, matchJob, type Job } from "../jobs/match";
 import { jobPath, payText } from "../jobs/parts";
 import { useJobProfile, useJobs } from "../jobs/useJobs";
@@ -91,21 +100,25 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
         <StageBar company={company} stage={stage} job={job} />
 
         <section className="hm-now" aria-labelledby="now-h" data-guru="task">
-          <div className="hm-guru">
-            <Face size={48} mood={day.next ? "point" : "happy"} />
-            <p>{day.say}</p>
+          <div className="hm-lead">
+            {day.next ? (
+              <Icon3d name={stepArt(day.next)} size={76} />
+            ) : (
+              <Face size={76} mood="happy" play />
+            )}
+            <div className="st-tight">
+              <p className="hm-say">{day.say}</p>
+              <h2 id="now-h">
+                {day.next?.title ?? (stage === "result" ? "Tell me how it went" : "Done for today")}
+              </h2>
+            </div>
           </div>
-          <div className="st-tight">
-            <h2 id="now-h">
-              {day.next?.title ?? (stage === "result" ? "Tell me how it went" : "Done for today")}
-            </h2>
-            <p className="st-desk-sub">
-              {day.next?.why ??
-                (stage === "result"
-                  ? "Pick your result above. Then add your next company from the top."
-                  : "Want more? Every tool is below.")}
-            </p>
-          </div>
+          <p className="st-desk-sub">
+            {day.next?.why ??
+              (stage === "result"
+                ? "Pick your result above. Then add your next company from the top."
+                : "Want more? Every tool is below.")}
+          </p>
           {day.next && (
             <Link to={day.next.to} className="st-btn main">
               {day.next.action} <ArrowRight aria-hidden="true" />
@@ -134,6 +147,10 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
 
       <HomeAlert />
 
+      <AskGuru chips={3} />
+
+      <Glance company={company} s={s} />
+
       <div className="hm-cols">
         {job && (
           <aside className="hm-side" aria-label={`Jobs at ${company.name}`}>
@@ -143,6 +160,7 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
         <div className="hm-main">
           <Rounds company={company} s={s} />
           <Tools company={company} />
+          <Seniors />
         </div>
         <div className="hm-offer">
           <Offers
@@ -155,6 +173,79 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
         </div>
       </div>
     </Page>
+  );
+}
+
+/** Four small facts, each one tap from doing something about it. */
+function Glance({ company, s }: { company: Company; s: StudyState }) {
+  const today = todayISO();
+  const run = streak(s.days, today);
+  const week = [-6, -5, -4, -3, -2, -1, 0].map((n) => addDays(today, n));
+  const active = week.filter((d) => s.days.includes(d)).length;
+  const picks = companyPool(company.id).filter(({ p }) => s.pass || FREE_IDS.has(p.id));
+  const coding = picks.find(({ p }) => !s.solved.includes(p.id))?.p;
+  const daily = dailyQuestion(today, roundSkills(company)).skill;
+  return (
+    <ul className="wd" aria-label="At a glance" data-guru="glance">
+      <li>
+        <Link to="/progress" className="wd-box">
+          <span className="wd-top">
+            <span className="wd-n">{run > 1 ? run : active}</span>
+          </span>
+          <span className="wd-t">{run > 1 ? "days in a row" : `of 7 days practised`}</span>
+          <span className="wd-week" aria-hidden="true">
+            {week.map((d) => (
+              <i
+                key={d}
+                className={
+                  [s.days.includes(d) && "on", d === today && "today"].filter(Boolean).join(" ") ||
+                  undefined
+                }
+              >
+                {new Date(`${d}T00:00:00`).toLocaleDateString("en-IN", { weekday: "narrow" })}
+              </i>
+            ))}
+          </span>
+        </Link>
+      </li>
+      <li>
+        <Link to="/practice#daily-h" className="wd-box">
+          <span className="wd-top">
+            <Icon3d name={skillArt(daily)} size={52} />
+          </span>
+          <span className="wd-t">Question of the day</span>
+          <span className="wd-s">{SHORT_LABEL[daily]}, 1 minute</span>
+        </Link>
+      </li>
+      <li>
+        <Link to="/mistakes" className="wd-box">
+          <span className="wd-top">
+            <Icon3d name="mistakes" size={52} />
+            {s.missed.length > 0 && <span className="wd-n">{s.missed.length}</span>}
+          </span>
+          <span className="wd-t">Mistakes</span>
+          <span className="wd-s">
+            {s.missed.length ? "waiting to be put right" : "None waiting"}
+          </span>
+        </Link>
+      </li>
+      <li>
+        <Link
+          to={picks.length ? `/coding-questions?company=${company.id}` : "/coding-questions"}
+          className="wd-box"
+        >
+          <span className="wd-top">
+            <Icon3d name="coding" size={52} />
+          </span>
+          <span className="wd-t">{coding ? "Next to solve" : "Coding questions"}</span>
+          <span className="wd-s">
+            {coding
+              ? `${coding.title}, ${coding.difficulty.toLowerCase()}`
+              : "By topic, easy to hard"}
+          </span>
+        </Link>
+      </li>
+    </ul>
   );
 }
 
@@ -275,8 +366,9 @@ function Rounds({ company, s }: { company: Company; s: StudyState }) {
               to={`/practice/${r.next}`}
               className={`hm-round${r.status === "ready" ? " ready" : r.status === "current" ? " here" : ""}`}
             >
-              <span className="hm-round-n" aria-hidden="true">
-                {r.status === "ready" ? <Check /> : i + 1}
+              <span className="hm-round-pic" aria-hidden="true">
+                <Icon3d name={skillArt(r.skills[0])} size={56} />
+                <span className="hm-round-n">{r.status === "ready" ? <Check /> : i + 1}</span>
               </span>
               <span className="st-row-main">
                 <span className="st-row-t">{r.name}</span>
@@ -313,17 +405,27 @@ function Tools({ company }: { company: Company }) {
           </Link>
         )}
       </div>
-      <ul className="hm-tools">
+      <ul className="ap-grid">
         {tools.map((t) => (
           <li key={t.to}>
-            <Link to={t.to} className="hm-tool">
-              <span className="hm-tool-i" aria-hidden="true">
-                <t.icon />
+            <Link to={t.to} className="ap">
+              <span className="ap-pic">
+                <Icon3d name={t.art} />
+                {t.lock && (
+                  <span className="ap-lock" aria-hidden="true">
+                    <Lock />
+                  </span>
+                )}
               </span>
-              <span className="hm-tool-n">{t.name}</span>
-              <span className={`hm-tool-f${t.lock ? " lock" : ""}`}>
-                {t.lock ?? t.now ?? "Not tried yet"}
-              </span>
+              <span className="ap-n">{t.name}</span>
+              <span className="ap-f">{t.lock ?? t.now ?? "Not tried yet"}</span>
+              {!t.lock && !!t.share && (
+                <span
+                  className="ap-bar"
+                  style={{ "--p": `${Math.max(6, Math.round(t.share * 100))}%` } as CSSProperties}
+                  aria-hidden="true"
+                />
+              )}
             </Link>
           </li>
         ))}

@@ -1,8 +1,8 @@
 /* Study flow: drive countdown desk. Light only.
    Warm cream ground, crisp editorial structure, warm countdown desk panel, Anton for page titles
    and big numbers only, Inter for everything else. One orange button per screen (ink text).
-   No gradients (except the hard-stop arc on the native <progress> ring), no blur, no glass,
-   no glow, no hard offset shadows, no page-load reveals. Scoped under .st. */
+   Cards lift softly (--lift) instead of being outlined. Only the floating menus are frosted: never a
+   card or a page. No glow, no hard offset shadows, no page-load reveals. Scoped under .st. */
 
 @property --ring-val {
   syntax: "<number>";
@@ -59,9 +59,11 @@
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Radii & layout */
-  --r-card: 14px;
-  --r-ctl: 8px;
-  --r-tile: 10px;
+  --r-card: 22px;
+  --r-ctl: 14px;
+  --r-tile: 12px;
+  /* Soft depth for things that open. Never a hard offset. */
+  --lift: 0 1px 2px rgb(60 40 20 / 0.06), 0 6px 20px rgb(60 40 20 / 0.07);
   --max-page: 1080px;
   --max-reading: 700px;
   --max-narrow: 468px;
@@ -888,8 +890,9 @@ progress.st-ring-bar::-moz-progress-bar {
 .st-card {
   padding: 20px 22px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: var(--r-card);
+  box-shadow: var(--lift);
 }
 .st-card.quiet {
   padding: 18px 20px;

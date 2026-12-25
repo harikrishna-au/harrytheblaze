@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Check, MessageSquareText, Sparkles, TrendingUp } from "lucide-react";
 import { SceneArt } from "../Art";
 import { GuruBanner } from "../guru/Guru";
+import { Icon3d } from "../Icon3d";
 import { useStudy } from "../store";
 import { useStages, type Stage, type Tool } from "../tools";
 import { Page, PageHeader } from "../ui";
@@ -20,9 +21,7 @@ function ToolCard({ tool, signedIn }: { tool: Tool; signedIn: boolean }) {
   const status = tool.lock ?? (signedIn ? tool.now : null);
   return (
     <Link to={tool.to} className={`st-tool${signedIn && tried(tool) ? " tried" : ""}`}>
-      <span className="st-tool-i" aria-hidden="true">
-        <tool.icon />
-      </span>
+      <Icon3d name={tool.art} size={60} />
       <span className="st-tool-t">
         <span className="st-row-t">{tool.name}</span>
         <span className="st-small">{tool.what}</span>
