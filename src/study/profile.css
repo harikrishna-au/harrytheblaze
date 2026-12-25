@@ -634,3 +634,10 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* Clerk's account window sits outside our pages, where older headings are capitals. */
+.cl-modalContent :is(h1, h2, h3) {
+  font-family: var(--font-display, "Anton", sans-serif) !important;
+  text-transform: none !important;
+  letter-spacing: 0.005em !important;
+}
