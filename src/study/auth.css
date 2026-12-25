@@ -1,0 +1,312 @@
+/* Sign in and create account: one card, the form first, a warm panel beside it on wide screens. */
+.st-auth-wrap {
+  flex: 1;
+  inline-size: 100%;
+  max-inline-size: var(--max-narrow);
+  margin-inline: auto;
+  padding: 24px 16px 40px;
+  display: grid;
+  align-content: start;
+}
+.st-auth-form {
+  min-inline-size: 0;
+}
+.st-auth-form > * + * {
+  margin-block-start: 20px;
+}
+.st .st-auth-form h1 {
+  font-size: 2.125rem;
+}
+.st-auth-panel {
+  display: none;
+}
+@media (min-width: 960px) {
+  .st-auth-wrap {
+    max-inline-size: 1040px;
+    padding: 40px 24px 64px;
+    align-content: center;
+  }
+  .st-auth-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+  }
+  .st-auth-form {
+    align-self: center;
+    inline-size: 100%;
+    max-inline-size: 440px;
+    margin-inline: auto;
+    padding: 40px 28px;
+  }
+  .st .st-auth-form h1 {
+    font-size: 2.25rem;
+  }
+  .st-auth-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 40px 36px 36px;
+    color: var(--panel-ink);
+    background: var(--panel);
+    border-radius: 16px;
+  }
+}
+.st-auth-line {
+  max-inline-size: 13ch;
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.st-auth-steps {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+.st-auth-steps li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+}
+.st-auth-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  font-family: var(--font-display);
+  color: var(--sk-coding-fg);
+  background: var(--panel-surface);
+  border-radius: 10px;
+}
+.st-auth-mark svg {
+  inline-size: 17px;
+  block-size: 17px;
+}
+.st-auth-steps strong {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.st-auth-steps span:not(.st-auth-mark) {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--panel-ink-2);
+}
+.st-auth-art {
+  display: flex;
+  gap: 12px;
+}
+.st-auth-art .st-art.thumb {
+  inline-size: 68px;
+  block-size: 68px;
+}
+
+/* The note for people inside Instagram and similar apps. Empty everywhere else. */
+.st-auth-inapp:empty {
+  display: none;
+}
+.st .st-auth-inapp > div {
+  margin: 0;
+  background: var(--panel-surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 12px !important;
+}
+
+/* ── Clerk's form, drawn like ours ──
+   Clerk names every part of its form with a stable cl- class. Colours it works out itself come from
+   `appearance.variables` in Auth.tsx. */
+.st .st-clerk :is(.cl-rootBox, .cl-cardBox, .cl-card) {
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+/* Clerk clips its card, which would shave the focus rings and the first letter of each label. */
+.st .st-clerk .cl-cardBox {
+  overflow: visible;
+}
+.st .st-clerk .cl-card {
+  gap: 24px;
+  padding: 0;
+}
+.st .st-clerk :is(.cl-footer, .cl-logoBox) {
+  display: none;
+}
+/* Our own heading says it on the first step. Later steps ("Check your email") need Clerk's. */
+.st .st-clerk:not(.step) .cl-header {
+  display: none;
+}
+.st .st-clerk .cl-header {
+  gap: 8px;
+  text-align: start;
+}
+.st .st-clerk .cl-headerTitle {
+  font-size: 2.125rem;
+  line-height: 1.12;
+  text-align: start;
+}
+.st .st-clerk .cl-headerSubtitle {
+  font-size: 1rem;
+  color: var(--ink-2);
+  text-align: start;
+}
+.st .st-clerk .cl-identityPreview {
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.st .st-clerk .cl-identityPreviewText {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.st .st-clerk .cl-main {
+  gap: 20px;
+}
+.st .st-clerk .cl-form {
+  gap: 20px;
+}
+.st .st-clerk :is(.cl-socialButtonsBlockButton, .cl-formButtonPrimary) {
+  min-block-size: 50px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-shadow: none;
+  text-transform: none;
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  box-shadow: none;
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out;
+}
+.st .st-clerk .cl-socialButtonsBlockButtonText {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.st .st-clerk .cl-socialButtonsBlockButton:hover {
+  background: var(--raised);
+  border-color: var(--ink);
+}
+.st .st-clerk .cl-formButtonPrimary {
+  color: var(--on-main);
+  background: var(--main);
+  border-color: var(--main);
+}
+.st .st-clerk .cl-formButtonPrimary::after {
+  display: none;
+}
+.st .st-clerk .cl-formButtonPrimary:hover {
+  filter: brightness(0.95);
+}
+.st .st-clerk :is(.cl-socialButtonsBlockButton, .cl-formButtonPrimary):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.st .st-clerk .cl-dividerLine {
+  background: var(--line);
+}
+.st .st-clerk .cl-dividerText {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.st .st-clerk .cl-formFieldLabel {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+/* 16px keeps iPhones from zooming in on focus. */
+.st .st-clerk .cl-formFieldInput {
+  min-block-size: 50px;
+  padding-inline: 14px;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.st .st-clerk .cl-formFieldInput::placeholder {
+  color: var(--field);
+}
+.st .st-clerk .cl-formFieldInput:hover {
+  border-color: var(--ink);
+}
+.st .st-clerk .cl-formFieldInput:focus {
+  border-color: var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.st .st-clerk .cl-formFieldInput[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+/* The group draws a frame of its own around the password box and its button. */
+.st .st-clerk .cl-formFieldInputGroup {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.st .st-clerk .cl-formFieldInputGroup .cl-formFieldInput {
+  padding-inline-end: 52px;
+}
+.st .st-clerk .cl-formFieldInputShowPasswordButton {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  color: var(--ink-2);
+}
+.st .st-clerk .cl-formFieldErrorText {
+  font-size: 0.875rem;
+  color: var(--bad);
+}
+.st .st-clerk :is(.cl-formFieldAction, .cl-formResendCodeLink, .cl-alternativeMethodsBlockButton) {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.st .st-clerk :is(.cl-formFieldAction, .cl-formResendCodeLink) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.st .st-clerk .cl-otpCodeFieldInput {
+  min-block-size: 50px;
+  font-size: 1.25rem;
+  color: var(--ink);
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+/* While Clerk loads: the same shapes, so nothing jumps when the form arrives. */
+.st-auth-wait {
+  display: grid;
+  gap: 20px;
+}
+.st-auth-wait i {
+  display: block;
+  block-size: 50px;
+  background: var(--raised);
+  border-radius: 12px;
+}
+.st-auth-wait i.line {
+  block-size: 21px;
+  inline-size: 40%;
+  margin-block-end: -12px;
+  border-radius: 6px;
+}

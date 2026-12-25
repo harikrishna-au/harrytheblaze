@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import { toast } from "sonner";
-import { API_ENDPOINTS } from "@/arena/lib/api";
+import { API_ENDPOINTS, HAS_ARENA } from "@/arena/lib/api";
+
+/** With no progress server (staging), ticks are kept on this device, one list per account. */
+const LOCAL = (userId: string) => `htb_coding_local_v1:${userId}`;
+const readLocal = (userId: string): string[] => {
+  try {
+    const ids = JSON.parse(localStorage.getItem(LOCAL(userId)) ?? "[]");
+    return Array.isArray(ids) ? ids : [];
+  } catch {
+    return [];
+  }
+};
 
 /**
  * Ticked coding questions, stored in Supabase per signed-in user.
@@ -16,6 +27,14 @@ export function useCodingProgress() {
 
   const request = useCallback(
     async (path: string, method = "GET", body?: unknown) => {
+      if (!HAS_ARENA && userId) {
+        const id = decodeURIComponent(path.split("/")[2] ?? "");
+        const rest = readLocal(userId).filter((x) => x !== id);
+        const ids =
+          method === "PUT" ? [...rest, id] : method === "DELETE" ? rest : readLocal(userId);
+        if (method !== "GET") localStorage.setItem(LOCAL(userId), JSON.stringify(ids));
+        return { ids };
+      }
       const token = await getToken({ skipCache: true });
       if (!token) throw new Error("Session expired");
       const response = await fetch(`${API_ENDPOINTS.CANDIDATE}${path}`, {
@@ -29,7 +48,7 @@ export function useCodingProgress() {
       if (!response.ok) throw new Error("Could not save coding progress");
       return response.json();
     },
-    [getToken],
+    [getToken, userId],
   );
 
   useEffect(() => {
@@ -57,7 +76,8 @@ export function useCodingProgress() {
       const ids = new Set<string>(data.ids ?? []);
 
       if (cancelled) return;
-      setDone(ids);
+      // Keep anything ticked while a slow server was still answering.
+      setDone((prev) => new Set([...ids, ...prev]));
       setLoading(false);
     })();
     return () => {

@@ -19,7 +19,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 
 const ArenaProfileSection = lazy(() => import("@/arena/components/ArenaProfileSection"));
 
-const card = "border border-[var(--line)] bg-[var(--surface)]";
+const card = "htb-card border border-[var(--line)] bg-[var(--surface)]";
 
 function Tile({
   icon: Icon,
@@ -77,11 +77,11 @@ export default function MyProfile() {
     return out;
   }, [problems, done]);
   const played = Object.entries(results).filter(([, r]) => r.attempts > 0);
-  const name = user?.fullName || user?.firstName || "You";
+  const name = user?.fullName || user?.firstName || "Your activity";
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
+      <div className="htb-activity mx-auto max-w-5xl space-y-6 px-4 py-6">
         <header className={`${card} flex flex-wrap items-center gap-4 p-5`}>
           {user?.imageUrl ? (
             <img

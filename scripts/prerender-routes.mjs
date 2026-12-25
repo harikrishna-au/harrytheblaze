@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SITE = "https://www.youreselected.in";
-const DIST = path.resolve("dist");
+const DIST = path.resolve(process.env.DIST_DIR || "dist"); // staging builds into dist-staging
 const BRAND = "you’re selected";
 // Same file the React pages read, so the static copy always matches what visitors see.
 const GAME_PAGES = JSON.parse(
@@ -203,9 +203,9 @@ export const ROUTES = [
   },
   {
     path: "/terms",
-    title: "Terms of Service | you’re selected",
+    title: "Terms and conditions | you’re selected",
     description: "The terms for using you’re selected.",
-    h1: "Terms of service",
+    h1: "Terms and conditions",
     blurb: "The terms for using you’re selected.",
     priority: "0.2",
     freq: "yearly",

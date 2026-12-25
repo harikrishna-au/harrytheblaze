@@ -1,13 +1,11 @@
 import { Link } from "react-router-dom";
-import Header from "@/components/Header";
-import SEO from "@/components/SEO";
 import { openConsentSettings } from "@/lib/consent";
-import { DISPLAY, WRAP } from "@/pages/companies/ui";
+import { LegalPage, type LegalSection } from "@/study/pages/Legal";
 
 const CONTACT = "nallanahk@gmail.com";
 const UPDATED = "23 December 2026";
 
-const sections: Array<{ title: string; body: React.ReactNode }> = [
+const sections: LegalSection[] = [
   {
     title: "Who we are",
     body: (
@@ -134,7 +132,8 @@ const sections: Array<{ title: string; body: React.ReactNode }> = [
           <li>Cloudflare, for hosting</li>
           <li>
             AI and speech providers (such as Amazon Web Services, OpenAI and Microsoft Azure
-            Speech), for the AI interview and the communication rounds
+            Speech), for the AI interview, the communication rounds and questions you ask Guruji
+            that need an AI answer
           </li>
           <li>Google, for usage analytics, only if you accept</li>
           <li>Microsoft, for Clarity visit recordings and heatmaps, only if you accept</li>
@@ -214,30 +213,18 @@ const sections: Array<{ title: string; body: React.ReactNode }> = [
 ];
 
 const PrivacyPolicy = () => (
-  <div className="min-h-screen bg-[var(--color-paper)] font-sans text-[var(--color-ink)]">
-    <SEO
-      title="Privacy Policy | you’re selected"
-      description="What personal data you’re selected collects, why, who we share it with, and the choices you have."
-    />
-    <Header />
-    <main className={`${WRAP} max-w-[820px] pb-20 pt-28 lg:pt-32`}>
-      <p className="text-base font-medium text-[var(--color-muted)]">Legal</p>
-      <h1 className={`${DISPLAY} mt-3 text-[clamp(2.25rem,5vw,3.5rem)] leading-[0.95]`}>
-        Privacy Policy
-      </h1>
-      <p className="mt-4 text-sm text-[var(--color-muted)]">Last updated {UPDATED}</p>
-      <div className="mt-10 grid gap-9">
-        {sections.map((s) => (
-          <section key={s.title} aria-labelledby={s.title.replace(/\W+/g, "-")}>
-            <h2 id={s.title.replace(/\W+/g, "-")} className="text-xl font-semibold">
-              {s.title}
-            </h2>
-            <div className="mt-2 text-[15px] leading-relaxed">{s.body}</div>
-          </section>
-        ))}
-      </div>
-    </main>
-  </div>
+  <LegalPage
+    title="Privacy policy"
+    description="What personal data you’re selected collects, why, who we share it with, and the choices you have."
+    updated={UPDATED}
+    short={[
+      "We do not sell your personal data.",
+      "Google Analytics, Microsoft Clarity and the Meta pixel load only if you accept them.",
+      "We never see or store your card or UPI details.",
+      "You can ask us to show, correct or delete your data at any time.",
+    ]}
+    sections={sections}
+  />
 );
 
 export default PrivacyPolicy;

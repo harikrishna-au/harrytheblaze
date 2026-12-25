@@ -1,0 +1,309 @@
+/* Pages built before the study flow, inside its frame. This turns their hard-shadow look into the calmer
+   one by changing the tokens they already use; page layouts are left alone. */
+.st .ws.st-classic {
+  --ground: #f7f5ef;
+  --surface: #fdfcf9;
+  --raised: #efebe2;
+  --line: #d8d3c8;
+  --line-strong: #d8d3c8;
+  --shadow-press: none;
+  --shadow-widget: none;
+  --shadow-card: none;
+  --shadow-sheet: 0 1px 0 #d8d3c8;
+  --shadow-offset: none;
+  --r-widget: 14px;
+  --r-ctl: 8px;
+  --r-field: 8px;
+  --radius-card: 14px;
+  --radius-ctl: 8px;
+  --radius-field: 8px;
+  flex: 1;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  background: transparent;
+}
+/* The frame has its own menu, so nothing here is moved aside for one. */
+.st .st-classic .ws-main {
+  margin-inline: 0;
+  padding: 0;
+}
+.st
+  .st-classic
+  :is(.ws-panel, .ws-card, .ws-patra, .ws-path, .ws-list, .ws-days, .ws-rate, .ws-seg) {
+  border-width: 1px;
+}
+.st .st-classic :is(a.ws-card, .ws-btn):hover {
+  transform: none;
+  box-shadow: none;
+  border-color: #130e0b;
+}
+.st .st-classic :is(.ws-btn, .ws-input, .ws-select, .ws-search input) {
+  border-width: 1px;
+  border-color: #7d7468;
+}
+.st .st-classic .ws-btn.primary {
+  border-color: transparent;
+}
+.st .st-classic :focus-visible {
+  outline-color: #130e0b;
+}
+.st .st-classic .ws-after {
+  padding: 20px;
+  background: #ffe9d8;
+  border: 1px solid #f0c9a8;
+  border-radius: 14px;
+}
+@media (max-width: 719px) {
+  .st .st-classic .ws-after {
+    margin-inline: 16px;
+  }
+}
+.st .st-classic .coach-card {
+  border-radius: 14px;
+}
+
+/* ── Light only ──
+   Older pages used black slabs for buttons, bands and speech bubbles. In this frame a button that was black
+   is the orange one, and a black band is the same warm panel as the countdown on Home. */
+.st
+  .st-classic
+  :is(a, button):is(
+    .bg-stone-900,
+    .bg-stone-950,
+    .bg-neutral-900,
+    .bg-neutral-950,
+    .bg-black,
+    [class~="bg-[var(--color-ink)]"],
+    [class~="bg-[#15140F]"]
+  ):not([class*="aspect-"]) {
+  background-color: #f25820 !important;
+  border-color: transparent;
+  color: #130e0b !important;
+}
+.st
+  .st-classic
+  :is(a, button):is(
+    .bg-stone-900,
+    .bg-stone-950,
+    .bg-neutral-900,
+    .bg-neutral-950,
+    .bg-black,
+    [class~="bg-[var(--color-ink)]"],
+    [class~="bg-[#15140F]"]
+  ):not([class*="aspect-"])
+  * {
+  color: inherit !important;
+}
+.st
+  .st-classic
+  :is(section, article, aside, div):is(
+    [class~="bg-[var(--color-ink)]"][class~="text-[var(--color-paper)]"],
+    .bg-neutral-900.text-white,
+    .bg-stone-900.text-white
+  ) {
+  /* Text inside is drawn in the paper colour, so inside the band "paper" is ink. */
+  --color-paper: #130e0b;
+  --color-paper-2: #5a473a;
+  --color-paper-3: #130e0b;
+  --color-agni-text: #a93a0c;
+  background: #ffe9d8 !important;
+  color: #130e0b !important;
+}
+.st
+  .st-classic
+  :is(section, article, aside, div):is(.bg-neutral-900.text-white, .bg-stone-900.text-white)
+  :is(p, span, h2, h3, li, small) {
+  color: inherit !important;
+}
+/* A light card inside a recoloured band. "Paper" is ink in there, so the card names its own colour. */
+.st
+  .st-classic
+  :is(
+    section,
+    article,
+    aside,
+    div
+  )[class~="bg-[var(--color-ink)]"][class~="text-[var(--color-paper)]"]
+  [class~="bg-[var(--color-paper-3)]"][class~="text-[var(--color-ink)]"] {
+  background: #fdfcf9 !important;
+  color: #130e0b !important;
+}
+/* The whole row of a question list opens it, not only the words of the title. */
+.st .st-classic .ws-row {
+  position: relative;
+}
+.st .st-classic .ws-row .ti > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.st .st-classic .ws-row:has(.ti > a):hover {
+  background: var(--raised);
+}
+.st .st-classic .ws-row .ws-st :is(button, input, label) {
+  position: relative;
+  z-index: 1;
+}
+.st .st-classic .coach-hero-say {
+  background: #ffe9d8;
+  color: #130e0b;
+}
+.st .st-classic .coach-hero-name {
+  color: #9c340b;
+}
+.st .st-classic .sn {
+  border-left-width: 1px;
+  border-radius: 14px;
+  box-shadow: none;
+}
+.st .st-classic .sn-go {
+  border-radius: 8px;
+}
+
+/* Round corners again: index.css squares every rounded-* class for the older look. */
+.st .st-classic [class*="rounded"]:not(.rounded-full, .rounded-none) {
+  border-radius: 12px !important;
+}
+.st .st-classic :is(a, button, input, select, textarea)[class*="rounded"]:not(.rounded-full) {
+  border-radius: 8px !important;
+}
+.st .st-classic .rounded-full:is([class*="px-"], [class*="py-"]) {
+  border-radius: 8px !important;
+}
+
+/* The faintest greys on the older pages are too light to read. */
+.st
+  .st-classic
+  :is(
+    .text-stone-400,
+    .text-stone-500,
+    .text-neutral-400,
+    .text-neutral-500,
+    .text-gray-400,
+    .text-gray-500,
+    .text-slate-400,
+    .text-slate-500
+  ):not(button, svg) {
+  color: #564b42;
+}
+
+/* Pop-ups from older pages are drawn outside the frame, where its colours are not defined. */
+body.ws-active {
+  --ground: #f7f5ef;
+  --surface: #fdfcf9;
+  --raised: #efebe2;
+  --line: #d8d3c8;
+  --line-strong: #d8d3c8;
+  --ink: #130e0b;
+  --ink-2: #29231d;
+  --ink-3: #564b42;
+  --agni: #f25820;
+  --on-agni: #130e0b;
+  --agni-text: #a93a0c;
+  --shadow-widget: none;
+  --shadow-press: none;
+  --r-ctl: 8px;
+  --r-widget: 14px;
+}
+body.ws-active > [role="dialog"] {
+  inline-size: min(100% - 32px, 32rem);
+  border-width: 1px;
+  border-radius: 14px;
+  font-family: Inter, sans-serif;
+}
+body.ws-active > [role="dialog"] h2 {
+  font-family: Inter, sans-serif !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+body.ws-active > [class~="bg-black/80"] {
+  background: rgb(19 14 11 / 0.35);
+}
+
+/* ── Fingers ──
+   Older pages were drawn for a mouse. On touch screens every control is at least 40px tall, and form
+   text is 16px, so iPhones do not zoom in when a box is tapped. */
+@media (pointer: coarse) {
+  .st
+    .st-classic
+    :is(button, [role="tab"], .ws-btn, .ws-link, a[class*="px-"], nav a):not(.monaco-editor *) {
+    min-block-size: 40px;
+  }
+  .st .st-classic :is(.ws-link, a.inline-flex, a[class*="underline"]:not(p a)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 40px;
+  }
+  .st .st-classic p :is(.ws-link, a) {
+    display: inline;
+    min-block-size: 0;
+  }
+  .st
+    .st-classic
+    :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):not(
+      .monaco-editor *
+    ) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 719px) {
+  /* These two pages draw a second top bar whose links the frame, or the bar at the bottom, already has. */
+  .st .st-classic [data-own-bar] {
+    display: none;
+  }
+}
+.st .st-classic :is(.text-rose-500, .text-rose-600, .text-rose-700) {
+  color: #a3261f;
+}
+
+/* ── Things that stay on screen while a page scrolls ──
+   They sit right under the frame's top bar, which only exists below 1100px. */
+.st .st-classic {
+  --bar: 57px;
+  --list-head: 37px;
+}
+@media (min-width: 1100px) {
+  .st .st-classic {
+    --bar: 0px;
+  }
+}
+.st .st-classic .ws-topic {
+  top: var(--bar);
+}
+@media (min-width: 760px) {
+  .st .st-classic .ws-list-h {
+    box-sizing: border-box;
+    block-size: var(--list-head);
+    top: var(--bar);
+  }
+  .st .st-classic .ws-list-h ~ .ws-topic,
+  .st .st-classic .ws-list-h ~ * .ws-topic {
+    top: calc(var(--bar) + var(--list-head));
+  }
+}
+.st .st-classic .sticky.top-0 {
+  top: var(--bar);
+  z-index: 15;
+}
+
+/* The activity page's cards, rounded like the rest. */
+.st .st-classic .htb-card,
+.st .st-classic .htb-activity [class~="border"][class*="bg-[var(--surface)]"] {
+  border-radius: 16px;
+}
+.st .st-classic .htb-activity :is(a, button)[class*="px-"] {
+  border-radius: 8px;
+}
+/* White on this orange is too faint to read. */
+.st .st-classic .htb-activity :is(a, button):is([class*="bg-[var(--agni)]"], .primary) {
+  color: #130e0b !important;
+}
+
+/* Clerk's account window opens outside the frame, so it is named from the body. */
+body:has(.st) .cl-modalContent :is(h1, h2) {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
+  text-transform: none !important;
+}

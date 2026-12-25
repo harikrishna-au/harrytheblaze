@@ -1,0 +1,251 @@
+/* Choosing a company. The layout follows the room it is given: 2, then 4 and 3, then all 7 in a row. */
+.cp-wrap {
+  container: picker / inline-size;
+}
+.st .cp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cp-grid legend {
+  margin-block-end: 12px;
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.cp-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 16px 8px 14px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease-out,
+    background-color 160ms ease-out;
+}
+.cp-card:hover {
+  border-color: var(--ink);
+}
+/* Seven cards in two columns: the last one lies down and fills the row. */
+.cp-card:last-of-type {
+  grid-column: 1 / -1;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  column-gap: 16px;
+  text-align: start;
+}
+.cp-card:last-of-type .cp-pic {
+  grid-row: 1 / 3;
+}
+.cp-card:last-of-type > .cp-name {
+  align-self: end;
+  justify-self: start;
+  margin: 0;
+}
+.cp-card:last-of-type > .st-micro {
+  align-self: start;
+  justify-self: start;
+}
+.st .cp-card input {
+  appearance: none;
+  position: absolute;
+  inset-block-start: 9px;
+  inset-inline-end: 9px;
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  margin: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--field);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.cp-card input::after {
+  content: "";
+  inline-size: 11px;
+  block-size: 6px;
+  margin-block-start: -3px;
+  border: solid var(--on-pine);
+  border-width: 0 0 2.5px 2.5px;
+  rotate: -45deg;
+  scale: 0;
+}
+.st .cp-card input:checked {
+  background: var(--pine);
+  border-color: var(--pine);
+}
+.cp-card input:checked::after {
+  scale: 1;
+}
+.cp-name {
+  margin-block-start: 10px;
+  font-weight: 600;
+}
+.cp-card:has(input:checked) {
+  background: var(--pine-tint);
+  border-color: var(--pine);
+  box-shadow: inset 0 0 0 1px var(--pine);
+}
+.cp-card:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.st .cp-card input:focus-visible {
+  outline: none;
+}
+@media (forced-colors: active) {
+  .cp-card:has(input:checked) {
+    outline: 3px solid Highlight;
+  }
+}
+.cp-pic {
+  position: relative;
+  display: grid;
+}
+.cp-burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  pointer-events: none;
+}
+.cp-burst i {
+  position: absolute;
+  inline-size: 10px;
+  block-size: 10px;
+  margin: -5px;
+  background: var(--main);
+  border-radius: 50%;
+  opacity: 0;
+}
+.cp-burst i:nth-child(3n) {
+  background: #ffc21a;
+}
+.cp-burst i:nth-child(3n + 1) {
+  background: var(--pine);
+}
+@container picker (min-width: 600px) {
+  .st .cp-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 12px;
+  }
+  /* Four, then three wider ones, so both rows end together. */
+  .cp-card,
+  .cp-card:last-of-type {
+    grid-column: span 3;
+    grid-template-columns: none;
+    justify-content: stretch;
+    text-align: center;
+  }
+  .cp-card:nth-of-type(n + 5),
+  .cp-card:last-of-type {
+    grid-column: span 4;
+  }
+  .cp-card:last-of-type .cp-pic {
+    grid-row: auto;
+  }
+  .cp-card:last-of-type > :is(.cp-name, .st-micro) {
+    justify-self: center;
+  }
+  .cp-card:last-of-type > .cp-name {
+    margin-block-start: 10px;
+  }
+}
+@container picker (min-width: 900px) {
+  .st .cp-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .cp-card,
+  .cp-card:nth-of-type(n + 5),
+  .cp-card:last-of-type {
+    grid-column: auto;
+  }
+}
+/* The small version. Only the chosen card shows its tick. */
+@container picker (max-width: 599px) {
+  .st .compact .cp-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .compact .cp-card,
+  .compact .cp-card:last-of-type {
+    grid-column: span 3;
+    grid-template-columns: none;
+    justify-content: stretch;
+    padding: 9px 2px 8px;
+    text-align: center;
+    border-radius: 14px;
+  }
+  .compact .cp-card:nth-of-type(n + 5),
+  .compact .cp-card:last-of-type {
+    grid-column: span 4;
+  }
+  .compact .cp-card:last-of-type .cp-pic {
+    grid-row: auto;
+  }
+  .compact .cp-card > .cp-name,
+  .compact .cp-card:last-of-type > .cp-name {
+    justify-self: center;
+    margin-block-start: 5px;
+    font-size: 0.8125rem;
+  }
+  .compact .cp-card > .st-micro {
+    display: none;
+  }
+  .compact .st-mono-tile.xl {
+    inline-size: 50px;
+    block-size: 50px;
+    border-radius: 13px;
+  }
+}
+.st .compact .cp-card input:not(:checked) {
+  opacity: 0;
+}
+.st .compact .cp-card input:checked {
+  inset-block-start: 5px;
+  inset-inline-end: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The cards deal in, one after the other. */
+  .cp-card {
+    animation: cp-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+  .cp-card .st-mono-tile {
+    transition: scale 220ms cubic-bezier(0.2, 0.9, 0.3, 1.5);
+  }
+  .cp-card:is(:hover, :has(input:checked)) .st-mono-tile {
+    scale: 1.07;
+  }
+  .cp-card input::after {
+    transition: scale 220ms cubic-bezier(0.2, 0.9, 0.3, 1.6);
+  }
+  .cp-burst i {
+    animation: cp-burst 620ms cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+}
+@keyframes cp-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes cp-burst {
+  from {
+    opacity: 1;
+    transform: rotate(calc(var(--n) * 45deg)) translateY(-24px);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(calc(var(--n) * 45deg)) translateY(-66px) scale(0.3);
+  }
+}

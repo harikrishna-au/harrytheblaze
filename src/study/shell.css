@@ -1,0 +1,693 @@
+/* Study flow v3 shell: desktop side menu (>= 1100px), compact search button (< 1100px),
+   and native <dialog> + cmdk search palette. Scoped under .st using tokens from study.css.
+   No gradients, blur, glass, glow, or decorative shadows. */
+
+/* ── Compact top-bar search button (< 1100px) ── */
+.st .st-top-search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-ctl);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out,
+    border-color 140ms ease-out;
+}
+.st .st-top-search:hover {
+  color: var(--ink);
+  background: var(--raised);
+}
+.st .st-top-search:active {
+  background: var(--line);
+}
+.st .st-top-search svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+/* ── Desktop side menu (>= 1100px, nav screens only) ── */
+.st .st-side {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .st.st-shell {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+  }
+
+  .st.st-shell > .st-top,
+  .st.st-shell > .st-tabs {
+    display: none;
+  }
+
+  .st.st-shell > .st-side {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    position: sticky;
+    inset-block-start: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    inline-size: 224px;
+    block-size: 100vh;
+    block-size: 100dvh;
+    padding: 16px 12px;
+    background: var(--surface);
+    border-inline-end: 1px solid var(--line);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .st.st-shell > main {
+    grid-column: 2;
+    grid-row: 1;
+    min-inline-size: 0;
+  }
+
+  .st.st-shell > .st-foot {
+    grid-column: 2;
+    grid-row: 2;
+    min-inline-size: 0;
+  }
+
+  /* Keep two-column pages comfortable between 1100px and 1279px beside the 224px side menu. */
+  .st.st-shell .st-cols {
+    grid-template-columns: minmax(0, 1fr) 18.5rem;
+    gap: 24px;
+  }
+  .st.st-shell .st-cols.eq {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .st.st-shell .st-cols {
+    grid-template-columns: minmax(0, 1fr) 20.5rem;
+    gap: 28px;
+  }
+  .st.st-shell .st-cols.eq {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.st .st-side-brand {
+  padding-inline: 8px;
+  width: fit-content;
+}
+
+.st .st-side-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  cursor: pointer;
+  text-align: start;
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out,
+    border-color 140ms ease-out;
+}
+.st .st-side-search:hover {
+  color: var(--ink);
+  background: var(--raised);
+  border-color: var(--field);
+}
+.st .st-side-search:active {
+  background: var(--line);
+}
+.st .st-side-search svg {
+  inline-size: 16px;
+  block-size: 16px;
+  flex-shrink: 0;
+}
+.st .st-side-search-label {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.st .st-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.st .st-side-nav {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 2px;
+}
+
+.st .st-side-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border-radius: var(--r-ctl);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out,
+    border-color 140ms ease-out;
+}
+.st .st-side-link svg {
+  inline-size: 18px;
+  block-size: 18px;
+  flex-shrink: 0;
+}
+.st .st-side-link:hover {
+  color: var(--ink);
+  background: var(--raised);
+}
+.st .st-side-link:active {
+  background: var(--line);
+}
+.st .st-side-link[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--sel-tint);
+}
+/* Links at the foot of the menu look the same when current, but do not slide. */
+.st .st-side-foot .st-side-link[aria-current="page"] {
+  color: var(--ink);
+  background: var(--panel);
+  border-radius: 12px;
+}
+.st .st-side-foot .st-side-link[aria-current="page"]::after {
+  content: "";
+  margin-inline-start: auto;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--main);
+}
+/* The sliding highlight draws the background in the main menu. Without :has() it cannot,
+   so the plain tint above stays. */
+@supports selector(:has(a)) {
+  .st .st-side-nav .st-side-link:is([aria-current="page"], :hover, :active) {
+    background: none;
+  }
+  .st .st-side-nav .st-side-link[aria-current="page"] {
+    color: var(--ink);
+  }
+}
+
+.st .st-side-foot {
+  margin-block-start: auto;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.st .st-side-pass {
+  color: var(--pine);
+  border: 1px solid var(--line);
+}
+.st .st-side-pass:hover {
+  color: var(--pine);
+  background: var(--pine-tint);
+  border-color: var(--pine);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .st .st-top-search,
+  .st .st-side-search,
+  .st .st-side-link {
+    transition:
+      color 140ms ease-out,
+      background-color 140ms ease-out,
+      border-color 140ms ease-out,
+      transform 120ms ease-out;
+  }
+  .st .st-top-search:active,
+  .st .st-side-search:active,
+  .st .st-side-link:active {
+    transform: scale(0.985);
+  }
+}
+
+/* ── Sliding highlight for the current page: side menu, top menu, phone tabs ──
+   The links in each menu are the same size, so one marker moves by its own size plus the gap.
+   --n: number of links, --i: which one is current, --shown: 0 when none is (all set in ui.tsx).
+   --gap: space between them. */
+.st :is(.st-side-nav, .st-nav, .st-tabs) {
+  --slide: cubic-bezier(0.65, 0, 0.35, 1);
+}
+/* The phone tabs are already sticky and stacked, so only the other two need this. */
+.st :is(.st-side-nav, .st-nav) {
+  position: relative;
+  isolation: isolate;
+}
+.st .st-side-nav {
+  --gap: 2px;
+}
+.st .st-nav {
+  --gap: 4px;
+}
+.st .st-tabs {
+  --gap: 0px;
+}
+.st .st-side-nav::before,
+.st :is(.st-side-nav, .st-nav, .st-tabs)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  opacity: var(--shown);
+  pointer-events: none;
+}
+.st .st-side-nav::before,
+.st .st-side-nav::after {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  block-size: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  translate: 0 calc(var(--i) * (100% + var(--gap)));
+}
+.st .st-side-nav::before {
+  inline-size: 100%;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.st .st-side-nav::after {
+  inset-inline: auto 14px;
+  inline-size: 8px;
+  background: var(--main);
+  clip-path: circle(4px);
+}
+/* A light highlight that follows the pointer or keyboard, starting from the current page. */
+.st .st-side-nav {
+  --h: var(--i);
+}
+.st .st-side-nav:has(> :nth-child(1):is(:hover, :focus-visible)) {
+  --h: 0;
+}
+.st .st-side-nav:has(> :nth-child(2):is(:hover, :focus-visible)) {
+  --h: 1;
+}
+.st .st-side-nav:has(> :nth-child(3):is(:hover, :focus-visible)) {
+  --h: 2;
+}
+.st .st-side-nav:has(> :nth-child(4):is(:hover, :focus-visible)) {
+  --h: 3;
+}
+.st .st-side-nav:has(> :nth-child(5):is(:hover, :focus-visible)) {
+  --h: 4;
+}
+.st .st-side-nav:has(> :nth-child(6):is(:hover, :focus-visible)) {
+  --h: 5;
+}
+.st .st-side-nav:has(> :nth-child(7):is(:hover, :focus-visible)) {
+  --h: 6;
+}
+.st .st-side-nav:has(> :nth-child(8):is(:hover, :focus-visible)) {
+  --h: 7;
+}
+.st .st-side-nav:has(> :nth-child(9):is(:hover, :focus-visible)) {
+  --h: 8;
+}
+.st .st-side-ghost {
+  position: absolute;
+  z-index: -2;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  border-radius: 12px;
+  background: var(--raised);
+  opacity: 0;
+  translate: 0 calc(var(--h) * (100% + var(--gap)));
+  pointer-events: none;
+}
+.st .st-side-nav:has(> a:is(:hover, :focus-visible)) .st-side-ghost {
+  opacity: 1;
+}
+.st :is(.st-nav, .st-tabs)::after {
+  inset-inline-start: 0;
+  inline-size: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  block-size: 3px;
+  background: var(--main);
+  translate: calc(var(--i) * (100% + var(--gap))) 0;
+}
+.st .st-nav::after {
+  inset-block-end: 0;
+  clip-path: inset(0 12px round 2px);
+}
+.st .st-tabs::after {
+  inset-block-start: 0;
+  clip-path: inset(0 20% round 2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st .st-side-nav::before {
+    transition:
+      translate 280ms var(--slide),
+      opacity 160ms ease-in-out;
+  }
+  .st .st-side-ghost {
+    transition:
+      translate 240ms var(--slide),
+      opacity 200ms ease-in-out;
+  }
+  .st .st-side-nav .st-side-link {
+    transition:
+      color 280ms var(--slide),
+      transform 120ms ease-out;
+  }
+  /* The orange mark arrives a moment after the background. */
+  .st :is(.st-side-nav, .st-nav, .st-tabs)::after {
+    transition:
+      translate 340ms var(--slide),
+      opacity 160ms ease-in-out;
+  }
+}
+@media (forced-colors: active) {
+  .st :is(.st-side-nav, .st-nav, .st-tabs)::after {
+    background: Highlight;
+  }
+}
+
+/* ── Search dialog (native <dialog> + cmdk) ── */
+.st .st-search-dialog {
+  inline-size: min(560px, calc(100vw - 32px));
+  inline-size: min(560px, calc(100dvw - 32px));
+  max-block-size: min(540px, calc(100vh - 32px));
+  max-block-size: min(540px, calc(100dvh - 32px));
+  margin: min(10vh, 80px) auto auto;
+  margin-block-start: min(10dvh, 80px);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.st .st-search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 719px) {
+  .st .st-search-dialog {
+    margin-block-start: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st .st-search-dialog[open] {
+    animation: st-search-in 150ms ease-out both;
+  }
+}
+@keyframes st-search-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.st .st-search-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 18px;
+  border-block-end: 1px solid var(--line-subtle);
+  flex-shrink: 0;
+}
+
+.st .st-search-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out,
+    border-color 140ms ease-out;
+}
+.st .st-search-close:hover {
+  color: var(--ink);
+  background: var(--raised);
+  border-color: var(--field);
+}
+.st .st-search-close:active {
+  background: var(--line);
+}
+.st .st-search-close svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.st .st-search-root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.st .st-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 16px;
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.st .st-search-field:has([cmdk-input]:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.st .st-search-field svg {
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--ink-2);
+  flex-shrink: 0;
+}
+
+.st .st-search-input {
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.st .st-search-input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+.st .st-search-input:focus-visible {
+  outline: none;
+}
+
+.st .st-search-list {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 8px;
+}
+
+.st .st-search-group[hidden] {
+  display: none;
+}
+.st .st-search-group:not([hidden]) ~ .st-search-group:not([hidden]) {
+  margin-block-start: 8px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--line-subtle);
+}
+
+.st .st-search-group [cmdk-group-heading] {
+  padding: 6px 10px 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+}
+
+.st .st-search-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--r-ctl);
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  cursor: pointer;
+  scroll-margin-block: 8px;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+.st .st-search-item[data-selected="true"] {
+  background: var(--sel-tint);
+  border-color: var(--line);
+}
+.st .st-search-item[data-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 7px;
+  inline-size: 3px;
+  background: var(--main);
+  border-radius: 0 2px 2px 0;
+}
+
+.st .st-search-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--ink-2);
+  flex-shrink: 0;
+}
+.st .st-search-item[data-selected="true"] .st-search-icon {
+  color: var(--ink);
+}
+.st .st-search-icon svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.st .st-search-item-main {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.st .st-search-item-title {
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.st .st-search-item-sub {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.st .st-search-item-end {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.st .st-search-pass {
+  color: var(--pine);
+  font-weight: 600;
+}
+
+.st .st-search-empty {
+  padding: 28px 16px;
+  text-align: center;
+}
+.st .st-search-empty p {
+  margin-inline: auto;
+}
+.st .st-search-empty p:first-child {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.st .st-search-empty p + p {
+  margin-block-start: 6px;
+}
+
+.st .st-search-foot {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .st .st-search-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px;
+    border-block-start: 1px solid var(--line-subtle);
+    background: var(--bg);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--ink-2);
+    flex-shrink: 0;
+  }
+}
+
+/* ── Forced Colors Mode ── */
+@media (forced-colors: active) {
+  .st .st-side-link[aria-current="page"]::before,
+  .st .st-search-item[data-selected="true"]::before {
+    background: Highlight;
+  }
+  .st .st-side-link[aria-current="page"],
+  .st .st-search-item[data-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .st .st-side-search,
+  .st .st-search-close,
+  .st .st-kbd {
+    border-color: ButtonText;
+  }
+}

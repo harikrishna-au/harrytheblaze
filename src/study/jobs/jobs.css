@@ -1,0 +1,766 @@
+/* Jobs: the list, its filters and the match score. */
+.st-art-jobs {
+  --art-bg: #dcefe9;
+  --art-ink: #1f4d43;
+}
+.st .jb-me {
+  display: grid;
+  gap: 14px 20px;
+  align-items: center;
+  padding: 18px 20px;
+  background: var(--panel-surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 18px;
+}
+.st .jb-me h2 {
+  font-size: 1.125rem;
+}
+@media (min-width: 720px) {
+  .st .jb-me {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .st .jb-me:has(.jb-skills) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) auto;
+  }
+}
+
+.st .jb-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+/* ── Filters: a row of buttons, each with its own small panel ── */
+.jb-bar-row {
+  display: flex;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.jb-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.st-pill-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.jb-count {
+  display: grid;
+  place-items: center;
+  min-inline-size: 22px;
+  block-size: 22px;
+  padding-inline: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--on-pine);
+  background: var(--pine);
+  border-radius: 999px;
+}
+@media (max-width: 719px) {
+  /* The row runs to the edge of the screen, so a cut-off button shows there is more. */
+  .jb-bar-row {
+    margin-inline-end: -16px;
+  }
+  .jb-pills {
+    flex: 1;
+    min-inline-size: 0;
+    /* Room for the focus ring, which a scroller would cut off. */
+    margin-block: -4px;
+    padding: 4px 16px 4px 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .jb-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .jb-pop {
+    display: none;
+  }
+}
+@media (min-width: 720px) {
+  /* Named twice so it wins over .st-pill whichever stylesheet loads first. */
+  .st .st-pill.jb-all {
+    display: none;
+  }
+  .jb-bar-row,
+  .jb-pills {
+    flex: 1;
+    flex-wrap: wrap;
+  }
+}
+.jb-pop {
+  position: absolute;
+  z-index: 20;
+  scroll-margin-block: 20px;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 0;
+  inline-size: 380px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgb(19 14 11 / 0.14);
+}
+.jb-pop-body {
+  max-block-size: 60vh;
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.jb-pop-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-block-start: 1px solid var(--line-subtle);
+}
+.jb-pop-foot .st-btn {
+  margin-inline-start: auto;
+}
+.jb-set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.jb-set legend:not(.sr) {
+  float: inline-start;
+  inline-size: 100%;
+  margin-block-end: 10px;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.jb-set legend:not(.sr) + * {
+  clear: both;
+}
+.st .jb-set .jb-picks {
+  margin-block-start: 0;
+}
+.jb-set > :is(.st-find, .jb-picks) + *,
+.jb-set > .st-small + .st-link {
+  margin-block-start: 12px;
+}
+.st .jb-set > .st-find + .jb-picks {
+  margin-block-start: 12px;
+}
+.jb-set + .jb-set {
+  margin-block-start: 20px;
+}
+.jb-set + .st-small {
+  margin-block-start: 12px;
+}
+.jb-part {
+  padding-block: 18px;
+}
+.jb-part + .jb-part {
+  border-block-start: 1px solid var(--line-subtle);
+}
+.jb-out {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st-chev {
+    transition: rotate 160ms ease-out;
+  }
+  .jb-pop {
+    transform-origin: 40px 0;
+    animation: jb-pop 150ms ease-out;
+  }
+  .jb-dialog[open] {
+    animation: jb-sheet 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes jb-pop {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@keyframes jb-sheet {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+
+/* ── List head ── */
+.jb-list > * + * {
+  margin-block-start: 14px;
+}
+.jb-list-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.st .jb-list-top h2 {
+  font-size: 0.875rem;
+}
+.jb-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--raised);
+  border-radius: 12px;
+}
+.st .jb-tabs button {
+  min-block-size: 44px;
+  padding-inline: 14px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.st .jb-tabs button[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  outline: 1px solid var(--line);
+}
+.st .jb-tabs button:focus-visible {
+  outline: 2px solid var(--ink);
+}
+.jb-order {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.st .jb-sort .st-input {
+  inline-size: 170px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+@media (max-width: 559px) {
+  .jb-tabs,
+  .jb-order {
+    inline-size: 100%;
+  }
+  .jb-tabs button {
+    flex: 1;
+  }
+  .jb-order {
+    justify-content: space-between;
+  }
+}
+
+/* ── A role ── */
+.jb-cards {
+  list-style: none;
+  margin-inline: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.jb-card {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.jb-card > * + * {
+  margin-block-start: 12px;
+}
+.jb-card:hover {
+  border-color: var(--field);
+}
+.jb-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.jb-main {
+  flex: 1;
+  min-inline-size: 0;
+}
+.st .jb-main h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.jb-main h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.jb-co {
+  font-weight: 500;
+}
+.jb-score {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  inline-size: 84px;
+  text-align: center;
+}
+.st .jb-score .st-micro {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.jb-ring {
+  --c: var(--field);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 58px;
+  block-size: 58px;
+  background:
+    radial-gradient(closest-side, var(--surface) 80%, transparent 82%),
+    conic-gradient(var(--c) calc(var(--p, 0) * 1%), var(--raised) 0);
+  border-radius: 50%;
+}
+.jb-ring strong {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 400;
+}
+.jb-ring.strong {
+  --c: var(--good);
+}
+.jb-ring.good {
+  --c: var(--main);
+}
+.jb-ring.locked {
+  color: #5c4300;
+  background: #ffeec2;
+}
+.jb-ring.locked svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.jb-skills {
+  list-style: none;
+  margin-inline: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jb-skills li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  border: 1px dashed var(--field);
+  border-radius: 999px;
+}
+/* Before a student adds skills these are only words, so they do not look like buttons. */
+.jb-skills.plain {
+  gap: 2px 0;
+}
+.jb-skills.plain li {
+  padding: 0;
+  font-size: 0.875rem;
+  border: 0;
+}
+.jb-skills.plain li + li::before {
+  content: "·";
+  margin-inline: 7px;
+}
+/* A tap anywhere on the card opens the role. Its own buttons stay on top. */
+.jb-cards .jb-card {
+  position: relative;
+}
+.jb-cards .jb-main h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.jb-cards .jb-card :is(.jb-det, .jb-foot :is(a, button)) {
+  position: relative;
+  z-index: 1;
+}
+.jb-skills li.have {
+  color: var(--good);
+  background: var(--good-tint);
+  border: 1px solid transparent;
+}
+.jb-skills li.more {
+  border-color: transparent;
+}
+.jb-skills svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+.st .jb-caution {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-inline-size: none;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #5c4300;
+  background: #ffeec2;
+  border-radius: 10px;
+}
+.jb-caution svg {
+  flex-shrink: 0;
+  inline-size: 17px;
+  block-size: 17px;
+}
+.jb-det summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.jb-why {
+  margin-block-start: 8px;
+  padding: 14px 16px;
+  font-size: 0.875rem;
+  background: var(--bg);
+  border-radius: 12px;
+}
+.jb-why > * + * {
+  margin-block-start: 10px;
+}
+.jb-why dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.jb-why dl > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+}
+.jb-why dt {
+  font-weight: 600;
+}
+.jb-why dd {
+  display: grid;
+  grid-template-columns: minmax(48px, 120px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+.jb-bar {
+  block-size: 6px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 6px;
+}
+.jb-bar i {
+  display: block;
+  block-size: 100%;
+  background: var(--pine);
+}
+.jb-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.st .jb-keep {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.st .jb-keep:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.st .jb-keep[aria-pressed="true"] {
+  color: var(--pine);
+  background: var(--pine-tint);
+  border-color: transparent;
+}
+.jb-keep svg {
+  inline-size: 17px;
+  block-size: 17px;
+}
+.jb-keep[aria-pressed="true"]:first-child svg {
+  fill: currentColor;
+}
+.jb-when {
+  flex: 1;
+  min-inline-size: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 0.8125rem;
+  text-align: end;
+  color: var(--ink-2);
+}
+.jb-when svg {
+  flex-shrink: 0;
+  inline-size: 15px;
+  block-size: 15px;
+}
+@media (max-width: 559px) {
+  .jb-card {
+    padding: 16px;
+  }
+  .jb-top .st-mono-tile {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+  .jb-score {
+    inline-size: 72px;
+  }
+  .jb-card .jb-when {
+    order: -1;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    text-align: start;
+  }
+  .st .jb-card .jb-foot > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .st .jb-card .jb-foot .st-btn {
+    flex-basis: 100%;
+  }
+  .st .jb-card .jb-when {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+  .jb-why dd {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+/* With the room for it, the buttons sit beside the role and the row gets much shorter. */
+@media (min-width: 1100px) {
+  .jb-cards .jb-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 32px;
+  }
+  .jb-cards .jb-card > * {
+    grid-column: 1;
+  }
+  .jb-cards .jb-card > .jb-foot {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: start;
+    justify-content: flex-end;
+    inline-size: 352px;
+    margin-block-start: 0;
+  }
+  .jb-cards .jb-card .jb-when {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+.jb-wait {
+  block-size: 170px;
+  background: var(--raised);
+  border-color: transparent;
+}
+.st .jb-offer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+  margin-block-start: 12px;
+  padding: 16px 18px;
+  font-size: 0.9375rem;
+  background: #ffeec2;
+  border: 1px solid #ecd185;
+  border-radius: 18px;
+}
+.jb-offer svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.st .jb-offer .st-btn {
+  grid-column: 1 / -1;
+}
+@media (min-width: 720px) {
+  .st .jb-offer {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .st .jb-offer .st-btn {
+    grid-column: auto;
+  }
+}
+
+/* ── Filter and skills dialogs: a sheet on phones ── */
+.st .jb-dialog {
+  inline-size: min(560px, calc(100vw - 32px));
+  max-block-size: calc(100vh - 32px);
+  max-block-size: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+}
+.st .jb-dialog[open],
+.jb-dialog[open] > form {
+  display: flex;
+  flex-direction: column;
+}
+.jb-dialog > form {
+  min-block-size: 0;
+}
+.jb-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 20px;
+  border-block-end: 1px solid var(--line-subtle);
+}
+.jb-dialog-body {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 20px 16px;
+}
+.jb-dialog-foot {
+  display: flex;
+  gap: 10px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--line-subtle);
+}
+.jb-dialog-foot .main {
+  flex: 1;
+}
+@media (max-width: 719px) {
+  .st .jb-dialog {
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: 90vh;
+    max-block-size: 90dvh;
+    margin: auto 0 0;
+    border-inline: 0;
+    border-block-end: 0;
+    border-radius: 20px 20px 0 0;
+  }
+}
+.jb-dialog form fieldset {
+  margin: 0;
+  padding: 16px 0 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.jb-dialog form legend {
+  float: inline-start;
+  inline-size: 100%;
+  padding: 0;
+  font-weight: 600;
+}
+.jb-dialog form legend + * {
+  clear: both;
+}
+.jb-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+.jb-picks label {
+  position: relative;
+  cursor: pointer;
+}
+.st .jb-picks input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.jb-picks span {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 6px 15px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: 999px;
+}
+.jb-picks span small {
+  margin-inline-start: 7px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.jb-picks .empty > span {
+  color: var(--ink-2);
+  border-color: var(--line);
+}
+.jb-picks label:hover input:not(:checked) + span {
+  background: var(--raised);
+  border-color: var(--ink);
+}
+.jb-picks input:checked + span {
+  font-weight: 600;
+  color: var(--good);
+  background: var(--good-tint);
+  border-color: var(--good);
+}
+.jb-picks input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .jb-picks input:checked + span {
+    outline: 2px solid Highlight;
+  }
+}
+.jb-add {
+  display: flex;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+.jb-add .st-input {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* ── On a role's own page ── */
+.st .jb-panel {
+  margin-block-start: 12px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.jb-panel > * + * {
+  margin-block-start: 14px;
+}
+.jb-panel-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.jb-panel-top > .st-tight {
+  flex: 1 1 180px;
+}
+.st .jb-panel h2 {
+  font-size: 1.125rem;
+}

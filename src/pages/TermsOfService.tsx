@@ -1,135 +1,151 @@
 import { Link } from "react-router-dom";
-import PageWrapper from "@/components/PageWrapper";
-import Header from "@/components/Header";
+import { LEGAL_NOTE } from "@/components/LegalNote";
+import { LegalPage, type LegalSection } from "@/study/pages/Legal";
 
-const terms = [
+const CONTACT = "nallanahk@gmail.com";
+
+const sections: LegalSection[] = [
   {
-    title: "Acceptance of Terms",
-    body: "By accessing and using this website, you accept and agree to be bound by the terms and provisions of this agreement. If you do not agree to abide by the above, please do not use this service.",
+    title: "Using this website",
+    body: (
+      <p>
+        By using you’re selected you agree to these terms. If you do not agree with them, please do
+        not use the site.
+      </p>
+    ),
   },
   {
-    title: "Use License",
-    body: "Permission is granted to temporarily view the materials on this website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not modify or copy the materials, use the materials for any commercial purpose, or remove any copyright or other proprietary notations.",
+    title: "Independent practice, not official",
+    body: (
+      <>
+        <p>{LEGAL_NOTE}</p>
+        <p>Company and product names belong to their respective owners.</p>
+      </>
+    ),
   },
   {
-    title: "Disclaimer",
-    body: 'The materials on this website are provided "as is". We make no warranties, expressed or implied, and hereby disclaim and negate all other warranties, including without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.',
+    title: "Practice material and sources",
+    body: (
+      <p>
+        Practice questions and games are written by us or reported by students, in the style of
+        public assessment formats. They are not official or current company test content, and we do
+        not guarantee that any question will appear in a real test. We do not knowingly publish
+        confidential or proprietary test material.
+      </p>
+    ),
   },
   {
-    title: "No Affiliation With Companies",
-    body: "This website is an independent practice platform. It is not affiliated with, sponsored by or endorsed by Infosys, Accenture, Cognizant or any other company mentioned. Company and product names are used only to describe the kind of practice material offered, and belong to their respective owners.",
+    title: "Your account",
+    body: (
+      <p>
+        You need an account to save progress and to buy. Give correct details, keep your sign-in
+        safe, and tell us if you think someone else has used your account.
+      </p>
+    ),
   },
   {
-    title: "Practice Material and Sources",
-    body: "Practice questions and games are community-reported or written by us in the style of public assessment formats. They are not official or current company test content, and we do not guarantee that any question will appear in a real test. We do not knowingly publish confidential or proprietary test material.",
+    title: "Passes and purchases",
+    body: (
+      <>
+        <p>
+          The Drive Pass gives access for 60 days and the Season Pass for 180 days. The Infosys SE
+          Playbook is sold separately and is also open to anyone with an active pass. Each is a
+          single payment, and nothing renews by itself. The price is shown before you pay, and
+          payments are handled by Razorpay. Calls with seniors are booked and paid separately.
+        </p>
+        <p>
+          Refunds are covered in the <Link to="/refund">refund policy</Link>.
+        </p>
+      </>
+    ),
   },
   {
-    title: "Contributions and Takedown Requests",
-    body: "If you share information about a hiring process, or submit a blog post or other content, you confirm it is your own and that you are free to share it, and you allow us to publish it on this website. Do not share anything covered by a confidentiality agreement you signed. If you are a rights holder and believe something on this site should be removed or corrected, email nallanahk@gmail.com with the page link and details. We will review it promptly and remove content where appropriate.",
+    title: "Scores and AI feedback",
+    body: (
+      <p>
+        Readiness scores, AI reports and coach notes are practice estimates. AI can be wrong. They
+        are not a company’s view of you and do not predict a result, so use your own judgement.
+      </p>
+    ),
+  },
+  {
+    title: "Fair use",
+    body: (
+      <p>
+        The material is for your own preparation. Do not copy, resell or republish it, remove
+        copyright notices, or use it for a commercial purpose.
+      </p>
+    ),
+  },
+  {
+    title: "What you share with us",
+    body: (
+      <p>
+        If you share information about a hiring process, or submit a blog post or other content, you
+        confirm it is your own and that you are free to share it, and you allow us to publish it on
+        this website. Do not share anything covered by a confidentiality agreement you signed.
+        Feedback is quoted with your first name only if you tick the box that allows it.
+      </p>
+    ),
+  },
+  {
+    title: "Takedown requests",
+    body: (
+      <p>
+        If you hold the rights to something here and believe it should be removed or corrected,
+        email <a href={`mailto:${CONTACT}`}>{CONTACT}</a> with the page link and details. We will
+        review it promptly and remove content where appropriate.
+      </p>
+    ),
   },
   {
     title: "Privacy",
-    body: "How we collect and use your personal data is described in our Privacy Policy at /privacy. By using this website you confirm that you have read it.",
+    body: (
+      <p>
+        How we collect and use your personal data is described in our{" "}
+        <Link to="/privacy">privacy policy</Link>.
+      </p>
+    ),
   },
   {
-    title: "Governing Law",
-    body: "These terms are governed by the laws of India.",
+    title: "No warranty",
+    body: (
+      <p>
+        The materials on this website are provided “as is”. We make no warranties, expressed or
+        implied, including implied warranties of merchantability, fitness for a particular purpose,
+        or non-infringement.
+      </p>
+    ),
   },
   {
-    title: "Limitations",
-    body: "In no event shall we or our suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on this website, even if we or an authorised representative has been notified orally or in writing of the possibility of such damage.",
+    title: "Limit of liability",
+    body: (
+      <p>
+        We and our suppliers are not liable for any damages, including loss of data or profit or
+        business interruption, arising from the use of this website or from being unable to use it,
+        even if we were told such damage was possible.
+      </p>
+    ),
+  },
+  {
+    title: "Governing law",
+    body: <p>These terms are governed by the laws of India.</p>,
   },
 ];
 
 const TermsOfService = () => (
-  <PageWrapper>
-    <div
-      className="min-h-screen w-full relative overflow-hidden"
-      style={{ background: "var(--color-paper)" }}
-    >
-      <Header />
-
-      {/* Background */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.3]"
-          style={{
-            backgroundImage: "radial-gradient(circle, #c4bdb4 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
-        <div
-          className="absolute -top-32 -right-32 w-[500px] h-[500px] blur-[120px] opacity-40"
-          style={{
-            background: "radial-gradient(ellipse, rgba(201,164,110,0.16) 0%, transparent 70%)",
-          }}
-        />
-        <div
-          className="absolute -bottom-24 -left-24 w-[400px] h-[400px] blur-[100px] opacity-30"
-          style={{
-            background: "radial-gradient(ellipse, rgba(168,162,158,0.12) 0%, transparent 70%)",
-          }}
-        />
-      </div>
-
-      <main className="relative z-10 max-w-3xl mx-auto px-6 pt-28 pb-20">
-        {/* Page heading */}
-        <div className="mb-12">
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white border border-stone-100 text-xs uppercase tracking-widest font-bold text-stone-400 font-['Inter'] mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-stone-300 inline-block" />
-            Legal
-          </div>
-          <h1
-            className="font-head font-black text-stone-900 leading-[1.1] tracking-tight mb-4"
-            style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
-          >
-            Terms of <em>Service</em>
-          </h1>
-          <p className="font-['Inter'] text-[15px] text-stone-500 leading-relaxed max-w-xl">
-            Please read these terms carefully before using you’re selected.
-          </p>
-        </div>
-
-        {/* Sections */}
-        <div className="space-y-4">
-          {terms.map(({ title, body }, i) => (
-            <div
-              key={title}
-              className="group bg-white rounded-2xl px-7 py-6 border border-stone-100 shadow-sm transition-all duration-300 hover:shadow-md hover:border-stone-200 hover:-translate-y-0.5"
-            >
-              <div className="flex items-center gap-3.5 mb-3">
-                <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-stone-50 border border-stone-200 font-['Inter'] text-xs font-bold text-stone-500 tabular-nums flex-shrink-0 transition-colors duration-300 group-hover:bg-amber-50 group-hover:border-amber-200 group-hover:text-amber-600">
-                  {i + 1 < 10 ? `0${i + 1}` : i + 1}
-                </span>
-                <h2 className="font-head font-bold text-stone-800 text-[1.05rem]">{title}</h2>
-              </div>
-              <p className="font-['Inter'] text-[14px] text-stone-500 leading-relaxed pl-[2.6rem]">
-                {body}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Footer nav */}
-        <div className="mt-12 flex items-center gap-5 flex-wrap">
-          {[
-            { label: "Home", to: "/" },
-            { label: "About", to: "/about" },
-            { label: "Refund Policy", to: "/refund" },
-            { label: "Blog", to: "/blog" },
-          ].map(({ label, to }) => (
-            <Link
-              key={label}
-              to={to}
-              className="text-[11.5px] font-['Inter'] text-stone-400 hover:text-stone-700 transition-colors"
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
-      </main>
-    </div>
-  </PageWrapper>
+  <LegalPage
+    title="Terms and conditions"
+    description="The terms for using you’re selected: independent practice, passes, AI feedback, fair use and takedown requests."
+    updated="24 December 2026"
+    short={[
+      "We are an independent practice site, not connected to any company named here.",
+      "We cannot promise a selection or a package.",
+      "Every purchase is one payment. Nothing renews by itself.",
+      "Scores and AI feedback are practice estimates and can be wrong.",
+    ]}
+    sections={sections}
+  />
 );
 
 export default TermsOfService;

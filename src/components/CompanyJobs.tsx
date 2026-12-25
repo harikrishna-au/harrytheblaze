@@ -13,8 +13,8 @@ interface Job {
   package_lpa: string | null;
 }
 
-/** Open jobs at one company. Shows nothing when there are none, or when they cannot be loaded. */
-export default function CompanyJobs({ company }: { company: Company }) {
+/** Up to three open jobs at one company. Empty when there are none, or when they cannot be loaded. */
+export function useOpenJobs(company: Company) {
   const [jobs, setJobs] = useState<Job[]>([]);
   useEffect(() => {
     let live = true;
@@ -35,7 +35,12 @@ export default function CompanyJobs({ company }: { company: Company }) {
       live = false;
     };
   }, [company.id]);
+  return jobs;
+}
 
+/** Open jobs at one company. Shows nothing when there are none. */
+export default function CompanyJobs({ company }: { company: Company }) {
+  const jobs = useOpenJobs(company);
   if (!jobs.length) return null;
   return (
     <section className="ws-panel" aria-labelledby="co-jobs-h">

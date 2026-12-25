@@ -118,42 +118,42 @@ export function ProblemTable({
             <div key={row.id} className="contents">
               {showTopic && (
                 <div className="ws-topic" role="row">
-                  {row.topic}
+                  <span role="cell">{row.topic}</span>
                 </div>
               )}
               <div className="ws-row" role="row" data-done={row.done || undefined}>
-            <span className="st" role="cell">
-              {row.status}
-            </span>
-            <span className="ti" role="cell">
-              {row.external && row.href ? (
-                <a href={row.href} target="_blank" rel="noopener noreferrer">
-                  {row.title}
-                  <ExternalLink
-                    size={12}
-                    style={{ display: "inline", marginLeft: 6, opacity: 0.6 }}
-                    aria-hidden
-                  />
-                </a>
-              ) : row.href ? (
-                <Link to={row.href}>{row.title}</Link>
-              ) : (
-                <span style={{ fontWeight: 500 }}>{row.title}</span>
-              )}
-              <small>
-                <span className="ws-row-topic">{row.topic}</span>
-                {row.source ? <span className="ws-row-source">{row.source}</span> : null}
-              </small>
-            </span>
-            <span className="tp" role="cell">
-              {row.topic}
-            </span>
-            <span className="so" role="cell">
-              {row.source}
-            </span>
-            <span className="df" role="cell">
-              <span className={`ws-diff ${row.difficulty}`}>{row.difficulty}</span>
-            </span>
+                <span className="ws-st" role="cell">
+                  {row.status}
+                </span>
+                <span className="ti" role="cell">
+                  {row.external && row.href ? (
+                    <a href={row.href} target="_blank" rel="noopener noreferrer">
+                      {row.title}
+                      <ExternalLink
+                        size={12}
+                        style={{ display: "inline", marginLeft: 6, opacity: 0.6 }}
+                        aria-hidden
+                      />
+                    </a>
+                  ) : row.href ? (
+                    <Link to={row.href}>{row.title}</Link>
+                  ) : (
+                    <span style={{ fontWeight: 500 }}>{row.title}</span>
+                  )}
+                  <small>
+                    <span className="ws-row-topic">{row.topic}</span>
+                    {row.source ? <span className="ws-row-source">{row.source}</span> : null}
+                  </small>
+                </span>
+                <span className="tp" role="cell">
+                  {row.topic}
+                </span>
+                <span className="so" role="cell">
+                  {row.source}
+                </span>
+                <span className="df" role="cell">
+                  <span className={`ws-diff ${row.difficulty}`}>{row.difficulty}</span>
+                </span>
               </div>
               {endsTopic && topicFooter?.(row.topic)}
             </div>

@@ -1,0 +1,804 @@
+/* The landing page, in the look of the rest of the site. The first screen comes first. */
+.st .hm {
+  display: grid;
+  gap: 26px;
+  inline-size: 100%;
+  max-inline-size: 1200px;
+  min-block-size: 0;
+  margin-inline: auto;
+  padding: 104px 16px 40px;
+  background: none;
+}
+.hm-hero {
+  display: grid;
+  gap: 18px;
+}
+.st .hm-say h1 {
+  font-size: clamp(2.75rem, 1.6rem + 5.4vw, 5.5rem);
+  line-height: 1.03;
+}
+.hm-say em {
+  font-style: normal;
+  color: #b4390c;
+}
+.hm-lead {
+  max-inline-size: 34em;
+  margin-block-start: 14px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.st .hm-go {
+  min-block-size: 54px;
+  margin-block-start: 20px;
+  padding-inline: 24px;
+  font-size: 1.0625rem;
+  border-radius: 14px;
+}
+.hm-facts {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.hm-facts li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hm-facts svg {
+  inline-size: 15px;
+  block-size: 15px;
+  color: var(--good);
+}
+.hm-guru {
+  display: grid;
+  justify-items: center;
+}
+.hm-guru p {
+  position: relative;
+  max-inline-size: 260px;
+  padding: 12px 16px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  background: var(--surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 16px;
+}
+.hm-guru p::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -7px;
+  inset-inline-start: calc(50% - 6px);
+  inline-size: 12px;
+  block-size: 12px;
+  background: inherit;
+  border: solid var(--panel-line);
+  border-width: 0 1px 1px 0;
+  rotate: 45deg;
+}
+.hm-rounds {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+.hm-who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px 16px;
+}
+.st .hm-who h2 {
+  font-size: 1.375rem;
+}
+.hm-more {
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+@media (max-width: 859px) {
+  /* A phone goes straight from the button to the companies. He waits in the menu pages. */
+  .hm-guru {
+    display: none;
+  }
+  .st .hm-go {
+    inline-size: 100%;
+  }
+  /* On a phone the rounds matter more than the description, which is one tap away. */
+  .hm-line {
+    display: none;
+  }
+  .hm-who .st-mono-tile.xl {
+    inline-size: 52px;
+    block-size: 52px;
+    border-radius: 14px;
+  }
+  .hm-more .st-btn {
+    inline-size: 100%;
+  }
+  .st .hm {
+    gap: 22px;
+    padding-block-start: 92px;
+  }
+}
+@media (min-width: 860px) {
+  .st .hm {
+    padding: 132px 24px 56px;
+  }
+  .hm-hero {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: end;
+  }
+  .hm-rounds {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 18px 40px;
+    padding: 28px 32px;
+  }
+  .hm-list {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hm-rounds {
+    animation: hm-open 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  }
+  .hm-rounds .rl li {
+    animation: hm-open 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  }
+  .hm-rounds .rl li:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .hm-rounds .rl li:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .hm-rounds .rl li:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .hm-rounds .rl li:nth-child(5) {
+    animation-delay: 240ms;
+  }
+}
+@keyframes hm-open {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/* ── The menu bar: slips away on the way down and comes back on the way up ── */
+.st .hn {
+  position: fixed;
+  z-index: 40;
+  inset-block-start: 12px;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  inline-size: max-content;
+  max-inline-size: calc(100vw - 32px);
+  margin-inline: auto;
+  padding: 7px 7px 7px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgb(90 71 58 / 0.1);
+}
+.hn.off {
+  transform: translateY(-160%);
+}
+.hn-brand img {
+  display: block;
+  block-size: 34px;
+  inline-size: auto;
+}
+.hn-links,
+.hn-end {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.st .hn :is(.hn-links a, .hn-end a:not(.st-btn)) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+.st .hn :is(.hn-links, .hn-end) a:not(.st-btn):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hn-end {
+  gap: 14px;
+}
+.st .hn-burger {
+  display: none;
+  place-content: center;
+  gap: 7px;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  background: var(--raised);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.hn-burger span {
+  inline-size: 17px;
+  block-size: 2px;
+  background: var(--ink);
+}
+.hn-burger[aria-expanded="true"] span:first-child {
+  transform: translateY(4.5px) rotate(45deg);
+}
+.hn-burger[aria-expanded="true"] span:last-child {
+  transform: translateY(-4.5px) rotate(-45deg);
+}
+.hn-sheet {
+  position: fixed;
+  z-index: 39;
+  inset: 0;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 92px 16px 24px;
+  overflow-y: auto;
+  background: var(--bg);
+}
+.hn-sheet nav {
+  display: grid;
+  margin-block-end: 14px;
+}
+.st .hn-sheet nav a {
+  padding-block: 14px;
+  font-size: 1.25rem;
+  border-block-end: 1px solid var(--line);
+}
+@media (max-width: 1020px) {
+  .st .hn {
+    justify-content: space-between;
+    inline-size: calc(100vw - 32px);
+  }
+  .hn-links,
+  .hn-end {
+    display: none;
+  }
+  .st .hn-burger {
+    display: grid;
+  }
+}
+
+/* ── Sections ── */
+.st.hm-page {
+  overflow-x: clip;
+}
+.hm-page [id] {
+  scroll-margin-block-start: 92px;
+}
+.st .hm-sec {
+  inline-size: 100%;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: 28px 16px;
+}
+.hm-head {
+  display: grid;
+  gap: 8px;
+  margin-block-end: 20px;
+}
+.st .hm-page h2,
+.st.hm-page :is(.hm-head, .hm-call) h2 {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: 0.005em !important;
+}
+.hm-head p {
+  max-inline-size: 44em;
+  font-size: 1.0625rem;
+  color: var(--ink-2);
+}
+.hm-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── Play a round ── */
+.tr {
+  display: grid;
+  gap: 16px;
+}
+.tr-play {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-block-size: 340px;
+  padding: 16px 18px 22px;
+  background: #f1e7f5;
+  border-radius: 22px;
+}
+.tr-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sk-cognitive-fg);
+}
+.tr-mid,
+.tr-play > .tr-row,
+.tr-play > .tr-big {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.tr-say {
+  max-inline-size: 22ch;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tr-big {
+  font-family: var(--font-display);
+  font-size: 7rem;
+  line-height: 1;
+}
+.tr-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.tr-slots span {
+  display: grid;
+  place-items: center;
+  inline-size: 42px;
+  block-size: 52px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.tr-slots .on {
+  border-color: var(--sk-cognitive-fg);
+}
+.tr-keys {
+  display: grid;
+  grid-template-columns: repeat(5, 52px);
+  gap: 8px;
+}
+.st .tr-keys button {
+  min-block-size: 52px;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.st .tr-keys button:active {
+  background: var(--raised);
+}
+.tr-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.tr-play > .tr-row {
+  display: flex;
+  align-content: center;
+  align-items: center;
+}
+.st .tr-bub {
+  inline-size: 92px;
+  block-size: 92px;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--on-pine);
+  background: var(--sk-cognitive-fg);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.st .tr-bub.ok {
+  color: var(--good);
+  background: var(--good-tint);
+}
+.st .tr-bub.no {
+  background: var(--bad);
+}
+.tr-bar {
+  inline-size: min(280px, 100%);
+  block-size: 6px;
+  background: var(--main);
+  border-radius: 6px;
+  transform-origin: 0 50%;
+}
+.tr-side {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+}
+
+/* ── How it works ── */
+.hm-steps {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.hm-steps li {
+  display: flex;
+  gap: 14px;
+}
+.hm-steps li > span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 40px;
+  block-size: 40px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--on-pine);
+  background: var(--pine);
+  border-radius: 12px;
+}
+.hm-plan {
+  display: grid;
+  gap: 16px;
+}
+.st .hm-plan h3 {
+  margin-block-end: -4px;
+  font-size: 1.125rem;
+}
+.hm-plan .dd-who .gu-face {
+  margin-inline-start: auto;
+  margin-block: -8px;
+}
+.hm-days {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.hm-days li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  background: var(--panel-surface);
+  border-radius: 14px;
+}
+.hm-days strong {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+/* ── What you get ── */
+.hm-kit {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.st .hm-tool {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  block-size: 100%;
+  overflow: hidden;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.st .hm-tool:hover {
+  border-color: var(--ink);
+}
+.hm-tool .st-art {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 92px;
+}
+.hm-tool > span {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
+}
+.hm-also {
+  margin-block-start: 18px;
+}
+
+/* ── A call with a senior ── */
+.hm-call {
+  display: grid;
+  gap: 24px;
+  padding: 24px 20px;
+  background: #dcefe9;
+  border-radius: 24px;
+}
+.hm-call > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 14px;
+}
+.hm-people,
+.hm-calls {
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.hm-people {
+  list-style: none;
+}
+.st .hm-people a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+  color: inherit;
+  background: var(--surface);
+  border-radius: 16px;
+}
+.st .hm-people a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hm-people img {
+  inline-size: 48px;
+  block-size: 48px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.hm-people a > span:not(.st-mono-tile) {
+  flex: 1;
+  display: grid;
+  min-inline-size: 0;
+}
+.hm-people svg {
+  display: inline;
+  inline-size: 16px;
+  block-size: 16px;
+  vertical-align: -2px;
+  color: var(--good);
+}
+.hm-calls {
+  padding-inline-start: 22px;
+}
+.hm-calls strong {
+  display: block;
+}
+
+/* ── Prices ── */
+.hm-prices {
+  display: grid;
+  gap: 14px;
+  margin-block-end: 14px;
+}
+.hm-prices .st-offer {
+  align-content: start;
+}
+.st .hm-prices .hm-offer-call {
+  background: #dcefe9;
+  border-color: #b9dbd1;
+}
+.st .hm-prices .st-btn.main {
+  color: var(--on-main);
+  background: var(--main);
+  border-color: var(--main);
+}
+
+/* ── Questions, the end and the footer ── */
+.hm-faq details {
+  border-block-end: 1px solid var(--line);
+}
+.hm-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-block-size: 60px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.hm-faq summary::-webkit-details-marker {
+  display: none;
+}
+.hm-faq summary svg {
+  flex-shrink: 0;
+  inline-size: 20px;
+  block-size: 20px;
+}
+.hm-faq details[open] summary svg {
+  rotate: 45deg;
+}
+.hm-faq details > p {
+  max-inline-size: 60ch;
+  padding-block-end: 18px;
+  color: var(--ink-2);
+}
+.hm-closer {
+  display: grid;
+  gap: 18px;
+  text-align: center;
+}
+.hm-closer .hm-head {
+  justify-items: center;
+}
+.hm-foot {
+  background: var(--raised);
+}
+.hm-foot .hm-sec {
+  display: grid;
+  gap: 16px;
+}
+.hm-install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hm-foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  font-size: 0.9375rem;
+}
+.st .hm-foot nav :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.st .hm-foot nav :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 640px) {
+  .hm-kit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 860px) {
+  .st .hm-sec {
+    padding: 52px 24px;
+  }
+  .tr {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+  .tr-play {
+    min-block-size: 400px;
+  }
+  .hm-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .hm-plan {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .hm-plan > h3 {
+    grid-column: 1 / -1;
+  }
+  .hm-kit {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .st .hm-tool {
+    grid-template-columns: none;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .hm-tool .st-art {
+    block-size: auto;
+    aspect-ratio: 2;
+  }
+  .hm-call {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 56px;
+    padding: 44px 48px;
+  }
+  .hm-prices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hm-faq {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: 40px;
+  }
+  .hm-closer {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    text-align: start;
+  }
+  .hm-closer .hm-head {
+    justify-items: start;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st .hn {
+    transition: transform 420ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .hn-burger span,
+  .hm-faq summary svg {
+    transition:
+      transform 200ms ease-out,
+      rotate 200ms ease-out;
+  }
+  .hn-sheet {
+    animation: hm-open 240ms ease-out;
+  }
+  .tr-big {
+    animation: tr-pop 200ms ease-out;
+  }
+  .st .tr-bub {
+    transition: scale 140ms ease-out;
+  }
+  .st .tr-bub:is(:active, .ok) {
+    scale: 0.86;
+  }
+  /* Sections rise as they come into view. Browsers without this simply show them. */
+  @supports (animation-timeline: view()) {
+    .hm-rise {
+      animation: hm-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 55%;
+    }
+  }
+}
+@keyframes tr-pop {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@keyframes hm-rise {
+  from {
+    opacity: 0.15;
+    translate: 0 34px;
+  }
+}
+
+/* The calendar grows to the height of the plan beside it. */
+.hm-plan .dc {
+  display: flex;
+  flex-direction: column;
+}
+.hm-plan .dc table {
+  flex: 1;
+}

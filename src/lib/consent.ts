@@ -14,6 +14,8 @@ const KEY = "htb_consent_v3";
 const GOOGLE_KEY = "htb_consent_v2";
 const META_ONLY_KEY = "htb_consent_v1";
 export type Choice = "granted" | "denied";
+/** Staging visits must not be counted as real ones, so no third-party tracker ever loads there. */
+const TRACKERS_OFF = import.meta.env?.MODE === "staging";
 export const OPEN_EVENT = "htb-consent-open";
 export const CHANGE_EVENT = "htb-consent-change";
 
@@ -31,6 +33,7 @@ function earlierChoice() {
 }
 
 export function getConsent(): Choice | null {
+  if (TRACKERS_OFF) return "denied";
   try {
     const v = localStorage.getItem(KEY);
     if (v === "granted" || v === "denied") return v;
@@ -41,6 +44,7 @@ export function getConsent(): Choice | null {
 }
 
 export function setConsent(choice: Choice) {
+  if (TRACKERS_OFF) return;
   try {
     localStorage.setItem(KEY, choice);
   } catch {
@@ -94,6 +98,7 @@ export function revokeAdTrackers() {
 
 /** Call once at startup: only a saved "granted" choice loads anything. */
 export function initConsentedTrackers() {
+  if (TRACKERS_OFF) return;
   const choice = getConsent();
   if (choice === "granted") {
     loadAdTrackers();

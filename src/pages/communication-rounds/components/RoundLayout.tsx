@@ -26,19 +26,25 @@ export function RoundLayout({
   const { currentRoundIndex, totalRounds } = useGame();
 
   return (
-    <div className="min-h-screen bg-background py-8 px-4">
+    <div className="min-h-screen bg-background py-4 sm:py-8 px-3 sm:px-4">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
           <div className="text-sm font-bold text-stone-900 uppercase tracking-widest">
-            Round {currentRoundIndex + 1} of {totalRounds}
+            Part {currentRoundIndex + 1} of {totalRounds}
           </div>
+          <progress
+            className="st-round-progress"
+            value={currentRoundIndex + 1}
+            max={totalRounds}
+            aria-label={`Part ${currentRoundIndex + 1} of ${totalRounds}`}
+          />
           <h1 className="text-3xl font-extrabold text-neutral-900">{title}</h1>
           <p className="text-neutral-600">{description}</p>
         </div>
 
         {/* Main Content */}
-        <Card className="p-8 bg-white shadow-lg">{children}</Card>
+        <Card className="p-4 sm:p-8 bg-white shadow-lg">{children}</Card>
 
         {/* Navigation */}
         <div className="flex justify-end items-center">
