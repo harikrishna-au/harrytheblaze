@@ -149,7 +149,7 @@ const JOBS = [
       `Software Trainee, batch ${i + 1}`,
       "Capgemini",
       i % 3 ? "Full-time" : "Part-time",
-      "Mumbai",
+      ["Mumbai", "Mumbai, Ahmedabad", "Mumbai, Jaipur", "Coimbatore, Indore"][i % 4],
       4 + (i % 3),
       25 + i * 3,
       ["C++", "SQL", "Git"],

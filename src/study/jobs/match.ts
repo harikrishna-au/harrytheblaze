@@ -356,3 +356,22 @@ export function tally(jobs: Job[], of: (j: Job) => Array<string | null>): [strin
   for (const j of jobs) for (const v of new Set(of(j))) if (v) n.set(v, (n.get(v) ?? 0) + 1);
   return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
+
+export interface ScoredJob {
+  job: Job;
+  score: number | null;
+}
+/** Counts the roles a choice would show while every other filter stays as it is. `off` clears the choice's own filter. */
+export function counter(rows: ScoredJob[], f: JobFilters, off: Partial<JobFilters>) {
+  const now = Date.now();
+  const rest = rows.filter((r) => passes(r.job, { ...f, ...off }, r.score, now));
+  return (choice: Partial<JobFilters>) =>
+    rest.filter((r) => passes(r.job, { ...NO_FILTERS, ...choice }, r.score, now)).length;
+}
+
+/** Cities by name, old or new: "banga" finds Bengaluru. */
+export function findCities(names: string[], text: string): string[] {
+  const t = text.trim().toLowerCase();
+  const old = Object.entries(CITY).filter(([was]) => was.includes(t));
+  return names.filter((c) => c.toLowerCase().includes(t) || old.some(([, now]) => now === c));
+}

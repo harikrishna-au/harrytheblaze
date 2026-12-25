@@ -453,6 +453,27 @@ test("job filters read messy listings", () => {
   );
 });
 
+test("each filter choice counts the roles it would show with the other filters on", () => {
+  const { counter, findCities, NO_FILTERS } = m.jobs;
+  const rows = [
+    { job: role({ location: "Pune", package_lpa: 6 }), score: 80 },
+    { job: role({ location: "Pune", package_lpa: null }), score: 40 },
+    { job: role({ location: "Kochi", package_lpa: 4 }), score: null },
+    { job: role({ location: "Pan India", package_lpa: 9 }), score: 60 },
+  ];
+  const f = { ...NO_FILTERS, city: ["Kochi"], pay: 5 };
+  const city = counter(rows, f, { city: [] });
+  // Pay stays on, the picked city does not count against the others, Pan India fits any city.
+  assert.equal(city({ city: ["Pune"] }), 2);
+  assert.equal(city({ city: ["Kochi"] }), 1);
+  assert.equal(city({}), 2);
+  assert.equal(counter(rows, f, { pay: 0 })({ pay: 3 }), 2);
+  assert.equal(counter(rows, NO_FILTERS, { match: 0 })({ match: 50 }), 2);
+  assert.deepEqual(findCities(["Bengaluru", "Pune"], " Banga"), ["Bengaluru"]);
+  assert.deepEqual(findCities(["Bengaluru", "Pune"], "pun"), ["Pune"]);
+  assert.deepEqual(findCities(["Bengaluru", "Pune"], "x"), []);
+});
+
 test("saved roles and skills are kept before there is a plan, then move onto it", () => {
   kept.clear();
   store.reloadSaved();

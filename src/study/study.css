@@ -1355,105 +1355,6 @@ a.st-row:active {
   block-size: 14px;
 }
 
-/* ── Auth split layout (warm brand panel >= 960px, form only on phones) ── */
-.st-auth-wrap {
-  flex: 1;
-  inline-size: 100%;
-  max-inline-size: var(--max-narrow);
-  margin-inline: auto;
-  padding: 16px 16px 32px;
-  display: grid;
-  align-content: start;
-}
-.st-auth-brand {
-  display: none;
-}
-.st-auth-form-col {
-  min-inline-size: 0;
-}
-.st-auth-form-col > * + * {
-  margin-block-start: 14px;
-}
-.st-auth-stack > * + * {
-  margin-block-start: 12px;
-}
-.st-auth-steps {
-  list-style: none;
-  margin: 28px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 16px;
-}
-.st-auth-steps li {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-}
-.st-auth-step-n {
-  inline-size: 28px;
-  block-size: 28px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  background: var(--panel-surface);
-  border: 1px solid var(--panel-line);
-  color: var(--sk-coding-fg);
-  font-family: var(--font-display);
-  font-size: 0.9375rem;
-}
-.st-auth-step-t {
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: var(--panel-ink);
-  line-height: 1.35;
-}
-.st-auth-step-s {
-  font-size: 0.875rem;
-  color: var(--panel-ink-2);
-  margin-block-start: 2px;
-}
-@media (min-width: 960px) {
-  .st-auth-wrap {
-    max-inline-size: 980px;
-    padding: 40px 24px 64px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 36px;
-    align-items: stretch;
-    align-content: center;
-  }
-  .st-auth-brand {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 36px 32px;
-    background: var(--panel);
-    color: var(--panel-ink);
-    border: 1px solid var(--panel-line);
-    border-radius: 16px;
-  }
-  .st-auth-brand-line {
-    font-family: var(--font-display);
-    font-size: 2rem;
-    line-height: 1.15;
-    color: var(--panel-ink);
-    margin-block-start: 24px;
-    max-inline-size: 18ch;
-  }
-  .st-auth-form-col {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 32px;
-  }
-  .st-auth-form-col > * + * {
-    margin-block-start: 20px;
-  }
-  .st-auth-stack > * + * {
-    margin-block-start: 16px;
-  }
-}
-
 /* ── Forms ── */
 .st-field {
   display: block;
@@ -2059,16 +1960,6 @@ ul.st-steps {
 .st-auth-switch a:focus-visible {
   outline: 2px solid var(--ink);
 }
-.st-auth-art {
-  display: flex;
-  gap: 12px;
-  margin-block-start: 32px;
-}
-.st-auth-art .st-art.thumb {
-  inline-size: 72px;
-  block-size: 72px;
-}
-
 /* ── Small pieces ── */
 .st-coupon {
   display: flex;

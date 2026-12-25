@@ -187,171 +187,42 @@
   }
 }
 
-/* ── Filter tools row ── */
-.st .st-coding-tools-wrap {
-  container: coding-tools / inline-size;
-}
-
+/* ── Search and filters. The box and buttons themselves are in filters.css ── */
 .st .st-coding-tools {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  align-items: end;
 }
-
-.st .st-coding-search-field {
-  grid-column: 1 / -1;
-  min-inline-size: 0;
-}
-
-.st .st-coding-filter-field {
-  min-inline-size: 0;
-}
-
-.st .st-coding-search-box {
-  position: relative;
+.st-coding-filters,
+.st-coding-filters > div {
   display: flex;
-  align-items: center;
-}
-
-.st .st-coding-search-ico {
-  position: absolute;
-  inset-inline-start: 12px;
-  inline-size: 18px;
-  block-size: 18px;
-  color: var(--ink-2);
-  pointer-events: none;
-}
-
-.st .st-coding-search-input {
-  padding-inline-start: 38px;
-  padding-inline-end: 44px;
-}
-
-.st .st-coding-search-input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.st .st-coding-clear-btn {
-  position: absolute;
-  inset-inline-end: 0;
-  display: grid;
-  place-items: center;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-ctl);
-  background: transparent;
-  color: var(--ink-2);
-  cursor: pointer;
-  transition:
-    color 140ms ease-out,
-    background-color 140ms ease-out;
-}
-
-.st .st-coding-clear-btn:hover {
-  color: var(--ink);
-  background: var(--raised);
-}
-
-.st .st-coding-clear-btn svg {
-  inline-size: 16px;
-  block-size: 16px;
-}
-
-.st .st-coding-select-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.st .st-coding-select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-inline: 12px 36px;
-  cursor: pointer;
-}
-
-.st .st-coding-select-ico {
-  position: absolute;
-  inset-inline-end: 12px;
-  inline-size: 16px;
-  block-size: 16px;
-  color: var(--ink-2);
-  pointer-events: none;
-}
-
-@media (min-width: 640px) {
-  .st .st-coding-tools {
-    grid-template-columns: minmax(0, 1fr) 10.5rem 11.5rem;
-  }
-
-  .st .st-coding-search-field {
-    grid-column: auto;
-  }
-}
-
-@supports (container-type: inline-size) {
-  @media (min-width: 640px) {
-    .st .st-coding-tools {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .st .st-coding-search-field {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @container coding-tools (max-width: 260px) {
-    .st .st-coding-tools {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @container coding-tools (min-width: 580px) {
-    .st .st-coding-tools {
-      grid-template-columns: minmax(0, 1fr) 10.5rem 11.5rem;
-    }
-
-    .st .st-coding-search-field {
-      grid-column: auto;
-    }
-  }
-}
-
-/* Live count bar (always mounted so polite announcements fire on first filter) */
-.st .st-coding-status-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
-
-.st .st-coding-status-bar.active {
-  margin-block-start: 12px;
+@media (min-width: 720px) {
+  /* A thin line between the two kinds of filter. */
+  .st-coding-filters > div + div {
+    margin-inline-start: 4px;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--line);
+  }
 }
-
+.st-coding-dot::before {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  background: var(--good);
+  border-radius: 50%;
+}
+.st-coding-dot.medium::before {
+  background: #b7791f;
+}
+.st-coding-dot.hard::before {
+  background: var(--bad);
+}
 .st .st-coding-count {
-  font-weight: 500;
-  color: var(--ink-2);
-}
-
-.st .st-coding-clear-link {
-  min-block-size: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--ink-2);
-}
-
-.st .st-coding-clear-link:hover {
-  color: var(--ink);
+  margin-inline-start: auto;
+  font-weight: 600;
 }
 
 /* ── Problem rows (open and pass-gated) ── */
@@ -514,8 +385,6 @@
     border-color: CanvasText;
   }
 
-  .st .st-coding-select-ico,
-  .st .st-coding-search-ico,
   .st .st-coding-lock-ico {
     color: CanvasText;
   }

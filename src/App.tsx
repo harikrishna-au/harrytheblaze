@@ -123,9 +123,9 @@ const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const clerkLocalization = {
   unstable__errors: {
     form_identifier_not_found:
-      "No account found with this email. Tap “Sign Up. I'm new here” above to create one.",
+      "No account found with this email. Tap “I am new here” above to create one.",
     form_identifier_exists:
-      "This email is already registered. Tap “Sign In. I have an account” above to log in.",
+      "This email is already registered. Tap “I have an account” above to sign in.",
     form_password_incorrect:
       "Incorrect password. Try again, or use “Forgot password?” to reset it.",
   },
