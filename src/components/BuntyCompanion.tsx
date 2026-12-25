@@ -136,10 +136,11 @@ const BuntyCompanion = () => {
     window.setTimeout(settle, 150);
   }, [show, settle]);
 
-  // Fetch every clip in the background so none of them waits on the network when it is needed.
+  // On a computer, fetch every clip in the background so none of them waits on the network when it is needed.
+  // Phones, and pages where Bunty is hidden, only download a clip when it plays.
   useEffect(() => {
-    preloadBunty();
-  }, []);
+    if (!quiet && !phone) preloadBunty();
+  }, [quiet, phone]);
 
   // Slide out when a game, interview or Guruji starts, slide back to rest when it ends.
   // Going to Guruji: Bunty says when it has left. Coming back from Guruji: Bunty waits for Guruji to slide away.

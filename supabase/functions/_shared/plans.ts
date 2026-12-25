@@ -46,7 +46,10 @@ export const isPassId = (v: unknown): v is PassId => v === "drive" || v === "sea
  * The only coupons that work on the Season Pass, with the exact price they give. Kept apart from
  * COUPON_CODES_JSON, whose prices are for the Drive Pass and must never reach the Season Pass.
  */
-const SEASON_COUPONS = new Map<string, number>([["NANDHU_INSIGHTS", 499]]);
+const SEASON_COUPONS = new Map<string, number>([
+  ["NANDHU_INSIGHTS", 499],
+  ["NANDU_INSIGHTS", 499],
+]);
 
 /** What a coupon (trimmed, upper case) makes this pass cost, or null when it does not apply. */
 export function couponPrice(pass: Pass, code: string): number | null {

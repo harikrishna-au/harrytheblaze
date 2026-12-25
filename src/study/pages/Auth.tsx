@@ -2,8 +2,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { SignIn, SignUp } from "@clerk/clerk-react";
 import { Check } from "lucide-react";
+import InAppSignInNotice from "@/components/InAppSignInNotice";
 import SEO from "@/components/SEO";
 import { authReturnPath } from "@/lib/authReturn";
+import { inAppAuthElements } from "@/lib/inApp";
 import { purchaseIntent, type PurchaseIntent } from "@/lib/checkout";
 import { PurchaseSummary } from "@/pages/landing/PurchaseSummary";
 import { SkillArt } from "../Art";
@@ -51,6 +53,8 @@ const appearance = {
     fontFamily: "Inter, sans-serif",
     fontSize: "16px",
   },
+  // Google sign-in is blocked inside Instagram and similar apps.
+  elements: inAppAuthElements,
 };
 
 /** Holds the form's place while Clerk loads, and says so if it takes too long. */
@@ -147,6 +151,7 @@ function AuthPage({
               <PurchaseSummary purchase={buying} view={mode === "in" ? "sign-in" : "sign-up"} />
             </div>
           )}
+          {!midway && <InAppSignInNotice />}
           {/* Later steps have Clerk's own heading: "Check your email", and which address. */}
           <div className={`st-clerk${midway ? " step" : ""}`}>{children}</div>
           {note}
