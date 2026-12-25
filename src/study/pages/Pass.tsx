@@ -53,6 +53,8 @@ export function Pass() {
   const [checking, setChecking] = useState(false);
   const [couponError, setCouponError] = useState("");
   const [note, setNote] = useState("");
+  // Most people have no code, so the field stays folded and the pay button sits higher.
+  const [couponOpen, setCouponOpen] = useState(() => !!code);
 
   const change = (patch: Record<string, string>) =>
     setParams(
@@ -99,6 +101,7 @@ export function Pass() {
     const start = normalizeCoupon(params.get("coupon") ?? kept);
     if (start) {
       setCode(start);
+      setCouponOpen(true);
       void apply(start, !params.get("coupon"));
     }
   }, [passes.loading]); // eslint-disable-line react-hooks/exhaustive-deps -- once, when prices are known
@@ -284,55 +287,62 @@ export function Pass() {
                 </div>
               </div>
 
-              <form className="st-field" onSubmit={onApply} noValidate>
-                <label htmlFor="coupon">Coupon code (optional)</label>
-                <div className="st-coupon">
-                  <input
-                    ref={couponInput}
-                    id="coupon"
-                    name="coupon"
-                    type="text"
-                    className="st-input"
-                    value={code}
-                    onChange={(e) => {
-                      setCode(e.target.value.toUpperCase());
-                      // The price shown is always for the code shown.
-                      setApplied(null);
-                      setCouponError("");
-                    }}
-                    autoCapitalize="characters"
-                    autoComplete="off"
-                    spellCheck={false}
-                    aria-invalid={!!couponError}
-                    aria-describedby="coupon-status"
-                  />
-                  <button type="submit" className="st-btn" disabled={checking || passes.loading}>
-                    {checking ? "Checking" : "Apply"}
-                  </button>
-                </div>
-                <div id="coupon-status" role="status">
-                  {couponError && <p className="st-err">{couponError}</p>}
-                  {saved > 0 && applied && (
-                    <p className="st-good st-small">
-                      {applied.code} saves you ₹{saved}.
-                    </p>
-                  )}
-                  {other && applied && (
-                    <p className="st-small">
-                      {applied.code} works on the {passes[other].name} only.{" "}
-                      {buyable.includes(other) && (
-                        <button
-                          type="button"
-                          className="st-link"
-                          onClick={() => change({ plan: other })}
-                        >
-                          Switch to it for ₹{lowered(other)}
-                        </button>
-                      )}
-                    </p>
-                  )}
-                </div>
-              </form>
+              <details
+                className="st-coupon-fold"
+                open={couponOpen}
+                onToggle={(e) => setCouponOpen(e.currentTarget.open)}
+              >
+                <summary>Have a coupon code?</summary>
+                <form className="st-field" onSubmit={onApply} noValidate>
+                  <label htmlFor="coupon">Coupon code</label>
+                  <div className="st-coupon">
+                    <input
+                      ref={couponInput}
+                      id="coupon"
+                      name="coupon"
+                      type="text"
+                      className="st-input"
+                      value={code}
+                      onChange={(e) => {
+                        setCode(e.target.value.toUpperCase());
+                        // The price shown is always for the code shown.
+                        setApplied(null);
+                        setCouponError("");
+                      }}
+                      autoCapitalize="characters"
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-invalid={!!couponError}
+                      aria-describedby="coupon-status"
+                    />
+                    <button type="submit" className="st-btn" disabled={checking || passes.loading}>
+                      {checking ? "Checking" : "Apply"}
+                    </button>
+                  </div>
+                  <div id="coupon-status" role="status">
+                    {couponError && <p className="st-err">{couponError}</p>}
+                    {saved > 0 && applied && (
+                      <p className="st-good st-small">
+                        {applied.code} saves you ₹{saved}.
+                      </p>
+                    )}
+                    {other && applied && (
+                      <p className="st-small">
+                        {applied.code} works on the {passes[other].name} only.{" "}
+                        {buyable.includes(other) && (
+                          <button
+                            type="button"
+                            className="st-link"
+                            onClick={() => change({ plan: other })}
+                          >
+                            Switch to it for ₹{lowered(other)}
+                          </button>
+                        )}
+                      </p>
+                    )}
+                  </div>
+                </form>
+              </details>
 
               {note && (
                 <p className="st-note" role="status">

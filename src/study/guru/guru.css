@@ -135,9 +135,9 @@
     inset-inline-end: 64px;
     border-width: 1px 0 0 1px;
   }
-  /* "Get a pass" sits after his face for free students. */
+  /* The "Pass" link sits after his face for free students. */
   .st:has(.st-top-pass) .gu-tip::after {
-    inset-inline-end: 158px;
+    inset-inline-end: 98px;
   }
   .st .gu-tip button {
     inline-size: 44px;

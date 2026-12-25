@@ -45,6 +45,21 @@
 .hn-end {
   gap: 14px;
 }
+.st .hn .hn-pass {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #ffeec2;
+  border: 1px solid #ecd185;
+  border-radius: 12px;
+}
+.st .hn .hn-pass:hover {
+  border-color: var(--ink);
+}
 .st .hn-burger {
   display: none;
   place-content: center;
@@ -99,6 +114,12 @@
   }
   .st .hn-burger {
     display: grid;
+  }
+  .st .hn .hn-pass {
+    margin-inline-start: auto;
+  }
+  .st .hn {
+    gap: 8px;
   }
 }
 

@@ -17,12 +17,15 @@ export default function Hero({
   onPick,
   name,
   onName,
+  pass,
 }: {
   isSignedIn: boolean;
   id: string;
   onPick: (id: string) => void;
   name: string;
   onName: (name: string) => void;
+  /** The Drive Pass on sale, or null for someone who already has a pass. */
+  pass: { price: number; days: number } | null;
 }) {
   const [turn, setTurn] = useState(0);
   const company = id ? getCompany(id) : undefined;
@@ -72,7 +75,21 @@ export default function Hero({
           Or take the 5-minute readiness check
         </Link>
       </div>
-      <p className="hero-free">Free to start. No card, no sign-up for these.</p>
+      <p className="hero-free">
+        Free to start. No card, no sign-up for these.
+        {pass && (
+          <>
+            {" "}
+            <Link
+              to="/pass"
+              className="st-link"
+              onClick={() => track("offer_click", { offer: "landing_hero" })}
+            >
+              Full access is ₹{pass.price} for {pass.days} days
+            </Link>
+          </>
+        )}
+      </p>
     </section>
   );
 }

@@ -24,6 +24,7 @@ import {
 import { ClassicStage } from "@/app/AppShell";
 import BuntyClip from "@/components/BuntyClip";
 import SEO from "@/components/SEO";
+import { track } from "@/lib/analytics";
 import type { SkillId } from "@/lib/companies";
 import { useStudy } from "./store";
 import { Guru, GuruTop } from "./guru/Guru";
@@ -322,8 +323,10 @@ export function PageHeader({
  * classic: the page was built before the study flow and needs its older styles.
  */
 export function Frame({ nav = false, classic = false }: { nav?: boolean; classic?: boolean }) {
-  const { user, pass } = useStudy();
+  const { ready, user, pass } = useStudy();
   const { pathname } = useLocation();
+  // Only once the account is known, so a member never sees it flash by.
+  const sellPass = ready && !pass;
   const main = useRef<HTMLElement>(null);
   const searchRef = useRef<SearchDialogHandle>(null);
   const first = useRef(true);
@@ -404,10 +407,22 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
                 </NavLink>
               </>
             ) : (
-              <Link to="/login" className="st-side-link">
-                <LogIn aria-hidden="true" />
-                <span>Sign in</span>
-              </Link>
+              <>
+                {sellPass && (
+                  <Link
+                    to="/pass"
+                    className="st-side-link"
+                    onClick={() => track("offer_click", { offer: "side_menu" })}
+                  >
+                    <Ticket aria-hidden="true" />
+                    <span>Passes and prices</span>
+                  </Link>
+                )}
+                <Link to="/login" className="st-side-link">
+                  <LogIn aria-hidden="true" />
+                  <span>Sign in</span>
+                </Link>
+              </>
             )}
           </div>
         </aside>
@@ -435,13 +450,20 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
                   <X aria-hidden="true" /> Exit
                 </Link>
               )}
+              {/* On every page and every screen size: it is the only fixed way to the order page. */}
+              {!playing && sellPass && (
+                <Link
+                  to="/pass"
+                  className="st-top-pass"
+                  aria-label="Get a pass"
+                  onClick={() => track("offer_click", { offer: "top_bar" })}
+                >
+                  <span className="st-top-pass-get">Get a pass</span>
+                  <span className="st-top-pass-short">Pass</span>
+                </Link>
+              )}
               {user ? (
                 <>
-                  {!pass && (
-                    <NavLink to="/pass" className="st-top-pass">
-                      Get a pass
-                    </NavLink>
-                  )}
                   <NavLink to="/profile" className="st-top-me">
                     <User aria-hidden="true" />
                     <span>Profile</span>

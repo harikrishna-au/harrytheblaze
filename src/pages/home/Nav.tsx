@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { track } from "@/lib/analytics";
 
 const LINKS: Array<[string, string]> = [
   ["/companies", "Companies"],
@@ -29,7 +30,16 @@ const NavLink = ({
   );
 
 /** Floating pill. Slips away while scrolling down and comes back on the way up. */
-export default function Nav({ isSignedIn, primaryTo }: { isSignedIn: boolean; primaryTo: string }) {
+export default function Nav({
+  isSignedIn,
+  primaryTo,
+  passPrice,
+}: {
+  isSignedIn: boolean;
+  primaryTo: string;
+  /** The Drive Pass price, or null for someone who already has a pass. */
+  passPrice: number | null;
+}) {
   const [off, setOff] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -61,6 +71,10 @@ export default function Nav({ isSignedIn, primaryTo }: { isSignedIn: boolean; pr
   }, [open]);
 
   const shut = () => setOpen(false);
+  const toPass = (place: string) => () => {
+    shut();
+    track("offer_click", { offer: place });
+  };
   return (
     <>
       <header className={`hn${off && !open ? " off" : ""}`} onFocusCapture={() => setOff(false)}>
@@ -74,6 +88,11 @@ export default function Nav({ isSignedIn, primaryTo }: { isSignedIn: boolean; pr
             </NavLink>
           ))}
         </nav>
+        {passPrice !== null && (
+          <Link to="/pass" className="hn-pass" onClick={toPass("landing_bar")}>
+            Get a pass
+          </Link>
+        )}
         <div className="hn-end">
           {!isSignedIn && <Link to="/login">Sign in</Link>}
           <Link to={primaryTo} className="st-btn">
@@ -104,6 +123,11 @@ export default function Nav({ isSignedIn, primaryTo }: { isSignedIn: boolean; pr
           <Link to={primaryTo} className="st-btn main wide">
             {isSignedIn ? "Dashboard" : "Get started"}
           </Link>
+          {passPrice !== null && (
+            <Link to="/pass" className="st-btn wide" onClick={toPass("landing_menu")}>
+              Get a pass, from ₹{passPrice}
+            </Link>
+          )}
           {!isSignedIn && (
             <Link to="/login" className="st-btn wide">
               Sign in

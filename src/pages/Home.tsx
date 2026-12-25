@@ -3,6 +3,7 @@ import { useAuth } from "@clerk/clerk-react";
 import SEO from "@/components/SEO";
 import { readTarget } from "@/lib/targetCompany";
 import { usePasses } from "@/study/pricing";
+import { useStudy } from "@/study/store";
 import "@/study/study.css";
 import "@/study/filters.css";
 import Faq from "./home/Faq";
@@ -18,6 +19,8 @@ export default function Home() {
   const { isSignedIn } = useAuth();
   const primaryTo = isSignedIn ? "/today" : "/login";
   const { drive } = usePasses();
+  const { ready, pass } = useStudy();
+  const sellPass = ready && !pass;
   const people = useSeniors();
   // Known from an ad link, a shared page or an earlier visit.
   const [company, setCompany] = useState(() => readTarget()?.id ?? "");
@@ -30,7 +33,11 @@ export default function Home() {
         title="you’re selected | IT Placement Preparation for TCS, Infosys, Wipro, Accenture and more"
         description="Prepare for any IT placement: cognitive games, communication rounds, coding questions, AI mock interviews and a daily plan for your drive. Then book a 1:1 with someone just placed."
       />
-      <Nav isSignedIn={!!isSignedIn} primaryTo={primaryTo} />
+      <Nav
+        isSignedIn={!!isSignedIn}
+        primaryTo={primaryTo}
+        passPrice={sellPass ? drive.price : null}
+      />
       <main>
         <Hero
           isSignedIn={!!isSignedIn}
@@ -38,6 +45,7 @@ export default function Home() {
           onPick={setCompany}
           name={name}
           onName={setName}
+          pass={sellPass ? drive : null}
         />
         <Story id={company} name={name} />
         <TryRound startTo={primaryTo} price={drive.price} />

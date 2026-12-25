@@ -8,7 +8,11 @@ export const ConsentBanner = () => {
 
   // On the landing page it waits for the first scroll: on a phone it would cover the one button there.
   // Nothing is tracked until they answer, so waiting changes nothing else.
-  const landing = useLocation().pathname === "/";
+  const { pathname } = useLocation();
+  const landing = pathname === "/";
+  // On a phone it would cover the pay button. It asks on the next page instead.
+  const paying = pathname === "/pass" || pathname === "/playbook";
+  const [asked, setAsked] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     if (!landing || scrolled) return;
@@ -21,12 +25,13 @@ export const ConsentBanner = () => {
     const show = () => {
       setOpen(true);
       setScrolled(true);
+      setAsked(true);
     };
     window.addEventListener(OPEN_EVENT, show);
     return () => window.removeEventListener(OPEN_EVENT, show);
   }, []);
 
-  if (!open || (landing && !scrolled)) return null;
+  if (!open || (landing && !scrolled) || (paying && !asked)) return null;
 
   const choose = (c: "granted" | "denied") => {
     setConsent(c);
