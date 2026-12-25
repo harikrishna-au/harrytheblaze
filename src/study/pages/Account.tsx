@@ -1,16 +1,29 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useClerk } from "@clerk/clerk-react";
-import { CheckCircle2, ChevronRight } from "lucide-react";
-import { COMPANIES, daysBetween, getCompany, todayISO } from "@/lib/companies";
+import { CheckCircle2, ChevronRight, Flag } from "lucide-react";
+import { addDays, daysBetween, getCompany, todayISO } from "@/lib/companies";
 import { readTarget, rememberTarget } from "@/lib/targetCompany";
 import { useOnboarding } from "@/app/onboarding";
 import { track } from "@/lib/analytics";
 import { safeReturnPath } from "@/lib/authReturn";
 import { openSupport } from "@/lib/support";
+import { CompanyPicker } from "../CompanyPicker";
+import { CountUp } from "../CountUp";
+import { DriveCalendar } from "../DriveCalendar";
 import { targetCompany, update, useStudy } from "../store";
 import { passName, usePasses } from "../pricing";
 import { CompanyTile, Page, PageHeader, RowLink, niceDate } from "../ui";
+import "../filters.css";
+
+/** Rough dates, for a student who knows about when. */
+/** The plan’s length until a date is known. */
+const NO_DATE_DAYS = 14;
+const QUICK = [
+  [7, "In a week"],
+  [14, "2 weeks"],
+  [30, "A month"],
+] as const;
 
 const setupReturn = (search: string) => {
   const path = safeReturnPath(new URLSearchParams(search).get("return_to"));
@@ -32,7 +45,11 @@ export function Setup() {
     const answered = onboarding.answers?.companies?.map(getCompany).find(Boolean)?.id;
     return fromQuery ?? fromState ?? readTarget()?.id ?? answered ?? "";
   });
-  const [drive, setDrive] = useState<string>(() => s.drive ?? "");
+  const [drive, setDrive] = useState<string>(() => {
+    // Picked on the landing page, before signing up.
+    const asked = new URLSearchParams(search).get("drive") ?? "";
+    return /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= today ? asked : (s.drive ?? "");
+  });
   const [noDate, setNoDate] = useState<boolean>(() => editing && s.drive === null);
   // Came from a company's own page: show that choice instead of asking again.
   const [picking, setPicking] = useState(
@@ -40,6 +57,14 @@ export function Setup() {
   );
   const chosen = getCompany(company);
   const [errors, setErrors] = useState<{ company?: string; drive?: string }>({});
+
+  const pickDate = (date: string) => {
+    setDrive(date);
+    setNoDate(false);
+    setErrors((prev) => ({ ...prev, drive: undefined }));
+  };
+  const left =
+    /^\d{4}-\d{2}-\d{2}$/.test(drive) && drive >= today ? daysBetween(today, drive) : null;
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -51,7 +76,7 @@ export function Setup() {
     }
     if (!noDate) {
       if (!drive) {
-        nextErrors.drive = "Enter your drive date, or select “I don’t know the date yet”.";
+        nextErrors.drive = "Pick your drive date, or tap “I don’t know yet”.";
       } else if (!/^\d{4}-\d{2}-\d{2}$/.test(drive) || drive < today) {
         nextErrors.drive = "Choose today or a future date.";
       }
@@ -64,7 +89,7 @@ export function Setup() {
       return;
     }
     if (nextErrors.drive) {
-      form.querySelector<HTMLInputElement>("#drive-date")?.focus();
+      form.querySelector<HTMLButtonElement>('#drive-date [data-day][tabindex="0"]')?.focus();
       return;
     }
 
@@ -93,7 +118,7 @@ export function Setup() {
   };
 
   return (
-    <Page title={editing ? "Edit company and date" : "Set up your plan"} narrow>
+    <Page title={editing ? "Edit company and date" : "Set up your plan"} wide>
       <PageHeader
         back={
           editing
@@ -124,90 +149,116 @@ export function Setup() {
             </button>
           </div>
         ) : (
-          <div>
-            <fieldset
-              className="st-choices two"
-              aria-invalid={!!errors.company}
-              aria-describedby={errors.company ? "company-error" : undefined}
-            >
-              <legend className="st-label">Which company are you preparing for?</legend>
-              {COMPANIES.map((c) => (
-                <label key={c.id} className="st-choice">
-                  <input
-                    type="radio"
-                    name="company"
-                    value={c.id}
-                    checked={company === c.id}
-                    onChange={() => {
-                      setCompany(c.id);
-                      if (errors.company) setErrors((prev) => ({ ...prev, company: undefined }));
-                    }}
-                  />
-                  <CompanyTile name={c.name} id={c.id} size="sm" />
-                  <span>{c.name}</span>
-                </label>
-              ))}
-            </fieldset>
-            {errors.company && (
-              <p id="company-error" className="st-err">
-                {errors.company}
-              </p>
-            )}
-          </div>
+          <CompanyPicker
+            legend="Which company are you preparing for?"
+            value={company}
+            error={errors.company}
+            onPick={(id) => {
+              setCompany(id);
+              setErrors((prev) => ({ ...prev, company: undefined }));
+            }}
+          />
         )}
 
-        <div className="st-tight">
-          <div className="st-field">
-            <label htmlFor="drive-date">Drive date</label>
-            <input
-              id="drive-date"
-              name="drive"
-              type="date"
-              className="st-input"
-              min={today}
-              value={noDate ? "" : drive}
-              disabled={noDate}
-              aria-invalid={!!errors.drive}
-              aria-describedby={
-                [noDate && "drive-hint", errors.drive && "drive-error"].filter(Boolean).join(" ") ||
-                undefined
-              }
-              onChange={(e) => {
-                setDrive(e.target.value);
-                if (errors.drive) setErrors((prev) => ({ ...prev, drive: undefined }));
+        <section className="dd" aria-labelledby="drive-h">
+          <h2 id="drive-h">When is your drive?</h2>
+          <div className="dd-quick" role="group" aria-label="Quick choices">
+            {QUICK.map(([days, label]) => {
+              const date = addDays(today, days);
+              return (
+                <button
+                  key={days}
+                  type="button"
+                  className="st-pill"
+                  aria-pressed={!noDate && drive === date}
+                  onClick={() => pickDate(date)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              className="st-pill"
+              aria-pressed={noDate}
+              onClick={() => {
+                setNoDate(!noDate);
+                setErrors((prev) => ({ ...prev, drive: undefined }));
               }}
-            />
-            {errors.drive && (
-              <p id="drive-error" className="st-err">
-                {errors.drive}
-              </p>
-            )}
+            >
+              I don’t know yet
+            </button>
           </div>
-
-          <label className="st-check">
-            <input
-              type="checkbox"
-              checked={noDate}
-              onChange={(e) => {
-                const checked = e.target.checked;
-                setNoDate(checked);
-                if (checked && errors.drive) setErrors((prev) => ({ ...prev, drive: undefined }));
-              }}
-            />
-            <span>I don’t know the date yet</span>
-          </label>
-          {noDate && (
-            <p id="drive-hint" className="st-small">
-              We will start with a 2-week plan. You can add a date any time.
+          {errors.drive && (
+            <p id="drive-error" role="alert" className="st-err">
+              {errors.drive}
             </p>
           )}
-        </div>
-
-        <div>
-          <button type="submit" className="st-btn main wide">
-            {editing ? "Save changes" : "Continue"}
-          </button>
-        </div>
+          <div className="dd-cols">
+            <DriveCalendar
+              id="drive-date"
+              labelledBy="drive-h"
+              describedBy={errors.drive ? "drive-error" : undefined}
+              today={today}
+              value={noDate ? "" : drive}
+              invalid={!!errors.drive}
+              onPick={pickDate}
+            />
+            <div className="dd-side">
+              <div className="dd-who">
+                {chosen ? (
+                  <span key={chosen.id} className="ci-play">
+                    <CompanyTile name={chosen.name} id={chosen.id} size="lg" />
+                  </span>
+                ) : (
+                  <CompanyTile name="?" size="lg" />
+                )}
+                <div>
+                  <p>{chosen ? chosen.name : "Your company"}</p>
+                  <p className="st-small">
+                    {chosen ? `${chosen.rounds.length} rounds to prepare` : "Pick one above"}
+                  </p>
+                </div>
+              </div>
+              <div role="status">
+                {noDate || left !== null ? (
+                  <>
+                    <p className="dd-num">
+                      <strong>
+                        <CountUp value={noDate ? NO_DATE_DAYS : left!} />
+                      </strong>{" "}
+                      {noDate
+                        ? "days to start with"
+                        : left === 0
+                          ? "days left. It is today"
+                          : left === 1
+                            ? "day to prepare"
+                            : "days to prepare"}
+                    </p>
+                    {noDate ? (
+                      <p className="st-small">A 2-week plan. Add the date when you know it.</p>
+                    ) : (
+                      <>
+                        <div key={drive} className="dd-track" aria-hidden="true">
+                          <Flag />
+                        </div>
+                        <p className="dd-ends">
+                          <span>Today</span>
+                          <span>{niceDate(drive)}</span>
+                        </p>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <p className="st-small">Tap your drive day to see how long you have.</p>
+                )}
+              </div>
+              <button type="submit" className="st-btn main wide">
+                {editing ? "Save changes" : "Start my plan"}
+              </button>
+            </div>
+          </div>
+        </section>
       </form>
     </Page>
   );

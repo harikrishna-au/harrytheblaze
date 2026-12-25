@@ -595,6 +595,19 @@
   border-color: var(--pine);
 }
 
+/* A company drawing (companyIcons.tsx) fills its tile. */
+.st-mono-tile.art {
+  border: 0;
+}
+.st-mono-tile.art svg {
+  inline-size: 84%;
+  block-size: 84%;
+}
+.st-mono-tile.xl {
+  inline-size: 76px;
+  block-size: 76px;
+  border-radius: 18px;
+}
 /* Progress Ring (MWG progress-ring pattern: native <progress> + conic-gradient + border-area fallback) */
 .st-ring {
   --ring-size: 112px;

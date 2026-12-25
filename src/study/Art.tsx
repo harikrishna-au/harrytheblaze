@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { SkillId } from "@/lib/companies";
+import { COMPANY_ICON } from "./companyIcons";
 import "./art.css";
 
 /* Drawn scenes for skills and companies. The colours come from art.css.
@@ -170,153 +171,6 @@ const SKILL_ART: Record<SkillId, ReactNode> = {
 };
 
 /* Each company scene shows what its drive is like (see `line` and `rounds` in lib/companies). Never a logo. */
-const COMPANY_ART: Record<string, ReactNode> = {
-  // Cognitive games: a ring maze.
-  accenture: (
-    <>
-      <g fill="none" strokeWidth="9" strokeLinecap="round">
-        <circle
-          cx="160"
-          cy="80"
-          r="64"
-          pathLength="100"
-          stroke={INK}
-          strokeDasharray="84 16"
-          transform="rotate(20 160 80)"
-        />
-        <circle
-          cx="160"
-          cy="80"
-          r="45"
-          pathLength="100"
-          stroke={ALT}
-          strokeDasharray="78 22"
-          transform="rotate(200 160 80)"
-        />
-        <circle
-          cx="160"
-          cy="80"
-          r="26"
-          pathLength="100"
-          stroke={INK}
-          strokeDasharray="68 32"
-          transform="rotate(80 160 80)"
-        />
-      </g>
-      <circle className="art-pop" cx="160" cy="80" r="9" fill={POP} />
-    </>
-  ),
-  // Specialist and system engineer routes: one line that splits into several.
-  infosys: (
-    <>
-      <g fill="none" strokeWidth="10" strokeLinejoin="round">
-        <path d="M0 68h118l34-34h72" stroke={ALT} />
-        <path d="M0 80h224" stroke={INK} />
-        <path d="M0 92h118l34 34h72" stroke={MID} />
-      </g>
-      <rect
-        x="82"
-        y="54"
-        width="22"
-        height="52"
-        rx="11"
-        fill="var(--art-bg)"
-        stroke={INK}
-        strokeWidth="6"
-      />
-      <circle cx="224" cy="34" r="13" fill={ALT} />
-      <circle className="art-pop" cx="224" cy="80" r="16" fill={POP} />
-      <circle cx="224" cy="126" r="13" fill={MID} />
-    </>
-  ),
-  // A set of different games plus a voice round.
-  cognizant: (
-    <>
-      <path d="M82 78V26h52a52 52 0 0 1-52 52z" fill={INK} />
-      <circle cx="160" cy="52" r="23" fill={ALT} />
-      <path d="M186 26h52v52a52 52 0 0 1-52-52z" fill={MID} />
-      <path d="M108 86l26 48H82z" fill={MID} />
-      <path className="art-pop" d="M134 134a26 26 0 0 1 52 0z" fill={POP} />
-      <path
-        d="M196 104v16M212 92v40M228 100v24"
-        stroke={INK}
-        strokeWidth="9"
-        strokeLinecap="round"
-      />
-    </>
-  ),
-  // A foundation section with an optional advanced one on top.
-  tcs: (
-    <>
-      <rect x="84" y="112" width="152" height="32" rx="5" fill={INK} />
-      <rect x="104" y="76" width="112" height="32" rx="5" fill={ALT} />
-      <rect
-        x="125.5"
-        y="41.5"
-        width="69"
-        height="29"
-        rx="5"
-        fill="none"
-        stroke={INK}
-        strokeWidth="3"
-        strokeDasharray="7 6"
-      />
-      <circle className="art-pop" cx="160" cy="24" r="11" fill={POP} />
-    </>
-  ),
-  // Written English: a page and a pen.
-  wipro: (
-    <>
-      <rect x="92" y="18" width="104" height="126" rx="9" fill={INK} />
-      <path
-        d="M110 42h50M110 60h68M110 78h58"
-        stroke="var(--art-bg)"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M110 116c8-18 14-18 16 0s10 12 16-2 12-6 22 4"
-        fill="none"
-        stroke={POP}
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      <g className="art-pop">
-        <path d="M168 120l6-21 48-62 16 12-48 62z" fill={ALT} />
-        <path d="M168 120l6-21 16 12z" fill={POP} />
-      </g>
-    </>
-  ),
-  // Five stages, one after the other.
-  capgemini: (
-    <>
-      {[24, 42, 60, 78, 96].map((h, i) => (
-        <rect
-          key={h}
-          x={82 + i * 32}
-          y={144 - h}
-          width="27"
-          height={h}
-          rx="5"
-          fill={[MID, ALT, MID, ALT, INK][i]}
-        />
-      ))}
-      <circle className="art-pop" cx="223.5" cy="31" r="12" fill={POP} />
-    </>
-  ),
-  // Three kinds of question on the way to the interview door.
-  hcltech: (
-    <>
-      <path d="M180 144V66a30 30 0 0 1 60 0v78z" fill={INK} />
-      <path className="art-pop" d="M190 144V68a20 20 0 0 1 40 0v76z" fill={POP} />
-      <circle cx="198" cy="108" r="3.5" fill="var(--art-bg)" />
-      <rect x="82" y="108" width="36" height="36" rx="5" fill={MID} />
-      <circle cx="144" cy="126" r="18" fill={ALT} />
-      <path d="M112 66l21 38H91z" fill={INK} />
-    </>
-  ),
-};
-
 export type Scene = "practice" | "companies" | "progress" | "mistakes" | "more" | "ai" | "jobs";
 /** Scenes for places that are not one skill or one company. */
 const SCENE_ART: Record<Scene, ReactNode> = {
@@ -518,7 +372,14 @@ export const SkillArt = ({ skill, thumb }: { skill: SkillId; thumb?: boolean }) 
 
 export const CompanyArt = ({ id, thumb }: { id: string; thumb?: boolean }) => (
   <Art tone="company" thumb={thumb}>
-    {COMPANY_ART[id]}
+    {COMPANY_ICON[id] && (
+      <>
+        <rect y="-20" width="320" height="200" fill={COMPANY_ICON[id].bg} />
+        <svg x="96" y="14" width="128" height="128" viewBox="0 0 64 64">
+          {COMPANY_ICON[id].art}
+        </svg>
+      </>
+    )}
   </Art>
 );
 

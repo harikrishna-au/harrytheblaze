@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEven
 import { Link } from "react-router-dom";
 import { Bookmark, Check, CircleCheck, Clock, Lock, Plus, TriangleAlert, X } from "lucide-react";
 import { track } from "@/lib/analytics";
-import { companyMonogram } from "../ui";
+import { matchCompany } from "@/lib/targetCompany";
+import { CompanyTile } from "../ui";
 import { saveJobs, toggleJob, useStudy } from "../store";
 import {
   STRONG,
@@ -169,9 +170,7 @@ export function JobCard({
   return (
     <article className="jb-card" aria-labelledby={`job-${job.id}`}>
       <div className="jb-top">
-        <span className="jb-logo" aria-hidden="true">
-          {companyMonogram(job.company || job.title)}
-        </span>
+        <CompanyTile name={job.company || job.title} id={matchCompany(job.company)?.id} size="lg" />
         <div className="jb-main">
           <h3 id={`job-${job.id}`}>
             <Link to={jobPath(job)}>{job.title}</Link>

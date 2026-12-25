@@ -7,17 +7,6 @@
   background: #dcefe9;
   border-radius: 20px;
 }
-.jp-logo {
-  display: grid;
-  place-items: center;
-  inline-size: 48px;
-  block-size: 48px;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  color: var(--on-pine);
-  background: var(--pine);
-  border-radius: 12px;
-}
 .st .jp-title h1 {
   font-size: clamp(1.625rem, 1.4rem + 1.4vw, 2.5rem);
 }
@@ -25,7 +14,7 @@
   margin-block-start: 2px;
   font-weight: 600;
 }
-.jp-hero > :not(.jp-logo, .jp-title) {
+.jp-hero > :not(.st-mono-tile, .jp-title) {
   grid-column: 1 / -1;
 }
 /* Facts are words, not buttons: no border and no fill, so nobody taps them. */
@@ -121,17 +110,15 @@
   margin-block-start: 3px;
   color: var(--good);
 }
-.jp-prep ol,
 .jp-more {
   list-style: none;
   margin: 8px 0 14px;
   padding: 0;
 }
-.jp-prep li + li,
 .jp-more li + li {
   border-block-start: 1px solid var(--line-subtle);
 }
-.st :is(.jp-prep li, .jp-more) a:not(.st-btn) {
+.st .jp-more a:not(.st-btn) {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -139,26 +126,14 @@
   padding-block: 8px;
   color: inherit;
 }
-.st :is(.jp-prep li, .jp-more) a:hover .st-row-t {
+.st .jp-more a:hover .st-row-t {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-:is(.jp-prep li, .jp-more) a > svg {
+.jp-more a > svg {
   flex-shrink: 0;
   inline-size: 18px;
   block-size: 18px;
-}
-.jp-n {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  inline-size: 32px;
-  block-size: 32px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--pine);
-  background: var(--pine-tint);
-  border-radius: 10px;
 }
 .st .jp-prep > .st-micro {
   margin-block-start: 12px;
@@ -272,11 +247,6 @@
 @media (min-width: 960px) {
   .st .jp-hero {
     padding: 28px 32px;
-  }
-  .jp-logo {
-    inline-size: 64px;
-    block-size: 64px;
-    font-size: 1.5rem;
   }
   .jp-cols {
     grid-template-columns: minmax(0, 1fr) 330px;

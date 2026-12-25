@@ -22,7 +22,8 @@ import { readTarget, rememberTarget } from "@/lib/targetCompany";
 import { QuestionCard, QuestionProgress } from "../Question";
 import { Review } from "../Review";
 import { planEnd, taskFor, saveCheck, targetCompany, useStudy } from "../store";
-import { Back, CompanyTile, Page, PageHeader, Ring, RowLink, ScoreBar, SkillTile } from "../ui";
+import { Back, Page, PageHeader, Ring, RowLink, ScoreBar, SkillTile } from "../ui";
+import { CompanyPicker } from "../CompanyPicker";
 
 type Step = "company" | "questions" | "result";
 
@@ -105,31 +106,15 @@ export function Check() {
             </p>
           )}
 
-          <fieldset className="st-choices two">
-            <legend className="st-label">Which company are you preparing for?</legend>
-            {COMPANIES.map((c) => (
-              <label key={c.id} className="st-choice">
-                <input
-                  type="radio"
-                  name="company"
-                  value={c.id}
-                  checked={companyId === c.id}
-                  onChange={() => {
-                    setCompanyId(c.id);
-                    setCompanyError("");
-                  }}
-                />
-                <CompanyTile name={c.name} id={c.id} size="sm" />
-                <span>{c.name}</span>
-              </label>
-            ))}
-          </fieldset>
-
-          {companyError && (
-            <p role="alert" className="st-err">
-              {companyError}
-            </p>
-          )}
+          <CompanyPicker
+            legend="Which company are you preparing for?"
+            value={companyId}
+            error={companyError}
+            onPick={(id) => {
+              setCompanyId(id);
+              setCompanyError("");
+            }}
+          />
 
           <div className="st-actions">
             <button type="submit" className="st-btn main">

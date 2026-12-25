@@ -1,0 +1,46 @@
+/* A company’s rounds as links to practice (RoundLinks.tsx). */
+.rl {
+  list-style: none;
+  margin: 8px 0 14px;
+  padding: 0;
+}
+.rl li + li {
+  border-block-start: 1px solid var(--line-subtle);
+}
+.st .rl a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 60px;
+  padding-block: 8px;
+  color: inherit;
+}
+.st .rl a:hover .st-row-t {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rl a > svg {
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+}
+.rl-n {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 32px;
+  block-size: 32px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--pine);
+  background: var(--pine-tint);
+  border-radius: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rl a > svg {
+    transition: translate 160ms ease-out;
+  }
+  .rl a:hover > svg {
+    translate: 4px 0;
+  }
+}

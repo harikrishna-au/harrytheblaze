@@ -276,18 +276,6 @@
   align-items: flex-start;
   gap: 14px;
 }
-.jb-logo {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  inline-size: 48px;
-  block-size: 48px;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  color: #1f4d43;
-  background: #dcefe9;
-  border-radius: 12px;
-}
 .jb-main {
   flex: 1;
   min-inline-size: 0;
@@ -532,8 +520,9 @@
   .jb-card {
     padding: 16px;
   }
-  .jb-logo {
-    display: none;
+  .jb-top .st-mono-tile {
+    inline-size: 40px;
+    block-size: 40px;
   }
   .jb-score {
     inline-size: 72px;

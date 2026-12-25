@@ -1,10 +1,10 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { SE_PRICE } from "@/lib/sePremium";
 import { PREMIUM_PRICE } from "./facts";
 import { usePricing } from "@/lib/passes";
-import { Lines } from "./ui";
+import { Plus } from "lucide-react";
 
 const qa = (passes: { drive: number; season: number } | null): Array<[string, ReactNode]> => [
   [
@@ -55,7 +55,10 @@ const qa = (passes: { drive: number; season: number } | null): Array<[string, Re
     "Can I get a refund?",
     <>
       If you have not opened any premium content yet, yes, on request. The details are in the{" "}
-      <Link to="/refund">refund policy</Link>.
+      <Link to="/refund" className="st-link">
+        refund policy
+      </Link>
+      .
     </>,
   ],
 ];
@@ -67,39 +70,19 @@ export default function Faq() {
       ? { drive: pricing.drive.price, season: pricing.season.price }
       : null,
   );
-  const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="sec wrap faq" aria-labelledby="faq-title">
-      <div className="head">
-        <span className="tag">Questions</span>
-        <Lines id="faq-title" lines={["Before you", <em key="e">start.</em>]} />
+    <section id="faq" className="hm-sec hm-faq" aria-labelledby="faq-title">
+      <div className="hm-head hm-rise">
+        <h2 id="faq-title">Before you start</h2>
       </div>
       <div>
         {QA.map(([q, a], i) => (
-          <div className="qa" key={q}>
-            <h3>
-              <button
-                type="button"
-                id={`q${i}`}
-                aria-expanded={open === i}
-                aria-controls={`a${i}`}
-                onClick={() => setOpen(open === i ? null : i)}
-              >
-                {q}
-                <i aria-hidden />
-              </button>
-            </h3>
-            <div
-              id={`a${i}`}
-              role="region"
-              aria-labelledby={`q${i}`}
-              className={`ans${open === i ? " on" : ""}`}
-            >
-              <div>
-                <p className="small">{a}</p>
-              </div>
-            </div>
-          </div>
+          <details key={q} open={i === 0}>
+            <summary>
+              {q} <Plus aria-hidden="true" />
+            </summary>
+            <p>{a}</p>
+          </details>
         ))}
       </div>
     </section>

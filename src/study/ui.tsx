@@ -33,6 +33,7 @@ import { useStudy } from "./store";
 import { Guru, GuruTop } from "./guru/Guru";
 import { noteOpened } from "./opened";
 import { noteLastPractice } from "@/app/lastPractice";
+import { COMPANY_ICON } from "./companyIcons";
 import { InstallCard } from "./Install";
 import { Reminder } from "./Reminder";
 import { SearchDialog, type SearchDialogHandle } from "./Search";
@@ -183,24 +184,13 @@ export function SkillTile({ skill, size = "md" }: { skill: SkillId; size?: "sm" 
   );
 }
 
-const MONOGRAM_OVERRIDE: Record<string, string> = {
-  tcs: "TC",
-  hcltech: "HC",
-  infosys: "IN",
-  accenture: "AC",
-  cognizant: "CO",
-  wipro: "WI",
-  capgemini: "CA",
-};
-
-export function companyMonogram(name: string, id?: string): string {
-  if (id && MONOGRAM_OVERRIDE[id]) return MONOGRAM_OVERRIDE[id];
+export function companyMonogram(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
   return name.trim().slice(0, 2).toUpperCase() || "CO";
 }
 
-/** Monogram tile for a company (never a real company logo) or a student. */
+/** A company we have a drawing for shows it (never a logo). Anyone else, students included, shows initials. */
 export function CompanyTile({
   name,
   id,
@@ -209,13 +199,22 @@ export function CompanyTile({
 }: {
   name: string;
   id?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   active?: boolean;
 }) {
-  const cls = ["st-mono-tile", size, active && "active"].filter(Boolean).join(" ");
+  const icon = id ? COMPANY_ICON[id] : undefined;
+  const cls = ["st-mono-tile", size, icon ? "art" : active && "active"].filter(Boolean).join(" ");
+  if (icon)
+    return (
+      <span className={cls} style={{ background: icon.bg }} aria-hidden="true">
+        <svg viewBox="0 0 64 64" focusable="false">
+          {icon.art}
+        </svg>
+      </span>
+    );
   return (
     <span className={cls} aria-hidden="true">
-      {companyMonogram(name, id)}
+      {companyMonogram(name)}
     </span>
   );
 }

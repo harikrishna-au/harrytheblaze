@@ -17,14 +17,15 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
-import { daysBetween, todayISO, type Company, type Round } from "@/lib/companies";
+import { daysBetween, todayISO } from "@/lib/companies";
 import { suggestTarget } from "@/lib/intent";
 import { diagnosticPath, matchCompany, rememberTarget } from "@/lib/targetCompany";
 import { JobMatch } from "../jobs/JobMatch";
 import { closesOn, type Job as JobRow } from "../jobs/match";
 import { payText, postedText } from "../jobs/parts";
-import { taskFor, useStudy } from "../store";
-import { Loading, Page, PageHeader, companyMonogram, niceDate } from "../ui";
+import { RoundLinks } from "../RoundLinks";
+import { useStudy } from "../store";
+import { Loading, Page, PageHeader, CompanyTile, niceDate } from "../ui";
 import "../job.css";
 
 type Related = Pick<
@@ -174,23 +175,6 @@ const sentences = (text: string) =>
     .map((t) => t.trim().replace(/^[-•*]\s*/, ""))
     .filter((t) => t.length > 3);
 
-/** Where each reported round can be practised right now. Signed out, only pages that open without an account. */
-function practiceFor(
-  round: Round,
-  company: Company,
-  signedIn: boolean,
-): { to: string; note: string } {
-  if (/resume|shortlist/i.test(round.name))
-    return { to: "/forge", note: signedIn ? "Build your resume" : "Resume builder, free account" };
-  const skill = round.skills[0];
-  if (skill === "coding")
-    return { to: `/coding-questions?company=${company.id}`, note: "Free questions" };
-  if (signedIn) return { to: taskFor(skill, "").to, note: "Practise free" };
-  if (skill === "english") return { to: "/try/communication", note: "Free sample" };
-  if (skill === "interview") return { to: "/try/interview", note: "Free question" };
-  return { to: diagnosticPath(company.id), note: "Free 5-minute check" };
-}
-
 const Fold = ({ title, children }: { title: string; children: ReactNode }) => (
   <details className="jp-fold">
     <summary>
@@ -305,9 +289,7 @@ function Role({ job }: { job: JobRow }) {
       wide
     >
       <section className="jp-hero">
-        <span className="jp-logo" aria-hidden="true">
-          {companyMonogram(job.company || job.title)}
-        </span>
+        <CompanyTile name={job.company || job.title} id={companyId} size="lg" active />
         <div className="jp-title">
           <h1>{job.title}</h1>
           {job.company && <p>{job.company}</p>}
@@ -378,25 +360,7 @@ function Role({ job }: { job: JobRow }) {
                 <h2 id="prep-h">Practise the {company.name} rounds, free</h2>
                 <p className="st-small">The rounds students commonly report. Tap one to try it.</p>
               </div>
-              <ol>
-                {company.rounds.map((r, i) => {
-                  const p = practiceFor(r, company, !!user);
-                  return (
-                    <li key={r.name}>
-                      <Link to={p.to} onClick={() => prep(`round_${i + 1}`)}>
-                        <span className="jp-n" aria-hidden="true">
-                          {i + 1}
-                        </span>
-                        <span className="st-row-main">
-                          <span className="st-row-t">{r.name}</span>
-                          <span className="st-small">{p.note}</span>
-                        </span>
-                        <ChevronRight aria-hidden="true" />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ol>
+              <RoundLinks company={company} signedIn={!!user} onOpen={(n) => prep(`round_${n}`)} />
               <Link
                 to={diagnosticPath(company.id)}
                 className="st-btn wide"
