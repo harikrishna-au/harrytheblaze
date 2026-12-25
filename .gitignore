@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 dist-ui
+||||||| ea1be8d
+dist-staging
 *.local
 
 # Editor directories and files
@@ -28,6 +30,7 @@ dist-ui
 .env
 backend/.env
 .env.*
+!.env.staging.example
 
 # AWS SAM
 .aws-sam/

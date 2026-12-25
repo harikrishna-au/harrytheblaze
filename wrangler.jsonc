@@ -17,5 +17,21 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/placement/*", "/api/*"]
   },
-  "alias": { "@vercel/og": "workers-og" }
+  "alias": { "@vercel/og": "workers-og" },
+  // Staging: a separate Worker, youreselected-staging. Deploy it only with `npm run staging:deploy`,
+  // which checks that no production key is in the build. See docs/staging.md.
+  "env": {
+    "staging": {
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": { "STAGING": "true" },
+      "assets": {
+        "directory": "./dist-staging",
+        "binding": "ASSETS",
+        "html_handling": "drop-trailing-slash",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": true
+      }
+    }
+  }
 }
