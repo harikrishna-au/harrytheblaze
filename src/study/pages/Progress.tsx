@@ -4,6 +4,7 @@ import {
   Award,
   CalendarCheck,
   Check,
+  ChevronRight,
   Code2,
   Flame,
   ListChecks,
@@ -30,10 +31,12 @@ import { RoundMap } from "../RoundMap";
 import { typeOf } from "../questionTypes";
 import { SET_COUNT, findQuestion, setsFor, type Placed } from "../sets";
 import { companySkills } from "../drive";
+import { Short } from "../Short";
 import { defaultRatings, planEnd, targetCompany, useStudy } from "../store";
 import { Page, PageHeader, Ring, RowLink, ScoreBar, SkillTile, niceDate } from "../ui";
 
 const WEEKS = 6;
+const WIDE = window.matchMedia("(min-width: 720px)");
 
 /** Six weeks of practice, one square a day, Monday first. */
 function Calendar({ days }: { days: string[] }) {
@@ -87,6 +90,9 @@ export function Progress() {
   const games = GROUPS.flatMap((g) => g.games).filter((g) => results[g.path]);
   const goals = milestones(s, run, games.length);
   const earned = goals.filter((g) => g.now >= g.goal).length;
+  // The nearest one first, and those already reached at the end.
+  const share = (g: (typeof goals)[number]) => (g.now >= g.goal ? -1 : g.now / g.goal);
+  const toDo = [...goals].sort((a, b) => share(b) - share(a));
   const ready = company && s.ratings ? readiness(company, s.ratings) : null;
   const solved = s.solved.length + s.lab.length;
   const stats: Array<{ icon: LucideIcon; n: number; of?: number; label: string }> = [
@@ -176,13 +182,20 @@ export function Progress() {
               </Link>
             </div>
           </div>
-          <RoundMap
-            company={company}
-            scores={s.scores}
-            compact
-            showAction={false}
-            labelledBy="ready-h"
-          />
+          {/* Home lists the rounds too, so on a phone they start folded here. */}
+          <details className="st-details" open={WIDE.matches}>
+            <summary>
+              <ChevronRight aria-hidden="true" />
+              <span>Round by round</span>
+            </summary>
+            <RoundMap
+              company={company}
+              scores={s.scores}
+              compact
+              showAction={false}
+              labelledBy="ready-h"
+            />
+          </details>
         </section>
       )}
 
@@ -228,26 +241,30 @@ export function Progress() {
                 {earned} of {goals.length} reached
               </span>
             </div>
-            <ul className="st-goals">
-              {goals.map((g) => {
-                const got = g.now >= g.goal;
-                return (
-                  <li key={g.id} className={got ? "got" : undefined}>
-                    <span
-                      className="st-goal-ring"
-                      style={{ "--p": Math.round((g.now / g.goal) * 100) } as CSSProperties}
-                      aria-hidden="true"
-                    >
-                      {got ? <Award /> : <span>{g.goal > 1 ? `${g.now}/${g.goal}` : "–"}</span>}
-                    </span>
-                    <span className="st-tight">
-                      <strong>{g.name}</strong>
-                      <span className="st-small">{got ? "Reached" : g.how}</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            <Short items={toDo} n={3} what="milestones">
+              {(shown) => (
+                <ul className="st-goals">
+                  {shown.map((g) => {
+                    const got = g.now >= g.goal;
+                    return (
+                      <li key={g.id} className={got ? "got" : undefined}>
+                        <span
+                          className="st-goal-ring"
+                          style={{ "--p": Math.round((g.now / g.goal) * 100) } as CSSProperties}
+                          aria-hidden="true"
+                        >
+                          {got ? <Award /> : <span>{g.goal > 1 ? `${g.now}/${g.goal}` : "–"}</span>}
+                        </span>
+                        <span className="st-tight">
+                          <strong>{g.name}</strong>
+                          <span className="st-small">{got ? "Reached" : g.how}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </Short>
           </section>
         </div>
 

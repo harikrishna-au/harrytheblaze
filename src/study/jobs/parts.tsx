@@ -123,7 +123,7 @@ export function KeepButtons({ id }: { id: string }) {
           if (!saved) track("job_save", { job: id });
         }}
       >
-        <Bookmark aria-hidden="true" /> {saved ? "Saved" : "Save"}
+        <Bookmark aria-hidden="true" /> <span>{saved ? "Saved" : "Save"}</span>
       </button>
       <button
         type="button"
@@ -134,7 +134,7 @@ export function KeepButtons({ id }: { id: string }) {
           if (!applied) track("job_applied", { job: id });
         }}
       >
-        <CircleCheck aria-hidden="true" /> {applied ? "Applied" : "Mark applied"}
+        <CircleCheck aria-hidden="true" /> <span>{applied ? "Applied" : "Mark applied"}</span>
       </button>
     </>
   );

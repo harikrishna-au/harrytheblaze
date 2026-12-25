@@ -119,7 +119,12 @@
 /* A light card inside a recoloured band. "Paper" is ink in there, so the card names its own colour. */
 .st
   .st-classic
-  :is(section, article, aside, div)[class~="bg-[var(--color-ink)]"][class~="text-[var(--color-paper)]"]
+  :is(
+    section,
+    article,
+    aside,
+    div
+  )[class~="bg-[var(--color-ink)]"][class~="text-[var(--color-paper)]"]
   [class~="bg-[var(--color-paper-3)]"][class~="text-[var(--color-ink)]"] {
   background: #fdfcf9 !important;
   color: #130e0b !important;

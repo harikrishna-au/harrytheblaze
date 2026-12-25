@@ -11,6 +11,7 @@ import {
 import { rememberTarget } from "@/lib/targetCompany";
 import { CompanyArt } from "../Art";
 import { SHORT_LABEL, fullItemsFor } from "../data";
+import { Short } from "../Short";
 import {
   defaultRatings,
   planEnd,
@@ -305,11 +306,15 @@ export function Plan() {
                   </p>
                 )}
               </div>
-              <ol className="st-timeline">
-                {later.map((day) => (
-                  <TimelineDay key={day.date} day={day} done={doneSet.has(day.date)} />
-                ))}
-              </ol>
+              <Short items={later} n={4} what="days">
+                {(shown) => (
+                  <ol className="st-timeline">
+                    {shown.map((day) => (
+                      <TimelineDay key={day.date} day={day} done={doneSet.has(day.date)} />
+                    ))}
+                  </ol>
+                )}
+              </Short>
             </section>
           )}
 

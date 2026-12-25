@@ -17,7 +17,7 @@ import "../jobs/jobs.css";
 
 type Sort = "new" | "match" | "pay";
 type List = "all" | "saved" | "applied";
-const PAGE = 15;
+const PAGE = 8;
 
 /** Every open role in one list: filtered, sorted and scored against the student's own skills. */
 export function Jobs() {

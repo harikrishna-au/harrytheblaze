@@ -109,7 +109,10 @@ export function DriveCalendar({
     ...Array.from({ length: count }, (_, i) => addDays(month, i)),
   ];
   while (cells.length % 7) cells.push(null);
-  const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+  // Weeks that are over cannot be picked, so they are left out.
+  const weeks = Array.from({ length: cells.length / 7 }, (_, i) =>
+    cells.slice(i * 7, i * 7 + 7),
+  ).filter((week) => week.some((d) => d && d >= today));
   const has = value >= today;
   // Tab must always find a day, also after turning the page with the arrows above.
   const stop = monthOf(at) === month ? at : month < today ? today : month;

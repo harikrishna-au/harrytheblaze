@@ -196,7 +196,7 @@ export function CompanyPage() {
 
           <Offers place="company" companyId={company.id} title={`Full ${company.name} practice`} />
 
-          <section aria-labelledby="co-order-heading">
+          <section aria-labelledby="co-order-heading" className="co-order">
             <div className="st-tight">
               <h2 id="co-order-heading">What to practise in order</h2>
               <p className="st-small">Ordered by how much each skill matters for {company.name}.</p>

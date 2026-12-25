@@ -451,6 +451,27 @@
 .st .ft :is(.ft-cols, .ft-legal) :is(a, button):focus-visible {
   outline-color: var(--on-pine);
 }
+@media (max-width: 859px) {
+  /* Each group runs along the line, so the page ends sooner. */
+  .ft-in {
+    gap: 24px;
+  }
+  .ft-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .st .ft-cols h3 {
+    margin: 0;
+  }
+  .ft-cols ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 20px;
+  }
+  .st .ft-cols li :is(a, button) {
+    min-block-size: 36px;
+  }
+}
 .ft-legal {
   display: grid;
   gap: 10px;
@@ -724,33 +745,29 @@
   }
 }
 
-/* ── One company, start to end. The phone stays; the words move past it ── */
+/* ── One company, start to end, on one screen ── */
 .sy {
   background: var(--panel);
   border-radius: 36px;
 }
 .sy-in {
-  position: relative;
+  display: grid;
+  gap: 18px;
   inline-size: 100%;
   max-inline-size: 1200px;
   margin-inline: auto;
-  padding: 44px 16px 12px;
+  padding: 32px 16px 28px;
+}
+.st .sy-head {
+  margin: 0;
 }
 .sy-stage {
-  position: sticky;
-  z-index: 2;
-  inset-block-start: 0;
   display: grid;
   justify-items: center;
-  gap: 12px;
-  margin-inline: -16px;
-  padding: 76px 16px 12px;
-  /* Hides the words once they have been read. */
-  background: linear-gradient(var(--panel) 92%, transparent);
 }
 .sy-phone {
   inline-size: min(100%, 360px);
-  block-size: clamp(336px, 47svh, 372px);
+  block-size: 352px;
   padding: 16px;
   overflow: clip;
   background: var(--surface);
@@ -765,80 +782,118 @@
   gap: 9px;
   block-size: 100%;
 }
-.sy-dots {
-  list-style: none;
-  display: flex;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-}
-.sy-dots li {
-  inline-size: 26px;
-  block-size: 5px;
-  background: var(--panel-line);
-  border-radius: 5px;
-}
-.sy-dots .on {
-  background: var(--ink);
+.sy-side {
+  display: grid;
+  gap: 12px;
+  /* On a phone the steps sit above the screen they change. */
+  display: contents;
 }
 .sy-steps {
+  order: -1;
   list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: space-between;
   margin: 0;
   padding: 0;
 }
-.sy-steps li {
+.sy-head {
+  order: -2;
+}
+.st .sy-steps button {
+  position: relative;
+  min-block-size: 44px;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--panel-ink-2);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.st .sy-steps .on button {
+  color: var(--ink);
+}
+/* A line under each step, which fills while it plays. */
+.sy-steps button::before,
+.sy-steps button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 2px;
+  block-size: 4px;
+  border-radius: 4px;
+}
+.sy-steps button::before {
+  background: var(--panel-line);
+}
+.sy-steps button::after {
+  background: var(--ink);
+  transform-origin: 0 50%;
+  scale: 0 1;
+}
+.sy-steps :is(.past, .on) button::after {
+  scale: 1 1;
+}
+.sy-words {
   display: grid;
-  align-content: start;
-  min-block-size: 58svh;
-  text-align: center;
 }
-.sy-steps li:last-child {
-  min-block-size: 30svh;
-}
-.st .sy-steps h3 {
-  font-family: var(--font-display) !important;
-  font-weight: 400 !important;
-  font-size: 2.125rem;
-  line-height: 1.1;
-  letter-spacing: 0.005em !important;
-}
-.sy-steps p {
-  max-inline-size: 25em;
-  margin: 6px auto 0;
+.st .sy-words p {
+  grid-area: 1 / 1;
+  max-inline-size: 30em;
+  margin-inline: auto;
   font-size: 1.0625rem;
   line-height: 1.45;
+  text-align: center;
   color: var(--panel-ink-2);
+  visibility: hidden;
+}
+.st .sy-words .on {
+  visibility: visible;
+}
+.st .sy-play {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 44px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--panel-surface);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.sy-play svg {
+  inline-size: 16px;
+  block-size: 16px;
 }
 @media (min-width: 860px) {
   .sy {
     border-radius: 56px;
   }
   .sy-in {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 48px;
-    padding: 88px 24px 40px;
+    align-items: center;
+    gap: 20px 48px;
+    padding: 64px 24px;
   }
-  .st .sy-head {
-    grid-column: 1 / -1;
-    margin-block-end: 0;
+  .sy-head {
+    align-self: end;
   }
   .st .sy-head h2 {
-    font-size: clamp(2.75rem, 1.4rem + 3.4vw, 4.5rem);
+    font-size: clamp(2.75rem, 1.4rem + 2.8vw, 4rem);
   }
   .sy-stage {
-    grid-area: 2 / 2;
-    align-self: start;
-    align-content: center;
-    gap: 20px;
-    block-size: 100svh;
-    margin: 0;
-    padding: 0;
-    background: none;
+    grid-area: 1 / 2 / 3 / 3;
   }
   .sy-phone {
     inline-size: 420px;
-    block-size: min(560px, 80svh);
+    block-size: 530px;
     padding: 24px;
     border-radius: 46px;
   }
@@ -847,22 +902,28 @@
     gap: 14px;
     zoom: 1.2;
   }
-  .sy-steps {
-    grid-area: 2 / 1;
+  .sy-side {
+    display: grid;
+    align-self: start;
+    gap: 22px;
   }
-  .sy-steps li,
-  .sy-steps li:last-child {
-    align-content: center;
-    min-block-size: 100svh;
+  .sy-steps {
+    order: 0;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .st .sy-steps button {
+    inline-size: 100%;
+    font-size: 1.0625rem;
     text-align: start;
   }
-  .st .sy-steps h3 {
-    font-size: 4.5rem;
-    line-height: 1;
-  }
-  .sy-steps p {
-    margin: 14px 0 0;
+  .st .sy-words p {
+    margin: 0;
     font-size: 1.25rem;
+    text-align: start;
+  }
+  .st .sy-play {
+    justify-self: start;
   }
 }
 
@@ -1155,6 +1216,73 @@
   }
 }
 
+/* On a phone the tools are icons, like the apps they are, and the prices sit side by side. */
+@media (max-width: 859px) {
+  .kit {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .kit li {
+    border-radius: 22px;
+  }
+  .st .kit a {
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 8px 4px 10px;
+    text-align: center;
+  }
+  .kit .i3 {
+    --i3: 60px;
+  }
+  .kit a > span:last-child > span {
+    display: none;
+  }
+  .kit strong {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+  .kit li:is(:first-child, :last-child) {
+    grid-column: span 2;
+  }
+  .kit li:is(:first-child, :last-child) a {
+    gap: 6px;
+    padding: 8px 10px;
+    text-align: start;
+  }
+  .kit li:is(:first-child, :last-child) .i3 {
+    --i3: 68px;
+  }
+  .kit li:is(:first-child, :last-child) strong {
+    font-size: 1rem;
+  }
+  .ld-prices {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(82%, 320px);
+    gap: 12px;
+    margin-inline: -16px;
+    padding: 4px 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+  }
+  .ld-prices > * {
+    scroll-snap-align: start;
+  }
+  .ld-calls {
+    display: none;
+  }
+  .tr-play {
+    min-block-size: 300px;
+  }
+  .st .ld-sec {
+    padding-block: 22px;
+  }
+}
+
 /* ── The end ── */
 .closer {
   display: grid;
@@ -1203,8 +1331,14 @@
   .st .kit a:is(:hover, :focus-visible) .i3 img {
     transform: scale(1.12) rotate(-5deg);
   }
-  .sy-dots li {
-    transition: background-color 300ms ease-out;
+  .sy-steps .past button::after {
+    transition: scale 200ms ease-out;
+  }
+  .sy-steps.play .on button::after {
+    animation: sy-fill 4.2s linear both;
+  }
+  .sy-words .on {
+    animation: ld-open 320ms ease-out;
   }
 
   /* The list runs, slows and stops. Then the marker goes round their name. */
@@ -1359,6 +1493,11 @@
 @keyframes rl-right {
   to {
     transform: translateX(46vw);
+  }
+}
+@keyframes sy-fill {
+  from {
+    scale: 0 1;
   }
 }
 @keyframes sy-open {

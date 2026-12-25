@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Check, Mic, Timer } from "lucide-react";
+import { Check, Mic, Pause, Play, Timer } from "lucide-react";
 import {
   SKILLS,
   getCompany,
@@ -203,33 +203,41 @@ const STEPS: {
   },
 ];
 
-/** One company from applying to the result. The phone stays on screen and shows the step being read. */
+const STEP_MS = 4200;
+
+/**
+ * One company from applying to the result, on one screen. It plays through once when it comes into view.
+ * Choosing a step stops it, and so does the button. It never starts by itself for reduced motion.
+ */
 export default function Story({ id, name }: { id: string; name: string }) {
   const company = getCompany(id || "infosys")!;
   const [now, setNow] = useState(0);
-  const steps = useRef<HTMLOListElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [inView, setInView] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const last = STEPS.length - 1;
+
   useEffect(() => {
-    const el = steps.current;
+    const el = box.current;
     if (!el) return;
-    const wide = window.matchMedia("(min-width: 860px)");
-    let watch: IntersectionObserver;
-    // On a phone the words sit under the pinned screen, so the line that counts is lower.
-    const start = () => {
-      watch?.disconnect();
-      watch = new IntersectionObserver(
-        (entries) =>
-          entries.forEach((e) => e.isIntersecting && setNow([...el.children].indexOf(e.target))),
-        { rootMargin: wide.matches ? "-50% 0px -49% 0px" : "-74% 0px -25% 0px" },
-      );
-      [...el.children].forEach((li) => watch.observe(li));
-    };
-    start();
-    wide.addEventListener("change", start);
-    return () => {
-      watch.disconnect();
-      wide.removeEventListener("change", start);
-    };
+    let started = false;
+    const watch = new IntersectionObserver(
+      ([e]) => {
+        setInView(e.isIntersecting);
+        if (!e.isIntersecting || started) return;
+        started = true;
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(true);
+      },
+      { threshold: 0.5 },
+    );
+    watch.observe(el);
+    return () => watch.disconnect();
   }, []);
+  useEffect(() => {
+    if (!playing || !inView) return;
+    const t = window.setTimeout(() => (now < last ? setNow(now + 1) : setPlaying(false)), STEP_MS);
+    return () => window.clearTimeout(t);
+  }, [playing, inView, now, last]);
 
   return (
     <section id="how" className="sy" aria-labelledby="how-title">
@@ -238,30 +246,51 @@ export default function Story({ id, name }: { id: string; name: string }) {
           <h2 id="how-title">
             {id && company.id !== "general" ? company.name : "One company"}, from apply to result.
           </h2>
-          <p>Everything on screen is for that company. The rest stays out of your way.</p>
         </div>
-        <div className="sy-stage" aria-hidden="true">
-          <div className="sy-phone">
+        <div className="sy-stage" ref={box}>
+          <div className="sy-phone" aria-hidden="true">
             <div className={`sy-screen s${now}`} key={`${now}-${company.id}`}>
               {STEPS[now].view(company, name)}
             </div>
           </div>
-          <ol className="sy-dots" style={{ "--now": now } as CSSProperties}>
+        </div>
+        <div className="sy-side">
+          <ol className={`sy-steps${playing && inView ? " play" : ""}`}>
             {STEPS.map((s, i) => (
-              <li key={s.t} className={i <= now ? "on" : undefined} />
+              <li key={s.t} className={i < now ? "past" : i === now ? "on" : undefined}>
+                <button
+                  type="button"
+                  aria-current={i === now ? "step" : undefined}
+                  onClick={() => {
+                    setPlaying(false);
+                    setNow(i);
+                  }}
+                >
+                  {s.t}
+                </button>
+              </li>
             ))}
           </ol>
+          {/* All five sit in one place, so the page does not jump when they change. */}
+          <div className="sy-words">
+            {STEPS.map((s, i) => (
+              <p key={s.t} className={i === now ? "on" : undefined}>
+                {s.b(company)}
+              </p>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="sy-play"
+            onClick={() => {
+              if (!playing && now === last) setNow(0);
+              setPlaying(!playing);
+            }}
+          >
+            {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+            {playing ? "Pause" : now === last ? "Play again" : "Play"}
+          </button>
         </div>
-        <ol className="sy-steps" ref={steps}>
-          {STEPS.map((s, i) => (
-            <li key={s.t} className={i === now ? "on" : undefined}>
-              <div>
-                <h3>{s.t}</h3>
-                <p>{s.b(company)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );

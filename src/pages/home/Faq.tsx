@@ -76,8 +76,8 @@ export default function Faq() {
         <h2 id="faq-title">Before you start</h2>
       </div>
       <div>
-        {QA.map(([q, a], i) => (
-          <details key={q} open={i === 0}>
+        {QA.map(([q, a]) => (
+          <details key={q}>
             <summary>
               {q} <Plus aria-hidden="true" />
             </summary>

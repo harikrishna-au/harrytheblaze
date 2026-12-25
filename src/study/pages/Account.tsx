@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { GENERAL, daysBetween, getCompany, todayISO } from "@/lib/companies";
 import { readTarget, rememberTarget } from "@/lib/targetCompany";
@@ -37,6 +37,8 @@ export function Setup() {
   const chosen = getCompany(company);
   // The company is known already, from their link or their plan: show it instead of asking again.
   const [picking, setPicking] = useState(!chosen);
+  // A tap settles it and folds the choices away. Arrow keys pass through every choice, so they do not.
+  const tapped = useRef(false);
   /** Each company has its own date. */
   const pick = (id: string) => {
     setCompany(id);
@@ -132,6 +134,8 @@ export function Setup() {
           <div>
             <fieldset
               className="cpk-grid"
+              onPointerDown={() => (tapped.current = true)}
+              onKeyDown={() => (tapped.current = false)}
               aria-invalid={!!errors.company}
               aria-describedby={errors.company ? "company-error" : undefined}
             >
@@ -143,6 +147,7 @@ export function Setup() {
                 extra={s.own.map((c) => c.id)}
                 onPick={(id) => {
                   pick(id);
+                  if (tapped.current) setPicking(false);
                   if (errors.company) setErrors((prev) => ({ ...prev, company: undefined }));
                 }}
               />
@@ -155,7 +160,7 @@ export function Setup() {
           </div>
         )}
 
-        <div className="dd">
+        <div className="dd" hidden={!chosen}>
           <h2 id="drive-h">Test date</h2>
           <div className="dd-cols">
             <DriveCalendar
@@ -187,7 +192,7 @@ export function Setup() {
                   </p>
                   <p className="dd-num">
                     <strong>14</strong>
-                    {noDate ? "days, to begin with" : "days if you skip it"}
+                    {noDate ? "days, to begin with" : "days without a date"}
                   </p>
                 </>
               )}
@@ -211,7 +216,7 @@ export function Setup() {
           )}
         </div>
 
-        <div>
+        <div className="su-save">
           <button type="submit" className="st-btn main wide">
             {editing && s.drive ? "Save changes" : "Show my plan"}
           </button>

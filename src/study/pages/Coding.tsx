@@ -16,6 +16,7 @@ import { companyPool } from "@/pages/coding-questions/companySets";
 import { SkillArt } from "../Art";
 import { codingProgress } from "../progress";
 import { SearchBox } from "../SearchBox";
+import { Short } from "../Short";
 import { defaultRatings, planEnd, targetCompany, toggleSolved, useStudy } from "../store";
 import { usePasses } from "../pricing";
 import { Page, PageHeader, Ring, ScoreBar } from "../ui";
@@ -585,17 +586,21 @@ export function CodingQuestions() {
               </div>
 
               {openPicks.length > 0 ? (
-                <ul className="st-list st-coding-list-tight">
-                  {openPicks.map(({ p, t }) => (
-                    <ProblemRow
-                      key={p.id}
-                      problem={p}
-                      inputId={`pick-${p.id}`}
-                      solved={solvedSet.has(p.id)}
-                      topicName={t.title}
-                    />
-                  ))}
-                </ul>
+                <Short items={openPicks} n={6} what="picks" first={({ p }) => !solvedSet.has(p.id)}>
+                  {(shown) => (
+                    <ul className="st-list st-coding-list-tight">
+                      {shown.map(({ p, t }) => (
+                        <ProblemRow
+                          key={p.id}
+                          problem={p}
+                          inputId={`pick-${p.id}`}
+                          solved={solvedSet.has(p.id)}
+                          topicName={t.title}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                </Short>
               ) : (
                 <p className="st-small">No free practice picks for this company yet.</p>
               )}
@@ -619,64 +624,68 @@ export function CodingQuestions() {
                 No coding topics are available right now.
               </p>
             ) : (
-              <ul className="st-list">
-                {CODING_TOPICS.map((topic, idx) => {
-                  const openProblems = topic.problems.filter((p) => isOpen(p.id));
-                  const lockedCount = topic.problems.length - openProblems.length;
-                  const topicSolved = openProblems.filter((p) => solvedSet.has(p.id)).length;
+              <Short items={CODING_TOPICS} n={8} what="topics">
+                {(shownTopics) => (
+                  <ul className="st-list">
+                    {shownTopics.map((topic) => {
+                      const openProblems = topic.problems.filter((p) => isOpen(p.id));
+                      const lockedCount = topic.problems.length - openProblems.length;
+                      const topicSolved = openProblems.filter((p) => solvedSet.has(p.id)).length;
 
-                  return (
-                    <li key={topic.id}>
-                      <TopicDetails defaultOpen={!company && idx === 0}>
-                        <summary className="st-coding-topic-sum">
-                          <ChevronRight aria-hidden="true" />
-                          <span className="st-row-main">
-                            <span className="st-row-t">{topic.title}</span>
-                            <span className="st-small">
-                              {lockedCount > 0
-                                ? `${openProblems.length} free · ${lockedCount} more with a pass`
-                                : `${openProblems.length} questions`}
-                            </span>
-                          </span>
-                          <span className="st-coding-topic-meter">
-                            <span className="st-coding-topic-count">
-                              {topicSolved} / {openProblems.length}
-                            </span>
-                            <ScoreBar
-                              value={topicSolved}
-                              max={openProblems.length}
-                              label={`${topic.title}: ${topicSolved} of ${openProblems.length} solved`}
-                            />
-                          </span>
-                        </summary>
+                      return (
+                        <li key={topic.id}>
+                          <TopicDetails defaultOpen={false}>
+                            <summary className="st-coding-topic-sum">
+                              <ChevronRight aria-hidden="true" />
+                              <span className="st-row-main">
+                                <span className="st-row-t">{topic.title}</span>
+                                <span className="st-small">
+                                  {lockedCount > 0
+                                    ? `${openProblems.length} free · ${lockedCount} more with a pass`
+                                    : `${openProblems.length} questions`}
+                                </span>
+                              </span>
+                              <span className="st-coding-topic-meter">
+                                <span className="st-coding-topic-count">
+                                  {topicSolved} / {openProblems.length}
+                                </span>
+                                <ScoreBar
+                                  value={topicSolved}
+                                  max={openProblems.length}
+                                  label={`${topic.title}: ${topicSolved} of ${openProblems.length} solved`}
+                                />
+                              </span>
+                            </summary>
 
-                        {openProblems.length > 0 && (
-                          <ul className="st-list st-coding-list-tight">
-                            {openProblems.map((problem) => (
-                              <ProblemRow
-                                key={problem.id}
-                                problem={problem}
-                                inputId={`topic-${problem.id}`}
-                                solved={solvedSet.has(problem.id)}
-                              />
-                            ))}
-                          </ul>
-                        )}
+                            {openProblems.length > 0 && (
+                              <ul className="st-list st-coding-list-tight">
+                                {openProblems.map((problem) => (
+                                  <ProblemRow
+                                    key={problem.id}
+                                    problem={problem}
+                                    inputId={`topic-${problem.id}`}
+                                    solved={solvedSet.has(problem.id)}
+                                  />
+                                ))}
+                              </ul>
+                            )}
 
-                        {lockedCount > 0 && (
-                          <p className="st-note st-coding-topic-note">
-                            {lockedCount} more {lockedCount === 1 ? "question" : "questions"} in{" "}
-                            {topic.title} with a pass.{" "}
-                            <Link to="/full/coding" className="st-link">
-                              See what is included
-                            </Link>
-                          </p>
-                        )}
-                      </TopicDetails>
-                    </li>
-                  );
-                })}
-              </ul>
+                            {lockedCount > 0 && (
+                              <p className="st-note st-coding-topic-note">
+                                {lockedCount} more {lockedCount === 1 ? "question" : "questions"} in{" "}
+                                {topic.title} with a pass.{" "}
+                                <Link to="/full/coding" className="st-link">
+                                  See what is included
+                                </Link>
+                              </p>
+                            )}
+                          </TopicDetails>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </Short>
             )}
           </section>
         </>

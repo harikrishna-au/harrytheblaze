@@ -27,6 +27,7 @@ import type { Difficulty } from "@/pages/coding-questions/data";
 import AppShell from "./AppShell";
 import { recordLabSolve } from "@/study/store";
 import { missingFunction, openingCode } from "./practiceCode";
+import { Short } from "@/study/Short";
 import { ProblemFilters, ProblemTable, type CatalogRow } from "./ProblemCatalog";
 
 type Language = SupportedLanguage;
@@ -431,20 +432,29 @@ export default function EverydayIndiaPage() {
                 difficulty={difficulty}
                 onDifficultyChange={(value) => setFilter("d", value, "All")}
               />
-              <ProblemTable
-                label="Everyday India coding problems"
-                firstColumnLabel="Number"
-                rows={filteredRows}
-                emptyMessage={
-                  loadingList
-                    ? "Loading questions…"
-                    : error
-                      ? "Questions could not be loaded."
-                      : questions.length === 0
-                        ? "No practice questions are available yet."
-                        : "No questions match these filters. Clear a filter or change the search."
-                }
-              />
+              <Short
+                items={filteredRows}
+                n={10}
+                what="questions"
+                first={(row) => !progressById[row.id]?.solved}
+              >
+                {(rows) => (
+                  <ProblemTable
+                    label="Everyday India coding problems"
+                    firstColumnLabel="Number"
+                    rows={rows}
+                    emptyMessage={
+                      loadingList
+                        ? "Loading questions…"
+                        : error
+                          ? "Questions could not be loaded."
+                          : questions.length === 0
+                            ? "No practice questions are available yet."
+                            : "No questions match these filters. Clear a filter or change the search."
+                    }
+                  />
+                )}
+              </Short>
             </>
           )}
         </div>

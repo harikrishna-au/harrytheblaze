@@ -38,6 +38,7 @@ import "./lists.css";
 import "./shell.css";
 import "./motion.css";
 import "./sections.css";
+import "./compact.css";
 
 interface NavItem {
   to: string;
