@@ -1,0 +1,636 @@
+/* Profile, activity, resume details and setup. */
+
+/* ── Who they are ── */
+.st .pf-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 22px 20px;
+  background: var(--panel);
+  border-radius: 32px;
+}
+.pf-face {
+  display: grid;
+  place-items: center;
+  inline-size: 84px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  line-height: 1;
+  color: #b4390c;
+  background: var(--panel-surface);
+  border-radius: 50%;
+}
+.st .pf-who h1 {
+  font-size: clamp(2rem, 1.6rem + 1.8vw, 3rem);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.pf-who p {
+  overflow-wrap: anywhere;
+  color: var(--panel-ink-2);
+}
+.pf-facts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--panel-line);
+}
+.pf-facts div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.pf-facts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  line-height: 1.1;
+}
+.pf-facts dt {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--panel-ink-2);
+}
+
+/* ── Their company, and their pass ── */
+.pf-two {
+  display: grid;
+  gap: 14px;
+}
+.pf-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 28px;
+}
+.pf-card.co {
+  background: #e4ebf9;
+}
+.pf-card.pass {
+  background: #fff0cf;
+}
+.pf-card .i3,
+.pf-card .co-pic {
+  background: var(--surface);
+}
+.pf-card-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+.st .pf-card h2 {
+  font-size: 1.25rem;
+}
+.pf-big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-weight: 600;
+}
+.pf-big strong {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+.pf-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 56px;
+  padding: 10px 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  background: var(--surface);
+  border-radius: 18px;
+}
+.pf-add svg {
+  flex-shrink: 0;
+  inline-size: 22px;
+  block-size: 22px;
+}
+.pf-others {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pf-others .st-small {
+  margin-inline-start: 6px;
+}
+.pf-others b {
+  font-size: 0.75rem;
+}
+.pf-bar {
+  display: block;
+  block-size: 8px;
+  background: linear-gradient(var(--pine), var(--pine)) no-repeat 0 / calc(var(--p) * 100%) 100%
+    rgb(60 40 20 / 0.12);
+  border-radius: 8px;
+}
+.pf-bar.ending {
+  background-image: linear-gradient(var(--bad), var(--bad));
+}
+.st .pf-card > .st-btn {
+  justify-self: start;
+}
+
+/* ── Their record ── */
+.pf-tiles {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pf-tiles li {
+  display: flex;
+}
+.st .pf-tiles a {
+  flex: 1;
+  display: grid;
+  align-content: space-between;
+  gap: 12px;
+  min-inline-size: 0;
+  padding: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 26px;
+  box-shadow: var(--lift);
+}
+.pf-tiles .i3 {
+  --i3: 76px;
+}
+.pf-tiles a > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+.pf-tiles strong {
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+.st .pf-lock {
+  justify-self: start;
+  margin-block-start: 4px;
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #5c4300;
+  background: #ffeec2;
+  border-radius: 999px;
+}
+
+/* ── Account ── */
+.st .pf-acts {
+  margin-block-start: 14px;
+}
+.pf-ico {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 42px;
+  block-size: 42px;
+  background: var(--raised);
+  border-radius: 14px;
+}
+.st .pf-ico svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+/* ── Activity ── */
+.st .pf-stats li {
+  border-color: transparent;
+  border-radius: 24px;
+}
+.pf-stats li:nth-child(1) {
+  background: #ffe6d9;
+}
+.pf-stats li:nth-child(2) {
+  background: #dff1ea;
+}
+.pf-stats li:nth-child(3) {
+  background: #e4ebf9;
+}
+.pf-stats li:nth-child(4) {
+  background: #f1e6f7;
+}
+.st .pf-stats svg {
+  color: var(--ink);
+}
+.am {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.am-scroll {
+  /* Starts at the end: today is what they came to see. */
+  direction: rtl;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 3px;
+  border-radius: 8px;
+}
+.am-grid {
+  direction: ltr;
+  display: grid;
+  grid-template: 18px repeat(7, 1fr) / repeat(20, minmax(18px, 1fr));
+  gap: 4px;
+  min-inline-size: 460px;
+}
+.am-m {
+  grid-row: 1;
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.am-grid i {
+  aspect-ratio: 1;
+  max-block-size: 34px;
+  inline-size: 100%;
+  background: var(--raised);
+  border-radius: 26%;
+}
+.am-grid i[data-n="1"] {
+  background: #8fc4b3;
+}
+.am-grid i[data-n="2"] {
+  background: #4b8d7a;
+}
+.am-grid i[data-n="3"] {
+  background: var(--pine);
+}
+.am-grid .today {
+  outline: 2px solid var(--main);
+  outline-offset: 1px;
+}
+.am-grid .later {
+  visibility: hidden;
+}
+.am-sync {
+  gap: 6px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.am-sync svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+.pf-title {
+  display: grid;
+  gap: 2px;
+}
+.cd {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.st .cd > li {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px;
+}
+.cd-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+.cd-tile {
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  aspect-ratio: 1;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  background: var(--raised);
+  border-radius: 26%;
+}
+.cd-tile.leetcode {
+  color: var(--sk-aptitude-fg);
+  background: #fff0cf;
+}
+.cd-tile.github {
+  color: var(--sk-cognitive-fg);
+  background: #f1e6f7;
+}
+.cd-tile.geeksforgeeks {
+  color: var(--sk-english-fg);
+  background: #dff1ea;
+}
+.cd-tile.codeforces {
+  color: var(--sk-reasoning-fg);
+  background: #e4ebf9;
+}
+.cd-top a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 28px;
+  overflow-wrap: anywhere;
+}
+.cd-top a svg {
+  flex-shrink: 0;
+  inline-size: 13px;
+  block-size: 13px;
+}
+.cd-form {
+  display: grid;
+  gap: 8px;
+}
+.cd-form label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.cd-nums {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.cd-nums div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: 16px;
+}
+.cd-nums dt {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.cd-nums dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.lv {
+  list-style: none;
+  margin: 14px 0 6px;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.lv li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  font-weight: 600;
+}
+.lv .pf-bar {
+  grid-column: 1 / -1;
+}
+.ar-none {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ── Resume details ── */
+.st .rs-hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+.st .rs-hero .st-btn {
+  justify-self: start;
+}
+.rs-contact {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.rs-contact li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 32px;
+  overflow-wrap: anywhere;
+}
+.rs-contact svg {
+  flex-shrink: 0;
+  inline-size: 17px;
+  block-size: 17px;
+  color: var(--panel-ink-2);
+}
+.st .rs-missing {
+  max-inline-size: none;
+  padding: 14px 18px;
+  font-weight: 500;
+  color: #5c4300;
+  background: #fff0cf;
+  border-radius: 18px;
+}
+.rs-cols {
+  display: grid;
+  gap: 14px;
+}
+.st .rs-part {
+  break-inside: avoid;
+  border-radius: 28px;
+}
+.rs-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 14px;
+}
+.rs-list,
+.rs-points,
+.rs-skills ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rs-list {
+  display: grid;
+  gap: 18px;
+}
+.rs-list > li + li {
+  padding-block-start: 18px;
+  border-block-start: 1px solid var(--line-subtle);
+}
+.rs-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.rs-top span {
+  flex-shrink: 0;
+}
+.rs-points {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 8px;
+}
+.rs-points li {
+  position: relative;
+  padding-inline-start: 16px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.rs-points li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.58em;
+  inset-inline-start: 2px;
+  inline-size: 5px;
+  block-size: 5px;
+  background: var(--main);
+  border-radius: 50%;
+}
+.rs-skills + .rs-skills {
+  margin-block-start: 14px;
+}
+.st .rs-skills h3 {
+  margin-block-end: 6px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.rs-skills ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rs-skills li {
+  padding: 5px 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sk-coding-fg);
+  background: var(--sk-coding-bg);
+  border-radius: 999px;
+}
+.rs-empty {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.rs-empty .st-btn {
+  margin-block-start: 16px;
+}
+
+/* ── Setup ── */
+.su-co {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface);
+  border-radius: 28px;
+  box-shadow: var(--lift);
+}
+.st .su-co h2 {
+  font-size: 1.25rem;
+}
+.dc,
+.dd-side {
+  border-radius: 28px;
+}
+
+@media (max-width: 479px) {
+  .su-co .st-small {
+    display: none;
+  }
+}
+@media (min-width: 860px) {
+  .st .pf-hero {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 32px 36px;
+    gap: 26px;
+  }
+  .pf-face {
+    inline-size: 108px;
+    font-size: 2.75rem;
+  }
+  .pf-facts {
+    grid-column: auto;
+    grid-template-columns: repeat(4, minmax(72px, auto));
+    gap: 26px;
+    padding: 0;
+    border: 0;
+  }
+  .pf-facts dd {
+    font-size: 2.5rem;
+  }
+  .pf-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pf-card {
+    padding: 24px;
+  }
+  .pf-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .st .pf-tiles a {
+    padding: 20px;
+  }
+  .pf-tiles .i3 {
+    --i3: 96px;
+  }
+  .cd {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .st .rs-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  /* Parts of a resume are very different lengths, so they fill two columns like a page. */
+  .rs-cols {
+    display: block;
+    columns: 2;
+    column-gap: 14px;
+  }
+  .st .rs-part {
+    margin-block-end: 14px;
+  }
+  .rs-empty {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+    padding: 48px;
+    text-align: start;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st .pf-tiles a {
+    transition:
+      transform 160ms ease-out,
+      box-shadow 160ms ease-out;
+  }
+  .st .pf-tiles a:active {
+    transform: scale(0.97);
+  }
+  .st .pf-tiles a:is(:hover, :focus-visible) .i3 img {
+    transform: scale(1.1) rotate(-3deg);
+  }
+}
+@media (forced-colors: active) {
+  .pf-card,
+  .pf-tiles a,
+  .st .pf-hero {
+    border: 1px solid CanvasText;
+  }
+}

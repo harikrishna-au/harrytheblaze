@@ -85,6 +85,8 @@ const PLACES: NavItem[] = [
 ];
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 function currentIndex(items: NavItem[], path: string) {
+  // Resume details are opened from the profile, not from Jobs.
+  if (path === "/forge/profile") return -1;
   const i = items.findIndex((t) => t.owns.some((p) => under(path, p)));
   return i;
 }

@@ -10,6 +10,8 @@ export function useResume() {
   const { getToken } = useAuth();
   const [savedData, setSavedData] = useState<ResumeData | null>(null);
   const [loading, setLoading] = useState(true);
+  /** The saved resume could not be read, so an empty one may only mean "not loaded". */
+  const [failed, setFailed] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 
   // Load on mount
@@ -24,7 +26,7 @@ export function useResume() {
       .then(({ data }) => {
         if (data) setSavedData(data);
       })
-      .catch(() => {})
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, [user, isLoaded, getToken]);
 
@@ -50,5 +52,5 @@ export function useResume() {
     [user, getToken],
   );
 
-  return { savedData, loading, save, saveStatus, isSignedIn: !!user };
+  return { savedData, loading, failed, save, saveStatus, isSignedIn: !!user };
 }

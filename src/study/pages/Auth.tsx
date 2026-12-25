@@ -11,6 +11,7 @@ import { PurchaseSummary } from "@/pages/landing/PurchaseSummary";
 import { SkillArt } from "../Art";
 import { hasAccountHere } from "../live";
 import { useStudy } from "../store";
+import { CLERK_COLOURS } from "../clerkLook";
 import "../auth.css";
 
 /** Beside the form: what happens next for someone new, what is waiting for someone coming back. */
@@ -38,18 +39,7 @@ const PANEL = {
 
 /** Colours for the parts Clerk works out itself. The rest of its form is drawn in auth.css. */
 const appearance = {
-  variables: {
-    colorPrimary: "#f25820",
-    colorBackground: "#fdfcf9",
-    colorText: "#130e0b",
-    colorTextSecondary: "#564b42",
-    colorInputBackground: "#fdfcf9",
-    colorInputText: "#130e0b",
-    colorDanger: "#b12a22",
-    borderRadius: "12px",
-    fontFamily: "Inter, sans-serif",
-    fontSize: "16px",
-  },
+  variables: CLERK_COLOURS,
   // Google sign-in is blocked inside Instagram and similar apps.
   elements: inAppAuthElements,
 };

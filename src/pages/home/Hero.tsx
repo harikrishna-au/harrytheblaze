@@ -1,20 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Building2, PencilLine } from "lucide-react";
+import { ArrowRight, PencilLine } from "lucide-react";
 import { track } from "@/lib/analytics";
-import { COMPANIES, GENERAL, getCompany } from "@/lib/companies";
+import { GENERAL, getCompany } from "@/lib/companies";
 import { diagnosticPath, rememberTarget } from "@/lib/targetCompany";
-import { COMPANY_ICON } from "@/study/companyIcons";
+import { CompanyPicker } from "@/study/CompanyPic";
 import { Roll } from "./Roll";
-
-export function CompanyArt({ id }: { id: string }) {
-  const icon = COMPANY_ICON[id];
-  return (
-    <span className="ld-art" style={{ background: icon?.bg ?? "var(--raised)" }} aria-hidden="true">
-      {icon ? <svg viewBox="0 0 64 64">{icon.art}</svg> : <Building2 />}
-    </span>
-  );
-}
 
 /** Where the one orange button goes: three questions of their company, before any account. */
 export const startAt = (signedIn: boolean, id: string) =>
@@ -61,20 +52,7 @@ export default function Hero({
 
       <fieldset className="hero-cos">
         <legend className="sr">Which company are you preparing for?</legend>
-        {[...COMPANIES, GENERAL].map((c) => (
-          <label key={c.id} className="cp-card co">
-            <input
-              type="radio"
-              className="sr"
-              name="landing-company"
-              value={c.id}
-              checked={id === c.id}
-              onChange={() => pick(c.id)}
-            />
-            <CompanyArt id={c.id} />
-            <span>{c.id === GENERAL.id ? "Any other" : c.name}</span>
-          </label>
-        ))}
+        <CompanyPicker name="landing-company" value={id} onPick={pick} other="Any other" />
       </fieldset>
 
       <div className="hero-go">

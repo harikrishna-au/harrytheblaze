@@ -268,6 +268,59 @@ const ROUTES: Array<[RegExp, Handler]> = [
       section_feedback: [{ section: "Reading aloud", feedback: "Good pace. Pause at commas." }],
     }),
   ],
+  [
+    /\/functions\/v1\/student-content$/,
+    (body) => {
+      if (body.action === "resume_save") setDb({ resume: body.data });
+      return { data: getDb().resume ?? null };
+    },
+  ],
+  [
+    /\/api\/candidate\/external-profile$/,
+    () => ({
+      url: "https://leetcode.com/u/asha_codes/",
+      metrics: [
+        { label: "Solved", value: 142 },
+        { label: "Rank", value: "3,10,482" },
+      ],
+    }),
+  ],
+  [
+    /\/api\/candidate\/external-activity$/,
+    () => ({
+      days: Object.fromEntries(
+        [1, 2, 4, 9, 10, 16, 23, 24, 31, 45, 60, 61, 80].map((n) => [addDays(todayISO(), -n), 2]),
+      ),
+    }),
+  ],
+  [
+    /\/api\/users\/stats\//,
+    () => ({
+      stats: {
+        totalSessions: 6,
+        totalProblemsSolved: 4,
+        winLossRecord: { wins: 4, losses: 2 },
+        currentStreak: 2,
+        rating: 1268,
+        peakRating: 1290,
+        tier: "Silver",
+      },
+    }),
+  ],
+  [
+    /\/api\/users\/history\//,
+    () => ({
+      history: [
+        {
+          id: "m1",
+          problem: { title: "Two Sum" },
+          date: `${addDays(todayISO(), -2)}T10:00:00Z`,
+          result: { solved: true },
+          partner: { name: "Rahul" },
+        },
+      ],
+    }),
+  ],
   [/\/student-events$/, () => ({ saved: 1, drives: [] })],
   [
     /\/api\/interview\/capabilities$/,

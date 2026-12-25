@@ -312,65 +312,89 @@ export function Closer({
   );
 }
 
-const EXPLORE = [
-  ["/companies", "All companies"],
-  ["/plan", "My placement plan"],
-  ["/accenture-cognitive-games", "Accenture cognitive games"],
-  ["/infosys-se", "Infosys System Engineer"],
-  ["/infosys-sp-dse", "Infosys SP and DSE hiring"],
-  ["/infosys-sp-dse#taster", "5-minute taster"],
-  ["/coding-questions", "Infosys coding questions"],
-  ["/hackwithinfy", "HackWithInfy prep hub"],
-  ["/blog", "Placement blog"],
-];
 /** Direct links, so the company pages can be found without tapping a card. */
-const COMPANY_LINKS = COMPANIES.map((c) => [`/companies/${c.id}`, `${c.name} rounds`]);
-const ABOUT = [
-  ["/about", "About"],
-  ["/placed-guru", "Be a Guru"],
-  ["/terms", "Terms"],
-  ["/privacy", "Privacy"],
-  ["/refund", "Refund policy"],
+const LINKS: [title: string, links: [to: string, label: string][]][] = [
+  [
+    "Companies",
+    [
+      ...COMPANIES.map((c): [string, string] => [`/companies/${c.id}`, c.name]),
+      ["/companies", "All companies"],
+    ],
+  ],
+  [
+    "Practice",
+    [
+      ["/plan", "Readiness check"],
+      ["/coding-questions", "Coding questions"],
+      ["/accenture-cognitive-games", "Accenture games"],
+      ["/infosys-sp-dse#taster", "5-minute taster"],
+      ["/hiring", "Open jobs"],
+      ["/blog", "Placement blog"],
+    ],
+  ],
+  [
+    "Infosys",
+    [
+      ["/infosys-se", "System Engineer"],
+      ["/infosys-sp-dse", "SP and DSE"],
+      ["/hackwithinfy", "HackWithInfy"],
+    ],
+  ],
+  [
+    "About us",
+    [
+      ["/about", "About"],
+      ["/placed-guru", "Be a Guru"],
+      ["/terms", "Terms"],
+      ["/privacy", "Privacy"],
+      ["/refund", "Refunds"],
+    ],
+  ],
 ];
 
 export function Footer() {
   return (
-    <footer className="ld-foot">
-      <div className="ld-sec">
-        <div className="ld-install">
-          <p>Install it on your phone. Practise from your home screen, no app store needed.</p>
+    <footer className="ft">
+      <div className="ft-in">
+        <div className="ft-app">
+          <img src="/icons/icon-192.png" alt="" width={88} height={88} loading="lazy" />
+          <div>
+            <h2>Keep it on your phone.</h2>
+            <p>Practise from your home screen. No app store needed.</p>
+          </div>
           <InstallAppButton variant="outline" className="st-btn" />
         </div>
-        <nav aria-label="Companies">
-          {COMPANY_LINKS.map(([to, t]) => (
-            <Link key={to} to={to}>
-              {t}
-            </Link>
+        <div className="ft-cols">
+          {LINKS.map(([title, links]) => (
+            <nav key={title} aria-label={title}>
+              <h3>{title}</h3>
+              <ul>
+                {links.map(([to, t]) => (
+                  <li key={to}>
+                    <Link to={to}>{t}</Link>
+                  </li>
+                ))}
+                {title === "About us" && (
+                  <li>
+                    <button type="button" onClick={openConsentSettings}>
+                      Cookie settings
+                    </button>
+                  </li>
+                )}
+              </ul>
+            </nav>
           ))}
-        </nav>
-        <nav aria-label="Explore">
-          {EXPLORE.map(([to, t]) => (
-            <Link key={to} to={to}>
-              {t}
-            </Link>
-          ))}
-        </nav>
-        <nav aria-label="Footer">
-          {ABOUT.map(([to, t]) => (
-            <Link key={to} to={to}>
-              {t}
-            </Link>
-          ))}
-          <button type="button" onClick={openConsentSettings}>
-            Cookie settings
-          </button>
-        </nav>
-        <p className="st-micro">
-          Formerly <b>Harry the Blaze</b>. We are now <b>you’re selected</b>, at{" "}
-          <b>youreselected.in</b>.
-        </p>
-        <LegalNote />
+        </div>
+        <div className="ft-legal">
+          <LegalNote />
+          <p>
+            Formerly Harry the Blaze. Now <b>you’re selected</b>, at youreselected.in.
+          </p>
+        </div>
       </div>
+      <p className="ft-word" aria-hidden="true">
+        you’re selected
+      </p>
     </footer>
   );
 }

@@ -158,7 +158,7 @@ const RULES: Rule[] = [
     actions: [support, { label: "Privacy policy", to: "/privacy" }],
   })),
   when(/\b(password|sign ?out|log ?out|change (my )?(name|email))\b/, () => ({
-    text: "That is on your profile, under “Your progress and account”.",
+    text: "That is on your profile, under “Account”.",
     actions: [{ label: "Open my profile", to: "/profile" }],
   })),
   when(/\b(support|human|complaint|bug|not working|broken|contact|help desk)\b/, () => ({

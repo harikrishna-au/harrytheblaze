@@ -41,6 +41,8 @@ The Modern Web Guidance skill (from the Chrome team) is installed in `.claude/sk
 - Other asks and offers live in the page and never open by themselves: `Ask.tsx` for feedback, `Offers.tsx` for passes, at most one of the two on a result screen. `rest()` and `resting()` in `src/lib/feedback.ts` keep them from repeating.
 - Lists are searched and narrowed with `SearchBox.tsx` and the `st-pill` buttons in `filters.css` (Jobs and Coding questions). A few choices are plain buttons; many go in a panel, as on Jobs.
 - Sign in and create account (`pages/Auth.tsx`, `auth.css`): the fields are Clerk's own, styled through its stable `cl-` class names. `mock/clerk.tsx` uses the same names, so `dev:ui` shows the real look.
+- Profile (`pages/Profile.tsx`, `profile.css`): who they are, their company, their pass, then four tiles and the account list. `pages/Activity.tsx` is the calendar, linked coding sites and arena; `pages/ResumeDetails.tsx` only shows what the resume builder saved. The account window is Clerk's own, in the colours of `clerkLook.ts`.
+- Companies are shown with `CompanyPic` and picked with `CompanyPicker` (`CompanyPic.tsx`): something students know the company for, never a logo or part of one. The test date is picked on `DriveCalendar.tsx`.
 - Prices come from `usePasses()`, never from `data.ts` directly.
 - `npm run dev:ui` runs the whole site with a pretend sign-in and backend (`src/study/mock/`). `/test` there switches between sample students. Only the network is faked, so it exercises the real code.
 - `npm run test:ui` tests the store, plan and questions.

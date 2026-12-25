@@ -13,6 +13,10 @@ export interface MockDb {
   feedback: Record<string, unknown>[];
   /** Code editor questions: attempts and whether all tests passed. */
   lab: Record<string, { attempts: number; solved: boolean }>;
+  /** Saved on the sign-in account: linked coding sites. */
+  meta?: Record<string, unknown>;
+  /** What the resume builder saved. */
+  resume?: unknown;
   profile: { is_premium: boolean; plan_type: string; premium_expires_at: string | null } | null;
 }
 
@@ -25,6 +29,8 @@ const empty = (): MockDb => ({
   lab: {},
   feedback: [],
   profile: null,
+  meta: {},
+  resume: null,
 });
 
 let db: MockDb = (() => {
@@ -56,6 +62,52 @@ export const signInAs = (name: string, email: string) =>
   });
 
 const day = (n: number) => addDays(todayISO(), n);
+const RESUME = {
+  personal: {
+    name: "Asha Rao",
+    email: "asha@example.com",
+    phone: "",
+    linkedin: "linkedin.com/in/asha-example",
+    github: "https://github.com/asha-example",
+    portfolio: "",
+    location: "Hyderabad",
+  },
+  education: [
+    {
+      degree: "B.Tech",
+      branch: "Computer Science",
+      institution: "Sample Institute of Technology",
+      cgpa: "8.4",
+      year: "2023 – 2027",
+    },
+  ],
+  skills: {
+    languages: ["Python", "Java", "SQL"],
+    technical: ["React", "Spring Boot"],
+    tools: ["Git", "Postman"],
+    soft: [],
+  },
+  projects: [
+    {
+      name: "Attendance app",
+      tech: "React, Firebase",
+      link: "example.com/attendance",
+      description:
+        "Marks attendance by QR code for 200 students\nCut the time per class from 6 minutes to 1",
+    },
+    { name: "Bus tracker", tech: "Java, Maps", link: "", description: "Shows college buses live" },
+  ],
+  experience: [
+    {
+      company: "Northwind",
+      role: "Web development intern",
+      duration: "May – Jul 2026",
+      description: "Built the order history page\nFixed 30 reported bugs",
+    },
+  ],
+  certifications: [{ name: "Cloud basics", issuer: "Sample Academy", date: "2026" }],
+  achievements: ["Second place, college hackathon 2026"],
+};
 const PLAN = () => ({
   company: "accenture",
   drive: day(18),
@@ -157,6 +209,8 @@ export const TEST_USERS: Record<
     db: () => ({
       ...RETURNING(),
       profile: { is_premium: true, plan_type: "drive", premium_expires_at: `${day(60)}T00:00:00Z` },
+      meta: { codingProfiles: { leetcode: "asha_codes" } },
+      resume: RESUME,
     }),
   },
 };

@@ -12,7 +12,7 @@ export function useAuth() {
 }
 
 export function useUser() {
-  const { user } = useDb();
+  const { user, meta } = useDb();
   const value = useMemo(
     () =>
       user && {
@@ -24,11 +24,13 @@ export function useUser() {
         primaryEmailAddress: { emailAddress: user.email },
         emailAddresses: [{ emailAddress: user.email }],
         publicMetadata: {},
-        unsafeMetadata: {},
+        hasImage: false,
+        unsafeMetadata: meta ?? {},
         reload: async () => {},
-        update: async () => {},
+        update: async (v: { unsafeMetadata?: Record<string, unknown> }) =>
+          setDb({ meta: v.unsafeMetadata }),
       },
-    [user],
+    [user, meta],
   );
   return { isLoaded: true, isSignedIn: !!user, user: value };
 }

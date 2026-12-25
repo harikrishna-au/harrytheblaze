@@ -70,7 +70,6 @@ const HackWithInfyPreviousYears = lazy(
   () => import("./pages/hackwithinfy/HackWithInfyPreviousYears"),
 );
 const ForgePage = lazy(() => import("./pages/ForgePage"));
-const ForgeProfilePage = lazy(() => import("./pages/ForgeProfilePage"));
 const InfosysSEPage = lazy(() => import("./pages/infosys-se/InfosysSEPage"));
 const InfosysSEMock = lazy(() => import("./pages/infosys-se/InfosysSEMock"));
 const InfosysSPDSEPage = lazy(() => import("./pages/infosys-sp-dse/InfosysSPDSEPage"));
@@ -78,7 +77,13 @@ const Login = lazy(() => import("@/study/pages/Auth").then((m) => ({ default: m.
 const Signup = lazy(() => import("@/study/pages/Auth").then((m) => ({ default: m.Signup })));
 const Today = lazy(() => import("@/study/pages/Home").then((m) => ({ default: m.Today })));
 const NotFound = lazy(() => import("@/study/pages/Account").then((m) => ({ default: m.NotFound })));
-const Profile = lazy(() => import("@/study/pages/Account").then((m) => ({ default: m.Profile })));
+const Profile = lazy(() => import("@/study/pages/Profile").then((m) => ({ default: m.Profile })));
+const Activity = lazy(() =>
+  import("@/study/pages/Activity").then((m) => ({ default: m.Activity })),
+);
+const ResumeDetails = lazy(() =>
+  import("@/study/pages/ResumeDetails").then((m) => ({ default: m.ResumeDetails })),
+);
 const Setup = lazy(() => import("@/study/pages/Account").then((m) => ({ default: m.Setup })));
 const PracticeList = lazy(() =>
   import("@/study/pages/Practice").then((m) => ({ default: m.PracticeList })),
@@ -155,7 +160,6 @@ const ArenaHome = lazy(() => import("@/arena/pages/ArenaHome"));
 const ArenaMatchmaking = lazy(() => import("@/arena/pages/Matchmaking"));
 const ArenaSession = lazy(() => import("@/arena/pages/CodingSession"));
 const ArenaResults = lazy(() => import("@/arena/pages/SessionResults"));
-const MyProfile = lazy(() => import("@/pages/MyProfile"));
 const ArenaLeaderboard = lazy(() => import("@/arena/pages/Leaderboard"));
 const ArenaPrivateRoom = lazy(() => import("@/arena/pages/PrivateRoom"));
 const ArenaJoin = lazy(() => import("@/arena/pages/JoinRoom"));
@@ -323,6 +327,15 @@ const App = () => {
                   <Route path="/hiring" element={<Jobs />} />
                   <Route element={<RequireUser setup={false} />}>
                     <Route path="/profile" element={<Profile />} />
+                    <Route path="/profile/activity" element={<Activity />} />
+                    <Route
+                      path="/forge/profile"
+                      element={
+                        <PremiumRoute>
+                          <ResumeDetails />
+                        </PremiumRoute>
+                      }
+                    />
                     <Route path="/games" element={<Games />} />
                   </Route>
                   <Route element={<RequireUser />}>
@@ -376,14 +389,6 @@ const App = () => {
                 </Route>
                 {/* Pages built before the study flow: the same menu, with their own older styles inside. */}
                 <Route element={<Frame nav classic />}>
-                  <Route
-                    path="/profile/activity"
-                    element={
-                      <PrivateRoute>
-                        <MyProfile />
-                      </PrivateRoute>
-                    }
-                  />
                   <Route path="/about" element={<AboutUs />} />
                   <Route
                     path="/coupon-stats"
@@ -417,14 +422,6 @@ const App = () => {
                     element={
                       <PremiumRoute>
                         <ForgePage />
-                      </PremiumRoute>
-                    }
-                  />
-                  <Route
-                    path="/forge/profile"
-                    element={
-                      <PremiumRoute>
-                        <ForgeProfilePage />
                       </PremiumRoute>
                     }
                   />
