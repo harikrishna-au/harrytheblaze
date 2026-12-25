@@ -732,3 +732,42 @@ test("a company's full-time role comes before its internship, however new", () =
     ["se", "intern"],
   );
 });
+
+test("a WhatsApp number is read however it is typed, and only real Indian mobiles pass", async () => {
+  const { toMobile, maskMobile } = await import("../supabase/functions/_shared/contact.ts");
+  for (const ok of [
+    "9812345210",
+    "98123 45210",
+    "098123-45210",
+    "+91 98123 45210",
+    "919812345210",
+    "0091 9812345210",
+    "(+91) 98123.45210",
+  ])
+    assert.equal(toMobile(ok), "+919812345210", ok);
+  for (const bad of [
+    "",
+    "981234521",
+    "98123452100",
+    "5812345210",
+    "9999999999",
+    "+1 415 555 0100",
+    "call me",
+    "9812345210; drop",
+    null,
+    9812345210,
+  ])
+    assert.equal(toMobile(bad), null, String(bad));
+  assert.equal(maskMobile("+919812345210"), "+91 98••• ••210");
+});
+
+test("the number is asked for once, once more after two weeks, then never", async () => {
+  const { mayAsk } = await import("../supabase/functions/_shared/contact.ts");
+  const now = new Date("2026-12-25T10:00:00Z");
+  const ask = (c) => mayAsk({ phone: null, skips: 0, skippedAt: null, ...c }, now);
+  assert.equal(ask({}), true);
+  assert.equal(ask({ skips: 1, skippedAt: "2026-12-20T10:00:00Z" }), false);
+  assert.equal(ask({ skips: 1, skippedAt: "2026-12-11T09:00:00Z" }), true);
+  assert.equal(ask({ skips: 2, skippedAt: "2026-01-01T10:00:00Z" }), false);
+  assert.equal(ask({ phone: "+919812345210" }), false);
+});

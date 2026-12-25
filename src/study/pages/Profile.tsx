@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useClerk, useUser } from "@clerk/clerk-react";
 import {
@@ -7,12 +7,17 @@ import {
   KeyRound,
   LifeBuoy,
   LogOut,
+  MessageCircle,
   MessageSquareHeart,
   type LucideIcon,
 } from "lucide-react";
 import { GENERAL, daysBetween, getCompany, streak, todayISO } from "@/lib/companies";
 import { openSupport } from "@/lib/support";
+import { track } from "@/lib/analytics";
+import { maskMobile } from "../../../supabase/functions/_shared/contact";
 import { CLERK_COLOURS } from "../clerkLook";
+import { ContactForm } from "../ContactForm";
+import { useContact } from "../contact";
 import { Icon3d, type IconName } from "../Icon3d";
 import { passName, usePasses } from "../pricing";
 import { targetCompany, useStudy } from "../store";
@@ -32,12 +37,15 @@ const Act = ({
   sub,
   to,
   onClick,
+  expanded,
 }: {
   icon: LucideIcon;
   title: string;
   sub: string;
   to?: string;
   onClick?: () => void;
+  /** Set when it opens something just below itself. */
+  expanded?: boolean;
 }) => {
   const inside: ReactNode = (
     <>
@@ -46,7 +54,9 @@ const Act = ({
       </span>
       <span className="st-row-main">
         <span className="st-row-t">{title}</span>
-        <span className="st-small">{sub}</span>
+        <span className="st-small" aria-live={expanded === undefined ? undefined : "polite"}>
+          {sub}
+        </span>
       </span>
       <ChevronRight aria-hidden="true" />
     </>
@@ -56,11 +66,74 @@ const Act = ({
       {inside}
     </Link>
   ) : (
-    <button type="button" className="st-row st-row-btn" onClick={onClick}>
+    <button type="button" className="st-row st-row-btn" onClick={onClick} aria-expanded={expanded}>
       {inside}
     </button>
   );
 };
+
+/** Their WhatsApp number: add it, change it or delete it. */
+function Reminders() {
+  const { contact, remove } = useContact();
+  const [open, setOpen] = useState<"" | "mine" | "form">("");
+  const [note, setNote] = useState("");
+  if (contact === "waiting") return null;
+  const phone = typeof contact === "string" ? null : contact.phone;
+  return (
+    <>
+      <Act
+        icon={MessageCircle}
+        title="WhatsApp reminders"
+        sub={
+          contact === "failed"
+            ? "Could not be loaded. Open this page again in a minute."
+            : note || (phone ? maskMobile(phone) : "Add your number")
+        }
+        expanded={contact === "failed" ? undefined : !!open}
+        onClick={() => {
+          if (contact === "failed") return;
+          setNote("");
+          setOpen(open ? "" : phone ? "mine" : "form");
+        }}
+      />
+      {open === "mine" && phone && (
+        <div className="ct-mine">
+          <p className="st-small">You agreed to reminders about your test and practice.</p>
+          <div className="st-actions">
+            <button type="button" className="st-btn" onClick={() => setOpen("form")}>
+              Change number
+            </button>
+            <button
+              type="button"
+              className="st-link"
+              onClick={() =>
+                remove()
+                  .then(() => {
+                    setOpen("");
+                    setNote("Deleted. We will not message you.");
+                    track("contact_removed", {});
+                  })
+                  .catch((e: Error) => setNote(e.message))
+              }
+            >
+              Stop and delete my number
+            </button>
+          </div>
+        </div>
+      )}
+      {open === "form" && (
+        <div className="ct-mine">
+          <ContactForm
+            from="profile"
+            cancel="Cancel"
+            onCancel={() => setOpen("")}
+            onDone={() => setOpen("")}
+          />
+        </div>
+      )}
+    </>
+  );
+}
 
 export function Avatar({ name }: { name: string }) {
   const { user } = useUser();
@@ -247,6 +320,9 @@ export function Profile() {
               sub="Change how you sign in"
               onClick={() => clerk.openUserProfile({ appearance: { variables: CLERK_COLOURS } })}
             />
+          </li>
+          <li>
+            <Reminders />
           </li>
           <li>
             <Act

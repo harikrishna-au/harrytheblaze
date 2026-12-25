@@ -1,4 +1,5 @@
 import { addDays, todayISO } from "@/lib/companies";
+import { toMobile } from "../../../supabase/functions/_shared/contact";
 import { getDb, setDb } from "./db";
 
 /**
@@ -267,6 +268,23 @@ const ROUTES: Array<[RegExp, Handler]> = [
       improvements: ["Slow down at the end of long sentences.", "Watch past tense in stories."],
       section_feedback: [{ section: "Reading aloud", feedback: "Good pace. Pause at commas." }],
     }),
+  ],
+  [
+    /\/functions\/v1\/student-contact$/,
+    (body) => {
+      const c = getDb().contact ?? { phone: null, skips: 0, skippedAt: null };
+      const at = new Date().toISOString();
+      const next =
+        body.action === "save"
+          ? { ...c, phone: toMobile(body.phone) }
+          : body.action === "skip"
+            ? { ...c, skips: c.skips + 1, skippedAt: at }
+            : body.action === "remove"
+              ? { phone: null, skips: 2, skippedAt: at }
+              : c;
+      if (body.action !== "get") setDb({ contact: next });
+      return { contact: next };
+    },
   ],
   [
     /\/functions\/v1\/student-content$/,

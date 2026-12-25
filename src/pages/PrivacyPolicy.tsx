@@ -3,7 +3,7 @@ import { openConsentSettings } from "@/lib/consent";
 import { LegalPage, type LegalSection } from "@/study/pages/Legal";
 
 const CONTACT = "nallanahk@gmail.com";
-const UPDATED = "23 December 2026";
+const UPDATED = "25 December 2026";
 
 const sections: LegalSection[] = [
   {
@@ -27,6 +27,11 @@ const sections: LegalSection[] = [
         <li>
           <b>Account details.</b> Your name, email address and sign-in details, handled by our
           sign-in provider.
+        </li>
+        <li>
+          <b>Your WhatsApp number, only if you choose to give it.</b> We keep it with the date and
+          the words you agreed to, and use it only to send you reminders about your test and
+          practice. The site works the same without it.
         </li>
         <li>
           <b>What you do on the site.</b> Practice scores, progress, your placement plan, saved
@@ -164,7 +169,8 @@ const sections: LegalSection[] = [
       <>
         <p>
           You can ask us to show you what we hold about you, correct it, delete it, or stop using
-          it. You can withdraw any consent you gave.
+          it. You can withdraw any consent you gave. To stop WhatsApp reminders, open your profile
+          and choose “Stop and delete my number”: it is deleted straight away.
         </p>
         <p className="mt-3">
           Email{" "}

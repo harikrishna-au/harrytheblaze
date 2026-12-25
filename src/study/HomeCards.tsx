@@ -5,6 +5,7 @@ import { readLastPractice } from "@/app/lastPractice";
 import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
 import { streak, todayISO } from "@/lib/companies";
+import { ContactAsk } from "./ContactForm";
 import { passName } from "./pricing";
 import { useStudy } from "./store";
 import "./homecards.css";
@@ -51,7 +52,7 @@ export function HomeAlert() {
         </p>
       </aside>
     );
-  return null;
+  return <ContactAsk />;
 }
 
 /** The last practice they opened, one tap away. */
