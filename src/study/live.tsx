@@ -26,6 +26,11 @@ export const hasAccountHere = () => {
   }
 };
 
+/** An account made moments ago has nothing saved yet, so its owner goes straight on instead of waiting. */
+const JUST_JOINED_MS = 2 * 60_000;
+const justJoined = (createdAt?: Date | null) =>
+  !!createdAt && Date.now() - createdAt.getTime() < JUST_JOINED_MS;
+
 const skillOf = (activity: string): SkillId | null =>
   activity.startsWith("/game/communication") || activity === "/try/communication"
     ? "english"
@@ -45,6 +50,7 @@ export function StudyLive() {
   const { setupDone } = useStudy();
   const uid = user?.id ?? null;
   const name = user?.fullName || user?.firstName || "";
+  const isNew = justJoined(user?.createdAt);
   const email = user?.primaryEmailAddress?.emailAddress ?? "";
 
   useEffect(() => {
@@ -61,8 +67,10 @@ export function StudyLive() {
     publish({
       user: { id: uid, name: name || email.split("@")[0] || "Student", email },
       // Someone new signed in: wait for their plan before deciding they have none.
-      ...(accountId() !== uid ? { ready: false } : {}),
+      ...(accountId() !== uid ? { ready: isNew } : {}),
     });
+    // `isNew` turns false as time passes. That must not send anyone back to waiting.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded, uid, name, email]);
 
   useEffect(() => {

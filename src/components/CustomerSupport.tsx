@@ -15,7 +15,7 @@ const CATEGORIES = [
   "Other",
 ];
 
-export default function CustomerSupport() {
+export default function CustomerSupport({ onReady }: { onReady?: () => void }) {
   const { user } = useUser();
   const { getToken } = useAuth();
   const [paymentRef, setPaymentRef] = useState("");
@@ -36,8 +36,9 @@ export default function CustomerSupport() {
       setOpen(true);
     };
     window.addEventListener(OPEN_SUPPORT_EVENT, onOpen);
+    onReady?.();
     return () => window.removeEventListener(OPEN_SUPPORT_EVENT, onOpen);
-  }, []);
+  }, [onReady]);
 
   useEffect(() => {
     // The email box starts empty if Clerk hadn't loaded yet on first render.

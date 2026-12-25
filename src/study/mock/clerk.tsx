@@ -20,7 +20,7 @@ export function useUser() {
         fullName: user.name,
         firstName: user.name.split(" ")[0],
         imageUrl: "",
-        createdAt: new Date("2026-08-01"),
+        createdAt: new Date(user.createdAt ?? "2026-08-01"),
         primaryEmailAddress: { emailAddress: user.email },
         emailAddresses: [{ emailAddress: user.email }],
         publicMetadata: {},

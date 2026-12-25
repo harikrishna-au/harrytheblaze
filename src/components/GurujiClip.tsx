@@ -125,6 +125,8 @@ const GurujiClip = ({
     v.currentTime = 0;
     void v.play().catch(() => done());
     return () => {
+      // Replaced before it ended. Stopping it rejects play(), which must not count as "finished".
+      finished = true;
       window.clearTimeout(watchdog);
       stop();
       v.pause();

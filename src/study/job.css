@@ -1,0 +1,316 @@
+/* One open role. Most visitors land here, on a phone, so it is drawn for that first. */
+.st .jp-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px;
+  background: #dcefe9;
+  border-radius: 20px;
+}
+.jp-logo {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: var(--on-pine);
+  background: var(--pine);
+  border-radius: 12px;
+}
+.st .jp-title h1 {
+  font-size: clamp(1.625rem, 1.4rem + 1.4vw, 2.5rem);
+}
+.jp-title p {
+  margin-block-start: 2px;
+  font-weight: 600;
+}
+.jp-hero > :not(.jp-logo, .jp-title) {
+  grid-column: 1 / -1;
+}
+/* Facts are words, not buttons: no border and no fill, so nobody taps them. */
+.jp-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 0.9375rem;
+}
+.jp-facts li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.jp-facts svg {
+  flex-shrink: 0;
+  inline-size: 16px;
+  block-size: 16px;
+  color: var(--pine);
+}
+.jp-date {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 14px;
+}
+.jp-date.soon {
+  background: #ffeec2;
+}
+.jp-date svg {
+  flex-shrink: 0;
+  inline-size: 20px;
+  block-size: 20px;
+  margin-block-start: 1px;
+}
+.jp-act {
+  display: flex;
+  gap: 8px;
+}
+.st .jp-act .st-btn {
+  min-block-size: 50px;
+}
+.st .jp-act .st-btn.main {
+  flex: 1;
+}
+.st .jp-ico {
+  flex-shrink: 0;
+  inline-size: 50px;
+  padding: 0;
+}
+.st .jp-where {
+  margin-block-start: -6px;
+}
+.jp-cols,
+.jp-main,
+.jp-side {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-inline-size: 0;
+}
+.st .jp-cols h2 {
+  font-size: 1.1875rem;
+}
+.jp-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.jp-list li {
+  display: flex;
+  gap: 10px;
+}
+.jp-list:not(.tick) li::before {
+  content: "";
+  flex-shrink: 0;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-block-start: 9px;
+  background: var(--pine);
+  border-radius: 50%;
+}
+.jp-list svg {
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 3px;
+  color: var(--good);
+}
+.jp-prep ol,
+.jp-more {
+  list-style: none;
+  margin: 8px 0 14px;
+  padding: 0;
+}
+.jp-prep li + li,
+.jp-more li + li {
+  border-block-start: 1px solid var(--line-subtle);
+}
+.st :is(.jp-prep li, .jp-more) a:not(.st-btn) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 60px;
+  padding-block: 8px;
+  color: inherit;
+}
+.st :is(.jp-prep li, .jp-more) a:hover .st-row-t {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:is(.jp-prep li, .jp-more) a > svg {
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+}
+.jp-n {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 32px;
+  block-size: 32px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--pine);
+  background: var(--pine-tint);
+  border-radius: 10px;
+}
+.st .jp-prep > .st-micro {
+  margin-block-start: 12px;
+}
+.jp-dl {
+  margin: 12px 0 0;
+}
+.jp-dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 20px;
+  padding-block: 10px;
+  border-block-start: 1px solid var(--line-subtle);
+}
+.jp-dl dt {
+  color: var(--ink-2);
+}
+.jp-dl dd {
+  margin: 0;
+  font-weight: 600;
+}
+.st .jp-folds {
+  padding-block: 4px;
+}
+.jp-fold + .jp-fold {
+  border-block-start: 1px solid var(--line-subtle);
+}
+.jp-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 54px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.jp-fold summary::-webkit-details-marker {
+  display: none;
+}
+.jp-fold summary svg {
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+}
+.jp-fold[open] summary svg {
+  rotate: 90deg;
+}
+.jp-fold > div {
+  padding-block-end: 16px;
+}
+.jp-fold .jp-list {
+  margin-block-start: 0;
+}
+.jp-steps {
+  margin: 0;
+  padding-inline-start: 22px;
+  display: grid;
+  gap: 8px;
+}
+.st .jp-join {
+  background: var(--panel-surface);
+  border-color: var(--panel-line);
+}
+.jp-join .st-btn {
+  margin-block-start: 12px;
+}
+.jp-code {
+  display: flex;
+  gap: 8px;
+}
+
+/* Phones: one bar at the bottom at a time. The tabs step aside for Apply. */
+.jp-bar {
+  position: fixed;
+  z-index: 30;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-block-start: 1px solid var(--line);
+  visibility: hidden;
+}
+.jp-bar.on {
+  visibility: visible;
+}
+.jp-bar > div {
+  flex: 1;
+  min-inline-size: 0;
+}
+.jp-bar p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st:has(.jp-bar.on) > .st-tabs {
+  visibility: hidden;
+}
+@media (min-width: 720px) {
+  .jp-bar {
+    display: none;
+  }
+  .st:has(.jp-bar.on) > .st-tabs {
+    visibility: visible;
+  }
+}
+@media (min-width: 960px) {
+  .st .jp-hero {
+    padding: 28px 32px;
+  }
+  .jp-logo {
+    inline-size: 64px;
+    block-size: 64px;
+    font-size: 1.5rem;
+  }
+  .jp-cols {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 20px;
+  }
+  .jp-side {
+    position: sticky;
+    inset-block-start: 24px;
+  }
+  .st .jp-act .st-btn.main {
+    flex: 0 1 260px;
+  }
+}
+.jp-after-in {
+  position: relative;
+  display: grid;
+  gap: 12px;
+}
+.st .jp-after h1 {
+  padding-inline-end: 44px;
+}
+.jp-after .gu-x {
+  position: absolute;
+  inset-block-start: -10px;
+  inset-inline-end: -10px;
+}
+@media (max-width: 719px) {
+  .st .jp-after {
+    inline-size: 100%;
+    max-inline-size: none;
+    margin: auto 0 0;
+    padding-block-end: calc(24px + env(safe-area-inset-bottom));
+    border-inline: 0;
+    border-block-end: 0;
+    border-radius: 20px 20px 0 0;
+  }
+}

@@ -16,14 +16,14 @@ const esc = (s: string) =>
 export function firstPaint(job: FullJob, facts: string) {
   const link = job.apply_url?.trim() ?? "";
   const apply = /^https?:\/\//i.test(link)
-    ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:20px;padding:14px;border-radius:999px;background:#f25820;color:#130e0b;font-weight:700;text-align:center;text-decoration:none">Apply now</a>`
+    ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:20px;padding:14px;border-radius:8px;background:#f25820;color:#130e0b;font-weight:600;text-align:center;text-decoration:none">Apply now</a>`
     : "";
   const company = job.company
     ? `<p style="margin:6px 0 0;font-weight:700">${esc(job.company)}</p>`
     : "";
   // "<" is escaped so nothing in the job text can close the script tag.
   const data = JSON.stringify(job).replace(/</g, "\\u003c");
-  return `<div id="root"><div style="min-height:100vh;box-sizing:border-box;padding:72px 12px 24px;background:#f7f5ef;color:#130e0b;font-family:Inter,system-ui,sans-serif"><section style="box-sizing:border-box;max-width:64rem;margin:0 auto;padding:20px;background:#fdfcf9;border:2px solid #130e0b;border-radius:24px;box-shadow:4px 4px 0 #130e0b"><p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#a93a0c">Now hiring</p><h1 style="margin:4px 0 0;font:400 1.75rem/1.1 Anton,Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere">${esc(job.title)}</h1>${company}<p style="margin:14px 0 0;font-size:14px">${esc(facts)}</p>${apply}</section></div></div><script type="application/json" id="job-data">${data}</script>`;
+  return `<div id="root"><div style="min-height:100vh;box-sizing:border-box;padding:77px 16px 24px;background:#f7f5ef;color:#130e0b;font-family:Inter,system-ui,sans-serif"><section style="box-sizing:border-box;max-width:64rem;margin:0 auto;padding:18px;background:#dcefe9;border-radius:20px"><h1 style="margin:0;font:400 1.75rem/1.12 Anton,Impact,sans-serif;overflow-wrap:anywhere">${esc(job.title)}</h1>${company}<p style="margin:14px 0 0;font-size:14px">${esc(facts)}</p>${apply}</section></div></div><script type="application/json" id="job-data">${data}</script>`;
 }
 
 export default async function handler(req: Request, assetShell?: Response): Promise<Response> {

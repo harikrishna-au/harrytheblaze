@@ -148,7 +148,11 @@ function AuthPage({
               <PurchaseSummary purchase={buying} view={mode === "in" ? "sign-in" : "sign-up"} />
             </div>
           )}
-          {!midway && <InAppSignInNotice />}
+          {!midway && (
+            <div className="st-auth-inapp">
+              <InAppSignInNotice />
+            </div>
+          )}
           {/* Later steps have Clerk's own heading: "Check your email", and which address. */}
           <div className={`st-clerk${midway ? " step" : ""}`}>{children}</div>
           {note}

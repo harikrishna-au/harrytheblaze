@@ -13,6 +13,7 @@ import { Face } from "./Face";
 import { guruFacts } from "./facts";
 import { getGuru, markTourSeen, say, setGuru, setTour, tourSeen, useGuru } from "./store";
 import { Tour } from "./Tour";
+import { hushTips, useLively, useOnPhone, useTipTimer } from "./useLively";
 import { pageTour, siteTour } from "./tours";
 import "./guru.css";
 
@@ -49,39 +50,74 @@ function explainPage(f: GuruFacts, path: string) {
 
 /** Mounted once by Frame, on every page with the menu. He never opens by himself. */
 export function Guru({ quiet }: { quiet: boolean }) {
-  const { open, tour } = useGuru();
+  const { open, tour, act, tip } = useGuru();
   const facts = useFacts();
   const { pathname } = useLocation();
+  const { phone, awake, onEnd } = useLively(pathname, facts, quiet);
   if (quiet) return null;
   return (
     <>
-      <button
-        type="button"
-        className="gu-launch"
-        aria-expanded={open}
-        onClick={() => setGuru({ open: !open })}
-      >
-        <Face size={48} />
-        <span className="gu-launch-t">Ask Guruji</span>
-      </button>
+      {!phone && (
+        <button
+          type="button"
+          className="gu-launch"
+          aria-expanded={open}
+          onClick={() => setGuru({ open: !open, tip: null })}
+        >
+          <Face
+            bare
+            size={92}
+            mood={act.mood}
+            loop={act.loop}
+            nonce={act.n}
+            play={awake && !open}
+            onEnd={onEnd}
+          />
+          <span className="gu-launch-t">Ask Guruji</span>
+        </button>
+      )}
+      {tip && !open && !tour && <TipBubble tip={tip} />}
       {open && <Panel facts={facts} path={pathname} />}
       {tour && <Tour />}
     </>
   );
 }
 
+/** His line. It leaves by itself; the × keeps him quiet for a few days. */
+function TipBubble({ tip }: { tip: string }) {
+  const hold = useTipTimer(tip);
+  return (
+    <div className="gu-tip" {...hold}>
+      <p role="status">
+        <span className="sr">Guruji says: </span>
+        {tip}
+      </p>
+      <button type="button" aria-label="Hide Guruji’s tips for now" onClick={hushTips}>
+        <X aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 /** On a phone he sits in the top bar, so he never covers anything on the page. */
 export function GuruTop() {
-  const { open } = useGuru();
+  const { open, act } = useGuru();
+  const phone = useOnPhone();
   return (
     <button
       type="button"
       className="gu-top"
       aria-label="Ask Guruji"
       aria-expanded={open}
-      onClick={() => setGuru({ open: !open })}
+      onClick={() => setGuru({ open: !open, tip: null })}
     >
-      <Face size={36} />
+      <Face
+        size={36}
+        mood={act.mood}
+        nonce={act.n}
+        play={phone && !open && act.mood !== "idle"}
+        onEnd={() => setGuru({ act: { mood: "idle", loop: false, n: act.n + 1 } })}
+      />
     </button>
   );
 }

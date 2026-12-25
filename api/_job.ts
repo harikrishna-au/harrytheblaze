@@ -1,5 +1,5 @@
 // Shared by the placement link-preview functions. Looks up one active job the same way
-// src/pages/PlacementPage.tsx does: a UUID matches `id`, anything else matches `code`.
+// src/study/pages/Job.tsx does: a UUID matches `id`, anything else matches `code`.
 export type PreviewJob = {
   title: string;
   company: string | null;
@@ -9,8 +9,9 @@ export type PreviewJob = {
   code: string | null;
 };
 
-/** Everything the job page shows. Keep the fields in step with `Opportunity` in src/pages/PlacementPage.tsx. */
+/** Everything the job page shows. Keep the fields in step with `COLUMNS` in src/study/pages/Job.tsx. */
 export type FullJob = PreviewJob & {
+  id: string;
   description: string | null;
   apply_url: string | null;
   skills_required: string[] | null;
@@ -32,7 +33,7 @@ export async function fetchJob(rawCode: string | null): Promise<FullJob | null> 
   const filter = UUID.test(code) ? `id=eq.${code}` : `code=ilike.${code}`;
   try {
     const res = await fetch(
-      `${url}/rest/v1/jobs?select=title,company,location,type,package_lpa,code,description,apply_url,skills_required,created_at,details&active=eq.true&${filter}&limit=1`,
+      `${url}/rest/v1/jobs?select=id,title,company,location,type,package_lpa,code,description,apply_url,skills_required,created_at,details&active=eq.true&${filter}&limit=1`,
       { headers: { apikey: key, Authorization: `Bearer ${key}` } },
     );
     if (!res.ok) return null;

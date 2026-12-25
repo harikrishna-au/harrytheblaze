@@ -9,15 +9,27 @@ export function Face({
   size = 48,
   play = false,
   loop = false,
+  nonce,
+  onEnd,
+  bare = false,
 }: {
   mood?: GuruMood;
   size?: number;
   play?: boolean;
   loop?: boolean;
+  /** Changes to play the same move again. */
+  nonce?: number;
+  onEnd?: () => void;
+  /** Standing on his own, without the round frame. */
+  bare?: boolean;
 }) {
   return (
-    <span className="gu-face" style={{ inlineSize: size, blockSize: size }} aria-hidden="true">
-      <GurujiClip mood={mood} play={play} loop={loop} />
+    <span
+      className={bare ? "gu-face bare" : "gu-face"}
+      style={{ inlineSize: size, blockSize: size }}
+      aria-hidden="true"
+    >
+      <GurujiClip mood={mood} play={play} loop={loop} nonce={nonce} onEnd={onEnd} />
     </span>
   );
 }

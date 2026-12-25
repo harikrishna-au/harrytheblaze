@@ -79,7 +79,8 @@
   }
 }
 @media (min-width: 720px) {
-  .st .jb-all {
+  /* Named twice so it wins over .st-pill whichever stylesheet loads first. */
+  .st .st-pill.jb-all {
     display: none;
   }
   .jb-bar-row,
@@ -368,9 +369,31 @@
   border: 1px dashed var(--field);
   border-radius: 999px;
 }
+/* Before a student adds skills these are only words, so they do not look like buttons. */
+.jb-skills.plain {
+  gap: 2px 0;
+}
 .jb-skills.plain li {
-  background: var(--raised);
-  border: 1px solid transparent;
+  padding: 0;
+  font-size: 0.875rem;
+  border: 0;
+}
+.jb-skills.plain li + li::before {
+  content: "·";
+  margin-inline: 7px;
+}
+/* A tap anywhere on the card opens the role. Its own buttons stay on top. */
+.jb-cards .jb-card {
+  position: relative;
+}
+.jb-cards .jb-main h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.jb-cards .jb-card :is(.jb-det, .jb-foot :is(a, button)) {
+  position: relative;
+  z-index: 1;
 }
 .jb-skills li.have {
   color: var(--good);

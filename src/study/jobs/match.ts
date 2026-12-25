@@ -235,6 +235,22 @@ export function deadlineOf(job: Job): string | null {
   return l ? (l.length > 60 ? `${l.slice(0, 58).trimEnd()}…` : l) : null;
 }
 
+const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+/** The last day to apply as YYYY-MM-DD, only when the line names a full date. Never guessed. */
+export function closesOn(job: Job): string | null {
+  const l = lines(job.details?.important_dates).find((x) =>
+    /last date|deadline|apply by|apply before|closes?|closing/i.test(x),
+  );
+  const m =
+    /(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})/i.exec(l ?? "") ??
+    /()([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i.exec(l ?? "");
+  if (!m) return null;
+  const [day, month, year] = m[1] ? [m[1], m[2], m[3]] : [m[3], m[2], m[4]];
+  const n = MONTHS.indexOf(month.toLowerCase()) + 1;
+  if (!n || Number(day) < 1 || Number(day) > 31) return null;
+  return `${year}-${String(n).padStart(2, "0")}-${day.padStart(2, "0")}`;
+}
+
 export const STRONG = 75;
 export const GOOD = 50;
 const labelFor = (score: number) =>

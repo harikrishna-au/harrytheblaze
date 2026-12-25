@@ -5,8 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { ClerkProvider } from "@clerk/clerk-react";
 
-import PlacementPage from "./pages/PlacementPage";
-import { Jobs } from "@/study/pages/Jobs";
+import JobPage from "@/study/pages/Job";
 import PremiumRoute from "@/components/PremiumRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import BuntyStatus from "@/components/BuntyStatus";
@@ -21,29 +20,69 @@ import ConsentBanner from "@/components/ConsentBanner";
 import { Frame, Loading, RequireUser } from "@/study/ui";
 import { StudyLive } from "@/study/live";
 import { useStudy } from "@/study/store";
-import { Login, Signup } from "@/study/pages/Auth";
-import { Today } from "@/study/pages/Home";
-import { NotFound, Profile, Setup } from "@/study/pages/Account";
-import { PracticeList, PracticeSkill } from "@/study/pages/Practice";
-import { Mistakes, Progress } from "@/study/pages/Progress";
-import { MistakesRunner, Runner } from "@/study/pages/Runner";
-import { Check } from "@/study/pages/Check";
-import { CodingQuestions } from "@/study/pages/Coding";
-import { Plan } from "@/study/pages/Plan";
-import { CompanyList, CompanyPage } from "@/study/pages/Companies";
-import { FullPreview } from "@/study/pages/Full";
-import { FeedbackPage } from "@/study/pages/Feedback";
-import { Playbook } from "@/study/pages/Playbook";
-import { Pass, PassDone } from "@/study/pages/Pass";
-import { AiPractice, CommunicationHub, Games, InterviewHub } from "@/study/pages/Hubs";
-import { More } from "@/study/pages/More";
 import PrivateRoute from "@/components/PrivateRoute";
 import ScenarioInterviewGate from "@/components/ScenarioInterviewGate";
 
 import { lazy, Suspense, useState } from "react";
 import BuntyClip from "@/components/BuntyClip";
-// These pages are downloaded when they are opened. PlacementPage stays in the main file because most
+// These pages are downloaded when they are opened. JobPage stays in the main file because most
 // visitors land on a job link and should not wait for a second download.
+const Jobs = lazy(() => import("@/study/pages/Jobs").then((m) => ({ default: m.Jobs })));
+const Login = lazy(() => import("@/study/pages/Auth").then((m) => ({ default: m.Login })));
+const Signup = lazy(() => import("@/study/pages/Auth").then((m) => ({ default: m.Signup })));
+const Today = lazy(() => import("@/study/pages/Home").then((m) => ({ default: m.Today })));
+const NotFound = lazy(() => import("@/study/pages/Account").then((m) => ({ default: m.NotFound })));
+const Profile = lazy(() => import("@/study/pages/Account").then((m) => ({ default: m.Profile })));
+const Setup = lazy(() => import("@/study/pages/Account").then((m) => ({ default: m.Setup })));
+const PracticeList = lazy(() =>
+  import("@/study/pages/Practice").then((m) => ({ default: m.PracticeList })),
+);
+const PracticeSkill = lazy(() =>
+  import("@/study/pages/Practice").then((m) => ({ default: m.PracticeSkill })),
+);
+const Mistakes = lazy(() =>
+  import("@/study/pages/Progress").then((m) => ({ default: m.Mistakes })),
+);
+const Progress = lazy(() =>
+  import("@/study/pages/Progress").then((m) => ({ default: m.Progress })),
+);
+const MistakesRunner = lazy(() =>
+  import("@/study/pages/Runner").then((m) => ({ default: m.MistakesRunner })),
+);
+const Runner = lazy(() => import("@/study/pages/Runner").then((m) => ({ default: m.Runner })));
+const Check = lazy(() => import("@/study/pages/Check").then((m) => ({ default: m.Check })));
+const CodingQuestions = lazy(() =>
+  import("@/study/pages/Coding").then((m) => ({ default: m.CodingQuestions })),
+);
+const Plan = lazy(() => import("@/study/pages/Plan").then((m) => ({ default: m.Plan })));
+const CompanyList = lazy(() =>
+  import("@/study/pages/Companies").then((m) => ({ default: m.CompanyList })),
+);
+const CompanyPage = lazy(() =>
+  import("@/study/pages/Companies").then((m) => ({ default: m.CompanyPage })),
+);
+const FullPreview = lazy(() =>
+  import("@/study/pages/Full").then((m) => ({ default: m.FullPreview })),
+);
+const FeedbackPage = lazy(() =>
+  import("@/study/pages/Feedback").then((m) => ({ default: m.FeedbackPage })),
+);
+const Playbook = lazy(() =>
+  import("@/study/pages/Playbook").then((m) => ({ default: m.Playbook })),
+);
+const Pass = lazy(() => import("@/study/pages/Pass").then((m) => ({ default: m.Pass })));
+const PassDone = lazy(() => import("@/study/pages/Pass").then((m) => ({ default: m.PassDone })));
+const AiPractice = lazy(() =>
+  import("@/study/pages/Hubs").then((m) => ({ default: m.AiPractice })),
+);
+const CommunicationHub = lazy(() =>
+  import("@/study/pages/Hubs").then((m) => ({ default: m.CommunicationHub })),
+);
+const Games = lazy(() => import("@/study/pages/Hubs").then((m) => ({ default: m.Games })));
+const InterviewHub = lazy(() =>
+  import("@/study/pages/Hubs").then((m) => ({ default: m.InterviewHub })),
+);
+const More = lazy(() => import("@/study/pages/More").then((m) => ({ default: m.More })));
 const Home = lazy(() => import("./pages/Home"));
 const Guidelines = lazy(() => import("./pages/Guidelines"));
 const FindMin = lazy(() => import("./pages/findmin"));
@@ -117,14 +156,13 @@ const ArenaPrivateRoom = lazy(() => import("@/arena/pages/PrivateRoom"));
 const ArenaJoin = lazy(() => import("@/arena/pages/JoinRoom"));
 const EverydayIndiaPage = lazy(() => import("@/app/EverydayIndiaPage"));
 import SplashScreen from "@/components/SplashScreen";
-import CustomerSupport from "@/components/CustomerSupport";
+import CustomerSupport from "@/components/LazySupport";
 import { MetaPixelTracker } from "@/components/MetaPixelTracker";
 import CheckoutResume from "@/components/CheckoutResume";
 import ScrollToTop from "./components/ScrollToTop";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { captureEntry } from "@/lib/intent";
 import { inAppAuthElements } from "@/lib/inApp";
-import { InstallPrompt } from "@/components/InstallPrompt";
 
 // Loaded on demand: pulls in the Azure speech SDK, which must not run at app start.
 const AIInterview = lazy(() => import("./pages/AIInterview"));
@@ -233,7 +271,6 @@ const App = () => {
             <StudyLive />
             <CheckoutResume />
             <AnalyticsTracker />
-            <InstallPrompt />
             <ConsentBanner />
             <Suspense fallback={<PageLoading />}>
               <Routes>
@@ -282,6 +319,8 @@ const App = () => {
                   <Route path="/refund" element={<RefundPolicy />} />
                   <Route path="/more" element={<More />} />
                   <Route path="/hiring" element={<Jobs />} />
+                  <Route path="/placement" element={<JobPage />} />
+                  <Route path="/placement/:code" element={<JobPage />} />
                   <Route element={<RequireUser setup={false} />}>
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/games" element={<Games />} />
@@ -402,8 +441,6 @@ const App = () => {
                   </Route>
                   <Route path="/try/interview" element={<TryInterview />} />
                   <Route path="/try/communication" element={<TryCommunication />} />
-                  <Route path="/placement" element={<PlacementPage />} />
-                  <Route path="/placement/:code" element={<PlacementPage />} />
                   <Route path="/share" element={<Campaign />} />
                   <Route path="/campaign" element={<Navigate to="/share" replace />} />
                   <Route

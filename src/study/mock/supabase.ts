@@ -41,6 +41,11 @@ const JOBS = [
     {
       eligibility: "Batch::2026 and 2027\nExperience::Freshers can apply",
       important_dates: "Last date to apply: 10 Jan 2027",
+      pay_tracks: "Associate::₹4.5 LPA\nAdvanced::₹6.5 LPA",
+      hiring_workflow: "Apply online\nCognitive assessment\nTechnical assessment\nInterview\nOffer",
+      responsibilities: "Build and test features\nFix bugs with your team",
+      about_company: "A made-up company note for testing.",
+      faqs: "Can I apply with backlogs?::Check the official notice.",
     },
   ),
   job(
@@ -158,10 +163,26 @@ const JOBS = [
   ),
 ];
 
+/** Made-up seniors, so the call cards can be seen in test mode. */
+const SENIORS = [
+  ["Meera (sample)", "Associate Engineer", "Accenture", 199],
+  ["Arjun (sample)", "Systems Engineer", "Infosys", 149],
+].map(([name, title, company, price_inr], i) => ({
+  id: `senior-${i}`,
+  name,
+  title,
+  company,
+  price_inr,
+  photo_url: null,
+  proof_url: i ? null : "sample",
+  approved: true,
+  created_at: ago(i),
+}));
+
 const rows = (table: string): unknown[] => {
   const { profile } = getDb();
   if (table === "profiles") return profile ? [profile] : [];
-  return table === "jobs" ? JOBS : [];
+  return table === "jobs" ? JOBS : table === "experts" ? SENIORS : [];
 };
 
 function query(table: string, one = false, only: [string, unknown][] = []): object {

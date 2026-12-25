@@ -109,6 +109,17 @@
   block-size: 68px;
 }
 
+/* The note for people inside Instagram and similar apps. Empty everywhere else. */
+.st-auth-inapp:empty {
+  display: none;
+}
+.st .st-auth-inapp > div {
+  margin: 0;
+  background: var(--panel-surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 12px !important;
+}
+
 /* ── Clerk's form, drawn like ours ──
    Clerk names every part of its form with a stable cl- class. Colours it works out itself come from
    `appearance.variables` in Auth.tsx. */
