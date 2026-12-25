@@ -1,5 +1,5 @@
 // Turns the drawn icons (large, on white) into the small files in public/icons3d.
-//   node scripts/make-icons3d.mjs <folder with ic_<name>*.jpg or .png>
+//   node scripts/make-icons3d.mjs <folder with ic_<name>*.jpg or .png>   (ic_co_tcs becomes co-tcs.webp)
 // The white margin is trimmed so every icon fills its tile the same way. White stays: the tile's colour
 // shows through it (see src/study/icon3d.css).
 import { mkdir, readdir } from "node:fs/promises";
@@ -12,7 +12,7 @@ const OUT = "public/icons3d";
 const SIZE = 240;
 await mkdir(OUT, { recursive: true });
 for (const file of await readdir(from)) {
-  const name = /^ic_([a-z]+)[_\d]*\.(jpe?g|png)$/.exec(file)?.[1];
+  const name = /^ic_([a-z]+(?:_[a-z]+)*)[_\d]*\.(jpe?g|png)$/.exec(file)?.[1].replace("_", "-");
   if (!name) continue;
   const inner = Math.round(SIZE * 0.94);
   const cut = await sharp(join(from, file))
