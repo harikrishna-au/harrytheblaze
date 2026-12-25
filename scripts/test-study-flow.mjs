@@ -733,7 +733,7 @@ test("a company's full-time role comes before its internship, however new", () =
   );
 });
 
-test("a WhatsApp number is read however it is typed, and only real Indian mobiles pass", async () => {
+test("a mobile number is read however it is typed, and only real Indian mobiles pass", async () => {
   const { toMobile, maskMobile } = await import("../supabase/functions/_shared/contact.ts");
   for (const ok of [
     "9812345210",

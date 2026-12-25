@@ -7,14 +7,18 @@ import {
   KeyRound,
   LifeBuoy,
   LogOut,
-  MessageCircle,
+  Smartphone,
   MessageSquareHeart,
   type LucideIcon,
 } from "lucide-react";
 import { GENERAL, daysBetween, getCompany, streak, todayISO } from "@/lib/companies";
 import { openSupport } from "@/lib/support";
 import { track } from "@/lib/analytics";
-import { maskMobile } from "../../../supabase/functions/_shared/contact";
+import {
+  NUMBER_NOTICE,
+  WHATSAPP_CONSENT,
+  maskMobile,
+} from "../../../supabase/functions/_shared/contact";
 import { CLERK_COLOURS } from "../clerkLook";
 import { ContactForm } from "../ContactForm";
 import { useContact } from "../contact";
@@ -72,22 +76,26 @@ const Act = ({
   );
 };
 
-/** Their WhatsApp number: add it, change it or delete it. */
-function Reminders() {
-  const { contact, remove } = useContact();
+/** Their mobile number, and WhatsApp reminders: add, change or delete. */
+function MobileNumber() {
+  const { contact, remove, whatsapp } = useContact();
   const [open, setOpen] = useState<"" | "mine" | "form">("");
   const [note, setNote] = useState("");
   if (contact === "waiting") return null;
   const phone = typeof contact === "string" ? null : contact.phone;
+  const reminders = typeof contact !== "string" && contact.whatsapp;
   return (
     <>
       <Act
-        icon={MessageCircle}
-        title="WhatsApp reminders"
+        icon={Smartphone}
+        title="Mobile number"
         sub={
           contact === "failed"
             ? "Could not be loaded. Open this page again in a minute."
-            : note || (phone ? maskMobile(phone) : "Add your number")
+            : note ||
+              (phone
+                ? `${maskMobile(phone)}${reminders ? ", with WhatsApp reminders" : ""}`
+                : "Add it to keep your account safe")
         }
         expanded={contact === "failed" ? undefined : !!open}
         onClick={() => {
@@ -98,7 +106,17 @@ function Reminders() {
       />
       {open === "mine" && phone && (
         <div className="ct-mine">
-          <p className="st-small">You agreed to reminders about your test and practice.</p>
+          <p className="st-small">{NUMBER_NOTICE}</p>
+          <label className="st-check ct-agree">
+            <input
+              type="checkbox"
+              checked={reminders}
+              onChange={(e) =>
+                whatsapp(e.target.checked).catch((err: Error) => setNote(err.message))
+              }
+            />
+            <span>{WHATSAPP_CONSENT}</span>
+          </label>
           <div className="st-actions">
             <button type="button" className="st-btn" onClick={() => setOpen("form")}>
               Change number
@@ -110,13 +128,13 @@ function Reminders() {
                 remove()
                   .then(() => {
                     setOpen("");
-                    setNote("Deleted. We will not message you.");
+                    setNote("Deleted. We will not use it again.");
                     track("contact_removed", {});
                   })
                   .catch((e: Error) => setNote(e.message))
               }
             >
-              Stop and delete my number
+              Delete my number
             </button>
           </div>
         </div>
@@ -126,6 +144,7 @@ function Reminders() {
           <ContactForm
             from="profile"
             cancel="Cancel"
+            whatsapp={reminders}
             onCancel={() => setOpen("")}
             onDone={() => setOpen("")}
           />
@@ -322,7 +341,7 @@ export function Profile() {
             />
           </li>
           <li>
-            <Reminders />
+            <MobileNumber />
           </li>
           <li>
             <Act

@@ -15,8 +15,8 @@ export interface MockDb {
   lab: Record<string, { attempts: number; solved: boolean }>;
   /** Saved on the sign-in account: linked coding sites. */
   meta?: Record<string, unknown>;
-  /** Their WhatsApp number, as the server keeps it. */
-  contact?: { phone: string | null; skips: number; skippedAt: string | null };
+  /** Their mobile number, as the server keeps it. */
+  contact?: { phone: string | null; whatsapp: boolean; skips: number; skippedAt: string | null };
   /** What the resume builder saved. */
   resume?: unknown;
   profile: { is_premium: boolean; plan_type: string; premium_expires_at: string | null } | null;

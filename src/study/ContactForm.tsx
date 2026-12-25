@@ -1,32 +1,31 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { MessageCircle } from "lucide-react";
+import { Smartphone } from "lucide-react";
 import { track } from "@/lib/analytics";
-import { CONTACT_CONSENT, mayAsk, toMobile } from "../../supabase/functions/_shared/contact";
+import {
+  NUMBER_NOTICE,
+  WHATSAPP_CONSENT,
+  mayAsk,
+  toMobile,
+} from "../../supabase/functions/_shared/contact";
 import { useContact, type ContactSource } from "./contact";
 import "./contact.css";
 
 export interface ContactDraft {
   phone: string;
-  agree: boolean;
+  whatsapp: boolean;
 }
-export const EMPTY_DRAFT: ContactDraft = { phone: "", agree: false };
+export const EMPTY_DRAFT: ContactDraft = { phone: "", whatsapp: false };
 
 /** What is wrong with it, or nothing. An empty box is fine: the number is their choice. */
 export const draftError = (d: ContactDraft) =>
-  !d.phone.trim()
-    ? ""
-    : !toMobile(d.phone)
-      ? "Enter a 10-digit Indian mobile number."
-      : !d.agree
-        ? "Tick the box so we may message you, or clear the number."
-        : "";
+  d.phone.trim() && !toMobile(d.phone) ? "Enter a 10-digit Indian mobile number." : "";
 
-/** The number, and the permission that must come with it. The box is never ticked for them. */
+/** The number, what it is for, and a separate tick for WhatsApp, which is never ticked for them. */
 export function ContactFields({
   draft,
   onChange,
   error,
-  label = "WhatsApp number",
+  label = "Mobile number",
   onSeen,
 }: {
   draft: ContactDraft;
@@ -65,7 +64,7 @@ export function ContactFields({
         <input
           id={id}
           type="tel"
-          name="whatsapp"
+          name="mobile"
           autoComplete="tel-national"
           inputMode="tel"
           maxLength={20}
@@ -77,16 +76,16 @@ export function ContactFields({
         />
       </div>
       <p id={`${id}-hint`} className="st-small">
-        Reminders are starting soon. Your number is never given to recruiters or advertisers.
+        {NUMBER_NOTICE}
       </p>
       {draft.phone.trim() !== "" && (
         <label className="st-check ct-agree">
           <input
             type="checkbox"
-            checked={draft.agree}
-            onChange={(e) => onChange({ ...draft, agree: e.target.checked })}
+            checked={draft.whatsapp}
+            onChange={(e) => onChange({ ...draft, whatsapp: e.target.checked })}
           />
-          <span>{CONTACT_CONSENT}</span>
+          <span>{WHATSAPP_CONSENT}</span>
         </label>
       )}
       {error && (
@@ -104,31 +103,32 @@ export function ContactForm({
   onDone,
   onCancel,
   cancel,
+  whatsapp = false,
 }: {
   from: ContactSource;
   onDone?: () => void;
   onCancel: () => void;
   cancel: string;
+  /** Their own earlier choice, when they are changing the number. */
+  whatsapp?: boolean;
 }) {
   const { save } = useContact();
-  const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [draft, setDraft] = useState({ ...EMPTY_DRAFT, whatsapp });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const wrong = draft.phone.trim() ? draftError(draft) : "Enter your WhatsApp number.";
+    const wrong = draft.phone.trim() ? draftError(draft) : "Enter your mobile number.";
     setError(wrong);
     if (wrong) {
-      form
-        .querySelector<HTMLInputElement>(toMobile(draft.phone) ? "[type=checkbox]" : "[type=tel]")
-        ?.focus();
+      form.querySelector<HTMLInputElement>("[type=tel]")?.focus();
       return;
     }
     setBusy(true);
     try {
-      await save(draft.phone, from);
-      track("contact_saved", { from });
+      await save(draft, from);
+      track("contact_saved", { from, whatsapp: draft.whatsapp });
       onDone?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save it. Try again.");
@@ -164,7 +164,7 @@ export function ContactAsk() {
   if (state === "saved")
     return (
       <aside className="hc-alert ct-ok" role="status">
-        <MessageCircle aria-hidden="true" />
+        <Smartphone aria-hidden="true" />
         <p>
           <strong>Number saved.</strong> Change or delete it any time on your profile.
         </p>
@@ -173,7 +173,7 @@ export function ContactAsk() {
   if (state === "gone" || typeof contact === "string" || !mayAsk(contact)) return null;
   return (
     <section className="ct-ask" aria-labelledby="ct-h">
-      <h2 id="ct-h">Get your test reminders on WhatsApp</h2>
+      <h2 id="ct-h">Add your mobile number</h2>
       <ContactForm
         from="home"
         cancel="Not now"

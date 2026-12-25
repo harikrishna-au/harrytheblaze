@@ -29,9 +29,10 @@ const sections: LegalSection[] = [
           sign-in provider.
         </li>
         <li>
-          <b>Your WhatsApp number, only if you choose to give it.</b> We keep it with the date and
-          the words you agreed to, and use it only to send you reminders about your test and
-          practice. The site works the same without it.
+          <b>Your mobile number, only if you choose to give it.</b> We keep it with the date and the
+          words shown beside it. It is to keep your account safe, with sign-in codes later. We send
+          reminders on WhatsApp only if you tick that box as well. The site works the same without a
+          number.
         </li>
         <li>
           <b>What you do on the site.</b> Practice scores, progress, your placement plan, saved
@@ -169,8 +170,8 @@ const sections: LegalSection[] = [
       <>
         <p>
           You can ask us to show you what we hold about you, correct it, delete it, or stop using
-          it. You can withdraw any consent you gave. To stop WhatsApp reminders, open your profile
-          and choose “Stop and delete my number”: it is deleted straight away.
+          it. You can withdraw any consent you gave. Your mobile number is on your profile: you can
+          turn WhatsApp reminders off or delete the number there, and it is deleted straight away.
         </p>
         <p className="mt-3">
           Email{" "}

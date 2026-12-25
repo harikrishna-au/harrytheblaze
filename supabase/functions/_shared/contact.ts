@@ -1,13 +1,20 @@
-// A student's WhatsApp number: what counts as one, and when we may ask for it.
+// A student's mobile number: what counts as one, and when we may ask for it.
 // The site and the student-contact function both use this file, so they always agree.
 
-/** The words beside the tick box. Saved with the number, so we know what each student agreed to. */
-export const CONTACT_CONSENT =
-  "Send me reminders about my test and practice on WhatsApp. I can stop any time.";
+/**
+ * What the number is for, shown beside the box, and the separate, optional tick for WhatsApp. The exact words
+ * are saved with the number. Using it for anything else means asking again.
+ */
+export const NUMBER_NOTICE =
+  "To keep your account safe: we will use it for sign-in codes later. Never given to recruiters or advertisers.";
+export const WHATSAPP_CONSENT =
+  "Also send me reminders about my test and practice on WhatsApp. I can stop any time.";
 
 export interface Contact {
   /** +91 and ten digits, or null when they have not given one. */
   phone: string | null;
+  /** They ticked the box for WhatsApp reminders. */
+  whatsapp: boolean;
   /** How often they have said "Not now". */
   skips: number;
   skippedAt: string | null;

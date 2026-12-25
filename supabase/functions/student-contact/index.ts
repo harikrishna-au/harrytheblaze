@@ -1,10 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUser } from "../_shared/guard.ts";
-import { CONTACT_CONSENT, toMobile } from "../_shared/contact.ts";
+import { NUMBER_NOTICE, WHATSAPP_CONSENT, toMobile } from "../_shared/contact.ts";
 
-// A signed-in student's own WhatsApp number. The table is closed to the browser, and every request
-// here is tied to the caller's Clerk user id. A number is only ever kept together with their permission.
+// A signed-in student's own mobile number. The table is closed to the browser, and every request here is
+// tied to the caller's Clerk user id. A number is kept with the words shown beside it, and WhatsApp
+// reminders are a separate choice. The number is not verified: do not trust it for sign-in until it is.
 // Never log the request body: it holds the number.
 
 const corsHeaders = {
@@ -18,11 +19,17 @@ const json = (body: unknown, status = 200) =>
   });
 
 const SOURCES = new Set(["setup", "home", "profile"]);
-const COLUMNS = "phone, skips, skipped_at";
-type Row = { phone: string | null; skips: number; skipped_at: string | null } | null;
+const COLUMNS = "phone, whatsapp_at, skips, skipped_at";
+type Row = {
+  phone: string | null;
+  whatsapp_at: string | null;
+  skips: number;
+  skipped_at: string | null;
+} | null;
 const shape = (row: Row) => ({
   contact: {
     phone: row?.phone ?? null,
+    whatsapp: !!row?.whatsapp_at,
     skips: row?.skips ?? 0,
     skippedAt: row?.skipped_at ?? null,
   },
@@ -60,19 +67,30 @@ serve(async (req: Request) => {
     return json(shape(data));
   };
 
+  const whatsapp = (on: boolean) => ({
+    whatsapp_at: on ? now : null,
+    whatsapp_text: on ? WHATSAPP_CONSENT : null,
+  });
+
   try {
     if (body.action === "get") return json(shape(await read()));
 
     if (body.action === "save") {
       const phone = toMobile(body.phone);
       if (!phone) return json({ error: "Enter a 10-digit Indian mobile number." }, 400);
-      if (body.agree !== true) return json({ error: "Tick the box so we may message you." }, 400);
       return await write({
         phone,
         agreed_at: now,
-        agreed_text: CONTACT_CONSENT,
+        agreed_text: NUMBER_NOTICE,
+        ...whatsapp(body.whatsapp === true),
         source: SOURCES.has(body.from) ? body.from : "profile",
       });
+    }
+
+    if (body.action === "whatsapp") {
+      const row = await read();
+      if (!row?.phone) return json({ error: "Add your number first." }, 400);
+      return await write(whatsapp(body.on === true));
     }
 
     if (body.action === "skip") {
@@ -81,12 +99,13 @@ serve(async (req: Request) => {
       return await write({ skips: Math.min(9, (row?.skips ?? 0) + 1), skipped_at: now });
     }
 
-    // Takes the number and the permission away together, and stops us asking again.
+    // Takes the number and every permission away together, and stops us asking again.
     if (body.action === "remove")
       return await write({
         phone: null,
         agreed_at: null,
         agreed_text: null,
+        ...whatsapp(false),
         source: null,
         skips: 2,
         skipped_at: now,

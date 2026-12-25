@@ -9,7 +9,7 @@ import { CompanyPicker } from "../CompanyPicker";
 import { DriveCalendar } from "../DriveCalendar";
 import { ContactFields, EMPTY_DRAFT, draftError } from "../ContactForm";
 import { useContact } from "../contact";
-import { mayAsk, toMobile } from "../../../supabase/functions/_shared/contact";
+import { mayAsk } from "../../../supabase/functions/_shared/contact";
 import { companyPatch, update, useStudy } from "../store";
 import { Page, PageHeader, niceDate } from "../ui";
 import "../profile.css";
@@ -87,11 +87,7 @@ export function Setup() {
     }
 
     if (nextErrors.phone) {
-      form
-        .querySelector<HTMLInputElement>(
-          toMobile(number.phone) ? ".ct-agree input" : "input[type=tel]",
-        )
-        ?.focus();
+      form.querySelector<HTMLInputElement>("input[type=tel]")?.focus();
       return;
     }
 
@@ -99,8 +95,8 @@ export function Setup() {
       // The plan never waits for this. If it fails, Home asks again.
       const given = !!number.phone.trim();
       if (given) {
-        track("contact_saved", { from: "setup" });
-        void contact.save(number.phone, "setup").catch(() => {});
+        track("contact_saved", { from: "setup", whatsapp: number.whatsapp });
+        void contact.save(number, "setup").catch(() => {});
       } else if (sawNumber.current) {
         track("contact_skipped", { from: "setup" });
         void contact.skip().catch(() => {});
@@ -248,7 +244,7 @@ export function Setup() {
 
         {askNumber && (
           <ContactFields
-            label="WhatsApp number (optional)"
+            label="Mobile number (optional)"
             onSeen={() => (sawNumber.current = true)}
             draft={number}
             error={errors.phone ?? ""}

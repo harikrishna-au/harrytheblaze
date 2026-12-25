@@ -3,7 +3,7 @@ import { useAuth } from "@clerk/clerk-react";
 import type { Contact } from "../../supabase/functions/_shared/contact";
 
 /**
- * The student's WhatsApp number, kept by the `student-contact` function. Until that function has answered,
+ * The student's mobile number, kept by the `student-contact` function. Until that function has answered,
  * nothing asks for a number: a box that cannot save would lose what they typed.
  */
 export type ContactState = "waiting" | "failed" | Contact;
@@ -65,8 +65,9 @@ export function useContact() {
   };
   return {
     contact: owner && owner === userId ? now : ("waiting" as const),
-    save: (phone: string, from: ContactSource) =>
-      change({ action: "save", phone, agree: true, from }),
+    save: (d: { phone: string; whatsapp: boolean }, from: ContactSource) =>
+      change({ action: "save", ...d, from }),
+    whatsapp: (on: boolean) => change({ action: "whatsapp", on }),
     skip: () => change({ action: "skip" }),
     remove: () => change({ action: "remove" }),
   };

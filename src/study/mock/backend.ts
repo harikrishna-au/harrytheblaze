@@ -272,16 +272,18 @@ const ROUTES: Array<[RegExp, Handler]> = [
   [
     /\/functions\/v1\/student-contact$/,
     (body) => {
-      const c = getDb().contact ?? { phone: null, skips: 0, skippedAt: null };
+      const c = getDb().contact ?? { phone: null, whatsapp: false, skips: 0, skippedAt: null };
       const at = new Date().toISOString();
       const next =
         body.action === "save"
-          ? { ...c, phone: toMobile(body.phone) }
+          ? { ...c, phone: toMobile(body.phone), whatsapp: body.whatsapp === true }
           : body.action === "skip"
             ? { ...c, skips: c.skips + 1, skippedAt: at }
             : body.action === "remove"
-              ? { phone: null, skips: 2, skippedAt: at }
-              : c;
+              ? { phone: null, whatsapp: false, skips: 2, skippedAt: at }
+              : body.action === "whatsapp"
+                ? { ...c, whatsapp: body.on === true }
+                : c;
       if (body.action !== "get") setDb({ contact: next });
       return { contact: next };
     },
