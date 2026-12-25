@@ -160,7 +160,6 @@ const ArenaLeaderboard = lazy(() => import("@/arena/pages/Leaderboard"));
 const ArenaPrivateRoom = lazy(() => import("@/arena/pages/PrivateRoom"));
 const ArenaJoin = lazy(() => import("@/arena/pages/JoinRoom"));
 const EverydayIndiaPage = lazy(() => import("@/app/EverydayIndiaPage"));
-import SplashScreen from "@/components/SplashScreen";
 import CustomerSupport from "@/components/CustomerSupport";
 import { MetaPixelTracker } from "@/components/MetaPixelTracker";
 import CheckoutResume from "@/components/CheckoutResume";
@@ -234,20 +233,9 @@ const TestStudents =
 
 const App = () => {
   const [legacyHost] = useState(() => isLegacyBrandHost());
-  const [showSplash, setShowSplash] = useState(() => {
-    // Only on the home page, and only once per session. Visitors who arrive on a landing page
-    // (the Infosys page, login, a blog post) go straight to what they came for.
-    return window.location.pathname === "/" && !sessionStorage.getItem("hasShownSplash");
-  });
-
   if (legacyHost) {
     return <BrandMigrationGate />;
   }
-
-  const handleSplashFinish = () => {
-    setShowSplash(false);
-    sessionStorage.setItem("hasShownSplash", "true");
-  };
 
   return (
     <ClerkProvider
@@ -262,7 +250,6 @@ const App = () => {
     >
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
           <Toaster />
           <Sonner />
           <OfflineNotice />

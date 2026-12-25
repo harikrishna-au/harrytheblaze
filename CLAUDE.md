@@ -18,7 +18,7 @@ The Modern Web Guidance skill (from the Chrome team) is installed in `.claude/sk
 - Say where AI is used. Guruji's steps are rules; anything AI wrote or scored says so.
 - Pages built earlier use `<Frame classic />`, and `src/study/classic.css` recolours them to match. New work goes in `src/study/`.
 - The long legal notice lives on `/terms` (`src/study/pages/Legal.tsx`) and the landing page only. The frame's footer is four links. Do not add notices or test-build labels to every screen.
-- The landing page (`src/pages/Home.tsx`, `src/pages/home/`) keeps its own look.
+- The landing page (`src/pages/Home.tsx`, `src/pages/home/`, `landing.css`) has its own opening and story on the same tokens. `Roll.tsx` is the shortlist: sample names roll past and stop at the visitor's own line, which they can type on. It is never saved, and never says they were selected. `Story.tsx` keeps one phone on screen and shows the step being read, from `COMPANIES`, for the company picked above. The page ends on the same list. Motion is plain CSS, tied to the scroll only where the browser supports it, and nothing runs longer than five seconds. `home.css` and `ui.tsx` are the older look and are only for `/start/…`. There is no splash video: the list is the opening.
 
 ### Study flow (`src/study/`)
 

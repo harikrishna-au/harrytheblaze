@@ -165,7 +165,6 @@ export const TEST_USERS: Record<
 export function loadTestUser(id: string) {
   localStorage.clear();
   sessionStorage.clear();
-  sessionStorage.setItem("hasShownSplash", "true");
   setDb({ ...empty(), ...TEST_USERS[id].db() });
   window.location.assign(TEST_USERS[id].to);
 }
