@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { SignIn, SignUp } from "@clerk/clerk-react";
 import { Check } from "lucide-react";
+import InAppSignInNotice from "@/components/InAppSignInNotice";
 import SEO from "@/components/SEO";
 import { authReturnPath } from "@/lib/authReturn";
 import { purchaseIntent, type PurchaseIntent } from "@/lib/checkout";
@@ -147,6 +148,7 @@ function AuthPage({
               <PurchaseSummary purchase={buying} view={mode === "in" ? "sign-in" : "sign-up"} />
             </div>
           )}
+          {!midway && <InAppSignInNotice />}
           {/* Later steps have Clerk's own heading: "Check your email", and which address. */}
           <div className={`st-clerk${midway ? " step" : ""}`}>{children}</div>
           {note}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, Suspense } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   Brain,
@@ -468,10 +468,14 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
       <main id="main" ref={main} tabIndex={-1} className="st-main">
         {classic ? (
           <ClassicStage>
-            <Outlet />
+            <Suspense fallback={<Loading>Opening the page</Loading>}>
+              <Outlet />
+            </Suspense>
           </ClassicStage>
         ) : (
-          <Outlet />
+          <Suspense fallback={<Loading>Opening the page</Loading>}>
+            <Outlet />
+          </Suspense>
         )}
       </main>
       <footer className="st-foot">

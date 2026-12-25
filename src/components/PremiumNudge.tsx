@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePricing } from "@/lib/passes";
 import { X } from "lucide-react";
 import { useAuth } from "@clerk/clerk-react";
-import PaymentPopup from "@/components/PaymentPopup";
+import PaymentPopup from "@/components/LazyPaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { track } from "@/lib/analytics";
 import { LIST_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";

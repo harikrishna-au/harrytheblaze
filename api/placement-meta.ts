@@ -1,17 +1,35 @@
 // WhatsApp, LinkedIn, Telegram etc. don't run JavaScript, so the React app can't set link-preview tags.
 // vercel.json routes /placement/:code here; we return the normal index.html with job-specific
 // Open Graph tags injected. If anything fails we return the untouched page, so the app still loads.
-import { fetchJob, money } from "./_job.js";
+import { fetchJob, money, type FullJob } from "./_job.js";
 
 export const config = { runtime: "edge" };
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/**
+ * The top of the job page as plain HTML, so the title and Apply button show before the app has downloaded.
+ * React replaces it with the full page, using the job data saved next to it instead of fetching it again.
+ * Colours and sizes follow the hero in src/pages/PlacementPage.tsx and the `.ws` tokens in src/app/app.css.
+ */
+export function firstPaint(job: FullJob, facts: string) {
+  const link = job.apply_url?.trim() ?? "";
+  const apply = /^https?:\/\//i.test(link)
+    ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:20px;padding:14px;border-radius:999px;background:#f25820;color:#130e0b;font-weight:700;text-align:center;text-decoration:none">Apply now</a>`
+    : "";
+  const company = job.company
+    ? `<p style="margin:6px 0 0;font-weight:700">${esc(job.company)}</p>`
+    : "";
+  // "<" is escaped so nothing in the job text can close the script tag.
+  const data = JSON.stringify(job).replace(/</g, "\\u003c");
+  return `<div id="root"><div style="min-height:100vh;box-sizing:border-box;padding:72px 12px 24px;background:#f7f5ef;color:#130e0b;font-family:Inter,system-ui,sans-serif"><section style="box-sizing:border-box;max-width:64rem;margin:0 auto;padding:20px;background:#fdfcf9;border:2px solid #130e0b;border-radius:24px;box-shadow:4px 4px 0 #130e0b"><p style="margin:0;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#a93a0c">Now hiring</p><h1 style="margin:4px 0 0;font:400 1.75rem/1.1 Anton,Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere">${esc(job.title)}</h1>${company}<p style="margin:14px 0 0;font-size:14px">${esc(facts)}</p>${apply}</section></div></div><script type="application/json" id="job-data">${data}</script>`;
+}
+
 export default async function handler(req: Request, assetShell?: Response): Promise<Response> {
   const origin = new URL(req.url).origin;
   const code = new URL(req.url).searchParams.get("code");
-  const shell = assetShell ?? await fetch(`${origin}/index.html`, { cache: "no-store" });
+  const shell = assetShell ?? (await fetch(`${origin}/index.html`, { cache: "no-store" }));
   let html = await shell.text();
 
   const job = await fetchJob(code);
@@ -57,6 +75,8 @@ export default async function handler(req: Request, assetShell?: Response): Prom
       /<meta name="twitter:image"[^>]*>/,
       `<meta name="twitter:image" content="${esc(image)}" />`,
     );
+    // A function, so "$" in the job text is not read as a replacement pattern.
+    html = html.replace('<div id="root"></div>', () => firstPaint(job, facts));
   }
 
   return new Response(html, {

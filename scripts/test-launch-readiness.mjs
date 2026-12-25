@@ -120,17 +120,19 @@ test("a reasoning practice link never opens the paid mock for a free student", a
   assert.equal(practiceLink("reasoning", infosys, true).to, "/infosys-se/mock");
 });
 
-test("NANDHU_INSIGHTS is the only coupon on the Season Pass, at exactly 499", async () => {
+test("only the two INSIGHTS spellings work on the Season Pass, at exactly 499", async () => {
   const secrets = {
     COUPON_CODES_JSON: '{"NANDHU_INSIGHTS":199,"NANDU_INSIGHTS":149,"HARRY20":79}',
   };
   globalThis.Deno = { env: { get: (name) => secrets[name] } };
   const { passes, quote } = await loadTypeScript("supabase/functions/_shared/plans.ts");
   const { drive, season } = passes();
-  assert.deepEqual(quote(season, "NANDHU_INSIGHTS"), { amount: 499, coupon: "NANDHU_INSIGHTS" });
-  for (const code of ["", "NANDU_INSIGHTS", "HARRY20", "constructor"])
+  for (const code of ["NANDHU_INSIGHTS", "NANDU_INSIGHTS"])
+    assert.deepEqual(quote(season, code), { amount: 499, coupon: code });
+  for (const code of ["", "HARRY20", "constructor"])
     assert.deepEqual(quote(season, code), { amount: 699, coupon: null });
   assert.equal(quote(drive, "NANDHU_INSIGHTS").amount, 199);
+  assert.equal(quote(drive, "NANDU_INSIGHTS").amount, 149);
   assert.equal(quote(drive, "HARRY20").amount, 79);
 });
 
@@ -464,4 +466,22 @@ test("Accenture game pages are in the static site, on the www address", async ()
     assert.ok(app.includes(`"${p.path.split("/").pop()}"`) || app.includes(`"${p.path}"`));
     assert.ok(p.description.length <= 165, p.path);
   }
+});
+
+test("in-app browsers are told apart from normal ones, and Android gets a Chrome link", async () => {
+  const { isInAppBrowser, chromeLink } = await loadTypeScript("src/lib/inApp.ts");
+  const android = "Mozilla/5.0 (Linux; Android 14; SM-A156E";
+  const chrome = "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15";
+  assert.ok(isInAppBrowser(`${android}; wv) ${chrome} Instagram 361.0.0.46.88 Android`));
+  assert.ok(isInAppBrowser(`${android}; wv) ${chrome}`));
+  assert.ok(isInAppBrowser(`${iphone} Mobile/15E148 Instagram 361.0.0.35.82`));
+  assert.ok(!isInAppBrowser(`${android}) ${chrome}`));
+  assert.ok(!isInAppBrowser(`${iphone} Version/18.1 Mobile/15E148 Safari/604.1`));
+  const page = "https://www.youreselected.in/login?return_to=%2Fplan#/verify";
+  assert.equal(
+    chromeLink(page, android),
+    "intent://www.youreselected.in/login?return_to=%2Fplan#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fwww.youreselected.in%2Flogin%3Freturn_to%3D%252Fplan;end",
+  );
+  assert.equal(chromeLink(page, iphone), null);
 });

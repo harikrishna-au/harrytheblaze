@@ -11,7 +11,6 @@
     "build:dev": "vite build --mode development",
     "campus:qr": "node scripts/make-campus-qr.mjs",
     "test:ui": "node --test scripts/test-study-flow.mjs",
-||||||| ea1be8d
     "staging:build": "node scripts/staging.mjs build",
     "staging:dev": "node scripts/staging.mjs dev",
     "staging:deploy": "node scripts/staging.mjs deploy",
