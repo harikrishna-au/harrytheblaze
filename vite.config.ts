@@ -3,6 +3,18 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 
+/** `npm run dev:ui`: the whole site with a pretend sign-in and backend. It swaps the entry file and drops third-party scripts. */
+const uiTestEntry = () => ({
+  name: "ui-test-entry",
+  transformIndexHtml: {
+    order: "pre" as const,
+    handler: (html: string) =>
+      html
+        .replace("/src/main.tsx", "/src/study/main.tsx")
+        .replace(/<script async src="https:\/\/pagead2[\s\S]*?<\/script>/, ""),
+  },
+});
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
@@ -22,9 +34,15 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     mode === 'development' && componentTagger(),
+    mode === 'mock' && uiTestEntry(),
   ].filter(Boolean),
   resolve: {
     alias: {
+      // No backend in UI-test mode. These come before "@" so they win.
+      ...(mode === "mock" && {
+        "@clerk/clerk-react": path.resolve(__dirname, "./src/study/mock/clerk.tsx"),
+        "@/integrations/supabase/client": path.resolve(__dirname, "./src/study/mock/supabase.ts"),
+      }),
       "@": path.resolve(__dirname, "./src"),
       // The arena's video chat (simple-peer) expects these Node pieces in the browser.
       process: "process/browser",
@@ -32,4 +50,6 @@ export default defineConfig(({ mode }) => ({
     },
   },
   define: { global: "globalThis" },
+  // UI-test mode swaps the entry, so scan that one.
+  ...(mode === "mock" && { optimizeDeps: { entries: ["src/study/main.tsx"] } }),
 }));

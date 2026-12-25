@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import { toast } from "sonner";
-import { API_ENDPOINTS } from "@/arena/lib/api";
+import { API_ENDPOINTS, HAS_ARENA } from "@/arena/lib/api";
 
 /**
  * Ticked coding questions, stored in Supabase per signed-in user.
@@ -34,7 +34,8 @@ export function useCodingProgress() {
 
   useEffect(() => {
     if (!isLoaded) return;
-    if (!userId) {
+    // A build with no progress server (staging, a preview) has nothing to load, and nothing went wrong.
+    if (!userId || !HAS_ARENA) {
       setDone(new Set());
       setLoading(false);
       return;
@@ -57,7 +58,8 @@ export function useCodingProgress() {
       const ids = new Set<string>(data.ids ?? []);
 
       if (cancelled) return;
-      setDone(ids);
+      // Keep anything ticked while a slow server was still answering.
+      setDone((prev) => new Set([...ids, ...prev]));
       setLoading(false);
     })();
     return () => {

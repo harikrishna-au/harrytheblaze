@@ -1,3 +1,4 @@
+import { CANDIDATE_LOADED } from "@/app/candidateSync";
 import { useEffect, useMemo, useState } from "react";
 import { useUser } from "@clerk/clerk-react";
 import { useLocation } from "react-router-dom";
@@ -42,7 +43,7 @@ export function useCoachSnapshot(): Snapshot {
 
   useEffect(() => {
     const bump = () => setTick((t) => t + 1);
-    const events = ["htb-activity", JOURNAL_EVENT, APPLY_EVENT, "storage"];
+    const events = ["htb-activity", CANDIDATE_LOADED, JOURNAL_EVENT, APPLY_EVENT, "storage"];
     events.forEach((e) => window.addEventListener(e, bump));
     return () => events.forEach((e) => window.removeEventListener(e, bump));
   }, []);

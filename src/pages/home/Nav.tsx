@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Btn } from "./ui";
 
 const LINKS: Array<[string, string]> = [
   ["/companies", "Companies"],
-  ["/today", "Practice"],
+  ["#how", "How it works"],
   ["#rounds", "Games"],
   ["#connect", "Connect 1:1"],
   ["#pricing", "Pricing"],
@@ -64,24 +63,26 @@ export default function Nav({ isSignedIn, primaryTo }: { isSignedIn: boolean; pr
   const shut = () => setOpen(false);
   return (
     <>
-      <header className={`nav${off && !open ? " off" : ""}`} onFocusCapture={() => setOff(false)}>
-        <Link to="/" className="brand" onClick={shut}>
+      <header className={`hn${off && !open ? " off" : ""}`} onFocusCapture={() => setOff(false)}>
+        <Link to="/" className="hn-brand" onClick={shut}>
           <img src="/logo.svg" alt="you’re selected" />
         </Link>
-        <nav className="nav-links" aria-label="Main">
+        <nav className="hn-links" aria-label="Main">
           {LINKS.map(([to, t]) => (
             <NavLink key={to} to={to}>
               {t}
             </NavLink>
           ))}
         </nav>
-        <div className="nav-end">
+        <div className="hn-end">
           {!isSignedIn && <Link to="/login">Sign in</Link>}
-          <Btn to={primaryTo}>{isSignedIn ? "Dashboard" : "Get started"}</Btn>
+          <Link to={primaryTo} className="st-btn">
+            {isSignedIn ? "Dashboard" : "Get started"}
+          </Link>
         </div>
         <button
           type="button"
-          className="burger"
+          className="hn-burger"
           aria-expanded={open}
           aria-controls="hx-menu"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -91,25 +92,25 @@ export default function Nav({ isSignedIn, primaryTo }: { isSignedIn: boolean; pr
           <span />
         </button>
       </header>
-      <div id="hx-menu" className={`sheet${open ? " on" : ""}`}>
-        <nav aria-label="Menu">
-          {LINKS.map(([to, t]) => (
-            <NavLink key={to} to={to} onClick={shut}>
-              {t}
-            </NavLink>
-          ))}
-        </nav>
-        <div style={{ display: "grid", gap: 10 }}>
-          <Btn to={primaryTo} wide>
+      {open && (
+        <div id="hx-menu" className="hn-sheet">
+          <nav aria-label="Menu">
+            {LINKS.map(([to, t]) => (
+              <NavLink key={to} to={to} onClick={shut}>
+                {t}
+              </NavLink>
+            ))}
+          </nav>
+          <Link to={primaryTo} className="st-btn main wide">
             {isSignedIn ? "Dashboard" : "Get started"}
-          </Btn>
+          </Link>
           {!isSignedIn && (
-            <Btn to="/login" kind="s" wide>
+            <Link to="/login" className="st-btn wide">
               Sign in
-            </Btn>
+            </Link>
           )}
         </div>
-      </div>
+      )}
     </>
   );
 }

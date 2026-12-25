@@ -25,7 +25,9 @@ import { track } from "@/lib/analytics";
 import { trackMetaCustom } from "@/lib/meta-pixel";
 import type { Difficulty } from "@/pages/coding-questions/data";
 import AppShell from "./AppShell";
+import { recordLabSolve } from "@/study/store";
 import { missingFunction, openingCode } from "./practiceCode";
+import { Short } from "@/study/Short";
 import { ProblemFilters, ProblemTable, type CatalogRow } from "./ProblemCatalog";
 
 type Language = SupportedLanguage;
@@ -280,6 +282,8 @@ export default function EverydayIndiaPage() {
       });
       if (!visibleOnly && payload.progress) {
         setProgressById((current) => ({ ...current, [question.id]: payload.progress }));
+        if (execResult.totalTests > 0 && execResult.passed === execResult.totalTests)
+          recordLabSolve(question.id);
         if (!wasSolved && payload.progress.solved && execResult.totalTests > 0) {
           track("question_done", { set: "everyday-india-50", question_id: question.id });
           trackMetaCustom("CodingProblemSolved", { set: "everyday-india-50" });
@@ -380,7 +384,7 @@ export default function EverydayIndiaPage() {
         <div className="ws-page">
           <p className="ws-sub">
             <Link className="ws-link" to="/coding-questions">
-              Problems
+              Coding questions
             </Link>{" "}
             / Everyday India Coding 50
           </p>
@@ -428,20 +432,29 @@ export default function EverydayIndiaPage() {
                 difficulty={difficulty}
                 onDifficultyChange={(value) => setFilter("d", value, "All")}
               />
-              <ProblemTable
-                label="Everyday India coding problems"
-                firstColumnLabel="Number"
-                rows={filteredRows}
-                emptyMessage={
-                  loadingList
-                    ? "Loading questions…"
-                    : error
-                      ? "Questions could not be loaded."
-                      : questions.length === 0
-                        ? "No practice questions are available yet."
-                        : "No questions match these filters. Clear a filter or change the search."
-                }
-              />
+              <Short
+                items={filteredRows}
+                n={10}
+                what="questions"
+                first={(row) => !progressById[row.id]?.solved}
+              >
+                {(rows) => (
+                  <ProblemTable
+                    label="Everyday India coding problems"
+                    firstColumnLabel="Number"
+                    rows={rows}
+                    emptyMessage={
+                      loadingList
+                        ? "Loading questions…"
+                        : error
+                          ? "Questions could not be loaded."
+                          : questions.length === 0
+                            ? "No practice questions are available yet."
+                            : "No questions match these filters. Clear a filter or change the search."
+                    }
+                  />
+                )}
+              </Short>
             </>
           )}
         </div>
@@ -707,8 +720,7 @@ export default function EverydayIndiaPage() {
           />
           <DialogTitle className="text-center text-2xl">You solved it!</DialogTitle>
           <DialogDescription className="text-center text-[var(--ink-2)]">
-            All tests passed. Your code is saved with this question, and it is checked off in your
-            50-question list.
+            All tests passed. Your code is saved, and this counts as today&apos;s coding practice.
           </DialogDescription>
           <div className="flex flex-col justify-center gap-2 pt-2 sm:flex-row">
             {nextId && (
@@ -728,10 +740,10 @@ export default function EverydayIndiaPage() {
               className="ws-btn"
               onClick={() => {
                 setCelebrating(false);
-                navigate("/everyday-india-coding");
+                navigate("/today");
               }}
             >
-              Back to all 50
+              Back to Home
             </button>
           </div>
         </DialogContent>

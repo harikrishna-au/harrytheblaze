@@ -203,9 +203,9 @@ export const ROUTES = [
   },
   {
     path: "/terms",
-    title: "Terms of Service | you’re selected",
+    title: "Terms and conditions | you’re selected",
     description: "The terms for using you’re selected.",
-    h1: "Terms of service",
+    h1: "Terms and conditions",
     blurb: "The terms for using you’re selected.",
     priority: "0.2",
     freq: "yearly",

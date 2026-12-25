@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePricing } from "@/lib/passes";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import { ArrowRight, ArrowUpRight, Check, Lock } from "lucide-react";
 import {
@@ -10,7 +10,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import SEO from "@/components/SEO";
-import PaymentPopup from "@/components/PaymentPopup";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { LIST_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";
@@ -64,11 +63,13 @@ const SectionHead = ({
   </div>
 );
 
+const PASS = "/pass?plan=drive&return_to=%2Fcoding-questions";
+
 export default function InfosysSPDSEPage() {
   const page = useRef<HTMLDivElement>(null);
   const { isSignedIn } = useAuth();
   const { isPremium, loading } = usePremiumStatus();
-  const [showPayment, setShowPayment] = useState(false);
+  const navigate = useNavigate();
   useGsapReveal(page);
 
   const facts = useMemo(() => questionFacts(), []);
@@ -88,18 +89,11 @@ export default function InfosysSPDSEPage() {
   // Back from sign-up having asked to unlock: open checkout (once), unless they already have Premium.
   useEffect(() => {
     if (loading || !isSignedIn) return;
-    if (takeSeUnlock(window.location.pathname) && !isPremium) setShowPayment(true);
-  }, [loading, isSignedIn, isPremium]);
+    if (takeSeUnlock(window.location.pathname) && !isPremium) navigate(PASS);
+  }, [loading, isSignedIn, isPremium, navigate]);
 
-  // Signed-out visitors go to the login screen and come back here (unlock) or to the free questions (sign up).
-  const unlock = () => {
-    if (!isSignedIn) {
-      rememberSeUnlock(`${window.location.pathname}#unlock`);
-      window.location.href = "/login";
-      return;
-    }
-    setShowPayment(true);
-  };
+  // The pass page handles sign-in, and brings a buyer to the questions afterwards.
+  const unlock = () => navigate(PASS);
   const signUp = () => {
     rememberSeUnlock("/coding-questions");
     window.location.href = "/login";
@@ -141,7 +135,7 @@ export default function InfosysSPDSEPage() {
       />
 
       {/* ── Top bar ── */}
-      <header className="border-b border-[var(--color-rule)]">
+      <header data-own-bar className="border-b border-[var(--color-rule)]">
         <div className={`${WRAP} flex items-center justify-between gap-3 py-3`}>
           <Link
             to={isSignedIn ? "/dashboard" : "/"}
@@ -600,7 +594,6 @@ export default function InfosysSPDSEPage() {
         </div>
       )}
 
-      <PaymentPopup isOpen={showPayment} onClose={() => setShowPayment(false)} />
     </div>
   );
 }

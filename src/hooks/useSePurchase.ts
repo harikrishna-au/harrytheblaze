@@ -17,7 +17,11 @@ function loadRazorpayScript(): Promise<boolean> {
 }
 
 /** One-time purchase of the Infosys SE pack through the se-premium edge functions. */
-export function useSePurchase(onUnlocked: () => void | Promise<void>) {
+export function useSePurchase(
+  onUnlocked: () => void | Promise<void>,
+  /** The money was taken but access is not confirmed yet. */
+  onDelayed?: () => void,
+) {
   const { user } = useUser();
   const { getToken } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
@@ -48,6 +52,7 @@ export function useSePurchase(onUnlocked: () => void | Promise<void>) {
       track("se_payment_started", { amount: SE_PRICE });
       trackMetaInitiateCheckout({ value: SE_PRICE, contentName: "Infosys SE Playbook" });
 
+      let paid = false;
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: String(order.amount),
@@ -55,11 +60,18 @@ export function useSePurchase(onUnlocked: () => void | Promise<void>) {
         name: "you’re selected",
         description: "Infosys SE Playbook",
         order_id: order.id,
+        modal: {
+          ondismiss: () => {
+            if (!paid) toast("Payment not completed. Nothing was charged.");
+          },
+        },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
           razorpay_signature: string;
         }) => {
+          paid = true;
+          setIsLoading(true); // no second payment while this one is checked
           // The buyer has already been charged, so never give up quietly: retry the
           // verification, then poll for the webhook, which unlocks the account on its own.
           const verifyOnce = async () => {
@@ -117,7 +129,9 @@ export function useSePurchase(onUnlocked: () => void | Promise<void>) {
               `Payment received but activation is delayed. Your payment ID is ${response.razorpay_payment_id}. Contact support and we'll unlock it right away.`,
               { duration: 15000 },
             );
+            onDelayed?.();
           }
+          setIsLoading(false);
         },
         prefill: { name: user.fullName || "", email: user.primaryEmailAddress?.emailAddress || "" },
         theme: { color: "#F25C1F" },

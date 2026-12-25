@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import { ArrowRight, ArrowUpRight, Check, ExternalLink, Lock } from "lucide-react";
 import {
@@ -10,11 +10,10 @@ import {
 } from "@/components/ui/accordion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SEO from "@/components/SEO";
-import SePaymentPopup from "@/components/SePaymentPopup";
 import { useSeAccess } from "@/hooks/useSeAccess";
 import { toast } from "sonner";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
-import { SE_LIST_PRICE, SE_PRICE, rememberSeUnlock, seCall, takeSeUnlock } from "@/lib/sePremium";
+import { SE_LIST_PRICE, SE_PRICE, seCall, takeSeUnlock } from "@/lib/sePremium";
 import { SHOW_LIST_PRICES } from "@/lib/promo";
 import {
   ELIGIBILITY,
@@ -96,8 +95,8 @@ const SectionHead = ({
 export default function InfosysSEPage() {
   const page = useRef<HTMLDivElement>(null);
   const { isLoaded, isSignedIn, getToken } = useAuth();
-  const { access, loading, refresh } = useSeAccess();
-  const [showPayment, setShowPayment] = useState(false);
+  const { access, loading } = useSeAccess();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState<"" | "guide" | "resend">("");
   useGsapReveal(page);
 
@@ -119,8 +118,8 @@ export default function InfosysSEPage() {
   // Back from sign-up: open the checkout they asked for (or just clear the flag if they already own the pack).
   useEffect(() => {
     if (loading || !isSignedIn) return;
-    if (takeSeUnlock(window.location.pathname) && !access) setShowPayment(true);
-  }, [loading, isSignedIn, access]);
+    if (takeSeUnlock(window.location.pathname) && !access) navigate("/playbook");
+  }, [loading, isSignedIn, access, navigate]);
 
   const downloadGuide = async () => {
     setBusy("guide");
@@ -155,14 +154,7 @@ export default function InfosysSEPage() {
     }
   };
 
-  const unlock = () => {
-    if (!isSignedIn) {
-      rememberSeUnlock(`${window.location.pathname}#guide`); // come back to the buy section
-      window.location.href = "/login";
-      return;
-    }
-    setShowPayment(true);
-  };
+  const unlock = () => navigate("/playbook");
 
   const BuyPrice = ({ className = "" }: { className?: string }) => (
     <span className={`inline-flex items-baseline gap-2 ${className}`}>
@@ -185,7 +177,7 @@ export default function InfosysSEPage() {
       />
 
       {/* ── Top bar ── */}
-      <header className="border-b border-[var(--color-rule)]">
+      <header data-own-bar className="border-b border-[var(--color-rule)]">
         <div className={`${WRAP} flex items-center justify-between gap-4 py-3`}>
           <Link
             to={isSignedIn ? "/dashboard" : "/"}
@@ -244,9 +236,9 @@ export default function InfosysSEPage() {
               className={`mt-9 flex flex-col gap-5 sm:flex-row ${checking ? "invisible" : ""}`}
             >
               {owned ? (
-                <a href="#guide" className={BTN_FLAME}>
+                <Link to="/playbook" className={BTN_FLAME}>
                   Open your guide <ArrowRight className="h-4 w-4" aria-hidden />
-                </a>
+                </Link>
               ) : (
                 <button onClick={unlock} className={BTN_FLAME}>
                   Get the guide <BuyPrice /> <ArrowRight className="h-4 w-4" aria-hidden />
@@ -870,7 +862,7 @@ export default function InfosysSEPage() {
                         disabled={loading}
                         className={`${BTN_INK} mt-6 w-full disabled:opacity-60`}
                       >
-                        {isSignedIn ? `Unlock for ₹${price}` : "Sign up to unlock"}
+                        Get the Playbook, ₹{price}
                         <ArrowRight className="h-4 w-4" aria-hidden />
                       </button>
                       <p className="mt-3 text-xs leading-snug">
@@ -916,12 +908,6 @@ export default function InfosysSEPage() {
           </button>
         </div>
       )}
-
-      <SePaymentPopup
-        isOpen={showPayment}
-        onClose={() => setShowPayment(false)}
-        onUnlocked={refresh}
-      />
     </div>
   );
 }

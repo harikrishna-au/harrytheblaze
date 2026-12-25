@@ -1,0 +1,391 @@
+/* Coding sheet: progress overview, up-next desk, filter toolbar, flat results, and topic meters.
+   Scoped under .st, using only tokens from study.css. No gradients, blur, glass, glow, or shadows. */
+
+/* ── Top overview card (Ring + Easy/Medium/Hard + Up next) ── */
+.st .st-coding-top-wrap {
+  container: coding-top / inline-size;
+}
+
+.st .st-coding-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.st .st-coding-prog {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.st .st-coding-prog-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  justify-items: start;
+  min-inline-size: 0;
+}
+
+.st .st-coding-levels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.st .st-coding-level {
+  display: grid;
+  gap: 5px;
+  min-inline-size: 0;
+}
+
+.st .st-coding-level-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.st .st-coding-level-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.st .st-coding-level-val {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.st .st-coding-sync-note {
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--line-subtle);
+}
+
+.st .st-coding-next {
+  display: grid;
+  gap: 14px;
+  align-content: space-between;
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--line-subtle);
+  min-inline-size: 0;
+}
+
+.st .st-coding-next-head {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.st .st-coding-kicker {
+  font-family: var(--font-sans) !important;
+  font-size: 0.75rem;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.st .st-coding-next-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  max-inline-size: none;
+  overflow-wrap: break-word;
+}
+
+.st .st-coding-all-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--good);
+}
+
+.st .st-coding-all-done svg {
+  inline-size: 20px;
+  block-size: 20px;
+  flex-shrink: 0;
+}
+
+/* Media-query fallback for browsers without container queries */
+@media (min-width: 440px) {
+  .st .st-coding-prog-body {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (min-width: 720px) {
+  .st .st-coding-top {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .st .st-coding-next {
+    padding-block-start: 0;
+    border-block-start: 0;
+    padding-inline-start: 24px;
+    border-inline-start: 1px solid var(--line-subtle);
+  }
+}
+
+/* Size-aware container queries override media fallbacks */
+@supports (container-type: inline-size) {
+  @media (min-width: 440px) {
+    .st .st-coding-prog-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+
+  @media (min-width: 720px) {
+    .st .st-coding-top {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .st .st-coding-next {
+      padding-block-start: 20px;
+      border-block-start: 1px solid var(--line-subtle);
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+  }
+
+  @container coding-top (min-width: 340px) {
+    .st .st-coding-prog-body {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 20px;
+    }
+  }
+
+  @container coding-top (min-width: 680px) {
+    .st .st-coding-top {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .st .st-coding-next {
+      padding-block-start: 0;
+      border-block-start: 0;
+      padding-inline-start: 24px;
+      border-inline-start: 1px solid var(--line-subtle);
+    }
+  }
+}
+
+/* ── Search and filters. The box and buttons themselves are in filters.css ── */
+.st .st-coding-tools {
+  display: grid;
+  gap: 12px;
+}
+.st-coding-filters,
+.st-coding-filters > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+@media (min-width: 720px) {
+  /* A thin line between the two kinds of filter. */
+  .st-coding-filters > div + div {
+    margin-inline-start: 4px;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--line);
+  }
+}
+.st-coding-dot::before {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  background: var(--good);
+  border-radius: 50%;
+}
+.st-coding-dot.medium::before {
+  background: #b7791f;
+}
+.st-coding-dot.hard::before {
+  background: var(--bad);
+}
+.st .st-coding-count {
+  margin-inline-start: auto;
+  font-weight: 600;
+}
+
+/* ── Problem rows (open and pass-gated) ── */
+.st .st-coding-row-check {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.st .st-coding-row-label {
+  cursor: pointer;
+}
+
+.st .st-coding-row-solved .st-row-t {
+  color: var(--ink-2);
+}
+
+.st .st-coding-open-link {
+  flex-shrink: 0;
+}
+
+.st .st-coding-locked .st-row-t {
+  color: var(--ink-2);
+}
+
+.st .st-coding-lock-ico {
+  display: grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  flex-shrink: 0;
+  color: var(--ink-2);
+}
+
+.st .st-coding-lock-ico svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.st .st-coding-pass-link {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.st .st-coding-list-tight {
+  margin-block-start: 0;
+}
+
+/* Pagination & empty state */
+.st .st-page > .st-coding-results {
+  margin-block-start: 12px;
+}
+
+.st .st-coding-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-start: 16px;
+}
+
+.st .st-coding-empty {
+  margin-block-start: 12px;
+}
+
+/* ── Topics accordion with thin progress bar ── */
+.st .st-coding-topics-wrap {
+  container: coding-topics / inline-size;
+}
+
+.st .st-details > summary.st-coding-topic-sum {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+  min-block-size: 56px;
+  padding: 12px 4px;
+}
+
+.st .st-coding-topic-meter {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.st .st-coding-topic-meter .st-scorebar {
+  flex: 1;
+}
+
+.st .st-coding-topic-count {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.st .st-coding-topic-note {
+  margin-block-start: 12px;
+}
+
+@media (min-width: 560px) {
+  .st .st-details > summary.st-coding-topic-sum {
+    grid-template-columns: 16px minmax(0, 1fr) 9rem;
+    gap: 12px 16px;
+  }
+
+  .st .st-coding-topic-meter {
+    grid-column: 3;
+    display: grid;
+    gap: 6px;
+    justify-items: end;
+  }
+
+  .st .st-coding-topic-meter .st-scorebar {
+    inline-size: 100%;
+  }
+}
+
+@supports (container-type: inline-size) {
+  @media (min-width: 560px) {
+    .st .st-details > summary.st-coding-topic-sum {
+      grid-template-columns: 16px minmax(0, 1fr);
+      gap: 8px 12px;
+    }
+
+    .st .st-coding-topic-meter {
+      grid-column: 2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  }
+
+  @container coding-topics (min-width: 520px) {
+    .st .st-details > summary.st-coding-topic-sum {
+      grid-template-columns: 16px minmax(0, 1fr) 9rem;
+      gap: 12px 16px;
+    }
+
+    .st .st-coding-topic-meter {
+      grid-column: 3;
+      display: grid;
+      gap: 6px;
+      justify-items: end;
+    }
+
+    .st .st-coding-topic-meter .st-scorebar {
+      inline-size: 100%;
+    }
+  }
+}
+
+/* ── Forced Colors Mode ── */
+@media (forced-colors: active) {
+  .st .st-coding-next,
+  .st .st-coding-sync-note {
+    border-color: CanvasText;
+  }
+
+  .st .st-coding-lock-ico {
+    color: CanvasText;
+  }
+}

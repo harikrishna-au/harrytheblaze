@@ -33,12 +33,12 @@ export const SKILL_LABEL: Record<SkillId, string> = {
 
 // Mirrors the one-line tasks in src/lib/companies.ts (SKILLS[x].task).
 const SKILL_TASK: Record<SkillId, string> = {
-  aptitude: "Revise 5 formula cards, then solve 6 aptitude questions against the clock.",
-  reasoning: "Do one timed reasoning set. Review every miss before you move on.",
-  english: "Do one communication round, then replay your answer and fix one habit.",
-  coding: "Solve 1 question from your weakest topic, 20 minutes, no hints until the timer ends.",
-  cognitive: "Play two games you have not played this week and beat your last score.",
-  interview: "Answer 5 interview questions out loud, then listen back or run the AI mock.",
+  aptitude: "Do the aptitude set, then redo every question you missed.",
+  reasoning: "Do the reasoning set. Review every miss before you move on.",
+  english: "Do one communication practice and fix one habit.",
+  coding: "Set a 20-minute timer and solve 1 coding question.",
+  cognitive: "Play one game and try to beat your last score.",
+  interview: "Do the interview set, then say one answer out loud.",
 };
 
 // ─── Facts: the only thing that ever reaches the model ───────────────────────
@@ -216,7 +216,7 @@ const clean = (v: unknown, max: number): string => {
   return v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 };
 // Links, promises of a result, and claims about why a company decided something are never shown.
-const hasLink = (s: string) =>
+export const hasUnsafeText = (s: string) =>
   /https?:\/\/|www\.|\.(com|in|org|io)\b|guarantee|definitely (get|crack)|will (get|crack|clear) (the|a|it)|recruiters? (rejected|thought|felt|saw|did not like)|(rejected|turned down) you because/i.test(s);
 
 /** Returns a safe Coach, or null if the model's answer is unusable. Null means "use the rules". */
@@ -239,7 +239,7 @@ export function validateCoach(raw: unknown): Coach | null {
     tasks.push({ skill, minutes: int(tt.minutes, 5, 30) ?? 10, text });
   }
   if (tasks.length === 0) return null;
-  if ([headline, why, tip, ...tasks.map((t) => t.text)].some(hasLink)) return null;
+  if ([headline, why, tip, ...tasks.map((t) => t.text)].some(hasUnsafeText)) return null;
 
   return { headline, why, tasks, tip: tip || "Small and steady beats long and rare." };
 }

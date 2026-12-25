@@ -23,9 +23,11 @@ export async function runAgent<V>(o: {
   validate: (raw: unknown) => V | null;
   /** The answer with no model at all. */
   rules: () => V;
+  /** Fresh answers per student per day, when this agent needs its own number. */
+  userLimit?: number;
 }): Promise<AgentOutcome<V>> {
   const { db, userId, agent, cacheKey } = o;
-  const cfg = agentConfig();
+  const cfg = { ...agentConfig(), ...(o.userLimit ? { userFreshRuns: o.userLimit } : {}) };
   let runId: string | null = null;
 
   try {

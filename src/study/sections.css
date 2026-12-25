@@ -1,0 +1,777 @@
+/* Sections that make each screen worth staying on: the picture band, the day at a glance, sets, the daily
+   question, games, progress. Colours come from study.css and art.css. */
+
+/* ── Picture band at the top of a page ── */
+.st-art-practice {
+  --art-bg: #ffe9d8;
+  --art-ink: #7a3414;
+}
+.st-art-companies {
+  --art-bg: #ffeec2;
+  --art-ink: var(--pine);
+}
+.st-art-progress {
+  --art-bg: #dff0e4;
+  --art-ink: #1d5a34;
+}
+.st-art-mistakes {
+  --art-bg: #e5ebf6;
+  --art-ink: #26427a;
+}
+.st-art-more {
+  --art-bg: #f1e7f5;
+  --art-ink: #662e7a;
+}
+.st-art-ai {
+  --art-bg: #e3eff3;
+  --art-ink: #185161;
+}
+.st .st-band {
+  position: relative;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-block-size: 132px;
+  padding: 20px;
+  overflow: hidden;
+  background: var(--art-bg);
+  border-radius: 20px;
+}
+.st .st-band .st-head-lead {
+  flex: 1 1 0;
+}
+.st .st-band :is(.st-sub, .st-small) {
+  color: color-mix(in srgb, var(--ink) 78%, var(--art-bg));
+}
+.st .st-band .st-head-end {
+  z-index: 1;
+}
+.st .st-band-art {
+  flex-shrink: 0;
+  inline-size: 92px;
+}
+.st .st-band-art .st-art {
+  inline-size: 108px;
+  background: none;
+  aspect-ratio: 1;
+}
+@media (min-width: 720px) {
+  .st .st-band {
+    min-block-size: 176px;
+    padding: 24px 32px;
+  }
+  .st .st-band h1 {
+    font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3rem);
+  }
+  .st .st-band .st-sub {
+    max-inline-size: 52ch;
+    font-size: 1.0625rem;
+  }
+  .st .st-band-art {
+    align-self: stretch;
+    inline-size: 300px;
+    margin-block: -24px;
+    margin-inline-end: -32px;
+  }
+  .st .st-band-art .st-art {
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    aspect-ratio: auto;
+  }
+}
+
+/* Section titles are a step up, so a page reads in clear parts. */
+.st .st-page > section > h2,
+.st .st-page > section > .st-split > h2,
+.st .st-col-main > section > h2,
+.st .st-col-main > section > .st-split > h2 {
+  font-size: 1.375rem;
+}
+
+/* ── Question of the day ── */
+.st .st-daily {
+  padding: 18px 20px 20px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--tile-bg) 60%, var(--surface));
+  border-radius: 18px;
+}
+.st-daily > * + * {
+  margin-block-start: 12px;
+}
+.st-daily-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.st .st-daily-top h2 {
+  flex: 1;
+  font-size: 1rem;
+}
+.st .st-daily-ask {
+  max-inline-size: none;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.st-daily-options {
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 560px) {
+  .st-daily-options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.st .st-daily-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-block-size: 48px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: start;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.st .st-daily-options button:hover:not([aria-disabled="true"]) {
+  border-color: var(--ink);
+}
+.st .st-daily-options button[aria-disabled="true"] {
+  cursor: default;
+}
+.st .st-daily-options .off {
+  color: var(--ink-2);
+  border-color: var(--line);
+}
+.st .st-daily-options .right {
+  color: var(--good);
+  background: var(--good-tint);
+  border-color: var(--good);
+}
+.st .st-daily-options .wrong {
+  color: var(--bad);
+  background: var(--bad-tint);
+  border-color: var(--bad);
+}
+.st-daily-options svg {
+  inline-size: 18px;
+  block-size: 18px;
+  flex-shrink: 0;
+}
+.st-daily-why > * + * {
+  margin-block-start: 6px;
+}
+
+/* ── A small count that leads somewhere ── */
+.st .st-nudge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  color: var(--ink);
+  background: #e5ebf6;
+  border-radius: 16px;
+}
+.st .st-nudge:hover .st-row-t {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.st-nudge-n {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-inline-size: 44px;
+  block-size: 44px;
+  padding-inline: 8px;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  color: #26427a;
+  background: var(--surface);
+  border-radius: 12px;
+}
+.st-nudge > svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+/* ── Practice: quick starts and sets ── */
+.st-quick {
+  list-style: none;
+  margin-inline: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.st .st-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  block-size: 100%;
+  padding: 14px 16px;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.st .st-quick-card:hover {
+  border-color: var(--ink);
+}
+.st .st-art-foot .st-split {
+  flex-wrap: nowrap;
+}
+.st-sets {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.st .st-sets > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.st .st-sets > li.next {
+  padding-block: 20px;
+  background: var(--panel-surface);
+  border-color: var(--panel-line);
+}
+.st .st-sets h3 {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.st-set-n {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: var(--ink-2);
+  background: var(--raised);
+  border-radius: 50%;
+}
+.st-set-n.done {
+  color: var(--good);
+  background: var(--good-tint);
+}
+.st-set-n svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+.st .st-sets a.st-tag {
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border-radius: 12px;
+}
+.st .st-sets a.st-tag:hover {
+  text-decoration: underline;
+}
+
+/* ── Games ── */
+.st-games {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.st-games > li {
+  display: flex;
+  min-inline-size: 0;
+}
+.st .st-game {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.st .st-game:hover {
+  border-color: var(--ink);
+}
+.st .st-game .st-art {
+  inline-size: 96px;
+  block-size: 96px;
+  margin: 14px 0 14px 14px;
+  border-radius: 12px;
+}
+.st-game-body {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+}
+.st .st-hub-foot.good {
+  color: var(--good);
+}
+@media (min-width: 640px) {
+  .st-games {
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+  .st .st-game {
+    flex-direction: column;
+  }
+  .st .st-game .st-art {
+    inline-size: 100%;
+    block-size: auto;
+    margin: 0;
+    border-radius: 0;
+    aspect-ratio: 2 / 1;
+  }
+}
+
+/* ── AI practice: three things you get ── */
+.st-three {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+  display: grid;
+  gap: 14px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+.st-three li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding-block-start: 12px;
+  border-block-start: 3px solid var(--main);
+}
+
+/* ── Progress ── */
+.st-stats {
+  list-style: none;
+  margin-inline: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+}
+@media (min-width: 720px) {
+  .st-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.st-stats li {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.st-stats svg {
+  inline-size: 22px;
+  block-size: 22px;
+  color: var(--good);
+}
+.st .st-stats .st-num {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+.st-stats small {
+  font-size: 1.125rem;
+  color: var(--ink-2);
+}
+.st-ready {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-block-end: 20px;
+}
+.st .st-skillrow .st-scorebar {
+  display: block;
+  margin-block-start: 8px;
+}
+.st-goals {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+}
+.st-goals li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.st-goals .st-tight > * {
+  display: block;
+}
+.st-goals li.got {
+  background: var(--good-tint);
+  border-color: transparent;
+}
+.st-goal-ring {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 52px;
+  block-size: 52px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--surface) 78%, transparent 80%),
+    conic-gradient(var(--main) calc(var(--p) * 1%), var(--raised) 0);
+}
+.got .st-goal-ring {
+  color: var(--surface);
+  background: var(--good);
+}
+.st-goal-ring svg {
+  inline-size: 24px;
+  block-size: 24px;
+}
+.st-cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.st-cal-h {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--ink-2);
+}
+.st-cal-d {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--raised);
+  border-radius: 8px;
+}
+.st-cal-d.on {
+  color: var(--surface);
+  background: var(--pine);
+}
+.st-cal-d.today {
+  outline: 2px solid var(--main);
+  outline-offset: 1px;
+}
+.st-cal-d.later {
+  background: none;
+  border: 1px dashed var(--line);
+}
+.st-cal-d svg {
+  inline-size: 50%;
+  block-size: 50%;
+}
+
+/* A short laptop still shows the whole menu. */
+@media (min-width: 1100px) and (max-height: 840px) {
+  .st .st-side .st-side-link {
+    min-block-size: 40px;
+    padding-block: 6px;
+  }
+}
+
+/* ── More: the whole site as one road ── */
+.st-road-top {
+  display: grid;
+  gap: 16px 28px;
+  align-items: center;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.st-road-count p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 600;
+}
+.st .st-road-count .st-num {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+/* One bar per tool, in the colour of its stage. */
+.st-road-dots {
+  display: flex;
+  gap: 10px;
+  margin-block-start: 12px;
+}
+.st-road-dots span {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+}
+.st-road-dots i {
+  flex: 1;
+  block-size: 8px;
+  background: var(--art-bg);
+  border-radius: 4px;
+}
+.st-road-dots i.on {
+  background: var(--art-ink);
+}
+.st-road-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.st-road-next .st-tight > * {
+  display: block;
+}
+@media (min-width: 720px) {
+  .st-road-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 20px 28px;
+  }
+  .st-road-next {
+    padding-inline-start: 28px;
+    border-inline-start: 1px solid var(--line);
+  }
+}
+
+.st-road {
+  list-style: none;
+  margin-inline: 0;
+  padding: 0;
+}
+.st-stage {
+  position: relative;
+  padding-block-end: 24px;
+}
+.st-stage:last-child {
+  padding-block-end: 0;
+}
+.st-stage-n {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: -10px;
+  inset-inline-start: 14px;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: var(--art-ink);
+  background: var(--surface);
+  border: 2px solid var(--art-ink);
+  border-radius: 50%;
+}
+.st-stage-n svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.st-stage.here .st-stage-n {
+  color: var(--on-main);
+  background: var(--main);
+  border-color: var(--main);
+}
+.st-stage.done .st-stage-n {
+  color: var(--surface);
+  background: var(--good);
+  border-color: var(--good);
+}
+.st-stage-box {
+  padding: 40px 14px 14px;
+  background: var(--art-bg);
+  border-radius: 24px;
+}
+.st-stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 6px;
+}
+.st .st-stage-top h2 {
+  font-size: 1.5rem;
+}
+.st-stage-top p {
+  color: color-mix(in srgb, var(--ink) 80%, var(--art-bg));
+}
+.st .st-stage-top :is(.st-stage-here, .st-stage-c) {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--art-ink);
+}
+.st-stage-art {
+  flex-shrink: 0;
+  inline-size: 104px;
+}
+.st .st-stage-art .st-art {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  background: none;
+}
+.st-tools {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+.st-tools > li {
+  display: flex;
+}
+.st .st-tool {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 16px;
+}
+.st .st-tool:hover {
+  border-color: var(--art-ink);
+}
+.st-tool-i {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 44px;
+  block-size: 44px;
+  color: var(--art-ink);
+  background: var(--art-bg);
+  border-radius: 12px;
+}
+.st-tool.tried .st-tool-i {
+  color: var(--surface);
+  background: var(--art-ink);
+}
+.st-tool-i svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
+.st-tool-t {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.st-tool-s {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-block-start: auto;
+  padding-block-start: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.st-tool.tried .st-tool-s {
+  color: var(--art-ink);
+}
+.st-tool-s svg {
+  inline-size: 15px;
+  block-size: 15px;
+}
+.st-tool-s.lock {
+  align-self: flex-start;
+  margin-block-start: 8px;
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  color: #5c4300;
+  background: #ffeec2;
+  border-radius: 999px;
+}
+.st-tool-bar {
+  block-size: 5px;
+  margin-block-start: 6px;
+  background: linear-gradient(var(--art-ink), var(--art-ink)) no-repeat 0 / var(--p) 100%
+    var(--art-bg);
+  border-radius: 5px;
+}
+.st-also {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.st .st-also a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 16px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.st .st-also a:hover {
+  border-color: var(--ink);
+}
+.st-also svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+/* On a wide screen the road runs down the side, solid behind the student and dashed ahead. */
+@media (min-width: 720px) {
+  .st-stage {
+    padding-inline-start: 72px;
+    padding-block-end: 20px;
+  }
+  .st-stage-n {
+    inset-block-start: 28px;
+    inset-inline-start: 0;
+    inline-size: 48px;
+    block-size: 48px;
+    font-size: 1.375rem;
+  }
+  .st-stage:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset-block: 84px -20px;
+    inset-inline-start: 23px;
+    border-inline-start: 2px dashed var(--field);
+  }
+  .st-stage.done:not(:last-child)::before {
+    border-inline-start: 2px solid var(--good);
+  }
+  .st-stage-box {
+    padding: 0 20px 20px;
+  }
+  .st-stage-top {
+    min-block-size: 132px;
+    padding-inline: 8px 0;
+  }
+  .st-stage-art {
+    inline-size: 220px;
+  }
+  .st .st-stage-art .st-art {
+    aspect-ratio: 2 / 1.15;
+  }
+  .st-tools {
+    margin-block-start: 0;
+  }
+}

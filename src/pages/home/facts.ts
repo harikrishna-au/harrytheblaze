@@ -1,10 +1,4 @@
-import {
-  LIST_PRICE,
-  PROMO_ACTIVE,
-  PROMO_PRICE,
-  REGULAR_PRICE,
-  SHOW_LIST_PRICES,
-} from "@/lib/promo";
+import { PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE } from "@/lib/promo";
 import { CODING_TOPICS } from "@/pages/coding-questions/data";
 
 // Counted from the data, so the page can never drift from the product.
@@ -19,11 +13,7 @@ export const CQ = (() => {
   return { diff, sizes, max: Math.max(...sizes), topics: CODING_TOPICS.length };
 })();
 
-/** A few real question titles, one from each of the first topics, for the hero film. */
-export const SAMPLE_QUESTIONS = CODING_TOPICS.slice(0, 5).map((t) => t.problems[0]);
-
 export const PREMIUM_PRICE = PROMO_ACTIVE ? PROMO_PRICE : REGULAR_PRICE;
-export const SHOW_LIST_PRICE = SHOW_LIST_PRICES && PREMIUM_PRICE < LIST_PRICE;
 
 // Mirrors the Cognitive Games page: three in the Accenture set, nine in the Cognizant set.
 export const GAMES = [
@@ -100,10 +90,3 @@ export const GAMES = [
     line: "Two grids hide one rule. Find the two that follow it too.",
   },
 ] as const;
-
-/** Fixed pseudo-random heights (no Math.random, so server and client agree). */
-export const waveHeights = (n: number) =>
-  Array.from(
-    { length: n },
-    (_, i) => 0.18 + 0.82 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.43 + 1)),
-  );

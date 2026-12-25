@@ -1,0 +1,1559 @@
+/* The landing page: its own opening and story, on the tokens of the rest of the site (study.css). */
+/* ── The menu bar: slips away on the way down and comes back on the way up ── */
+.st .hn {
+  position: fixed;
+  z-index: 40;
+  inset-block-start: 12px;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  inline-size: max-content;
+  max-inline-size: calc(100vw - 32px);
+  margin-inline: auto;
+  padding: 7px 7px 7px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgb(90 71 58 / 0.1);
+}
+.hn.off {
+  transform: translateY(-160%);
+}
+.hn-brand img {
+  display: block;
+  block-size: 34px;
+  inline-size: auto;
+}
+.hn-links,
+.hn-end {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.st .hn :is(.hn-links a, .hn-end a:not(.st-btn)) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+.st .hn :is(.hn-links, .hn-end) a:not(.st-btn):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hn-end {
+  gap: 14px;
+}
+.st .hn-burger {
+  display: none;
+  place-content: center;
+  gap: 7px;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  background: var(--raised);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.hn-burger span {
+  inline-size: 17px;
+  block-size: 2px;
+  background: var(--ink);
+}
+.hn-burger[aria-expanded="true"] span:first-child {
+  transform: translateY(4.5px) rotate(45deg);
+}
+.hn-burger[aria-expanded="true"] span:last-child {
+  transform: translateY(-4.5px) rotate(-45deg);
+}
+.hn-sheet {
+  position: fixed;
+  z-index: 39;
+  inset: 0;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 92px 16px 24px;
+  overflow-y: auto;
+  background: var(--bg);
+}
+.hn-sheet nav {
+  display: grid;
+  margin-block-end: 14px;
+}
+.st .hn-sheet nav a {
+  padding-block: 14px;
+  font-size: 1.25rem;
+  border-block-end: 1px solid var(--line);
+}
+@media (max-width: 1020px) {
+  .st .hn {
+    justify-content: space-between;
+    inline-size: calc(100vw - 32px);
+  }
+  .hn-links,
+  .hn-end {
+    display: none;
+  }
+  .st .hn-burger {
+    display: grid;
+  }
+}
+
+/* ── Sections ── */
+.st.ld-page {
+  overflow-x: clip;
+}
+.ld-page [id] {
+  scroll-margin-block-start: 92px;
+}
+.st .ld-sec {
+  inline-size: 100%;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: 28px 16px;
+}
+.ld-head {
+  display: grid;
+  gap: 8px;
+  margin-block-end: 20px;
+}
+.st .ld-page h2,
+.st.ld-page :is(.ld-head, .ld-call) h2 {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: 0.005em !important;
+}
+.ld-head p {
+  max-inline-size: 44em;
+  font-size: 1.0625rem;
+  color: var(--ink-2);
+}
+.ld-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── Play a round ── */
+.tr {
+  display: grid;
+  gap: 16px;
+}
+.tr-play {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-block-size: 340px;
+  padding: 16px 18px 22px;
+  background: #f1e7f5;
+  border-radius: 22px;
+}
+.tr-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sk-cognitive-fg);
+}
+.tr-mid,
+.tr-play > .tr-row,
+.tr-play > .tr-big {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.tr-say {
+  max-inline-size: 22ch;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tr-big {
+  font-family: var(--font-display);
+  font-size: 7rem;
+  line-height: 1;
+}
+.tr-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.tr-slots span {
+  display: grid;
+  place-items: center;
+  inline-size: 42px;
+  block-size: 52px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.tr-slots .on {
+  border-color: var(--sk-cognitive-fg);
+}
+.tr-keys {
+  display: grid;
+  grid-template-columns: repeat(5, 52px);
+  gap: 8px;
+}
+.st .tr-keys button {
+  min-block-size: 52px;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.st .tr-keys button:active {
+  background: var(--raised);
+}
+.tr-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.tr-play > .tr-row {
+  display: flex;
+  align-content: center;
+  align-items: center;
+}
+.st .tr-bub {
+  inline-size: 92px;
+  block-size: 92px;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--on-pine);
+  background: var(--sk-cognitive-fg);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.st .tr-bub.ok {
+  color: var(--good);
+  background: var(--good-tint);
+}
+.st .tr-bub.no {
+  background: var(--bad);
+}
+.tr-bar {
+  inline-size: min(280px, 100%);
+  block-size: 6px;
+  background: var(--main);
+  border-radius: 6px;
+  transform-origin: 0 50%;
+}
+.tr-side {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+}
+
+/* ── A call with a senior ── */
+.ld-call {
+  display: grid;
+  gap: 24px;
+  padding: 24px 20px;
+  background: #dcefe9;
+  border-radius: 24px;
+}
+.ld-call > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 14px;
+}
+.ld-people,
+.ld-calls {
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.ld-people {
+  list-style: none;
+}
+.st .ld-people a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+  color: inherit;
+  background: var(--surface);
+  border-radius: 16px;
+}
+.st .ld-people a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ld-people img {
+  inline-size: 48px;
+  block-size: 48px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.ld-people a > span:not(.st-mono-tile) {
+  flex: 1;
+  display: grid;
+  min-inline-size: 0;
+}
+.ld-people svg {
+  display: inline;
+  inline-size: 16px;
+  block-size: 16px;
+  vertical-align: -2px;
+  color: var(--good);
+}
+.ld-calls {
+  padding-inline-start: 22px;
+}
+.ld-calls strong {
+  display: block;
+}
+
+/* ── Prices ── */
+.ld-prices {
+  display: grid;
+  gap: 14px;
+  margin-block-end: 14px;
+}
+.ld-prices .st-offer {
+  align-content: start;
+}
+.st .ld-prices .ld-offer-call {
+  background: #dcefe9;
+  border-color: #b9dbd1;
+}
+.st .ld-prices .st-btn.main {
+  color: var(--on-main);
+  background: var(--main);
+  border-color: var(--main);
+}
+
+/* ── Questions ── */
+.ld-faq details {
+  border-block-end: 1px solid var(--line);
+}
+.ld-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-block-size: 60px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.ld-faq summary::-webkit-details-marker {
+  display: none;
+}
+.ld-faq summary svg {
+  flex-shrink: 0;
+  inline-size: 20px;
+  block-size: 20px;
+}
+.ld-faq details[open] summary svg {
+  rotate: 45deg;
+}
+.ld-faq details > p {
+  max-inline-size: 60ch;
+  padding-block-end: 18px;
+  color: var(--ink-2);
+}
+/* The deep green the brand already uses, so the page has a clear end. */
+.ft {
+  overflow: clip;
+  color: var(--on-pine);
+  background: var(--pine);
+  border-radius: 36px 36px 0 0;
+}
+.ft-in {
+  display: grid;
+  gap: 36px;
+  inline-size: 100%;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: 24px 16px 12px;
+}
+.ft-app {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px 16px;
+  padding: 16px;
+  color: var(--ink);
+  background: #dff1ea;
+  border-radius: 28px;
+}
+.ft-app img {
+  border-radius: 24%;
+}
+.st .ft-app h2 {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: 0.005em !important;
+}
+.st .ft-app .st-btn {
+  grid-column: 1 / -1;
+  min-block-size: 50px;
+  font-size: 1rem;
+  border-radius: 16px !important;
+}
+.ft-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 20px;
+}
+.st .ft-cols h3 {
+  margin-block-end: 6px;
+  font-size: 0.9375rem;
+  color: #a9d3c5;
+}
+.ft-cols ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.st .ft-cols :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.st .ft :is(.ft-cols, .ft-legal) :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.st .ft :is(.ft-cols, .ft-legal) :is(a, button):focus-visible {
+  outline-color: var(--on-pine);
+}
+@media (max-width: 859px) {
+  /* Each group runs along the line, so the page ends sooner. */
+  .ft-in {
+    gap: 24px;
+  }
+  .ft-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .st .ft-cols h3 {
+    margin: 0;
+  }
+  .ft-cols ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 20px;
+  }
+  .st .ft-cols li :is(a, button) {
+    min-block-size: 36px;
+  }
+}
+.ft-legal {
+  display: grid;
+  gap: 10px;
+  padding-block-start: 22px;
+  border-block-start: 1px solid rgb(247 245 239 / 0.2);
+}
+.st .ft-legal p {
+  max-inline-size: 92ch;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: #d5e4de;
+}
+.st .ft-word {
+  max-inline-size: none;
+  margin-block: 14px -0.2em;
+  font-family: var(--font-display);
+  font-size: 15.6vw;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  color: #2c6256;
+  user-select: none;
+}
+@media (min-width: 860px) {
+  .ft {
+    border-radius: 56px 56px 0 0;
+  }
+  .ft-in {
+    gap: 52px;
+    padding: 40px 24px 12px;
+  }
+  .ft-app {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 24px;
+    padding: 22px 32px 22px 22px;
+    border-radius: 36px;
+  }
+  .st .ft-app .st-btn {
+    grid-column: auto;
+    padding-inline: 24px;
+  }
+  .ft-cols {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .st .ft-cols :is(a, button) {
+    min-block-size: 36px;
+  }
+}
+
+@media (min-width: 860px) {
+  .st .ld-sec {
+    padding: 64px 24px;
+  }
+  .tr {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+  .tr-play {
+    min-block-size: 400px;
+  }
+  .ld-call {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 56px;
+    padding: 44px 48px;
+  }
+  .ld-prices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ld-faq {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: 40px;
+  }
+}
+
+/* ── The shortlist: names roll past and stop at one empty line, which is theirs ── */
+.rl {
+  --row: clamp(3.9rem, 1.6rem + 7.4vw, 8.25rem);
+  /* How many lines stand above theirs, and how many show in all. */
+  --above: 1.1;
+  --lines: 3.2;
+  position: relative;
+  inline-size: 100%;
+  block-size: calc(var(--row) * var(--lines));
+  font-family: var(--font-display);
+  font-size: calc(var(--row) * 0.74);
+  line-height: 1;
+  text-align: center;
+}
+.rl-track {
+  list-style: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  mask-image: linear-gradient(transparent, #000 34%, #000 70%, transparent);
+}
+.rl-track li {
+  display: grid;
+  place-items: center;
+  block-size: var(--row);
+  color: #cdc4b4;
+  white-space: nowrap;
+  /* Rests with line 13, the empty one, in their place. */
+  translate: 0 calc(var(--row) * (var(--above) - 12));
+}
+.rl-me {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--row) * var(--above));
+  display: grid;
+  place-items: center;
+  block-size: var(--row);
+}
+.rl-size {
+  position: relative;
+  display: inline-grid;
+  min-inline-size: 2.2em;
+  white-space: pre;
+}
+/* The words set the width, and the field lies exactly over them. */
+.rl-size > :is(span, input) {
+  grid-area: 1 / 1;
+  padding: 0 0.08em;
+}
+.rl-size > span:has(+ input) {
+  visibility: hidden;
+}
+.st .rl-size input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  font: inherit;
+  color: var(--ink);
+  text-align: center;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  caret-color: var(--main);
+}
+.st .rl-size input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+.st .rl-size input:focus::placeholder {
+  color: #cdc4b4;
+}
+.rl-ring {
+  position: absolute;
+  inset: -0.2em -0.42em -0.24em;
+  inline-size: calc(100% + 0.84em);
+  block-size: calc(100% + 0.44em);
+  overflow: visible;
+  pointer-events: none;
+}
+.rl-ring path {
+  fill: none;
+  stroke: var(--main);
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.rl-size:focus-within .rl-ring path {
+  stroke: #b4390c;
+}
+
+/* ── First screen ── */
+.st .hero {
+  display: grid;
+  justify-items: center;
+  inline-size: 100%;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: 72px 16px 44px;
+  text-align: center;
+}
+.hero-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 10px;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.hero-note svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+.hero-say {
+  margin-block-start: 18px;
+}
+.st .hero h1 {
+  font-size: clamp(2.125rem, 1.6rem + 2.2vw, 3.5rem);
+  line-height: 1.08;
+}
+.st .hero-lead {
+  max-inline-size: 33em;
+  margin: 8px auto 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.hero-cos {
+  display: flex;
+  gap: 4px;
+  /* As wide as the page, so a cut-off company shows there are more. */
+  inline-size: calc(100% + 32px);
+  min-inline-size: 0;
+  margin: 16px -16px 0;
+  padding: 4px 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border: 0;
+}
+.hero-cos::-webkit-scrollbar {
+  display: none;
+}
+.hero-cos .cpk {
+  flex: 0 0 82px;
+}
+.hero-go {
+  display: grid;
+  justify-items: center;
+  inline-size: 100%;
+  margin-block-start: 14px;
+}
+.st .ld-go {
+  min-block-size: 56px;
+  padding-inline: 28px;
+  font-size: 1.0625rem;
+  border-radius: 18px;
+}
+.hero-free {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+@media (max-width: 559px) {
+  .hero .ld-go {
+    inline-size: 100%;
+  }
+}
+@media (min-width: 860px) {
+  .st .hero {
+    padding: 84px 24px 72px;
+  }
+  .hero-cos {
+    justify-content: center;
+    gap: 8px;
+    margin-block-start: 22px;
+  }
+  .hero-cos .cpk {
+    flex-basis: 104px;
+  }
+  .hero-go {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    margin-block-start: 20px;
+  }
+  .hero-free {
+    margin-block-start: 8px;
+  }
+}
+/* A short laptop screen still shows the button. */
+@media (min-width: 860px) and (max-height: 820px) {
+  .rl {
+    --row: clamp(3.9rem, 10.4vh, 6.5rem);
+  }
+}
+
+/* ── One company, start to end, on one screen ── */
+.sy {
+  background: var(--panel);
+  border-radius: 36px;
+}
+.sy-in {
+  display: grid;
+  gap: 18px;
+  inline-size: 100%;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: 32px 16px 28px;
+}
+.st .sy-head {
+  margin: 0;
+}
+.sy-stage {
+  display: grid;
+  justify-items: center;
+}
+.sy-phone {
+  inline-size: min(100%, 360px);
+  block-size: 352px;
+  padding: 16px;
+  overflow: clip;
+  background: var(--surface);
+  border-radius: 30px;
+  box-shadow:
+    0 1px 2px rgb(60 40 20 / 0.08),
+    0 18px 44px rgb(120 60 20 / 0.16);
+}
+.sy-screen {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  block-size: 100%;
+}
+.sy-side {
+  display: grid;
+  gap: 12px;
+  /* On a phone the steps sit above the screen they change. */
+  display: contents;
+}
+.sy-steps {
+  order: -1;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+}
+.sy-head {
+  order: -2;
+}
+.st .sy-steps button {
+  position: relative;
+  min-block-size: 44px;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--panel-ink-2);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.st .sy-steps .on button {
+  color: var(--ink);
+}
+/* A line under each step, which fills while it plays. */
+.sy-steps button::before,
+.sy-steps button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 2px;
+  block-size: 4px;
+  border-radius: 4px;
+}
+.sy-steps button::before {
+  background: var(--panel-line);
+}
+.sy-steps button::after {
+  background: var(--ink);
+  transform-origin: 0 50%;
+  scale: 0 1;
+}
+.sy-steps :is(.past, .on) button::after {
+  scale: 1 1;
+}
+.sy-words {
+  display: grid;
+}
+.st .sy-words p {
+  grid-area: 1 / 1;
+  max-inline-size: 30em;
+  margin-inline: auto;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--panel-ink-2);
+  visibility: hidden;
+}
+.st .sy-words .on {
+  visibility: visible;
+}
+.st .sy-play {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 44px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--panel-surface);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.sy-play svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+@media (min-width: 860px) {
+  .sy {
+    border-radius: 56px;
+  }
+  .sy-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 20px 48px;
+    padding: 64px 24px;
+  }
+  .sy-head {
+    align-self: end;
+  }
+  .st .sy-head h2 {
+    font-size: clamp(2.75rem, 1.4rem + 2.8vw, 4rem);
+  }
+  .sy-stage {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .sy-phone {
+    inline-size: 420px;
+    block-size: 530px;
+    padding: 24px;
+    border-radius: 46px;
+  }
+  .sy-screen {
+    align-content: center;
+    gap: 14px;
+    zoom: 1.2;
+  }
+  .sy-side {
+    display: grid;
+    align-self: start;
+    gap: 22px;
+  }
+  .sy-steps {
+    order: 0;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .st .sy-steps button {
+    inline-size: 100%;
+    font-size: 1.0625rem;
+    text-align: start;
+  }
+  .st .sy-words p {
+    margin: 0;
+    font-size: 1.25rem;
+    text-align: start;
+  }
+  .st .sy-play {
+    justify-self: start;
+  }
+}
+
+/* What the phone shows */
+.sc-co,
+.sc-guru {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sc-co p,
+.sc-guru p {
+  display: grid;
+  line-height: 1.3;
+}
+.sc-co strong,
+.sc-guru strong {
+  font-size: 1.125rem;
+}
+.sc-co p span,
+.sc-guru p span,
+.sc-label,
+.sc-small {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.sc-rounds,
+.sc-steps,
+.sc-options,
+.sc-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.sc-rounds li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.sc-rounds i {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 26px;
+  block-size: 26px;
+  font-style: normal;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--raised);
+  border-radius: 9px;
+}
+.sc-done {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--good);
+  background: var(--good-tint);
+  border-radius: 999px;
+}
+.sc-done svg,
+.sc-clock svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+.sc-steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px 6px 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  background: var(--bg);
+  border-radius: 18px;
+}
+.sc-steps b {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  color: var(--surface);
+  background: var(--good);
+  border-radius: 50%;
+}
+.sc-steps b svg {
+  inline-size: 16px;
+  block-size: 16px;
+  stroke-width: 3;
+}
+.sc-clock {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.sc-clock span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sc-bar {
+  block-size: 6px;
+  background: var(--main);
+  border-radius: 6px;
+  transform-origin: 0 50%;
+  scale: 0.3 1;
+}
+.sc-ask {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sc-options {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sc-options li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 46px;
+  padding-inline: 14px;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+}
+.sc-options .right {
+  color: var(--good);
+  background: var(--good-tint);
+  border-color: var(--good);
+}
+.sc-options svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+.sc-why {
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+.sc-wave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: 50px;
+}
+.sc-wave i {
+  inline-size: 5px;
+  block-size: 100%;
+  background: var(--pine);
+  border-radius: 5px;
+  scale: 1 var(--h);
+}
+.sc-notes li {
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: var(--sk-interview-bg);
+  border-radius: 12px;
+}
+.sc-list {
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.1;
+  color: #cdc4b4;
+}
+.st .sc-list .rl {
+  inline-size: auto;
+  block-size: auto;
+  margin-block: 12px;
+  font-weight: 400;
+  font-size: 2.75rem;
+  color: var(--ink);
+}
+
+/* ── Everything inside ── */
+.kit {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.kit li {
+  display: flex;
+  border-radius: 28px;
+}
+.kit-rust {
+  background: #ffe6d9;
+}
+.kit-purple {
+  background: #f1e6f7;
+}
+.kit-teal {
+  background: #e0f0f4;
+}
+.kit-green {
+  background: #dff1ea;
+}
+.kit-navy {
+  background: #e4ebf9;
+}
+.kit-amber {
+  background: #fff0cf;
+}
+.st .kit a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-inline-size: 0;
+  padding: 14px;
+  color: var(--ink);
+  border-radius: inherit;
+}
+.kit .i3 {
+  --i3: 84px;
+  background: none;
+}
+.kit a > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+.kit strong {
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+.kit a > span:last-child > span {
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.kit li:is(:first-child, :last-child) {
+  grid-column: 1 / -1;
+}
+.kit li:is(:first-child, :last-child) a {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+.kit li:is(:first-child, :last-child) strong {
+  font-size: 1.25rem;
+}
+.ld-also {
+  margin-block-start: 18px;
+}
+@media (min-width: 860px) {
+  .kit {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 250px;
+    gap: 14px;
+  }
+  .kit li:is(:first-child, :last-child) {
+    grid-column: span 2;
+  }
+  .st .kit a {
+    padding: 22px;
+  }
+  .kit .i3 {
+    --i3: 116px;
+  }
+  .kit li:is(:first-child, :last-child) a {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: end;
+  }
+  .kit li:is(:first-child, :last-child) .i3 {
+    --i3: 200px;
+    align-self: center;
+  }
+  .kit li:is(:first-child, :last-child) strong {
+    font-size: 1.625rem;
+  }
+}
+
+/* On a phone the tools are icons, like the apps they are, and the prices sit side by side. */
+@media (max-width: 859px) {
+  .kit {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .kit li {
+    border-radius: 22px;
+  }
+  .st .kit a {
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 8px 4px 10px;
+    text-align: center;
+  }
+  .kit .i3 {
+    --i3: 60px;
+  }
+  .kit a > span:last-child > span {
+    display: none;
+  }
+  .kit strong {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+  .kit li:is(:first-child, :last-child) {
+    grid-column: span 2;
+  }
+  .kit li:is(:first-child, :last-child) a {
+    gap: 6px;
+    padding: 8px 10px;
+    text-align: start;
+  }
+  .kit li:is(:first-child, :last-child) .i3 {
+    --i3: 68px;
+  }
+  .kit li:is(:first-child, :last-child) strong {
+    font-size: 1rem;
+  }
+  .ld-prices {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(82%, 320px);
+    gap: 12px;
+    margin-inline: -16px;
+    padding: 4px 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+  }
+  .ld-prices > * {
+    scroll-snap-align: start;
+  }
+  .ld-calls {
+    display: none;
+  }
+  .tr-play {
+    min-block-size: 300px;
+  }
+  .st .ld-sec {
+    padding-block: 22px;
+  }
+}
+
+/* ── The end ── */
+.closer {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px 16px 64px;
+  text-align: center;
+}
+.st .closer h2 {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(2.125rem, 1.6rem + 2.2vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: 0.005em !important;
+}
+.closer > div {
+  inline-size: 100%;
+}
+
+/* ── Motion. Without it, everything above is already in its final place ── */
+@media (prefers-reduced-motion: no-preference) {
+  .st .hn {
+    transition: transform 420ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .hn-burger span,
+  .ld-faq summary svg {
+    transition:
+      transform 200ms ease-out,
+      rotate 200ms ease-out;
+  }
+  .hn-sheet {
+    animation: ld-open 240ms ease-out;
+  }
+  .tr-big {
+    animation: tr-pop 200ms ease-out;
+  }
+  .st .tr-bub {
+    transition: scale 140ms ease-out;
+  }
+  .st .tr-bub:is(:active, .ok) {
+    scale: 0.86;
+  }
+  .st .kit .i3 img {
+    transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .st .kit a:is(:hover, :focus-visible) .i3 img {
+    transform: scale(1.12) rotate(-5deg);
+  }
+  .sy-steps .past button::after {
+    transition: scale 200ms ease-out;
+  }
+  .sy-steps.play .on button::after {
+    animation: sy-fill 4.2s linear both;
+  }
+  .sy-words .on {
+    animation: ld-open 320ms ease-out;
+  }
+
+  /* The list runs, slows and stops. Then the marker goes round their name. */
+  .rl-track li,
+  .rl-me .rl-size > :is(span, input) {
+    animation-play-state: paused;
+  }
+  .rl-track li {
+    animation: rl-roll 1.9s cubic-bezier(0.1, 0.72, 0.14, 1) both paused;
+  }
+  .rl-me .rl-size > :is(span, input) {
+    animation: rl-in 460ms cubic-bezier(0.2, 0.9, 0.3, 1.25) 1.15s both paused;
+  }
+  .rl-ring path {
+    animation: rl-draw 720ms cubic-bezier(0.6, 0, 0.2, 1) 1.55s both paused;
+  }
+  .sc-list .rl-ring path {
+    animation-delay: 350ms;
+  }
+  .rl.on :is(.rl-track li, .rl-size > :is(span, input), .rl-ring path) {
+    animation-play-state: running;
+  }
+
+  .sy-phone > div > * {
+    animation: sc-up 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+  .sy-phone > div > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .sy-phone > div > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .sy-phone > div > :nth-child(4) {
+    animation-delay: 210ms;
+  }
+  .sc-rounds li,
+  .sc-notes li {
+    animation: sc-side 380ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--i) * 90ms + 200ms) both;
+  }
+  .sy-phone > div > .sc-done {
+    animation: sc-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 90ms + 300ms) both;
+  }
+  .sc-steps b {
+    animation: sc-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 380ms + 600ms) both;
+  }
+  .sy-phone > div > .sc-bar {
+    animation: sc-clock 2.4s linear both;
+  }
+  .sc-options .right {
+    animation: sc-right 260ms ease-out 1.5s both;
+  }
+  .sc-options svg {
+    animation: sc-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 1.6s both;
+  }
+  .sy-phone > div > .sc-why {
+    animation: sc-up 320ms ease-out 1.8s both;
+  }
+  /* Speaks for about four seconds, then stops. */
+  .sc-wave i {
+    animation: sc-wave 520ms ease-in-out calc(var(--i) * -90ms) 8 alternate;
+  }
+
+  /* Tied to the scroll. Browsers without this simply show the page. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .ld-rise {
+      animation: ld-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 55%;
+    }
+    /* Leaving the first screen, the lines slide apart around their name. */
+    .rl-track li span {
+      animation: rl-left linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+    .rl-track li:nth-child(even) span {
+      animation-name: rl-right;
+    }
+    .closer .rl-track li span {
+      animation: none;
+    }
+    .sy {
+      animation: sy-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .kit li {
+      animation: kit-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    .kit li:nth-child(even) {
+      animation-name: kit-in-r;
+    }
+  }
+  /* The phone turns a little toward the words as the story goes on. */
+  @media (min-width: 860px) {
+    .sy-phone {
+      rotate: -3deg;
+      transition: rotate 700ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .sy-phone:has(.s1, .s3) {
+      rotate: 2.5deg;
+    }
+    .sy-phone:has(.s4) {
+      rotate: 0deg;
+    }
+  }
+}
+@keyframes ld-open {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes ld-rise {
+  from {
+    opacity: 0.15;
+    translate: 0 34px;
+  }
+}
+@keyframes tr-pop {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@keyframes rl-roll {
+  from {
+    translate: 0 calc(var(--row) * var(--above));
+  }
+}
+@keyframes rl-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+@keyframes rl-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rl-left {
+  to {
+    transform: translateX(-46vw);
+  }
+}
+@keyframes rl-right {
+  to {
+    transform: translateX(46vw);
+  }
+}
+@keyframes sy-fill {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes sy-open {
+  from {
+    transform: scale(0.9);
+  }
+}
+@keyframes kit-in {
+  from {
+    opacity: 0.2;
+    transform: translateY(60px) rotate(-3deg) scale(0.92);
+  }
+}
+@keyframes kit-in-r {
+  from {
+    opacity: 0.2;
+    transform: translateY(90px) rotate(3deg) scale(0.92);
+  }
+}
+@keyframes sc-up {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@keyframes sc-side {
+  from {
+    opacity: 0;
+    translate: 22px 0;
+  }
+}
+@keyframes sc-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+@keyframes sc-clock {
+  from {
+    scale: 1 1;
+  }
+}
+@keyframes sc-right {
+  from {
+    color: var(--ink);
+    background: var(--bg);
+    border-color: var(--line);
+  }
+}
+@keyframes sc-wave {
+  from {
+    scale: 1 0.12;
+  }
+}
+@media (forced-colors: active) {
+  .rl-ring path {
+    stroke: Highlight;
+  }
+}

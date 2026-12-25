@@ -13,19 +13,19 @@ interface ResumeCollectionProps {
 const TYPE_STYLE = {
   technical: {
     label: "Technical Interview",
-    color: "#059669",
+    color: "#047857",
     bg: "rgba(5,150,105,0.07)",
     border: "rgba(5,150,105,0.2)",
   },
   hr: {
     label: "HR Interview",
-    color: "#e11d48",
+    color: "#be123c",
     bg: "rgba(225,29,72,0.07)",
     border: "rgba(225,29,72,0.2)",
   },
   hackwithinfy: {
     label: "HackWithInfy Mock",
-    color: "#007CC3",
+    color: "#00639c",
     bg: "rgba(0,124,195,0.07)",
     border: "rgba(0,124,195,0.18)",
   },

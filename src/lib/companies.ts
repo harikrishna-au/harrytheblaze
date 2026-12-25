@@ -27,42 +27,42 @@ export const SKILLS: Record<SkillId, Skill> = {
       label: "Infosys SE Playbook: formula cards and solved questions",
       to: "/infosys-se",
     },
-    task: "Revise 5 formula cards, then solve 6 aptitude questions against the clock.",
+    task: "Do the aptitude set, then redo every question you missed.",
   },
   reasoning: {
     id: "reasoning",
     label: "Logical reasoning",
     prompt: "Series, seating, blood relations, data sufficiency, puzzles",
     practice: { label: "Free reasoning practice", to: "/game/statement-reasoning" },
-    task: "Do one timed reasoning set. Review every miss before you move on.",
+    task: "Do the reasoning set. Review every miss before you move on.",
   },
   english: {
     id: "english",
     label: "English and communication",
     prompt: "Reading, grammar, writing, speaking clearly on a recording",
     practice: { label: "Communication rounds", to: "/game/communication-patterns" },
-    task: "Do one communication round, then replay your answer and fix one habit.",
+    task: "Do one communication practice and fix one habit.",
   },
   coding: {
     id: "coding",
     label: "Coding",
     prompt: "Arrays, strings, hashing, recursion, basic DP, writing code that runs first time",
     practice: { label: "Coding questions by topic", to: "/coding-questions" },
-    task: "Solve 1 question from your weakest topic, 20 minutes, no hints until the timer ends.",
+    task: "Set a 20-minute timer and solve 1 coding question.",
   },
   cognitive: {
     id: "cognitive",
     label: "Cognitive games",
     prompt: "Memory, pattern and speed games played on a clock",
     practice: { label: "Cognitive games", to: "/games" },
-    task: "Play two games you have not played this week and beat your last score.",
+    task: "Play one game and try to beat your last score.",
   },
   interview: {
     id: "interview",
     label: "Interviews (technical and HR)",
     prompt: "Explaining projects, OOPs, DBMS, OS, and the HR basics",
     practice: { label: "AI mock interview", to: "/ai-interview" },
-    task: "Answer 5 interview questions out loud, then listen back or run the AI mock.",
+    task: "Do the interview set, then say one answer out loud.",
   },
 };
 
@@ -91,6 +91,8 @@ export interface Round {
   /** What this stage is reported to test, in plain words. */
   what: string;
   skills: SkillId[];
+  /** Applying and shortlisting: nothing to practise, so it is left out where only tests count. */
+  application?: boolean;
 }
 
 export interface Company {
@@ -156,7 +158,7 @@ export const COMPANIES: Company[] = [
     hub: {
       label: "Infosys prep hub",
       to: "/hackwithinfy",
-      note: "Syllabus, tips, previous problems and the SE Playbook.",
+      note: "Syllabus, tips and previous problems for the coding routes.",
     },
     depth: "deep",
   },
@@ -308,6 +310,7 @@ export const COMPANIES: Company[] = [
     roles: ["Software Engineer (Exceller 2026-27)", "dev_<commit> track", "alpha_<stack> track"],
     rounds: [
       {
+        application: true,
         name: "Application and resume shortlisting",
         what: "You apply on Superset and your resume is shortlisted. The listing is open to the 2027 passout batch only, with no backlogs, and you need an active DigiLocker account and an Aadhaar-linked mobile number.",
         skills: ["interview"],
@@ -403,7 +406,116 @@ export const COMPANIES: Company[] = [
   },
 ];
 
-export const getCompany = (id: string | undefined) => COMPANIES.find((c) => c.id === id);
+/**
+ * For a student with no company yet. It behaves like one everywhere a plan needs a company, but it is not
+ * in COMPANIES, so it never shows up in lists of companies or on public pages.
+ */
+export const GENERAL: Company = {
+  id: "general",
+  name: "Campus placements",
+  line: "All six skills, for students who have not picked a company yet.",
+  roles: [],
+  rounds: [
+    {
+      name: "Online test",
+      what: "Most drives start with timed aptitude, reasoning, English and coding questions.",
+      skills: ["aptitude", "reasoning", "english", "coding"],
+    },
+    {
+      name: "Games and speaking",
+      what: "Some companies add short timed games and a recorded English round.",
+      skills: ["cognitive", "english"],
+    },
+    {
+      name: "Interviews",
+      what: "Your projects, core subjects and a short HR conversation.",
+      skills: ["interview", "coding"],
+    },
+  ],
+  weight: { aptitude: 4, reasoning: 4, english: 4, coding: 4, interview: 3, cognitive: 2 },
+  tips: [],
+  faq: [],
+  depth: "overview",
+};
+
+/** A company a student added by name, with the rounds their college told them about. */
+export interface OwnCompany {
+  id: string;
+  name: string;
+  /** Ids from OWN_ROUNDS. */
+  rounds: string[];
+}
+/** The rounds a student can tick. We never guess these for a company we do not know. */
+export const OWN_ROUNDS: Array<Round & { id: string; label: string }> = [
+  {
+    id: "aptitude",
+    label: "Aptitude and reasoning",
+    name: "Aptitude test",
+    what: "Timed aptitude and reasoning questions.",
+    skills: ["aptitude", "reasoning"],
+  },
+  {
+    id: "coding",
+    label: "Coding",
+    name: "Coding round",
+    what: "Coding questions, on paper or in an editor.",
+    skills: ["coding"],
+  },
+  {
+    id: "games",
+    label: "Games",
+    name: "Cognitive games",
+    what: "Short timed games for memory, patterns and speed.",
+    skills: ["cognitive"],
+  },
+  {
+    id: "english",
+    label: "English or speaking",
+    name: "Communication round",
+    what: "Reading, writing and speaking in English.",
+    skills: ["english"],
+  },
+  {
+    id: "interview",
+    label: "Interview",
+    name: "Interview",
+    what: "Your projects, core subjects and HR questions.",
+    skills: ["interview"],
+  },
+];
+const own = new Map<string, Company>();
+/** Replaces the companies this student added. The study store calls it whenever their plan is read. */
+export function setOwnCompanies(list: OwnCompany[]) {
+  own.clear();
+  for (const c of list) {
+    const rounds = OWN_ROUNDS.filter((r) => c.rounds.includes(r.id));
+    if (!c.name || !rounds.length) continue;
+    own.set(c.id, {
+      id: c.id,
+      name: c.name,
+      line: "Rounds added by you.",
+      roles: [],
+      rounds,
+      weight: Object.fromEntries(rounds.flatMap((r) => r.skills).map((s) => [s, 3])),
+      tips: [],
+      faq: [],
+      depth: "overview",
+    });
+  }
+}
+export const isOwnCompany = (id: string) => own.has(id);
+
+export const getCompany = (id: string | undefined): Company | undefined =>
+  id === GENERAL.id ? GENERAL : (COMPANIES.find((c) => c.id === id) ?? own.get(id ?? ""));
+
+/** The rounds a student can prepare for, without the application itself. */
+export const testRounds = (company: Company) => company.rounds.filter((r) => !r.application);
+
+/** The skills a company's rounds test, in our usual order. */
+export const roundSkills = (company: Company): SkillId[] => {
+  const tested = new Set(company.rounds.flatMap((r) => r.skills));
+  return SKILL_IDS.filter((s) => tested.has(s));
+};
 
 // ─── Placement plan ───────────────────────────────────────────────────────────
 
@@ -456,12 +568,16 @@ export function readiness(company: Company, ratings: Ratings): number {
   return max === 0 ? 0 : Math.round((got / max) * 100);
 }
 
-/** Skills ordered from the biggest gap to the smallest. Gap = importance x room to improve. */
+/**
+ * The skills this company tests, from the biggest gap to the smallest. Gap = importance x room to improve.
+ * A skill none of its rounds test is left out, so a plan never spends a day on it.
+ */
 export function gaps(company: Company, ratings: Ratings): Array<{ skill: SkillId; gap: number }> {
-  return SKILL_IDS.map((skill) => ({
-    skill,
-    gap: weightOf(company, skill) * (5 - Math.min(5, Math.max(1, ratings[skill] ?? 1))),
-  }))
+  return roundSkills(company)
+    .map((skill) => ({
+      skill,
+      gap: weightOf(company, skill) * (5 - Math.min(5, Math.max(1, ratings[skill] ?? 1))),
+    }))
     .filter((g) => g.gap > 0)
     .sort((a, b) => b.gap - a.gap || a.skill.localeCompare(b.skill));
 }

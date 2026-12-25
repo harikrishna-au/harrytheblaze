@@ -1,25 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { GAMES } from "./facts";
-import { Btn, Lines } from "./ui";
 
 const rand = (n: number) => Math.floor(Math.random() * n);
 
 type GameProps = { onStatus: (s: string) => void };
 const Done = ({ title, body, again }: { title: string; body: string; again: () => void }) => (
-  <div style={{ display: "grid", gap: 18, justifyItems: "center" }}>
-    <p className="h3">{title}</p>
-    <p className="small">{body}</p>
-    <button type="button" className="pick" aria-pressed="true" onClick={again}>
+  <div className="tr-mid">
+    <p className="tr-say">{title}</p>
+    <p className="st-small">{body}</p>
+    <button type="button" className="st-btn main" onClick={again}>
       Go again
     </button>
   </div>
 );
 const Intro = ({ rule, start }: { rule: string; start: () => void }) => (
-  <div style={{ display: "grid", gap: 24, justifyItems: "center" }}>
-    <p className="h3" style={{ maxWidth: "20ch" }}>
-      {rule}
-    </p>
-    <button type="button" className="pick" aria-pressed="true" onClick={start}>
+  <div className="tr-mid">
+    <p className="tr-say">{rule}</p>
+    <button type="button" className="st-btn main" onClick={start}>
       Start
     </button>
   </div>
@@ -80,7 +78,7 @@ function DigitGame({ onStatus }: GameProps) {
     );
   if (phase === "show")
     return (
-      <p className="big" key={at} aria-live="assertive">
+      <p className="tr-big" key={at} aria-live="assertive">
         {seq[at]}
       </p>
     );
@@ -97,15 +95,15 @@ function DigitGame({ onStatus }: GameProps) {
     );
   const full = typed.length >= seq.length;
   return (
-    <div style={{ width: "100%", display: "grid", justifyItems: "center" }}>
-      <div className="slots">
+    <div className="tr-mid">
+      <div className="tr-slots">
         {seq.map((_, i) => (
           <span key={i} className={i < typed.length ? "on" : ""}>
             {typed[i] ?? ""}
           </span>
         ))}
       </div>
-      <div className="keys">
+      <div className="tr-keys">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => (
           <button key={d} type="button" disabled={full} onClick={() => press(d)}>
             {d}
@@ -172,19 +170,19 @@ function SwitchGame({ onStatus }: GameProps) {
       />
     );
   return (
-    <div style={{ display: "grid", gap: 30, justifyItems: "center" }}>
-      <p className="big" key={n}>
+    <div className="tr-mid">
+      <p className="tr-big" key={n}>
         {card}
       </p>
-      <div className="g-row">
-        <button type="button" className="g-btn" onClick={() => answer(true)}>
+      <div className="tr-row">
+        <button type="button" className="st-btn" onClick={() => answer(true)}>
           {isNum ? "Odd" : "Vowel"}
         </button>
-        <button type="button" className="g-btn" onClick={() => answer(false)}>
+        <button type="button" className="st-btn" onClick={() => answer(false)}>
           {isNum ? "Even" : "Consonant"}
         </button>
       </div>
-      <span className="bar" style={{ transform: `scaleX(${left / SECONDS})` }} aria-hidden />
+      <span className="tr-bar" style={{ transform: `scaleX(${left / SECONDS})` }} aria-hidden />
     </div>
   );
 }
@@ -269,12 +267,12 @@ function BalloonGame({ onStatus }: GameProps) {
       />
     );
   return (
-    <div className="g-row" key={round}>
+    <div className="tr-row" key={round}>
       {set.map((b, i) => (
         <button
           key={b.q}
           type="button"
-          className={`bub${popped.includes(i) ? " ok" : ""}${wrong === i ? " no" : ""}`}
+          className={`tr-bub${popped.includes(i) ? " ok" : ""}${wrong === i ? " no" : ""}`}
           onClick={() => tap(i)}
         >
           {popped.includes(i) ? b.a : b.q}
@@ -305,38 +303,32 @@ const TABS = [
   },
 ];
 
+/** Three short sample rounds, played right on the page. */
 export default function TryRound({ startTo, price }: { startTo: string; price: number }) {
   const [tab, setTab] = useState(0);
   const [status, setStatus] = useState("Ready");
   const { Game, name, note, id } = TABS[tab];
   return (
-    <section id="try" className="sec wrap" aria-labelledby="try-title">
-      <div className="head">
-        <span className="tag">Try it here</span>
-        <Lines id="try-title" lines={["Don't read about it.", <em key="e">Play it.</em>]} />
-        <p className="lead" data-up>
-          Short practice versions of three common round types, right on this page. No account,
-          nothing to install.
-        </p>
+    <section id="try" className="ld-sec" aria-labelledby="try-title">
+      <div className="ld-head ld-rise" id="rounds">
+        <h2 id="try-title">Don’t read about it. Play it.</h2>
+        <p>Short versions of three common round types. No account, nothing to install.</p>
       </div>
-      <div className="try" data-up>
-        <div className="bez">
-          <div className="in play">
-            <div className="play-top mono">
-              <span>Sample · {name}</span>
-              <span aria-live="polite">{status}</span>
-            </div>
-            <Game key={id} onStatus={setStatus} />
+      <div className="tr ld-rise">
+        <div className="tr-play">
+          <div className="tr-top">
+            <span>Sample: {name}</span>
+            <span aria-live="polite">{status}</span>
           </div>
+          <Game key={id} onStatus={setStatus} />
         </div>
-        <div style={{ display: "grid", gap: 22, alignContent: "start" }}>
-          <p className="mono">Pick a round</p>
-          <div className="picks" role="group" aria-label="Pick a round">
+        <div className="tr-side">
+          <div className="ld-pills" role="group" aria-label="Pick a round">
             {TABS.map((t, i) => (
               <button
                 key={t.id}
                 type="button"
-                className="pick"
+                className="st-pill"
                 aria-pressed={i === tab}
                 onClick={() => {
                   setTab(i);
@@ -347,19 +339,16 @@ export default function TryRound({ startTo, price }: { startTo: string; price: n
               </button>
             ))}
           </div>
-          <p className="small">{note}</p>
-          <div className="try-full">
-            <p>
-              <b>These are sample rounds.</b> Want to practise closer to the real assessment?
-              Premium opens every game level and the full communication rounds.
-            </p>
-            <Btn to="/?checkout=drive">Get Premium from ₹{price}</Btn>
-          </div>
-          <div>
-            <Btn to={startTo} kind="s">
-              Open all {GAMES.length} games
-            </Btn>
-          </div>
+          <p>{note}</p>
+          <Link to={startTo} className="st-btn">
+            Open all {GAMES.length} games
+          </Link>
+          <p className="st-small">
+            A pass opens every game level and the full communication rounds.{" "}
+            <Link to="/?checkout=drive" className="st-link">
+              From ₹{price}
+            </Link>
+          </p>
         </div>
       </div>
     </section>

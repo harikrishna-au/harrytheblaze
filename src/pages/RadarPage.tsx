@@ -360,16 +360,15 @@ export default function RadarPage() {
               <div className="w-16 h-16 rounded-2xl bg-white border border-stone-200 shadow-sm flex items-center justify-center mx-auto">
                 <Radar className="w-7 h-7 text-stone-400" />
               </div>
-              <p className="font-head font-bold text-stone-800 text-xl">No profile to scan</p>
+              <p className="font-head font-bold text-stone-800 text-xl">Add your resume first</p>
               <p className="font-['Inter'] text-stone-400 text-sm max-w-xs mx-auto">
-                Build your resume in Forge first. Radar uses your skills to match you with real
-                openings.
+                Job match reads the skills on your resume and ranks real openings against them.
               </p>
               <button
                 onClick={() => navigate("/forge")}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold font-['Inter'] hover:bg-stone-700 active:scale-95 transition-all"
               >
-                <Hammer className="w-4 h-4" /> Go to Forge
+                <Hammer className="w-4 h-4" /> Add my resume
               </button>
             </div>
           ) : (

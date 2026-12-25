@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:ui": "vite --mode mock",
+    "build:ui": "vite build --mode mock --outDir dist-ui",
     "build": "vite build && (node scripts/prerender-routes.mjs || true)",
     "build:dev": "vite build --mode development",
     "campus:qr": "node scripts/make-campus-qr.mjs",
+    "test:ui": "node --test scripts/test-study-flow.mjs",
     "test:launch": "node --test scripts/test-launch-readiness.mjs",
     "lint": "eslint .",
     "preview": "vite preview",

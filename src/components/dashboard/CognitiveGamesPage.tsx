@@ -186,7 +186,7 @@ const CAPGEMINI_GAMES = [
   },
 ];
 
-const GROUPS: { id: string; name: string; blurb: string; games: GameLike[] }[] = [
+export const GROUPS: { id: string; name: string; blurb: string; games: GameLike[] }[] = [
   {
     id: "accenture",
     name: COMPANIES.accenture.name,
@@ -212,7 +212,7 @@ const GROUPS: { id: string; name: string; blurb: string; games: GameLike[] }[] =
 
 // ─── Card ─────────────────────────────────────────────────────────────────────
 
-interface GameLike {
+export interface GameLike {
   num: string;
   name: string;
   path: string;

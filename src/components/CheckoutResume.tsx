@@ -1,31 +1,16 @@
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import PaymentPopup from "@/components/LazyPaymentPopup";
-import { readCheckout, withoutCheckout, type CheckoutIntent } from "@/lib/checkout";
+import { Navigate, useLocation } from "react-router-dom";
+import { readCheckout, withoutCheckout } from "@/lib/checkout";
 
 /**
- * Opens the payment popup on any page whose address asks for a pass: from a "Get the Drive Pass"
- * button, or when a buyer comes back from sign-in.
+ * Sends any address that asks for a pass (`?checkout=season&coupon=CODE`), from a "Get the Drive Pass"
+ * button or an older link, to the pass page with that pass chosen. After paying they come back here.
  */
 export default function CheckoutResume() {
   const { pathname, search, hash } = useLocation();
-  const navigate = useNavigate();
-  const [intent, setIntent] = useState<CheckoutIntent | null>(null);
-
-  useEffect(() => {
-    const next = readCheckout(search);
-    if (!next) return;
-    setIntent(next);
-    navigate({ pathname, search: withoutCheckout(search), hash }, { replace: true });
-  }, [pathname, search, hash, navigate]);
-
+  const intent = readCheckout(search);
   if (!intent) return null;
-  return (
-    <PaymentPopup
-      isOpen
-      onClose={() => setIntent(null)}
-      initialPlan={intent.plan}
-      initialCoupon={intent.coupon}
-    />
-  );
+  const params = new URLSearchParams({ plan: intent.plan });
+  if (intent.coupon) params.set("coupon", intent.coupon);
+  if (pathname !== "/") params.set("return_to", `${pathname}${withoutCheckout(search)}${hash}`);
+  return <Navigate to={`/pass?${params}`} replace />;
 }
