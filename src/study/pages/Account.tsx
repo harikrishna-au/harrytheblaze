@@ -5,8 +5,11 @@ import { readTarget, rememberTarget } from "@/lib/targetCompany";
 import { useOnboarding } from "@/app/onboarding";
 import { track } from "@/lib/analytics";
 import { safeReturnPath } from "@/lib/authReturn";
-import { CompanyPic, CompanyPicker } from "../CompanyPic";
+import { CompanyPicker } from "../CompanyPicker";
 import { DriveCalendar } from "../DriveCalendar";
+import { ContactFields, EMPTY_DRAFT, draftError } from "../ContactForm";
+import { useContact } from "../contact";
+import { mayAsk } from "../../../supabase/functions/_shared/contact";
 import { companyPatch, update, useStudy } from "../store";
 import { Page, PageHeader, niceDate } from "../ui";
 import "../profile.css";
@@ -46,12 +49,18 @@ export function Setup() {
     setDrive(date ?? "");
     setNoDate(false);
   };
-  const [errors, setErrors] = useState<{ company?: string; drive?: string }>({});
+  const [errors, setErrors] = useState<{ company?: string; drive?: string; phone?: string }>({});
+  // New students only, and only when the number can really be saved. Later it is on the profile.
+  const contact = useContact();
+  const askNumber =
+    !editing && typeof contact.contact !== "string" && mayAsk(contact.contact) && !!chosen;
+  const [number, setNumber] = useState(EMPTY_DRAFT);
+  const sawNumber = useRef(false);
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const nextErrors: { company?: string; drive?: string } = {};
+    const nextErrors: { company?: string; drive?: string; phone?: string } = {};
 
     if (!getCompany(company)) {
       nextErrors.company = "Choose a company.";
@@ -64,6 +73,8 @@ export function Setup() {
       }
     }
 
+    if (askNumber && draftError(number)) nextErrors.phone = draftError(number);
+
     setErrors(nextErrors);
     if (nextErrors.company) {
       const firstRadio = form.querySelector<HTMLInputElement>('input[name="company"]');
@@ -75,6 +86,22 @@ export function Setup() {
       return;
     }
 
+    if (nextErrors.phone) {
+      form.querySelector<HTMLInputElement>("input[type=tel]")?.focus();
+      return;
+    }
+
+    if (askNumber) {
+      // The plan never waits for this. If it fails, Home asks again.
+      const given = !!number.phone.trim();
+      if (given) {
+        track("contact_saved", { from: "setup", whatsapp: number.whatsapp });
+        void contact.save(number, "setup").catch(() => {});
+      } else if (sawNumber.current) {
+        track("contact_skipped", { from: "setup" });
+        void contact.skip().catch(() => {});
+      }
+    }
     const nextDrive = noDate ? null : drive;
     const changedCompany = editing && s.company !== company;
     rememberTarget(company);
@@ -121,7 +148,6 @@ export function Setup() {
       <form className="st-stack-lg" onSubmit={onSubmit} noValidate>
         {!picking && chosen ? (
           <div className="su-co">
-            <CompanyPic id={chosen.id} size={72} />
             <div>
               <h2>{chosen.name}</h2>
               <p className="st-small">{chosen.line}</p>
@@ -133,7 +159,7 @@ export function Setup() {
         ) : (
           <div>
             <fieldset
-              className="cpk-grid"
+              className="cpk-row"
               onPointerDown={() => (tapped.current = true)}
               onKeyDown={() => (tapped.current = false)}
               aria-invalid={!!errors.company}
@@ -215,6 +241,19 @@ export function Setup() {
             </p>
           )}
         </div>
+
+        {askNumber && (
+          <ContactFields
+            label="Mobile number (optional)"
+            onSeen={() => (sawNumber.current = true)}
+            draft={number}
+            error={errors.phone ?? ""}
+            onChange={(d) => {
+              setNumber(d);
+              if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
+            }}
+          />
+        )}
 
         <div className="su-save">
           <button type="submit" className="st-btn main wide">

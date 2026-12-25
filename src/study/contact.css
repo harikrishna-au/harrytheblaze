@@ -1,0 +1,69 @@
+/* The mobile number: on setup, Home and the profile. */
+.ct-fields {
+  display: grid;
+  gap: 6px;
+}
+.st .ct-fields .st-label {
+  margin: 0;
+}
+.ct-phone {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  max-inline-size: 340px;
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: 14px;
+}
+.ct-phone > span {
+  padding-inline: 14px 4px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.st .ct-phone .st-input {
+  min-block-size: 48px;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+.ct-phone:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.ct-phone:has([aria-invalid="true"]) {
+  border-color: var(--bad);
+}
+.st .ct-agree {
+  align-items: start;
+  padding-block: 6px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.ct-form {
+  display: grid;
+  gap: 12px;
+}
+.ct-ask {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  background: #dff1ea;
+  border-radius: 24px;
+}
+.st .ct-ask h2 {
+  font-size: 1.125rem;
+}
+.st .hc-alert.ct-ok {
+  background: var(--good-tint);
+  border-color: transparent;
+}
+.ct-mine {
+  display: grid;
+  gap: 12px;
+  padding: 4px 4px 16px 58px;
+}
+@media (max-width: 719px) {
+  .ct-mine {
+    padding-inline-start: 4px;
+  }
+}

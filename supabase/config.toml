@@ -108,3 +108,6 @@ verify_jwt = false
 
 [functions.student-content]
 verify_jwt = false
+
+[functions.student-contact]
+verify_jwt = false

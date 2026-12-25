@@ -31,16 +31,7 @@ const TONE = {
 } as const;
 export type IconName = keyof typeof TONE;
 /** Drawn by hand as SVG until their rendered versions exist. Take a name out once its .webp is in the folder. */
-const VECTOR = new Set<IconName>([
-  "coding",
-  "games",
-  "speaking",
-  "check",
-  "mistakes",
-  "guide",
-  "plan",
-  "compass",
-]);
+const VECTOR = new Set<IconName>(["check", "mistakes", "guide", "compass"]);
 
 /** Decorative: the words beside it always say what it is. */
 export function Icon3d({ name, size }: { name: IconName; size?: number }) {

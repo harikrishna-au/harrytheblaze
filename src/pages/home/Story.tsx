@@ -9,7 +9,6 @@ import {
   type SkillId,
 } from "@/lib/companies";
 import { Face } from "@/study/guru/Face";
-import { CompanyPic } from "@/study/CompanyPic";
 import { Icon3d, skillArt } from "@/study/Icon3d";
 import "@/study/guru/guru.css";
 import { Ring } from "./Roll";
@@ -34,7 +33,6 @@ function Apply({ company }: { company: Company }) {
   return (
     <>
       <div className="sc-co">
-        <CompanyPic id={company.id} />
         <p>
           <strong>{company.name}</strong>
           <span>{company.roles[0]}</span>
