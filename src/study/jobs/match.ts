@@ -232,7 +232,11 @@ export function deadlineOf(job: Job): string | null {
   const l = lines(job.details?.important_dates).find((x) =>
     /last date|deadline|apply by|apply before|closes?|closing/i.test(x),
   );
-  return l ? (l.length > 60 ? `${l.slice(0, 58).trimEnd()}…` : l) : null;
+  if (!l || l.length <= 60) return l ?? null;
+  // The first sentence usually says it all; the rest is advice.
+  const [first] = l.split(/(?<=[.!)])\s+(?=[A-Z])/);
+  const short = first.replace(/\.$/, "");
+  return short.length <= 70 ? short : `${short.slice(0, 58).trimEnd()}…`;
 }
 
 const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
@@ -249,6 +253,17 @@ export function closesOn(job: Job): string | null {
   const n = MONTHS.indexOf(month.toLowerCase()) + 1;
   if (!n || Number(day) < 1 || Number(day) > 31) return null;
   return `${year}-${String(n).padStart(2, "0")}-${day.padStart(2, "0")}`;
+}
+
+/** The hour on the last day, as 24-hour HH:MM, only when the same line names one. */
+export function closingTime(job: Job): string | null {
+  const l = lines(job.details?.important_dates).find((x) =>
+    /last date|deadline|apply by|apply before|closes?|closing/i.test(x),
+  );
+  const m = /\b(\d{1,2})[:.](\d{2})\s*([ap])\.?m\b/i.exec(l ?? "");
+  if (!m || Number(m[1]) < 1 || Number(m[1]) > 12 || Number(m[2]) > 59) return null;
+  const hour = (Number(m[1]) % 12) + (m[3].toLowerCase() === "p" ? 12 : 0);
+  return `${String(hour).padStart(2, "0")}:${m[2]}`;
 }
 
 export const STRONG = 75;

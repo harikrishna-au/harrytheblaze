@@ -10,7 +10,7 @@ import {
 } from "@/lib/companies";
 import { matchCompany } from "@/lib/targetCompany";
 import { SHORT_LABEL } from "./data";
-import { closesOn, type Job } from "./jobs/match";
+import { closesOn, closingTime, type Job } from "./jobs/match";
 import { defaultRatings, planEnd, taskFor, type Stage, type StudyState } from "./store";
 
 /**
@@ -42,12 +42,18 @@ const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 const lower = (s: string) => (s === "English" ? s : s.charAt(0).toLowerCase() + s.slice(1));
 const label = (skill: SkillId) => lower(SHORT_LABEL[skill]);
 
-/** A role that can still be applied to. A listing with no date, or none we can read, counts as open. */
-export const isOpen = (job: Job, today = todayISO()) => {
+/**
+ * A role that can still be applied to. A listing with no date, or none we can read, counts as open. On the
+ * last day the hour counts too, when the listing gives one. Listings are in Indian time.
+ */
+export const isOpen = (job: Job, today = todayISO(), now = new Date()) => {
   const last = closesOn(job);
-  return !last || last >= today;
+  if (!last || last !== today) return !last || last > today;
+  const at = closingTime(job);
+  return !at || now < new Date(`${last}T${at}:00+05:30`);
 };
-/** This company's roles, newest first: open ones before closed ones. */
+const isJob = (job: Job) => !/intern/i.test(`${job.type ?? ""} ${job.title}`);
+/** This company's roles, newest first: open before closed, and jobs before internships. */
 export function companyJobs(jobs: Job[], companyId: string, today = todayISO()): Job[] {
   const name = isOwnCompany(companyId) ? getCompany(companyId)?.name.toLowerCase() : null;
   return jobs
@@ -56,7 +62,10 @@ export function companyJobs(jobs: Job[], companyId: string, today = todayISO()):
         ? (j.company ?? "").toLowerCase().includes(name)
         : matchCompany(j.company)?.id === companyId,
     )
-    .sort((a, b) => Number(isOpen(b, today)) - Number(isOpen(a, today)));
+    .sort(
+      (a, b) =>
+        Number(isOpen(b, today)) - Number(isOpen(a, today)) || Number(isJob(b)) - Number(isJob(a)),
+    );
 }
 
 /** Where a student is: what they told us, or the first stage that makes sense for this company. */

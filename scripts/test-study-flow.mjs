@@ -692,3 +692,43 @@ test("a job counts as open until the day its listing names has passed", () => {
     ["new", "old"],
   );
 });
+
+test("a listing with a closing hour closes at that hour, in Indian time", () => {
+  const line =
+    "Reported last date: 26 December 2026, 11:59 AM (morning). Check the exact time in your account.";
+  const job = capJob(line);
+  const { closingTime, deadlineOf } = m.jobs;
+  assert.equal(closingTime(job), "11:59");
+  assert.equal(closingTime(capJob("Last date: 26 Dec 2026, 6.30 pm")), "18:30");
+  assert.equal(closingTime(capJob("Last date: 26 Dec 2026, 12:15 AM")), "00:15");
+  assert.equal(closingTime(capJob("Last date: 26 Dec 2026")), null);
+  const open = (iso, today) => m.drive.isOpen(job, today, new Date(iso));
+  assert.equal(open("2026-12-26T11:00:00+05:30", "2026-12-26"), true);
+  assert.equal(open("2026-12-26T12:00:00+05:30", "2026-12-26"), false);
+  assert.equal(open("2026-12-25T23:00:00+05:30", "2026-12-25"), true);
+  // The part that matters, whole, without the advice after it.
+  assert.equal(deadlineOf(job), "Reported last date: 26 December 2026, 11:59 AM (morning)");
+});
+
+test("a company's full-time role comes before its internship, however new", () => {
+  const jobs = [
+    role({
+      id: "intern",
+      company: "Infosys",
+      type: "Internship",
+      title: "Internship",
+      details: null,
+    }),
+    role({
+      id: "se",
+      company: "Infosys",
+      type: "Full-time",
+      title: "Systems Engineer",
+      details: null,
+    }),
+  ];
+  assert.deepEqual(
+    m.drive.companyJobs(jobs, "infosys", day0).map((j) => j.id),
+    ["se", "intern"],
+  );
+});
