@@ -32,6 +32,8 @@ import type { SkillId } from "@/lib/companies";
 import { useStudy } from "./store";
 import { Guru, GuruTop } from "./guru/Guru";
 import { noteOpened } from "./opened";
+import { noteLastPractice } from "@/app/lastPractice";
+import { InstallCard } from "./Install";
 import { Reminder } from "./Reminder";
 import { SearchDialog, type SearchDialogHandle } from "./Search";
 import "./study.css";
@@ -358,6 +360,8 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
     main.current?.focus({ preventScroll: true });
   }, [pathname]);
   useEffect(() => noteOpened(pathname), [pathname]);
+  const hasPass = !!pass;
+  useEffect(() => noteLastPractice(pathname, hasPass), [pathname, hasPass]);
   // Lets the support and consent cards, outside this tree, sit above the phone tabs.
   useEffect(() => {
     if (!nav) return;
@@ -483,6 +487,7 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
         </nav>
       </footer>
       {nav && !playing && <Reminder />}
+      {nav && <InstallCard />}
       {nav && <Guru quiet={playing} />}
       {nav && <NavList items={TABS} className="st-tabs" icons />}
       {nav && <SearchDialog ref={searchRef} />}

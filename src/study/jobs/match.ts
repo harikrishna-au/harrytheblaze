@@ -235,6 +235,22 @@ export function deadlineOf(job: Job): string | null {
   return l ? (l.length > 60 ? `${l.slice(0, 58).trimEnd()}…` : l) : null;
 }
 
+const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+/** The last day to apply as YYYY-MM-DD, only when the line names a full date. Never guessed. */
+export function closesOn(job: Job): string | null {
+  const l = lines(job.details?.important_dates).find((x) =>
+    /last date|deadline|apply by|apply before|closes?|closing/i.test(x),
+  );
+  const m =
+    /(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})/i.exec(l ?? "") ??
+    /()([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i.exec(l ?? "");
+  if (!m) return null;
+  const [day, month, year] = m[1] ? [m[1], m[2], m[3]] : [m[3], m[2], m[4]];
+  const n = MONTHS.indexOf(month.toLowerCase()) + 1;
+  if (!n || Number(day) < 1 || Number(day) > 31) return null;
+  return `${year}-${String(n).padStart(2, "0")}-${day.padStart(2, "0")}`;
+}
+
 export const STRONG = 75;
 export const GOOD = 50;
 const labelFor = (score: number) =>
@@ -355,4 +371,23 @@ export function tally(jobs: Job[], of: (j: Job) => Array<string | null>): [strin
   const n = new Map<string, number>();
   for (const j of jobs) for (const v of new Set(of(j))) if (v) n.set(v, (n.get(v) ?? 0) + 1);
   return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+export interface ScoredJob {
+  job: Job;
+  score: number | null;
+}
+/** Counts the roles a choice would show while every other filter stays as it is. `off` clears the choice's own filter. */
+export function counter(rows: ScoredJob[], f: JobFilters, off: Partial<JobFilters>) {
+  const now = Date.now();
+  const rest = rows.filter((r) => passes(r.job, { ...f, ...off }, r.score, now));
+  return (choice: Partial<JobFilters>) =>
+    rest.filter((r) => passes(r.job, { ...NO_FILTERS, ...choice }, r.score, now)).length;
+}
+
+/** Cities by name, old or new: "banga" finds Bengaluru. */
+export function findCities(names: string[], text: string): string[] {
+  const t = text.trim().toLowerCase();
+  const old = Object.entries(CITY).filter(([was]) => was.includes(t));
+  return names.filter((c) => c.toLowerCase().includes(t) || old.some(([, now]) => now === c));
 }

@@ -197,7 +197,7 @@ export function JobCard({
         <SkillChips match={match} limit={6} />
       ) : (
         !!job.skills_required?.length && (
-          <ul className="jb-skills">
+          <ul className="jb-skills plain">
             {job.skills_required.slice(0, 6).map((s) => (
               <li key={s}>{s}</li>
             ))}

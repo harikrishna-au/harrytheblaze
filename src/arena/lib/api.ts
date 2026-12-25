@@ -7,6 +7,8 @@
 const ARENA_ORIGIN: string = (
   import.meta.env.VITE_ARENA_URL ?? (import.meta.env.PROD ? "" : "http://localhost:4000")
 ).replace(/\/$/, "");
+/** False on a build with no arena server, such as staging: progress then stays on the device. */
+export const HAS_ARENA = ARENA_ORIGIN !== "" || import.meta.env.MODE === "mock";
 const API_BASE_URL = `${ARENA_ORIGIN}/api`;
 
 export const API_ENDPOINTS = {

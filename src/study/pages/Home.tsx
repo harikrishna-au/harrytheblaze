@@ -19,6 +19,7 @@ import { CoachNote } from "../CoachNote";
 import { DailyQuestion } from "../Daily";
 import { SHORT_LABEL } from "../data";
 import { GuruInvite } from "../guru/Guru";
+import { CodingToday, ContinueCard, HomeAlert, OpenRoles, Seniors } from "../HomeCards";
 import WeeklyShareCard from "@/pages/plan/WeeklyShareCard";
 import { summarizeReadiness } from "@/pages/plan/diagnostic";
 import { FreePlan } from "../Reminder";
@@ -320,6 +321,8 @@ export function Today() {
         </section>
       </section>
 
+      <HomeAlert />
+
       <GuruInvite />
 
       <section className="st-card st-rounds-card" aria-labelledby="home-rounds" data-guru="rounds">
@@ -362,6 +365,7 @@ export function Today() {
       <div className="st-cols">
         <div className="st-col-main">
           <DailyQuestion />
+          <CodingToday company={company} />
 
           {/* Skills grid (>= 640px cards, rows on phones) */}
           <section aria-labelledby="today-skills">
@@ -418,10 +422,12 @@ export function Today() {
                   : `Full practice for ${company.name}`
             }
           />
+          <OpenRoles company={company} />
           <CoachNote company={company} />
         </div>
 
         <aside className="st-col-side" aria-label="Progress and plan">
+          <ContinueCard />
           <Link to="/mistakes" className="st-nudge">
             <span className="st-nudge-n" aria-hidden="true">
               {s.missed.length}
@@ -517,6 +523,7 @@ export function Today() {
               </p>
             )}
           </section>
+          <Seniors />
         </aside>
       </div>
     </Page>

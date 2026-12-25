@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
-import { API_ENDPOINTS } from "@/arena/lib/api";
+import { API_ENDPOINTS, HAS_ARENA } from "@/arena/lib/api";
 import { toast } from "sonner";
 
 const PLAN = "htb_plan_v1";
@@ -11,6 +11,8 @@ const UNSAVED = "htb_candidate_unsaved";
 export const CANDIDATE_LOADED = "candidate-state-loaded";
 /** The first load for this student has finished. `detail.ok` is false when the server could not be reached. */
 export const CANDIDATE_SETTLED = "candidate-state-settled";
+/** The progress server sleeps when idle and can take about a minute to wake. Past this it is not coming. */
+const GIVE_UP_MS = 75_000;
 const CANDIDATE_CHANGED = "candidate-state-changed";
 
 // Career stage and last practice live only in this browser. They are put away under the account that
@@ -101,6 +103,14 @@ export function useCandidateSync() {
       /* storage may be unavailable */
     }
 
+    if (!HAS_ARENA) {
+      // After this render, so whoever waits for it is already listening.
+      const t = setTimeout(() =>
+        window.dispatchEvent(new CustomEvent(CANDIDATE_SETTLED, { detail: { ok: true } })),
+      );
+      return () => clearTimeout(t);
+    }
+
     const authorizedFetch = async (method: string, body?: unknown) => {
       const token = await getToken({ skipCache: true });
       if (!token) throw new Error("Session expired");
@@ -111,6 +121,7 @@ export function useCandidateSync() {
           ...(body ? { "Content-Type": "application/json" } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(GIVE_UP_MS),
       });
       if (!response.ok) throw new Error("Could not sync candidate progress");
       return response.json();

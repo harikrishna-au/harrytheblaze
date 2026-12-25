@@ -1,0 +1,111 @@
+/* Search box and filter buttons, shared by every page with a list to narrow down. */
+.st-find {
+  position: relative;
+}
+.st-find > svg {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 14px;
+  inline-size: 18px;
+  block-size: 18px;
+  translate: 0 -50%;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.st .st-find .st-input {
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding-inline: 42px 48px;
+}
+.st .st-find.small .st-input {
+  min-block-size: 44px;
+}
+.st-find input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.st .st-find button {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 2px;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  translate: 0 -50%;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.st .st-find button:hover {
+  color: var(--ink);
+}
+.st-find button svg {
+  inline-size: 17px;
+  block-size: 17px;
+}
+
+/* ── Filter buttons ── */
+.st .st-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 44px;
+  padding-inline: 16px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out;
+}
+.st .st-pill:hover,
+.st .st-pill[aria-expanded="true"] {
+  background: var(--raised);
+  border-color: var(--ink);
+}
+.st .st-pill:is(.on, [aria-pressed="true"]) {
+  font-weight: 600;
+  color: var(--pine);
+  background: var(--pine-tint);
+  border-color: var(--pine);
+}
+.st .st-pill:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.st-pill svg {
+  flex-shrink: 0;
+  inline-size: 16px;
+  block-size: 16px;
+}
+.st-pill .st-chev {
+  margin-inline-end: -4px;
+}
+.st-pill[aria-expanded="true"] .st-chev {
+  rotate: 180deg;
+}
+.st-pill-text {
+  max-inline-size: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-pill small {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.st .st-pill-clear {
+  flex-shrink: 0;
+  min-block-size: 44px;
+  padding-inline: 8px;
+}

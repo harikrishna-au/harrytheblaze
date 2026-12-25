@@ -20,25 +20,96 @@
   z-index: 24;
   inset-inline-end: 24px;
   inset-block-end: 24px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 18px 5px 5px;
+  display: grid;
+  justify-items: center;
+  padding: 0;
   font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 600;
   color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 24px;
+  cursor: pointer;
+}
+.gu-launch-t {
+  position: relative;
+  margin-block-start: -12px;
+  padding: 6px 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
   background: var(--surface);
   border: 1px solid var(--panel-line);
   border-radius: 999px;
-  box-shadow: 0 6px 20px rgb(90 71 58 / 0.16);
-  cursor: pointer;
+  box-shadow: 0 4px 14px rgb(90 71 58 / 0.16);
 }
-.st .gu-launch:hover {
+.gu-launch:hover .gu-launch-t {
   border-color: var(--main);
 }
+.st .gu-launch:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.gu-face.bare {
+  overflow: visible;
+  background: none;
+  border-radius: 0;
+  clip-path: inset(0);
+}
+
+/* What he says: beside him on a laptop, under the top bar on a phone. */
+.gu-tip {
+  position: fixed;
+  z-index: 24;
+  inset-inline-end: 24px;
+  inset-block-end: 150px;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  inline-size: max-content;
+  max-inline-size: 264px;
+  padding: 12px 4px 12px 16px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  background: var(--surface);
+  border: 1px solid var(--panel-line);
+  border-radius: 16px;
+  box-shadow: 0 8px 26px rgb(90 71 58 / 0.18);
+  transform-origin: calc(100% - 52px) 100%;
+}
+.gu-tip::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -7px;
+  inset-inline-end: 46px;
+  inline-size: 12px;
+  block-size: 12px;
+  background: inherit;
+  border: solid var(--panel-line);
+  border-width: 0 1px 1px 0;
+  rotate: 45deg;
+}
+.st .gu-tip button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 36px;
+  block-size: 36px;
+  margin-block: -8px;
+  padding: 0;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.st .gu-tip button:hover {
+  color: var(--ink);
+}
+.gu-tip svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
 /* The reminder uses the same corner. */
-.st:has(> .st-remind) > .gu-launch {
+.st:has(> .st-remind) > :is(.gu-launch, .gu-tip) {
   visibility: hidden;
 }
 .st .gu-launch[aria-expanded="true"] {
@@ -53,6 +124,25 @@
 @media (max-width: 719px) {
   .st .gu-launch {
     display: none;
+  }
+  .gu-tip {
+    inset-block: 64px auto;
+    inset-inline-end: 12px;
+    transform-origin: calc(100% - 90px) 0;
+  }
+  .gu-tip::after {
+    inset-block: -7px auto;
+    inset-inline-end: 64px;
+    border-width: 1px 0 0 1px;
+  }
+  /* "Get a pass" sits after his face for free students. */
+  .st:has(.st-top-pass) .gu-tip::after {
+    inset-inline-end: 158px;
+  }
+  .st .gu-tip button {
+    inline-size: 44px;
+    block-size: 44px;
+    margin-block: -12px;
   }
   .st .gu-top {
     display: grid;
@@ -594,10 +684,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .gu-tip {
+    animation: gu-tip 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
   .st .gu-launch {
-    transition:
-      translate 160ms ease-out,
-      border-color 160ms ease-out;
+    transition: translate 160ms ease-out;
   }
   .st .gu-launch:hover {
     translate: 0 -2px;
@@ -636,5 +727,12 @@
 @media (forced-colors: active) {
   .gu-light {
     outline-color: Highlight;
+  }
+}
+
+@keyframes gu-tip {
+  from {
+    opacity: 0;
+    scale: 0.9;
   }
 }

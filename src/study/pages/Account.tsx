@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useClerk } from "@clerk/clerk-react";
 import { CheckCircle2, ChevronRight } from "lucide-react";
 import { COMPANIES, daysBetween, getCompany, todayISO } from "@/lib/companies";
@@ -360,6 +360,15 @@ export function Profile() {
 export function NotFound() {
   const { user, setupDone } = useStudy();
   const homeTo = user && setupDone ? "/today" : "/";
+  const { pathname, search } = useLocation();
+  // A link pasted with a stray space in it. None of our addresses has one.
+  let tidy = pathname;
+  try {
+    tidy = decodeURIComponent(pathname).replace(/\s+/g, "");
+  } catch {
+    /* not a readable address */
+  }
+  if (/\s|%20/.test(pathname)) return <Navigate to={tidy + search} replace />;
 
   return (
     <Page title="Page not found">

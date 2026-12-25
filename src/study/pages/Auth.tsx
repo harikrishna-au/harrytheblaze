@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { SignIn, SignUp } from "@clerk/clerk-react";
+import { Check } from "lucide-react";
 import SEO from "@/components/SEO";
 import { authReturnPath } from "@/lib/authReturn";
 import { purchaseIntent, type PurchaseIntent } from "@/lib/checkout";
@@ -8,26 +9,35 @@ import { PurchaseSummary } from "@/pages/landing/PurchaseSummary";
 import { SkillArt } from "../Art";
 import { hasAccountHere } from "../live";
 import { useStudy } from "../store";
+import "../auth.css";
 
-const FLOW_STEPS = [
-  {
-    n: "1",
-    t: "Pick your company and drive date",
-    s: "We order the six skills by what your drive tests most.",
+/** Beside the form: what happens next for someone new, what is waiting for someone coming back. */
+const PANEL = {
+  up: {
+    line: "Calm daily practice built around your drive date.",
+    items: [
+      [
+        "Pick your company and drive date",
+        "We order the six skills by what your drive tests most.",
+      ],
+      [
+        "Take the 5-minute readiness check",
+        "Spot your weak areas before you spend weeks guessing.",
+      ],
+      ["Practise one skill each day", "Short sets with clear explanations, saved to your account."],
+    ],
   },
-  {
-    n: "2",
-    t: "Take the 5-minute readiness check",
-    s: "Spot your weak areas before you spend weeks guessing.",
+  in: {
+    line: "Everything is where you left it.",
+    items: [
+      ["Your plan", "Today’s task, and the days left to your drive."],
+      ["Your scores", "Every skill, with the questions you got wrong."],
+      ["Your jobs", "The roles you saved and the ones you applied to."],
+    ],
   },
-  {
-    n: "3",
-    t: "Practise one focused skill each day",
-    s: "Short question sets with clear explanations, saved to your account.",
-  },
-];
+} as const;
 
-/** Clerk's own forms, drawn like the rest of the study flow. The header and links around them are ours. */
+/** Colours for the parts Clerk works out itself. The rest of its form is drawn in auth.css. */
 const appearance = {
   variables: {
     colorPrimary: "#f25820",
@@ -37,39 +47,34 @@ const appearance = {
     colorInputBackground: "#fdfcf9",
     colorInputText: "#130e0b",
     colorDanger: "#b12a22",
-    borderRadius: "8px",
+    borderRadius: "12px",
     fontFamily: "Inter, sans-serif",
     fontSize: "16px",
   },
-  elements: {
-    rootBox: { width: "100%" },
-    // Clerk clips its card, which shaves the first letter of each label once the padding is gone.
-    cardBox: { boxShadow: "none", border: "none", width: "100%", overflow: "visible" },
-    card: { boxShadow: "none", border: "none", padding: 0, background: "transparent" },
-    header: { display: "none" },
-    footer: { display: "none" },
-    // 16px keeps iPhones from zooming in on focus.
-    formFieldInput: {
-      minHeight: "44px",
-      fontSize: "16px",
-      border: "1px solid #7d7468",
-      boxShadow: "none",
-    },
-    formFieldLabel: { fontSize: "14px", fontWeight: 600 },
-    formFieldAction: { color: "#130e0b", textDecoration: "underline" },
-    formButtonPrimary: {
-      minHeight: "44px",
-      fontSize: "16px",
-      fontWeight: 600,
-      color: "#130e0b",
-      textTransform: "none",
-      boxShadow: "none",
-    },
-    socialButtonsBlockButton: { minHeight: "44px", border: "1px solid #7d7468", boxShadow: "none" },
-    otpCodeFieldInput: { border: "1px solid #7d7468", fontSize: "18px" },
-    formResendCodeLink: { color: "#130e0b", fontWeight: 600 },
-  },
 };
+
+/** Holds the form's place while Clerk loads, and says so if it takes too long. */
+function FormWait() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="st-auth-wait" role="status">
+      <span className="sr">Loading the form</span>
+      <i />
+      <i className="line" />
+      <i />
+      <i />
+      {slow && (
+        <p className="st-small">
+          This is taking longer than usual. Check your connection, then refresh the page.
+        </p>
+      )}
+    </div>
+  );
+}
 
 /** What they were about to pay for, so the form can show it with its price. */
 function purchaseFrom(search: string): PurchaseIntent | null {
@@ -88,18 +93,22 @@ function AuthPage({
   mode,
   title,
   sub,
+  note,
   children,
 }: {
   mode: "in" | "up";
   title: string;
   sub: string;
+  /** Small print under the form. */
+  note?: ReactNode;
   children: ReactNode;
 }) {
   const { search, hash } = useLocation();
   // Read once: what they came to buy must not vanish while they fill in the form.
   const [buying] = useState(() => purchaseFrom(search));
   // Clerk shows its code and password-reset steps under a hash. The switch would only distract there.
-  const midway = hash.length > 2;
+  const midway = /^#\/[a-z]/i.test(hash);
+  const panel = PANEL[mode];
 
   return (
     <div className="st-auth-wrap">
@@ -107,54 +116,66 @@ function AuthPage({
         title={`${title} | you’re selected`}
         description="Sign in or create a free account to keep your placement plan, practice scores and progress."
       />
-      <aside className="st-auth-brand" aria-label="How you’re selected works">
-        <div>
-          <p className="st-auth-brand-line">Calm daily practice built around your drive date.</p>
-          <ol className="st-auth-steps">
-            {FLOW_STEPS.map((step) => (
-              <li key={step.n}>
-                <span className="st-auth-step-n" aria-hidden="true">
-                  {step.n}
-                </span>
-                <div>
-                  <p className="st-auth-step-t">{step.t}</p>
-                  <p className="st-auth-step-s">{step.s}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="st-auth-art" aria-hidden="true">
-          <SkillArt skill="cognitive" thumb />
-          <SkillArt skill="english" thumb />
-          <SkillArt skill="coding" thumb />
-          <SkillArt skill="interview" thumb />
-        </div>
-      </aside>
-
-      <div className="st-auth-form-col">
-        {!midway && (
-          <nav className="st-auth-switch" aria-label="Sign in or create an account">
-            <Link to={`/signup${search}`} replace aria-current={mode === "up" ? "page" : undefined}>
-              I am new here
-            </Link>
-            <Link to={signInPath(search)} replace aria-current={mode === "in" ? "page" : undefined}>
-              I have an account
-            </Link>
-          </nav>
-        )}
-        <div className="st-tight">
-          <h1>{title}</h1>
-          <p className="st-sub">{buying ? "Then you go straight to payment." : sub}</p>
-        </div>
-        <div className="st-auth-stack">
+      <div className="st-auth-card">
+        <div className="st-auth-form">
+          {!midway && (
+            <>
+              <div className="st-tight">
+                <h1>{title}</h1>
+                <p className="st-sub">{buying ? "Then you go straight to payment." : sub}</p>
+              </div>
+              <nav className="st-auth-switch" aria-label="Sign in or create an account">
+                <Link
+                  to={`/signup${search}`}
+                  replace
+                  aria-current={mode === "up" ? "page" : undefined}
+                >
+                  I am new here
+                </Link>
+                <Link
+                  to={signInPath(search)}
+                  replace
+                  aria-current={mode === "in" ? "page" : undefined}
+                >
+                  I have an account
+                </Link>
+              </nav>
+            </>
+          )}
           {buying && (
             <div className="st-buying">
               <PurchaseSummary purchase={buying} view={mode === "in" ? "sign-in" : "sign-up"} />
             </div>
           )}
-          {children}
+          {/* Later steps have Clerk's own heading: "Check your email", and which address. */}
+          <div className={`st-clerk${midway ? " step" : ""}`}>{children}</div>
+          {note}
         </div>
+
+        <aside className="st-auth-panel" aria-label={panel.line}>
+          <div>
+            <p className="st-auth-line">{panel.line}</p>
+            <ol className="st-auth-steps">
+              {panel.items.map(([t, s], i) => (
+                <li key={t}>
+                  <span className="st-auth-mark" aria-hidden="true">
+                    {mode === "up" ? i + 1 : <Check />}
+                  </span>
+                  <div>
+                    <strong>{t}</strong>
+                    <span>{s}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="st-auth-art" aria-hidden="true">
+            <SkillArt skill="cognitive" thumb />
+            <SkillArt skill="english" thumb />
+            <SkillArt skill="coding" thumb />
+            <SkillArt skill="interview" thumb />
+          </div>
+        </aside>
       </div>
     </div>
   );
@@ -202,6 +223,7 @@ export function Login() {
           signUpUrl={`/signup${search}`}
           forceRedirectUrl={authReturnPath(search)}
           appearance={appearance}
+          fallback={<FormWait />}
         />
       </AuthPage>
     </SignedOutOnly>
@@ -212,24 +234,31 @@ export function Signup() {
   const { search } = useLocation();
   return (
     <SignedOutOnly>
-      <AuthPage mode="up" title="Create your free account" sub="Free practice, no card needed.">
+      <AuthPage
+        mode="up"
+        title="Create your free account"
+        sub="Free practice, no card needed."
+        note={
+          <p className="st-micro">
+            By creating an account you agree to our{" "}
+            <Link to="/terms" className="st-link">
+              terms
+            </Link>{" "}
+            and{" "}
+            <Link to="/privacy" className="st-link">
+              privacy policy
+            </Link>
+            .
+          </p>
+        }
+      >
         <SignUp
           routing="hash"
           signInUrl={signInPath(search)}
           forceRedirectUrl={authReturnPath(search)}
           appearance={appearance}
+          fallback={<FormWait />}
         />
-        <p className="st-micro">
-          By creating an account you agree to our{" "}
-          <Link to="/terms" className="st-link">
-            terms
-          </Link>{" "}
-          and{" "}
-          <Link to="/privacy" className="st-link">
-            privacy policy
-          </Link>
-          .
-        </p>
       </AuthPage>
     </SignedOutOnly>
   );

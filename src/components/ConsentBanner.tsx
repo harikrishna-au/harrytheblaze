@@ -27,18 +27,16 @@ export const ConsentBanner = () => {
       role="dialog"
       aria-label="Cookie and tracking choices"
       data-consent-banner
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[560px] rounded-[20px] bg-[var(--color-paper)] p-4 text-[var(--color-ink)] sm:p-5 shadow-[var(--shadow-sheet)] sm:left-6 sm:right-auto"
+      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[560px] rounded-[20px] bg-[var(--color-paper)] p-3.5 text-[var(--color-ink)] sm:p-5 shadow-[var(--shadow-sheet)] sm:left-6 sm:right-auto"
     >
-      <p className="text-[13px] leading-snug sm:text-sm sm:leading-relaxed">
-        With your OK, we load Google Analytics and Microsoft Clarity (visit recordings with the text
-        hidden) to see how the site is used, and a Meta (Facebook) advertising pixel to measure our
-        ads. If you decline, none of them load. Our own basic usage analytics run either way and
-        store no name or email.{" "}
+      <p className="text-[13px] leading-snug sm:text-sm">
+        May we load Google Analytics, Microsoft Clarity (visit recordings, text hidden) and a Meta ad
+        pixel? Decline and none load. Our own basic counts run either way, with no name or email.{" "}
         <Link to="/privacy" className="font-semibold underline underline-offset-2">
           Privacy Policy
         </Link>
       </p>
-      <div className="mt-3 flex gap-3 sm:mt-4">
+      <div className="mt-2.5 flex gap-3">
         <button type="button" className={btn} onClick={() => choose("granted")}>
           Accept
         </button>

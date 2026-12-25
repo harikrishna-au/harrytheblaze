@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { GuruAction } from "./brain";
+import type { GuruMood } from "./Face";
 import type { Stop } from "./tours";
 
 export interface Message {
@@ -14,6 +15,9 @@ export interface GuruState {
   open: boolean;
   messages: Message[];
   thinking: boolean;
+  /** What he is doing in his corner, and the line beside him. `n` replays a move he just made. */
+  act: { mood: GuruMood; loop: boolean; n: number };
+  tip: string | null;
   tour: { kind: "site" | "page"; stops: Stop[]; at: number } | null;
 }
 
@@ -29,7 +33,14 @@ const readTour = (): GuruState["tour"] => {
   }
 };
 
-let state: GuruState = { open: false, messages: [], thinking: false, tour: readTour() };
+let state: GuruState = {
+  open: false,
+  messages: [],
+  thinking: false,
+  act: { mood: "idle", loop: false, n: 0 },
+  tip: null,
+  tour: readTour(),
+};
 const listeners = new Set<() => void>();
 export const getGuru = () => state;
 export const setGuru = (patch: Partial<GuruState>) => {

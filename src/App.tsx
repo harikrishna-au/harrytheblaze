@@ -110,7 +110,6 @@ import CheckoutResume from "@/components/CheckoutResume";
 import ScrollToTop from "./components/ScrollToTop";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { captureEntry } from "@/lib/intent";
-import { InstallPrompt } from "@/components/InstallPrompt";
 
 // Loaded on demand: pulls in the Azure speech SDK, which must not run at app start.
 const AIInterview = lazy(() => import("./pages/AIInterview"));
@@ -123,9 +122,9 @@ const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const clerkLocalization = {
   unstable__errors: {
     form_identifier_not_found:
-      "No account found with this email. Tap “Sign Up. I'm new here” above to create one.",
+      "No account found with this email. Tap “I am new here” above to create one.",
     form_identifier_exists:
-      "This email is already registered. Tap “Sign In. I have an account” above to log in.",
+      "This email is already registered. Tap “I have an account” above to sign in.",
     form_password_incorrect:
       "Incorrect password. Try again, or use “Forgot password?” to reset it.",
   },
@@ -218,7 +217,6 @@ const App = () => {
             <StudyLive />
             <CheckoutResume />
             <AnalyticsTracker />
-            <InstallPrompt />
             <ConsentBanner />
             <Routes>
               <Route path="/" element={<Home />} />

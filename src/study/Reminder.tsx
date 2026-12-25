@@ -50,6 +50,14 @@ const OK_HERE =
 /** How many pages someone opens in a visit before we say anything. */
 const AFTER_PAGES = 3;
 const LATER = "st_later_count";
+/** The menu page is not on screen during a game, so the finish is noted here for when they come back. */
+const DONE = "st:round-done";
+let done = false;
+const doneThisVisit = () => done;
+window.addEventListener("hb:activity-recorded", () => {
+  done = true;
+  window.dispatchEvent(new Event(DONE));
+});
 
 /**
  * A friendly reminder to get a pass, in the student's own terms. At most once a day, after they have
@@ -62,6 +70,13 @@ export function Reminder() {
   const { drive } = usePasses();
   const [pages, setPages] = useState(0);
   const [on, setOn] = useState<string | null>(null);
+  // Finished a round this visit: they have just seen what the practice is like, so there is no need to wait.
+  const [finished, setFinished] = useState(doneThisVisit);
+  useEffect(() => {
+    const done = () => setFinished(true);
+    window.addEventListener(DONE, done);
+    return () => window.removeEventListener(DONE, done);
+  }, []);
 
   useEffect(() => setPages((n) => n + 1), [pathname]);
 
@@ -71,7 +86,7 @@ export function Reminder() {
       setOn(null);
       return;
     }
-    if (on || !may || pages <= AFTER_PAGES || resting("reminder")) return;
+    if (on || !may || (pages <= AFTER_PAGES && !finished) || resting("reminder")) return;
     // Let the page they opened settle first.
     const t = setTimeout(() => {
       setOn(pathname);
@@ -79,7 +94,7 @@ export function Reminder() {
       track("offer_view", { place: "reminder" });
     }, 2500);
     return () => clearTimeout(t);
-  }, [on, pathname, may, pages]);
+  }, [on, pathname, may, pages, finished]);
 
   if (!on || on !== pathname || !may) return null;
 
@@ -87,8 +102,9 @@ export function Reminder() {
   const name = s.user!.name.split(" ")[0];
   const left = s.drive ? daysBetween(todayISO(), s.drive) : null;
   const solved = s.solved.length;
-  const line =
-    pathname === "/coding-questions" && solved > 0
+  const line = finished
+    ? `Nice work on that round. The full practice rounds${company ? ` for ${company.name}` : ""} are still locked for you.`
+    : pathname === "/coding-questions" && solved > 0
       ? `You have solved ${solved} of the ${FREE_COUNT} free questions. ${LOCKED} more are waiting.`
       : pathname === "/ai" || pathname.startsWith("/coaches")
         ? "You have not sat a full AI mock interview yet. Better a bad one here than on drive day."

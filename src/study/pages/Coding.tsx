@@ -1,16 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import {
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Lock,
-  Search,
-  Terminal,
-  X,
-} from "lucide-react";
+import { Check, CheckCircle2, ChevronRight, ExternalLink, Lock, Terminal } from "lucide-react";
 import { buildPlan, getCompany, todayISO } from "@/lib/companies";
 import { rememberTarget } from "@/lib/targetCompany";
 import {
@@ -25,12 +15,17 @@ import {
 import { companyPool } from "@/pages/coding-questions/companySets";
 import { SkillArt } from "../Art";
 import { codingProgress } from "../progress";
+import { SearchBox } from "../SearchBox";
 import { defaultRatings, planEnd, targetCompany, toggleSolved, useStudy } from "../store";
 import { usePasses } from "../pricing";
 import { Page, PageHeader, Ring, ScoreBar } from "../ui";
 import "../coding.css";
 
 const DIFFICULTIES: readonly Difficulty[] = ["Easy", "Medium", "Hard"];
+const STATUSES = [
+  ["unsolved", "Not solved"],
+  ["solved", "Solved"],
+] as const;
 const PAGE_SIZE = 30;
 
 type LevelFilter = "all" | Difficulty;
@@ -182,7 +177,7 @@ export function CodingQuestions() {
 
   const [qInput, setQInput] = useState(urlQ);
   const writtenQs = useRef<string[]>([]);
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const levelsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const idx = writtenQs.current.indexOf(urlQ);
@@ -231,11 +226,6 @@ export function CodingQuestions() {
     updateFilter({ q: value });
   };
 
-  const clearSearch = () => {
-    handleSearchChange("");
-    searchInputRef.current?.focus();
-  };
-
   const clearFilters = () => {
     if (urlQ !== "") writtenQs.current.push("");
     setQInput("");
@@ -266,38 +256,32 @@ export function CodingQuestions() {
     setShown(PAGE_SIZE);
   }, [query, level, status]);
 
-  const allMatches = useMemo(() => {
-    if (!isFiltered) return [];
-    const terms = query ? query.split(/\s+/).filter(Boolean) : [];
-    const openMatches: Array<FlatProblem & { open: boolean; solved: boolean }> = [];
-    const lockedMatches: Array<FlatProblem & { open: boolean; solved: boolean }> = [];
+  // Everything the words find. The buttons then narrow it, and count what each would leave.
+  const found = useMemo(() => {
+    const terms = query.split(/\s+/).filter(Boolean);
+    return ALL_FLAT.filter((item) => terms.every((term) => item.haystack.includes(term))).map(
+      (item) => {
+        const open = hasPass || FREE_IDS.has(item.problem.id);
+        return { ...item, open, solved: open && solvedSet.has(item.problem.id) };
+      },
+    );
+  }, [query, hasPass, solvedSet]);
+  const narrow = (l: LevelFilter, s: StatusFilter) =>
+    found.filter(
+      (x) =>
+        (l === "all" || x.problem.difficulty === l) &&
+        (s === "all" || x.solved === (s === "solved")),
+    );
+  const matches = narrow(level, status);
+  // The ones they can open come first.
+  const allMatches = isFiltered
+    ? [...matches.filter((x) => x.open), ...matches.filter((x) => !x.open)]
+    : [];
 
-    for (const item of ALL_FLAT) {
-      if (terms.length > 0) {
-        const matchesQuery =
-          item.haystack.includes(query) || terms.every((term) => item.haystack.includes(term));
-        if (!matchesQuery) continue;
-      }
-      if (level !== "all" && item.problem.difficulty !== level) continue;
-
-      const open = hasPass || FREE_IDS.has(item.problem.id);
-      const solved = open && solvedSet.has(item.problem.id);
-
-      if (status === "solved" && !solved) continue;
-      if (status === "unsolved" && solved) continue;
-
-      const entry = { ...item, open, solved };
-      if (open) openMatches.push(entry);
-      else lockedMatches.push(entry);
-    }
-
-    return [...openMatches, ...lockedMatches];
-  }, [isFiltered, query, level, status, hasPass, solvedSet]);
-
-  const visibleMatches = useMemo(() => allMatches.slice(0, shown), [allMatches, shown]);
+  const visibleMatches = allMatches.slice(0, shown);
   const hasMoreMatches = visibleMatches.length < allMatches.length;
 
-  const matchCountLabel = `${allMatches.length} ${allMatches.length === 1 ? "question" : "questions"}`;
+  const matchCountLabel = `${allMatches.length} of ${ALL_FLAT.length} questions`;
 
   const picks = useMemo(() => (company ? companyPool(company.id) : []), [company]);
   const openPicks = picks.filter(({ p }) => isOpen(p.id));
@@ -476,96 +460,64 @@ export function CodingQuestions() {
         )
       )}
 
-      {/* Tools row: search, difficulty, status */}
-      <div className="st-coding-tools-wrap">
-        <form
-          className="st-coding-tools"
-          role="search"
-          aria-label="Filter coding questions"
-          onSubmit={(e) => e.preventDefault()}
-        >
-          <div className="st-field st-coding-search-field">
-            <label htmlFor="coding-q">Search</label>
-            <div className="st-coding-search-box">
-              <Search className="st-coding-search-ico" aria-hidden="true" />
-              <input
-                ref={searchInputRef}
-                id="coding-q"
-                name="q"
-                type="search"
-                className="st-input st-coding-search-input"
-                placeholder="Title or topic, e.g. Two Sum"
-                value={qInput}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                autoComplete="off"
-              />
-              {qInput.length > 0 && (
-                <button
-                  type="button"
-                  className="st-coding-clear-btn"
-                  aria-label="Clear search"
-                  onClick={clearSearch}
-                >
-                  <X aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="st-field st-coding-filter-field">
-            <label htmlFor="coding-level">Difficulty</label>
-            <div className="st-coding-select-wrap">
-              <select
-                id="coding-level"
-                name="level"
-                className="st-input st-coding-select"
-                value={level}
-                onChange={(e) => updateFilter({ level: parseLevel(e.target.value) })}
+      <form
+        className="st-coding-tools"
+        role="search"
+        aria-label="Coding questions"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        <SearchBox
+          value={qInput}
+          onChange={handleSearchChange}
+          label="Search coding questions"
+          placeholder="Title or topic, like Two Sum"
+        />
+        <div className="st-coding-filters">
+          <div ref={levelsRef} role="group" aria-label="Difficulty">
+            {DIFFICULTIES.map((d) => (
+              <button
+                key={d}
+                type="button"
+                className={`st-pill st-coding-dot ${d.toLowerCase()}`}
+                aria-pressed={level === d}
+                onClick={() => updateFilter({ level: level === d ? "all" : d })}
               >
-                <option value="all">All</option>
-                <option value="Easy">Easy</option>
-                <option value="Medium">Medium</option>
-                <option value="Hard">Hard</option>
-              </select>
-              <ChevronDown className="st-coding-select-ico" aria-hidden="true" />
-            </div>
+                {d} <small>{narrow(d, status).length}</small>
+              </button>
+            ))}
           </div>
-
-          <div className="st-field st-coding-filter-field">
-            <label htmlFor="coding-status">Status</label>
-            <div className="st-coding-select-wrap">
-              <select
-                id="coding-status"
-                name="status"
-                className="st-input st-coding-select"
-                value={status}
-                onChange={(e) => updateFilter({ status: parseStatus(e.target.value) })}
+          <div role="group" aria-label="Progress">
+            {STATUSES.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className="st-pill"
+                aria-pressed={status === id}
+                onClick={() => updateFilter({ status: status === id ? "all" : id })}
               >
-                <option value="all">All</option>
-                <option value="unsolved">Not solved</option>
-                <option value="solved">Solved</option>
-              </select>
-              <ChevronDown className="st-coding-select-ico" aria-hidden="true" />
-            </div>
+                {status === id && <Check aria-hidden="true" />}
+                {label} <small>{narrow(level, id).length}</small>
+              </button>
+            ))}
           </div>
-        </form>
-
-        <div className={`st-coding-status-bar${isFiltered ? " active" : ""}`}>
-          <p
-            className="st-small st-coding-count"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            {isFiltered ? matchCountLabel : ""}
-          </p>
-          {isFiltered && allMatches.length > 0 && (
-            <button type="button" className="st-link st-coding-clear-link" onClick={clearFilters}>
-              Clear filters
+          {(level !== "all" || status !== "all") && (
+            <button
+              type="button"
+              className="st-link st-small st-pill-clear"
+              onClick={() => {
+                updateFilter({ level: "all", status: "all" });
+                levelsRef.current?.querySelector("button")?.focus();
+              }}
+            >
+              Clear all
             </button>
           )}
+          {/* Always here, so the first count is read out too. */}
+          <p className="st-small st-coding-count" role="status">
+            {isFiltered ? matchCountLabel : ""}
+          </p>
         </div>
-      </div>
+      </form>
 
       {isFiltered ? (
         <section className="st-coding-results" aria-label="Filtered coding questions">
@@ -573,9 +525,7 @@ export function CodingQuestions() {
             <div className="st-card quiet st-coding-empty st-stack">
               <div className="st-tight">
                 <h2>No matching questions</h2>
-                <p className="st-small">
-                  No coding questions match your current search and filters.
-                </p>
+                <p className="st-small">Try another title or topic, or take a filter off.</p>
               </div>
               <div>
                 <button type="button" className="st-btn" onClick={clearFilters}>

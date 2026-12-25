@@ -3,7 +3,7 @@ import { addDays, todayISO } from "@/lib/companies";
 
 /** The pretend account and server for `npm run dev:ui`. The app itself runs its real code against this. */
 export interface MockDb {
-  user: { id: string; name: string; email: string } | null;
+  user: { id: string; name: string; email: string; createdAt?: string } | null;
   /** What the arena server keeps for this student. */
   state: { plan: unknown; activity: Record<string, number> } | null;
   coding: string[];
@@ -50,7 +50,10 @@ const subscribe = (l: () => void) => {
 export const useDb = () => useSyncExternalStore(subscribe, getDb);
 
 export const signInAs = (name: string, email: string) =>
-  setDb({ ...empty(), user: { id: `user_${email}`, name, email } });
+  setDb({
+    ...empty(),
+    user: { id: `user_${email}`, name, email, createdAt: new Date().toISOString() },
+  });
 
 const day = (n: number) => addDays(todayISO(), n);
 const PLAN = () => ({

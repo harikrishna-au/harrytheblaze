@@ -116,6 +116,30 @@
   :is(p, span, h2, h3, li, small) {
   color: inherit !important;
 }
+/* A light card inside a recoloured band. "Paper" is ink in there, so the card names its own colour. */
+.st
+  .st-classic
+  :is(section, article, aside, div)[class~="bg-[var(--color-ink)]"][class~="text-[var(--color-paper)]"]
+  [class~="bg-[var(--color-paper-3)]"][class~="text-[var(--color-ink)]"] {
+  background: #fdfcf9 !important;
+  color: #130e0b !important;
+}
+/* The whole row of a question list opens it, not only the words of the title. */
+.st .st-classic .ws-row {
+  position: relative;
+}
+.st .st-classic .ws-row .ti > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.st .st-classic .ws-row:has(.ti > a):hover {
+  background: var(--raised);
+}
+.st .st-classic .ws-row .ws-st :is(button, input, label) {
+  position: relative;
+  z-index: 1;
+}
 .st .st-classic .coach-hero-say {
   background: #ffe9d8;
   color: #130e0b;
