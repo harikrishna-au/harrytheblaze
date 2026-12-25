@@ -65,7 +65,8 @@ export function StudyLive() {
       /* they will see "Create account" first next time */
     }
     publish({
-      user: { id: uid, name: name || email.split("@")[0] || "Student", email },
+      // Email sign-ups have no name. It stays empty: part of an address is not what anyone is called.
+      user: { id: uid, name, email },
       // Someone new signed in: wait for their plan before deciding they have none.
       ...(accountId() !== uid ? { ready: isNew } : {}),
     });

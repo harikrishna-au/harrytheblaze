@@ -2475,3 +2475,8 @@ body:has([data-consent-banner]) .st > .st-foot {
   border: 0;
   cursor: pointer;
 }
+
+/* A long email address wraps instead of pushing the page wider than a phone. */
+.st .st-main :is(h1, .st-sub) {
+  overflow-wrap: anywhere;
+}

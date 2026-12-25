@@ -130,7 +130,7 @@ export function Reminder() {
       <button type="button" className="st-remind-x" aria-label="Close reminder" onClick={later}>
         <X aria-hidden="true" />
       </button>
-      <p className="st-row-t">Hey {name}, a quick reminder</p>
+      <p className="st-row-t">{name ? `Hey ${name}, a quick reminder` : "A quick reminder"}</p>
       <p className="st-small">{line}</p>
       <div className="st-actions">
         <Link

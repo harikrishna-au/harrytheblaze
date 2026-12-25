@@ -249,7 +249,11 @@ const App = () => {
       appearance={{
         baseTheme: undefined,
         variables: { colorPrimary: "#130e0b" },
-        elements: inAppAuthElements,
+        elements: {
+          ...inAppAuthElements,
+          // A developer tool in Clerk's account window. Students have no use for it.
+          navbarButton__apiKeys: { display: "none" },
+        },
       }}
     >
       <QueryClientProvider client={queryClient}>

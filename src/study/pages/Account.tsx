@@ -224,8 +224,8 @@ export function Profile() {
   return (
     <Page title="Profile">
       <PageHeader
-        lead={<CompanyTile name={s.user.name} size="lg" active />}
-        title={s.user.name}
+        lead={<CompanyTile name={s.user.name || s.user.email} size="lg" active />}
+        title={s.user.name || "Your profile"}
         sub={s.user.email}
       />
 
@@ -297,9 +297,10 @@ export function Profile() {
           </li>
           <li>
             <RowLink
-              to="/forge/profile"
+              to={s.pass ? "/forge/profile" : "/pass?return_to=%2Fforge%2Fprofile"}
               title="Resume details"
               sub="Used by the resume builder and job match"
+              end={s.pass ? undefined : "With a pass"}
             />
           </li>
           <li>
@@ -309,7 +310,7 @@ export function Profile() {
               onClick={() => clerk.openUserProfile()}
             >
               <span className="st-row-main">
-                <span className="st-row-t">Name, email and password</span>
+                <span className="st-row-t">Email and password</span>
                 <span className="st-small">Change how you sign in</span>
               </span>
               <ChevronRight aria-hidden="true" />

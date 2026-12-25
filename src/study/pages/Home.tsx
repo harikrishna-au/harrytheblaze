@@ -152,7 +152,7 @@ export function Today() {
     );
   }
 
-  const firstName = s.user?.name.trim().split(" ")[0] || "there";
+  const firstName = s.user?.name.trim().split(" ")[0] ?? "";
   const skills = companySkills(company, s);
   const weakest = skills[0];
   const hasCheck = s.ratings !== null;
@@ -254,9 +254,7 @@ export function Today() {
       {/* The day at a glance: how long is left, how ready they are, and the one thing to do now. */}
       <section className="st-hero" aria-label={`${company.name} countdown`} data-guru="desk">
         <div className="st-hero-main">
-          <p className="st-hero-hi">
-            {greeting()}, {firstName}
-          </p>
+          <p className="st-hero-hi">{firstName ? `${greeting()}, ${firstName}` : greeting()}</p>
           <h1>
             {daysLeft === null ? (
               <>Getting ready for {company.name}</>
