@@ -7,6 +7,7 @@
  * dropped the Student Reviews pill and the testimonial scroller loop · 54, 18; every quote stays, "Placed · Accenture" is now "Placed, Accenture" · 63
  * waive 26b :disabled · the Header and Home have no disabled control; the states the app has logic for are drawn */
 @import "./tokens.css";
+@import "@fontsource/anton/400.css";
 @import "@fontsource/inter/400.css";
 @import "@fontsource/inter/500.css";
 @import "@fontsource/inter/600.css";

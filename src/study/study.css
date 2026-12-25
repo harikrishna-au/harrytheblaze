@@ -1816,6 +1816,13 @@ ul.st-steps {
   outline: 2px solid var(--ink);
 }
 /* ── Small pieces ── */
+.st-coupon-fold > summary {
+  display: list-item;
+  padding-block: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
 .st-coupon {
   display: flex;
   gap: 8px;
@@ -2073,6 +2080,9 @@ body:has([data-consent-banner]) .st > .st-foot {
   font-weight: 600;
   background: #ffeec2;
   border-color: #ecd185;
+}
+.st-top-pass-short {
+  display: none;
 }
 .st-remind {
   position: fixed;

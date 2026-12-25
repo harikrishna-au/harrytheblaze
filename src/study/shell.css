@@ -692,7 +692,7 @@
   }
 }
 
-/* ── Phones: the company takes the place of the wordmark, and search moves to the Practice page ── */
+/* ── Phones: the company takes the place of the wordmark, search moves to the Practice page, and the pass link gets shorter ── */
 @media (max-width: 719px) {
   .st .st-brand.mark {
     inline-size: 32px;
@@ -701,8 +701,26 @@
   .st .st-brand.mark .st-logo {
     max-inline-size: none;
   }
-  .st .st-brand.mark ~ .st-top-end :is(.st-top-search, .st-top-pass) {
+  .st .st-brand.mark ~ .st-top-end .st-top-search,
+  .st .st-top-pass-get {
     display: none;
+  }
+  .st .st-top-pass-short {
+    display: inline;
+  }
+  /* A long company name gives way, never the buttons beside it. */
+  .st .st-top-end {
+    flex-shrink: 0;
+  }
+}
+/* The narrowest phones have no room for the name, so its letters stand for it. */
+@media (max-width: 359px) {
+  .st .st-top .co-switch-t {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
