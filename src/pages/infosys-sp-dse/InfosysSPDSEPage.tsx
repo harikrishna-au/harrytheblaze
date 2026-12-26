@@ -10,6 +10,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import SEO from "@/components/SEO";
+import { useStudy } from "@/study/store";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { LIST_PRICE, SHOW_LIST_PRICES } from "@/lib/promo";
@@ -68,7 +69,10 @@ const PASS = "/pass?plan=drive&return_to=%2Fcoding-questions";
 export default function InfosysSPDSEPage() {
   const page = useRef<HTMLDivElement>(null);
   const { isSignedIn } = useAuth();
-  const { isPremium, loading } = usePremiumStatus();
+  const { isPremium: hasPass, loading } = usePremiumStatus();
+  // An Infy Pass opens the same questions.
+  const { infy } = useStudy();
+  const isPremium = hasPass || !!infy;
   const navigate = useNavigate();
   useGsapReveal(page);
 
@@ -183,7 +187,7 @@ export default function InfosysSPDSEPage() {
         </nav>
       </header>
 
-      <main>
+      <div>
         {/* ══ Hero ══ */}
         <section
           className={`${WRAP} grid items-center gap-12 pb-14 pt-8 lg:grid-cols-12 lg:gap-8 lg:pb-20 lg:pt-12`}
@@ -455,7 +459,7 @@ export default function InfosysSPDSEPage() {
               </div>
 
               <div className="bg-[var(--color-accent)] p-6 shadow-[var(--shadow-sheet)]">
-                <p className={`${DISPLAY} text-3xl leading-none`}>Free vs Premium</p>
+                <p className={`${DISPLAY} text-3xl leading-none`}>Free or with a pass</p>
                 <ul className="mt-4 grid gap-2.5 text-[15px] leading-snug">
                   <li className="flex gap-2.5">
                     <Check className="mt-1 h-4 w-4 shrink-0" aria-hidden />{" "}
@@ -466,7 +470,7 @@ export default function InfosysSPDSEPage() {
                   <li className="flex gap-2.5">
                     <Lock className="mt-1 h-4 w-4 shrink-0" aria-hidden />{" "}
                     <span>
-                      <b>Premium:</b> all {facts.total} questions with a progress checklist, the
+                      <b>With a pass:</b> all {facts.total} questions with a progress checklist, the
                       role-wise syllabus, previous-year questions, strategy notes and study
                       resources.
                     </span>
@@ -558,7 +562,7 @@ export default function InfosysSPDSEPage() {
             </p>
           </div>
         </section>
-      </main>
+      </div>
 
       <footer className="bg-[var(--color-paper)]">
         <div className={`${WRAP} flex flex-wrap items-center gap-x-6 gap-y-2 py-8 text-sm`}>
@@ -582,18 +586,15 @@ export default function InfosysSPDSEPage() {
 
       {/* ── Sticky bar on phones, so the next step is always one tap away ── */}
       {!owned && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[var(--color-ink)] bg-[var(--color-paper)] p-3 pr-[4.75rem] sm:hidden">
-          <div className="flex gap-3">
-            <Link to="/coding-questions" className={`${BTN_PAPER} flex-1 !px-3 !py-3`}>
-              Free {facts.free}
-            </Link>
-            <button onClick={unlock} className={`${BTN_FLAME} flex-[1.4] !px-3 !py-3`}>
-              Unlock all · ₹{price}
-            </button>
-          </div>
+        <div className="buy-bar">
+          <Link to="/coding-questions" className={`${BTN_PAPER} flex-1 !px-3 !py-3`}>
+            Free {facts.free}
+          </Link>
+          <button onClick={unlock} className={`${BTN_FLAME} flex-[1.4] !px-3 !py-3`}>
+            Unlock all · ₹{price}
+          </button>
         </div>
       )}
-
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useAuth, useUser } from "@clerk/clerk-react";
 import { CANDIDATE_LOADED, CANDIDATE_SETTLED, useCandidateSync } from "@/app/candidateSync";
 import { useCodingProgress } from "@/hooks/useCodingProgress";
 import { usePremiumStatus } from "@/hooks/usePremiumStatus";
+import { useSeAccess } from "@/hooks/useSeAccess";
 import { loadActivityResults } from "@/lib/activityResults";
 import { trackStudentEvent } from "@/lib/agents";
 import type { SkillId } from "@/lib/companies";
@@ -46,6 +47,7 @@ export function StudyLive() {
   const { user, isLoaded } = useUser();
   const { getToken } = useAuth();
   const { isPremium, loading, tier, expiresAt, daysLeft } = usePremiumStatus();
+  const { infyUntil } = useSeAccess();
   const { done, toggle } = useCodingProgress();
   const { setupDone } = useStudy();
   const uid = user?.id ?? null;
@@ -105,6 +107,17 @@ export function StudyLive() {
           : null,
     });
   }, [loading, isPremium, tier, expiresAt, daysLeft]);
+
+  useEffect(() => {
+    publish({
+      infy: infyUntil
+        ? {
+            until: infyUntil.slice(0, 10),
+            daysLeft: Math.max(0, Math.ceil((Date.parse(infyUntil) - Date.now()) / 86_400_000)),
+          }
+        : null,
+    });
+  }, [infyUntil]);
 
   useEffect(() => publish({ solved: [...done] }), [done]);
   useEffect(() => setSolver((id) => void toggle(id)), [toggle]);

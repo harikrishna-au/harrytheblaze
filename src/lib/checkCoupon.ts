@@ -14,16 +14,21 @@ async function validateCouponServer(code: string, plan?: PassId): Promise<number
   }
 }
 
-/** A coupon and what it makes each pass cost. A price for one pass is never used for the other. */
+/** A coupon and what it makes each pass cost. A price for one pass is never used for another. */
 export interface AppliedCoupon {
   code: string;
   prices: Partial<Record<PassId, number>>;
 }
 
 /** Checks a code against every pass on sale. Null when it works on none of them. */
-export async function checkCoupon(raw: string, live: boolean): Promise<AppliedCoupon | null> {
+export async function checkCoupon(
+  raw: string,
+  live: boolean,
+  infy = false,
+): Promise<AppliedCoupon | null> {
   const code = normalizeCoupon(raw);
   const plans: PassId[] = live ? ["drive", "season"] : ["drive"];
+  if (infy) plans.push("infy");
   const amounts = await Promise.all(
     plans.map((id) => validateCouponServer(code, live ? id : undefined)),
   );

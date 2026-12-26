@@ -229,11 +229,12 @@ export const SHORT_LABEL: Record<SkillId, string> = {
   interview: "Interview",
 };
 
-export type PassId = "drive" | "season";
+export type PassId = "drive" | "season" | "infy";
 /** Mirrors supabase/functions/_shared/plans.ts. Screens read prices with usePasses, which asks the server. */
 export const PASSES: Record<PassId, { name: string; price: number; days: number; note: string }> = {
   drive: { name: "Drive Pass", price: 299, days: 60, note: "For one drive coming up" },
   season: { name: "Season Pass", price: 699, days: 180, note: "For several drives this season" },
+  infy: { name: "Infy Pass", price: 199, days: 60, note: "Infosys only" },
 };
 
 /** Paid practice. Sections are the ones the live rounds have. */

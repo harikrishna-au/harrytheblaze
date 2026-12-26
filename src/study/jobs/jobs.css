@@ -238,6 +238,12 @@
   font-size: 0.875rem;
   font-weight: 600;
 }
+/* Below 16px, an iPhone zooms the page in when the list opens. */
+@media (pointer: coarse) {
+  .st .jb-sort .st-input {
+    font-size: 1rem;
+  }
+}
 @media (max-width: 559px) {
   .jb-tabs,
   .jb-order {

@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { PROMO_ACTIVE, PROMO_PRICE, REGULAR_PRICE } from "@/lib/promo";
 
 /**
- * Passes: Drive Pass (one drive, 60 days) and Season Pass (6 months). The server's `pricing`
+ * Passes: Drive Pass (one drive, 60 days), Season Pass (6 months) and Infy Pass (Infosys only, 60 days). The server's `pricing`
  * function is the source of truth. Until it answers (not deployed yet, or offline) the site
  * keeps the old one-time checkout, so a page never asks for a price the server would refuse.
  */
-export type PassId = "drive" | "season";
+export type PassId = "drive" | "season" | "infy";
 export interface Pass {
   id: PassId;
   name: string;
@@ -40,6 +40,10 @@ export const PASS_COPY: Record<PassId, { tagline: string; points: string[] }> = 
       "Best if you face several drives",
     ],
   },
+  infy: {
+    tagline: "For Infosys only",
+    points: ["SE Playbook and timed mock", "Every coding question", "The HackWithInfy guides"],
+  },
 };
 
 const URL_ = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/pricing`;
@@ -62,7 +66,7 @@ function isPass(p: unknown): p is Pass {
   const x = p as Pass;
   return (
     !!x &&
-    (x.id === "drive" || x.id === "season") &&
+    (x.id === "drive" || x.id === "season" || x.id === "infy") &&
     Number.isInteger(x.price) &&
     x.price > 0 &&
     Number.isInteger(x.days)
@@ -111,11 +115,14 @@ export function usePricing() {
 
   const drive = state.plans.find((p) => p.id === "drive");
   const season = state.plans.find((p) => p.id === "season");
+  /** Missing until the server sells it, and then no page offers it. */
+  const infy = state.plans.find((p) => p.id === "infy");
   const oneTime = PROMO_ACTIVE ? PROMO_PRICE : REGULAR_PRICE;
   return {
     ...state,
     drive,
     season,
+    infy,
     /** The lowest price to show in a nudge or a card. */
     fromPrice: state.live && drive ? drive.price : oneTime,
     /** Short words next to that price. */

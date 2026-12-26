@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Razorpay from "npm:razorpay@2.9.2";
 import { verifyClerkToken } from "../_shared/clerk.ts";
+import { infyCouponPrice } from "../_shared/infy.ts";
 import { isPassId, passes, quote } from "../_shared/plans.ts";
 
 const corsHeaders = {
@@ -33,7 +34,11 @@ serve(async (req: Request) => {
     const planId = plan === undefined ? "drive" : plan;
     if (!isPassId(planId)) throw new Error("Unknown plan. Please refresh the page and try again.");
     const pass = passes()[planId];
-    const q = quote(pass, code);
+    const supabaseAdmin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    );
+    const q = pass.id === "infy" ? quote(pass, code, await infyCouponPrice(supabaseAdmin, pass, code)) : quote(pass, code);
     if (code && !q.coupon) throw new Error(`This coupon does not work on the ${pass.name}.`);
     const amount = q.amount;
     const couponUsed = q.coupon;
@@ -60,11 +65,6 @@ serve(async (req: Request) => {
     const order = await razorpay.orders.create(options);
 
     // Log transaction
-    const supabaseAdmin = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    );
-
     const { error: txnError } = await supabaseAdmin.from("payment_transactions").insert({
       user_id: userId,
       txnid: order.id, // Storing Razorpay Order ID as txnid

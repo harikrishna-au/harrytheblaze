@@ -466,11 +466,11 @@ function PatternDetailModal({
                 }}
               >
                 <Lock className="w-4 h-4" />
-                Unlock with Premium
+                Unlock with a pass
               </button>
               <p className="text-center text-xs text-stone-400 font-['Inter']">
-                <Crown className="w-3 h-3 inline-block mr-1 text-amber-400" />
-                Premium users get full access to all Communication Rounds
+                <Crown className="w-3 h-3 inline-block mr-1 text-amber-400" />A pass opens every
+                communication round
               </p>
             </div>
           )}
@@ -643,11 +643,11 @@ function Pattern2Modal({
                 }}
               >
                 <Lock className="w-4 h-4" />
-                Unlock with Premium
+                Unlock with a pass
               </button>
               <p className="text-center text-xs text-stone-400 font-['Inter']">
-                <Crown className="w-3 h-3 inline-block mr-1 text-amber-400" />
-                Premium users get full access to all Communication Rounds
+                <Crown className="w-3 h-3 inline-block mr-1 text-amber-400" />A pass opens every
+                communication round
               </p>
             </div>
           )}
@@ -833,7 +833,7 @@ function PatternsContent() {
             Select a <em>company</em>
           </h1>
           <p className="text-stone-400 text-[0.88rem] font-['Inter'] font-light">
-            Practice rounds based on commonly reported patterns. Full rounds need Premium.
+            Practice rounds based on commonly reported patterns. Full rounds need a pass.
           </p>
           <Link
             to="/try/communication"
@@ -922,7 +922,7 @@ function PatternsContent() {
                     }}
                   >
                     <Lock className="w-2.5 h-2.5" />
-                    Premium Only
+                    With a pass
                   </div>
                 ) : (
                   <div
@@ -1051,7 +1051,7 @@ function PatternsContent() {
                     }}
                   >
                     <Lock className="w-2.5 h-2.5" />
-                    Premium Only
+                    With a pass
                   </div>
                 ) : (
                   <div
@@ -1176,7 +1176,7 @@ function PatternsContent() {
                     }}
                   >
                     <Lock className="w-2.5 h-2.5" />
-                    Premium Only
+                    With a pass
                   </div>
                 ) : (
                   <div

@@ -1417,6 +1417,10 @@ a.st-row:active {
     background-color 140ms ease-out,
     border-color 140ms ease-out;
 }
+/* A third pass takes the whole second row instead of leaving a gap. */
+.st-pass-card:last-of-type:nth-of-type(odd):not(:only-of-type) {
+  grid-column: 1 / -1;
+}
 .st-pass-card:hover {
   background: var(--raised);
   border-color: var(--ink);
@@ -1855,6 +1859,10 @@ body:has(.st) [data-consent-banner] button {
 /* Room to scroll the page's own buttons clear of it. */
 body:has([data-consent-banner]) .st > .st-foot {
   padding-block-end: 260px;
+}
+/* That room is enough: without this the page adds its own as well, and the phone tabs float up. */
+body.ws-active:has([data-consent-banner]) {
+  padding-block-end: 0;
 }
 
 /* ── Offer cards ── */

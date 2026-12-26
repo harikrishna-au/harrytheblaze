@@ -63,6 +63,7 @@ export function guruFacts(s: StudyState, passes: ReturnType<typeof usePasses>): 
     today: task,
     streak: streak(s.days, today),
     missed: s.missed.length,
+    infy: s.infy && { daysLeft: s.infy.daysLeft },
     pass: s.pass && { name: passName(s.pass), daysLeft: s.pass.daysLeft },
     prices: {
       drive: passes.drive.price,

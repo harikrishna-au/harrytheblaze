@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { crypto } from "https://deno.land/std@0.168.0/crypto/mod.ts";
 import { verifyClerkToken } from "../_shared/clerk.ts";
 import { normalizeCoupon } from "../_shared/coupon.ts";
+import { grantInfy } from "../_shared/infy.ts";
 import { grant, txnPass } from "../_shared/plans.ts";
 
 const corsHeaders = {
@@ -93,6 +94,18 @@ serve(async (req: Request) => {
                 headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             });
         }
+        // An Infy Pass opens Infosys preparation only, so the profile and Clerk are left alone.
+        if (bought !== 'legacy' && bought.pass.id === 'infy') {
+            const until = await grantInfy(supabaseAdmin, verified_clerk_user_id, order_id, bought.pass, bought.createdAt);
+            await supabaseAdmin.from('payment_transactions').update({
+                status: 'success',
+                provider_reference_id: payment_id
+            }).eq('txnid', order_id);
+            await recordCoupon(supabaseAdmin, coupon_code);
+            return new Response(JSON.stringify({ success: true, plan: 'infy', expires_at: until }), {
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+            });
+        }
         let access: { is_premium: boolean; plan_type: string; premium_expires_at: string | null } =
             { is_premium: true, plan_type: 'lifetime', premium_expires_at: null };
         if (bought !== 'legacy') {
@@ -144,19 +157,7 @@ serve(async (req: Request) => {
             console.error('CLERK_SECRET_KEY missing; premium granted in DB only');
         }
 
-        // Track Coupon Usage if provided
-        // Always record one spelling (UPPERCASE, trimmed) so reports never split one coupon in two.
-        const couponCodeNormalized = normalizeCoupon(coupon_code);
-        if (couponCodeNormalized) {
-            try {
-                await supabaseAdmin.from('coupon_usages').insert({
-                    coupon_code: couponCodeNormalized,
-                    amount: null // We default to tracking just the usage count for now
-                });
-            } catch (couponError) {
-                console.warn("Failed to track coupon usage (ignoring to prevent payment failure):", couponError);
-            }
-        }
+        await recordCoupon(supabaseAdmin, coupon_code);
 
         return new Response(JSON.stringify({ success: true, clerk_synced: clerkSynced, plan: access.plan_type, expires_at: access.premium_expires_at }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -171,6 +172,21 @@ serve(async (req: Request) => {
         });
     }
 });
+
+/** Counts a coupon. Always one spelling (UPPERCASE, trimmed), so reports never split one coupon in two. */
+// deno-lint-ignore no-explicit-any
+async function recordCoupon(db: any, raw: unknown) {
+    const code = normalizeCoupon(raw);
+    if (!code) return;
+    try {
+        await db.from('coupon_usages').insert({
+            coupon_code: code,
+            amount: null // We default to tracking just the usage count for now
+        });
+    } catch (couponError) {
+        console.warn("Failed to track coupon usage (ignoring to prevent payment failure):", couponError);
+    }
+}
 
 async function hmacSha256(message: string, secret: string) {
     const encoder = new TextEncoder();

@@ -35,23 +35,26 @@ export default function BlogWrite() {
     if (!user) return;
 
     setSubmitting(true);
-    const { error } = await submitBlog({
-      title: title.trim(),
-      content: content.trim(),
-      type,
-      tags,
-      cover_emoji: coverEmoji,
-      author_id: user.id,
-      author_name:
-        user.fullName ??
-        user.username ??
-        (user.firstName
-          ? `${user.firstName}${user.lastName ? " " + user.lastName : ""}`.trim()
-          : null) ??
-        user.primaryEmailAddress?.emailAddress?.split("@")[0] ??
-        "Community Member",
-      author_email: user.primaryEmailAddress?.emailAddress,
-    }, getToken);
+    const { error } = await submitBlog(
+      {
+        title: title.trim(),
+        content: content.trim(),
+        type,
+        tags,
+        cover_emoji: coverEmoji,
+        author_id: user.id,
+        author_name:
+          user.fullName ??
+          user.username ??
+          (user.firstName
+            ? `${user.firstName}${user.lastName ? " " + user.lastName : ""}`.trim()
+            : null) ??
+          user.primaryEmailAddress?.emailAddress?.split("@")[0] ??
+          "Community Member",
+        author_email: user.primaryEmailAddress?.emailAddress,
+      },
+      getToken,
+    );
     setSubmitting(false);
 
     if (error) {
@@ -110,7 +113,7 @@ export default function BlogWrite() {
         </div>
       </SignedOut>
 
-      <main className="relative z-10 container mx-auto px-6 pt-24 pb-24 max-w-3xl">
+      <div className="relative z-10 container mx-auto px-6 pt-24 pb-24 max-w-3xl">
         {/* Page header */}
         <div className="mb-10">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white border border-stone-100 text-xs uppercase tracking-widest font-bold text-stone-400 font-['Inter'] mb-4">
@@ -288,7 +291,7 @@ export default function BlogWrite() {
             </button>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

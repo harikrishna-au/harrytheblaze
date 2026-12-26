@@ -133,6 +133,7 @@ const ROUTES: Array<[RegExp, Handler]> = [
       plans: [
         { id: "drive", name: "Drive Pass", price: 299, days: 60, coupons: true },
         { id: "season", name: "Season Pass", price: 699, days: 180, coupons: false },
+        { id: "infy", name: "Infy Pass", price: 199, days: 60, coupons: false },
       ],
     }),
   ],
@@ -148,6 +149,10 @@ const ROUTES: Array<[RegExp, Handler]> = [
     () => {
       const plan = sessionStorage.getItem("mock_order_plan") ?? "drive";
       const end = addDays(todayISO(), plan === "season" ? 180 : 60);
+      if (plan === "infy") {
+        setDb({ infyUntil: `${end}T00:00:00Z` });
+        return { success: true };
+      }
       setDb({
         profile: { is_premium: true, plan_type: plan, premium_expires_at: `${end}T00:00:00Z` },
       });
@@ -194,10 +199,10 @@ const ROUTES: Array<[RegExp, Handler]> = [
     /\/se-premium-content$/,
     // As on the server: bought on its own, or part of any active pass.
     (body) => {
-      const { playbook, profile } = getDb();
+      const { playbook, profile, infyUntil = null } = getDb();
       if (body.action === "guide") return { url: "/robots.txt" };
       if (body.action === "resend") return { result: "sent" };
-      return { access: playbook || !!profile?.is_premium };
+      return { access: playbook || !!infyUntil || !!profile?.is_premium, infyUntil };
     },
   ],
   [/\/api\/practice\/EIC-\d+\/execute$/, labRun],

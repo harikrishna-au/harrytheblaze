@@ -223,11 +223,19 @@ export function CompanyPage() {
               {paidForCompany.map((item) => (
                 <li key={item.id}>
                   <RowLink
-                    to={state.pass ? item.to : `/full/${item.id}`}
+                    to={
+                      state.pass || (item.id === "coding" && state.infy)
+                        ? item.to
+                        : `/full/${item.id}`
+                    }
                     lead={<SkillTile skill={item.skill} size="sm" />}
                     title={item.name}
                     sub={item.what}
-                    end={state.pass ? "Included in your pass" : `From ₹${passes.drive.price}`}
+                    end={
+                      state.pass || (item.id === "coding" && state.infy)
+                        ? "Included in your pass"
+                        : `From ₹${passes.drive.price}`
+                    }
                   />
                 </li>
               ))}

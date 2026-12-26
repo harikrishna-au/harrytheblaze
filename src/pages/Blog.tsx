@@ -66,7 +66,7 @@ export default function Blog() {
       />
       <Header />
 
-      <main className="relative z-10 mx-auto max-w-[1360px] px-4 pb-24 pt-20 sm:px-8 sm:pt-28 lg:px-12">
+      <div className="relative z-10 mx-auto max-w-[1360px] px-4 pb-24 pt-20 sm:px-8 sm:pt-28 lg:px-12">
         <div className="mb-5 flex flex-row items-end justify-between gap-4 sm:mb-8 sm:gap-6 sm:items-end sm:justify-between">
           <div>
             <p
@@ -195,7 +195,7 @@ export default function Blog() {
             </Link>
           </div>
         </SignedIn>
-      </main>
+      </div>
     </div>
   );
 }

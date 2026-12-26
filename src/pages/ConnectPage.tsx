@@ -199,7 +199,7 @@ const ConnectPage = () => {
     >
       <Header onStartTour={() => window.dispatchEvent(new CustomEvent(START_TOUR_EVENT))} />
 
-      <main className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* ── Hero ── */}
         <section className={`${inShell ? "pt-4 sm:pt-6" : "pt-20"} pb-6 sm:pb-8`}>
           <div>
@@ -469,7 +469,7 @@ const ConnectPage = () => {
             </button>
           </div>
         </section>
-      </main>
+      </div>
 
       {selectedExpert && <BookingScreen expert={selectedExpert} onClose={handleClose} />}
       {showMyBookings && <MyBookingsModal onClose={() => setShowMyBookings(false)} />}

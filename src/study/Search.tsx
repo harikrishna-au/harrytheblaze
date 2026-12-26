@@ -32,7 +32,7 @@ import { COMPANIES, SKILL_IDS, SKILLS } from "@/lib/companies";
 import { readTarget } from "@/lib/targetCompany";
 import { CODING_TOPICS, FREE_IDS, type Difficulty } from "@/pages/coding-questions/data";
 import { SHORT_LABEL } from "./data";
-import { useStudy } from "./store";
+import { opensCoding, useStudy } from "./store";
 import { CompanyTile, SkillTile } from "./ui";
 import "./shell.css";
 
@@ -108,6 +108,7 @@ export const SearchDialog = forwardRef<SearchDialogHandle>(function SearchDialog
 
   const signedIn = Boolean(state.user);
   const hasPass = Boolean(state.pass);
+  const allCoding = opensCoding(state);
   const activeCompanyId = state.company ?? readTarget()?.id ?? null;
 
   const openDialog = useCallback(() => {
@@ -324,13 +325,13 @@ export const SearchDialog = forwardRef<SearchDialogHandle>(function SearchDialog
     }
     scored.sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
-      const aOpen = hasPass || a.entry.isFree ? 1 : 0;
-      const bOpen = hasPass || b.entry.isFree ? 1 : 0;
+      const aOpen = allCoding || a.entry.isFree ? 1 : 0;
+      const bOpen = allCoding || b.entry.isFree ? 1 : 0;
       if (bOpen !== aOpen) return bOpen - aOpen;
       return a.order - b.order;
     });
     return scored.slice(0, MAX_CODING_RESULTS).map((x) => x.entry);
-  }, [trimmedQuery, hasPass]);
+  }, [trimmedQuery, allCoding]);
 
   return (
     <dialog
@@ -457,7 +458,7 @@ export const SearchDialog = forwardRef<SearchDialogHandle>(function SearchDialog
             {matchingCoding.length > 0 && (
               <Command.Group heading="Coding questions" className="st-search-group">
                 {matchingCoding.map((item) => {
-                  const needsPass = !hasPass && !item.isFree;
+                  const needsPass = !allCoding && !item.isFree;
                   return (
                     <Command.Item
                       key={item.id}

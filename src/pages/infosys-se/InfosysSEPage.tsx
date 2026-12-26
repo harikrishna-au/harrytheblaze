@@ -205,7 +205,7 @@ export default function InfosysSEPage() {
         </div>
       </header>
 
-      <main>
+      <div>
         {/* ══ Hero ══ */}
         <section
           className={`${WRAP} grid items-center gap-12 pb-12 pt-8 lg:grid-cols-12 lg:gap-8 lg:pb-16 lg:pt-10`}
@@ -629,20 +629,20 @@ export default function InfosysSEPage() {
             <h3 className={`${DISPLAY} mb-3 text-2xl leading-none sm:text-3xl`}>
               Questions candidates reported
             </h3>
-            <Tabs defaultValue={INTERVIEW_QA[0].group}>
+            <Tabs defaultValue="qa-0">
               <TabsList className="h-auto w-full flex-wrap justify-start gap-2 rounded-2xl bg-transparent p-0">
-                {INTERVIEW_QA.map((g) => (
+                {INTERVIEW_QA.map((g, n) => (
                   <TabsTrigger
                     key={g.group}
-                    value={g.group}
+                    value={`qa-${n}`}
                     className={`rounded-full bg-[var(--color-paper-3)] px-3 py-2 text-sm font-semibold shadow-[var(--shadow-card)] data-[state=active]:bg-[var(--color-ink)] data-[state=active]:text-[var(--color-paper)] data-[state=active]:shadow-none ${FOCUS}`}
                   >
                     {g.group}
                   </TabsTrigger>
                 ))}
               </TabsList>
-              {INTERVIEW_QA.map((g) => (
-                <TabsContent key={g.group} value={g.group} className="mt-3">
+              {INTERVIEW_QA.map((g, n) => (
+                <TabsContent key={g.group} value={`qa-${n}`} className="mt-3">
                   <Accordion type="multiple" className={ACC_BOX}>
                     {g.items.map((it, i) => (
                       <AccordionItem key={it.q} value={`${g.group}-${i}`} className={ACC_ITEM}>
@@ -897,11 +897,11 @@ export default function InfosysSEPage() {
             Aiming for DSE or SP instead? <ArrowUpRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
-      </main>
+      </div>
 
       {/* Mobile buy bar */}
       {!owned && !loading && (
-        <div className="fixed inset-x-0 bottom-0 z-[350] flex items-center justify-between gap-3 border-t-2 border-[var(--color-ink)] bg-[var(--color-paper)] px-4 py-3 sm:hidden">
+        <div className="buy-bar">
           <BuyPrice />
           <button onClick={unlock} className={`${BTN_FLAME} !px-4 !py-2.5`}>
             <Lock className="h-4 w-4" aria-hidden /> Get the guide

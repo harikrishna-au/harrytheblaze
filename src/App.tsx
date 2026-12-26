@@ -6,7 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "
 import { ClerkProvider } from "@clerk/clerk-react";
 
 import { JobPage } from "@/study/pages/Job";
-import PremiumRoute from "@/components/PremiumRoute";
+import PremiumRoute, { InfosysRoute } from "@/components/PremiumRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import BuntyStatus from "@/components/BuntyStatus";
 import OfflineNotice from "@/components/OfflineNotice";
@@ -663,33 +663,33 @@ const App = () => {
                   <Route
                     path="/hackwithinfy/syllabus"
                     element={
-                      <PremiumRoute>
+                      <InfosysRoute>
                         <HackWithInfySyllabus />
-                      </PremiumRoute>
+                      </InfosysRoute>
                     }
                   />
                   <Route
                     path="/hackwithinfy/resources"
                     element={
-                      <PremiumRoute>
+                      <InfosysRoute>
                         <HackWithInfyResources />
-                      </PremiumRoute>
+                      </InfosysRoute>
                     }
                   />
                   <Route
                     path="/hackwithinfy/tips"
                     element={
-                      <PremiumRoute>
+                      <InfosysRoute>
                         <HackWithInfyTips />
-                      </PremiumRoute>
+                      </InfosysRoute>
                     }
                   />
                   <Route
                     path="/hackwithinfy/previous-years"
                     element={
-                      <PremiumRoute>
+                      <InfosysRoute>
                         <HackWithInfyPreviousYears />
-                      </PremiumRoute>
+                      </InfosysRoute>
                     }
                   />
 

@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { track } from "@/lib/analytics";
 import { normalizeCoupon } from "@/lib/coupon";
 import { PREMIUM_CHANGED } from "@/hooks/usePremiumStatus";
+import type { PassId } from "@/lib/passes";
+import { seCall } from "@/lib/sePremium";
 import { trackMetaInitiateCheckout, trackMetaPurchase } from "@/lib/meta-pixel";
 
 export function useRazorpay() {
@@ -29,16 +31,17 @@ export function useRazorpay() {
   };
 
   /**
-   * Pay for access. With `plan` the server prices a pass (Drive or Season); without it this is
+   * Pay for access. With `plan` the server prices a pass (Drive, Season or Infy); without it this is
    * the old one-time payment, used only while the server does not sell passes yet.
    */
   const initiatePayment = async (
     amount: number = 299,
     rawCouponCode?: string,
-    plan?: "drive" | "season",
+    plan?: PassId,
     onPaid?: (verified: boolean) => void,
   ) => {
-    const productName = plan === "season" ? "Season Pass" : "Drive Pass";
+    const productName =
+      plan === "season" ? "Season Pass" : plan === "infy" ? "Infy Pass" : "Drive Pass";
     const couponCode = normalizeCoupon(rawCouponCode) || undefined;
     if (!user) {
       toast.error("Please sign in to proceed");
@@ -150,6 +153,14 @@ export function useRazorpay() {
             toast.loading("Confirming your payment…", { id: "premium-confirm" });
             for (let i = 0; i < 10 && !verified; i++) {
               await new Promise((r) => setTimeout(r, 2000));
+              if (plan === "infy") {
+                // Not on the profile: it opens Infosys preparation only.
+                const s = await seCall<{ infyUntil?: string | null }>("status", getToken).catch(
+                  () => null,
+                );
+                verified = !!s?.data.infyUntil;
+                continue;
+              }
               const { data } = await supabase
                 .from("profiles")
                 .select("is_premium")

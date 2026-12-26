@@ -281,7 +281,7 @@ export default function InfosysSEMock() {
 
       {/* ══ INTRO ══ */}
       {phase === "intro" && (
-        <main className={`${WRAP} py-10 sm:py-14`}>
+        <div className={`${WRAP} py-10 sm:py-14`}>
           <p className="inline-block bg-[var(--color-accent)] px-2.5 py-1 text-xs font-semibold">
             Infosys · System Engineer
           </p>
@@ -428,12 +428,12 @@ export default function InfosysSEMock() {
             Original practice questions written to match reported SE test types. Independent
             practice platform, not affiliated with or endorsed by Infosys.
           </p>
-        </main>
+        </div>
       )}
 
       {/* ══ RUNNING ══ */}
       {phase === "running" && section && question && (
-        <main className={`${WRAP} pb-16 pt-6`}>
+        <div className={`${WRAP} pb-16 pt-6`}>
           <div className="sticky top-0 z-[300] -mx-4 border-b-2 border-[var(--color-ink)] bg-[var(--color-paper)]/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -629,12 +629,12 @@ export default function InfosysSEMock() {
               </div>
             </div>
           )}
-        </main>
+        </div>
       )}
 
       {/* ══ BETWEEN SECTIONS ══ */}
       {phase === "between" && plan[sIdx + 1] && (
-        <main className={`${WRAP} py-14`}>
+        <div className={`${WRAP} py-14`}>
           <p className="inline-block bg-[var(--color-ink)] px-2.5 py-1 text-xs font-semibold text-[var(--color-paper)]">
             Section {sIdx + 1} submitted
           </p>
@@ -659,7 +659,7 @@ export default function InfosysSEMock() {
               Start section {sIdx + 2} <ArrowRight className="h-4 w-4" aria-hidden />
             </button>
           </div>
-        </main>
+        </div>
       )}
 
       {/* ══ RESULT ══ */}
@@ -695,7 +695,7 @@ export default function InfosysSEMock() {
           : "Below the reported 60 % bar";
 
     return (
-      <main className={`${WRAP} py-10 sm:py-14`}>
+      <div className={`${WRAP} py-10 sm:py-14`}>
         <p className="inline-block bg-[var(--color-accent)] px-2.5 py-1 text-xs font-semibold">
           Your result
         </p>
@@ -883,7 +883,7 @@ export default function InfosysSEMock() {
             );
           })}
         </div>
-      </main>
+      </div>
     );
   }
 }

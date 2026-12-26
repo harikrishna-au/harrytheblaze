@@ -248,6 +248,11 @@ function query(table: string, one = false, only: [string, unknown][] = []): obje
 const invoke = async (name: string, options?: { body?: Record<string, unknown> }) => {
   if (name === "validate-coupon") {
     const { coupon_code, plan } = options?.body ?? {};
+    if (coupon_code === "INFYTEST")
+      return {
+        data: plan === "infy" ? { valid: true, amount: 149 } : { valid: false },
+        error: null,
+      };
     const ok = coupon_code === "NANDHU_INSIGHTS" && plan === "season";
     return { data: ok ? { valid: true, amount: 499 } : { valid: false }, error: null };
   }

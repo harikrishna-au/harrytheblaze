@@ -13,7 +13,10 @@ import { CQ, GAMES, PREMIUM_PRICE } from "./home/facts";
 import Faq from "./home/Faq";
 import TryRound from "./home/TryRound";
 import { Btn } from "./home/ui";
+import "@/study/study.css";
+import "@/study/filters.css";
 import "./home/home.css";
+import "./home/landing.css";
 import "./start.css";
 
 /**
@@ -88,7 +91,7 @@ const PAGES: Record<string, Page> = {
       ],
     ],
     free: "The games with a free account.",
-    paid: "The full communication set and everything else in Premium.",
+    paid: "The full communication set and everything else on the site.",
   },
   infosys: {
     name: "Infosys",
@@ -116,7 +119,7 @@ const PAGES: Record<string, Page> = {
       ],
     ],
     free: `${FREE_COUNT} coding questions with no sign-up.`,
-    paid: `All ${TOTAL_PROBLEMS} questions. The SE Playbook is a separate ₹${SE_PRICE}.`,
+    paid: `All ${TOTAL_PROBLEMS} questions and the SE Playbook, which is ₹${SE_PRICE} on its own.`,
     deepLink: { to: "/infosys-sp-dse", label: `See the ${TOTAL_PROBLEMS} questions` },
   },
 };
@@ -191,7 +194,10 @@ export default function StartPage() {
           </ul>
         </section>
 
-        <TryRound startTo={primaryTo} price={price} />
+        {/* Shared with the landing page, so they need its scope to be styled. */}
+        <div className="st ld-page">
+          <TryRound startTo={primaryTo} price={price} />
+        </div>
 
         <section className="wrap start-points" aria-labelledby="start-what">
           <h2 id="start-what" className="h2">
@@ -233,7 +239,9 @@ export default function StartPage() {
           </div>
         </section>
 
-        <Faq />
+        <div className="st ld-page">
+          <Faq />
+        </div>
 
         <section className="wrap start-end" aria-labelledby="start-end-h">
           <h2 id="start-end-h" className="h2">

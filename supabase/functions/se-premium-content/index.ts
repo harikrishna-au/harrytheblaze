@@ -2,7 +2,7 @@
 // that the caller really owns it. Nothing paid ships in the website bundle.
 //
 // POST { action }:
-//   status  -> { access }
+//   status  -> { access, infyUntil }  infyUntil: when their Infy Pass ends, or null
 //   mock    -> { sections }          the full mock, buyers only
 //   guide   -> { url }               a 5-minute signed link to the PDF, buyers only
 //   resend  -> { result }            emails the PDF again (throttled)
@@ -10,6 +10,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { verifyClerkToken } from "../_shared/clerk.ts";
 import { hasSeAccess, resendPurchaseEmail, SE_GUIDE_BUCKET, SE_GUIDE_DOWNLOAD_NAME, SE_GUIDE_FILE } from "../_shared/se-premium.ts";
+import { infyUntil } from "../_shared/infy.ts";
 import { MOCK_SECTIONS } from "../_shared/se-mock-data.ts";
 
 const corsHeaders = {
@@ -30,7 +31,7 @@ serve(async (req: Request) => {
     const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
     const access = await hasSeAccess(db, userId);
 
-    if (action === "status") return json({ access });
+    if (action === "status") return json({ access, infyUntil: await infyUntil(db, userId) });
     if (!access) return json({ error: "The SE pack is not unlocked on this account." }, 403);
 
     if (action === "mock") return json({ sections: MOCK_SECTIONS });

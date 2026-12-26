@@ -26,7 +26,10 @@ export function FullPreview() {
 
   const sample = questionsFor(item.skill)[0];
   const company = item.company ? getCompany(item.company) : undefined;
-  const hasPass = !!state.pass;
+  // An Infy Pass opens the coding questions, and none of the other rounds here.
+  const held =
+    state.pass ??
+    (item.id === "coding" && state.infy ? { id: "infy" as const, ...state.infy } : null);
 
   const backTo =
     state.user && state.setupDone
@@ -58,16 +61,16 @@ export function FullPreview() {
       <div className="st-cols">
         <div className="st-col-main">
           <section
-            className={`st-card ${hasPass ? "pine-accent" : "focus"} st-stack`}
+            className={`st-card ${held ? "pine-accent" : "focus"} st-stack`}
             aria-labelledby="full-access-heading"
           >
-            {hasPass && state.pass ? (
+            {held ? (
               <>
                 <div className="st-tight">
-                  <h2 id="full-access-heading">Included in your {passName(state.pass)}</h2>
+                  <h2 id="full-access-heading">Included in your {passName(held)}</h2>
                   <p className="st-sub">
-                    {state.pass.until
-                      ? `Open until ${niceDate(state.pass.until)}. Practise it as often as you like.`
+                    {held.until
+                      ? `Open until ${niceDate(held.until)}. Practise it as often as you like.`
                       : "Practise it as often as you like."}
                   </p>
                 </div>
@@ -237,7 +240,7 @@ export function FullPreview() {
           <section className="st-card quiet st-tight" aria-labelledby="full-result-heading">
             <h2 id="full-result-heading">What you get back</h2>
             <p className="st-sub">{item.result}</p>
-            {!hasPass && (
+            {!held && (
               <p className="st-small" style={{ marginTop: 12 }}>
                 One pass opens every paid practice round on the site.{" "}
                 <Link to="/pass" className="st-link">

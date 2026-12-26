@@ -48,7 +48,7 @@ const AboutUs = () => (
         />
       </div>
 
-      <main className="relative z-10 max-w-3xl mx-auto px-6 pt-28 pb-20">
+      <div className="relative z-10 max-w-3xl mx-auto px-6 pt-28 pb-20">
         {/* Page heading */}
         <div className="mb-12">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white border border-stone-100 text-xs uppercase tracking-widest font-bold text-stone-400 font-['Inter'] mb-5">
@@ -101,13 +101,13 @@ const AboutUs = () => (
             <Link
               key={label}
               to={to}
-              className="text-[11.5px] font-['Inter'] text-stone-400 hover:text-stone-700 transition-colors"
+              className="inline-flex min-h-[44px] items-center text-sm text-stone-600 underline underline-offset-4 hover:text-stone-900"
             >
               {label}
             </Link>
           ))}
         </div>
-      </main>
+      </div>
     </div>
   </PageWrapper>
 );
