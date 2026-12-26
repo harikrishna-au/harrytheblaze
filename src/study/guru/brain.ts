@@ -23,6 +23,8 @@ export interface GuruFacts {
   streak: number;
   missed: number;
   pass: { name: string; daysLeft: number | null } | null;
+  /** An Infy Pass opens Infosys preparation only. */
+  infy?: { daysLeft: number } | null;
   prices: { drive: number; driveDays: number; season: number; seasonDays: number };
 }
 
@@ -118,9 +120,10 @@ const RULES: Rule[] = [
     actions: go("pass"),
   })),
   when(/\b(playbook|se guide|system engineer)\b/, (f) => ({
-    text: f.pass
-      ? "The Infosys SE Playbook is part of your pass: the PDF guide, the full timed mock and the interview answers."
-      : `The Infosys SE Playbook is ₹${SE_PRICE}, paid once and yours to keep: a PDF guide, a full 54-question timed mock and 24 interview answers. It is also part of every pass.`,
+    text:
+      f.pass || f.infy
+        ? "The Infosys SE Playbook is part of your pass: the PDF guide, the full timed mock and the interview answers."
+        : `The Infosys SE Playbook is ₹${SE_PRICE}, paid once and yours to keep: a PDF guide, a full 54-question timed mock and 24 interview answers. It is also part of every pass.`,
     actions: [{ label: "Open the Playbook", to: "/playbook" }],
   })),
   when(
@@ -128,8 +131,10 @@ const RULES: Rule[] = [
     (f) => ({
       text: f.pass
         ? `You have the ${f.pass.name}${f.pass.daysLeft !== null ? `, with ${days(f.pass.daysLeft)} left` : ""}. Every set, round, game level and AI interview is open to you.`
-        : `Free: ${FREE_SET_COUNT} practice sets, ${FREE_COUNT} coding questions, your plan, the first game levels and one interview question. A pass opens the other ${SET_COUNT - FREE_SET_COUNT} sets, all ${TOTAL_PROBLEMS} coding questions, the full speaking rounds and AI interviews. ${passLine(f)}`,
-      actions: f.pass ? [{ label: "See my pass", to: "/profile" }] : go("pass"),
+        : f.infy
+          ? `You have the Infy Pass, with ${days(f.infy.daysLeft)} left. It opens the SE Playbook and mock, all ${TOTAL_PROBLEMS} coding questions and the HackWithInfy guides. Other rounds and AI interviews need a Drive or Season Pass.`
+          : `Free: ${FREE_SET_COUNT} practice sets, ${FREE_COUNT} coding questions, your plan, the first game levels and one interview question. A pass opens the other ${SET_COUNT - FREE_SET_COUNT} sets, all ${TOTAL_PROBLEMS} coding questions, the full speaking rounds and AI interviews. ${passLine(f)}`,
+      actions: f.pass || f.infy ? [{ label: "See my pass", to: "/profile" }] : go("pass"),
     }),
   ),
   when(

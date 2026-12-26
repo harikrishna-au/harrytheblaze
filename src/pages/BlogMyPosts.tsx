@@ -74,7 +74,7 @@ export default function BlogMyPosts() {
         </div>
       </SignedOut>
 
-      <main className="relative z-10 container mx-auto px-6 pt-24 pb-24 max-w-3xl">
+      <div className="relative z-10 container mx-auto px-6 pt-24 pb-24 max-w-3xl">
         {/* Page header */}
         <div className="flex items-start sm:items-center justify-between gap-4 mb-10">
           <div>
@@ -190,7 +190,7 @@ export default function BlogMyPosts() {
             })}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

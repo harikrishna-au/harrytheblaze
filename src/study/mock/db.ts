@@ -19,6 +19,8 @@ export interface MockDb {
   contact?: { phone: string | null; whatsapp: boolean; skips: number; skippedAt: string | null };
   /** What the resume builder saved. */
   resume?: unknown;
+  /** When their Infy Pass ends. */
+  infyUntil?: string | null;
   profile: { is_premium: boolean; plan_type: string; premium_expires_at: string | null } | null;
 }
 
@@ -30,6 +32,7 @@ const empty = (): MockDb => ({
   playbook: false,
   lab: {},
   feedback: [],
+  infyUntil: null,
   profile: null,
   meta: {},
   resume: null,

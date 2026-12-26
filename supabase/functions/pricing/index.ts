@@ -15,7 +15,7 @@ serve((req: Request) => {
   return new Response(
     JSON.stringify({
       version: 2,
-      plans: [p.drive, p.season].map(({ id, name, price, days, coupons }) => ({ id, name, price, days, coupons })),
+      plans: [p.drive, p.season, p.infy].map(({ id, name, price, days, coupons }) => ({ id, name, price, days, coupons })),
     }),
     { headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } },
   );

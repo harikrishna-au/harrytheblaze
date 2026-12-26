@@ -46,7 +46,7 @@ export function Reminder() {
 
   useEffect(() => setPages((n) => n + 1), [pathname]);
 
-  const may = !!s.user && s.ready && s.setupDone && !s.pass && OK_HERE.test(pathname);
+  const may = !!s.user && s.ready && s.setupDone && !s.pass && !s.infy && OK_HERE.test(pathname);
   useEffect(() => {
     if (on && on !== pathname) {
       setOn(null);

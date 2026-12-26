@@ -11,6 +11,8 @@ interface PageWrapperProps {
 
 const PageWrapper = ({ children, showHeader = true, showFooter = true }: PageWrapperProps) => {
   const inShell = useInShell();
+  // The app frame already has the page's one <main>.
+  const Main = inShell ? "div" : "main";
   return (
     <div
       className={
@@ -22,11 +24,11 @@ const PageWrapper = ({ children, showHeader = true, showFooter = true }: PageWra
       {showHeader && <Header />}
       {/* Inside the app shell, pages start at the top: centring them vertically pushed
           the real content below the first screen on laptops. */}
-      <main className={inShell ? "flex-1" : "flex-1 flex items-center justify-center"}>
+      <Main className={inShell ? "flex-1" : "flex-1 flex items-center justify-center"}>
         <div className={inShell ? "container mx-auto px-4 py-2" : "container mx-auto px-4 py-12"}>
           {children}
         </div>
-      </main>
+      </Main>
       {showFooter && <Footer />}
     </div>
   );

@@ -12,19 +12,19 @@ type SampleKind = "games" | "communication" | "interview" | "coding";
 const COPY: Record<SampleKind, { label: string; full: string }> = {
   games: {
     label: "These are sample levels",
-    full: "Premium opens levels 3 to 6 and every Balloon Math round.",
+    full: "A pass opens levels 3 to 6 and every Balloon Math round.",
   },
   communication: {
     label: "These are sample questions",
-    full: "Premium opens the full Accenture, Cognizant and Capgemini style rounds.",
+    full: "A pass opens the full Accenture, Cognizant and Capgemini style rounds.",
   },
   interview: {
     label: "This is one sample question",
-    full: "Premium opens the full AI mock interview, based on your resume.",
+    full: "A pass opens the full AI mock interview, based on your resume.",
   },
   coding: {
     label: `These are ${FREE_COUNT} sample questions`,
-    full: `Premium opens all ${TOTAL_PROBLEMS}, sorted by topic.`,
+    full: `A pass opens all ${TOTAL_PROBLEMS}, sorted by topic.`,
   },
 };
 
@@ -62,7 +62,7 @@ export default function SampleNotice({
         onClick={() => track("sample_upgrade_click", { sample: kind, from: "notice" })}
       >
         <span>
-          Get Premium <span className="sn-price">{priceLabel}</span>
+          Get a pass <span className="sn-price">{priceLabel}</span>
         </span>
         <ArrowRight aria-hidden />
       </Link>

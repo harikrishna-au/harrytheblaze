@@ -179,6 +179,7 @@ export function Profile() {
   const others = Object.keys(s.profiles).filter((id) => id !== s.company);
   const run = streak(s.days, today);
   const pass = s.pass;
+  const infy = pass ? null : s.infy;
   const passDays = pass?.id === "season" ? passes.season.days : passes.drive.days;
   const ending = pass?.daysLeft != null && pass.daysLeft <= 7;
   const facts: [number, string][] = [
@@ -267,13 +268,15 @@ export function Profile() {
           <div className="pf-card-top">
             <Icon3d name="pass" size={64} />
             <div>
-              <h2 id="pf-pass">{pass ? passName(pass) : "Free account"}</h2>
+              <h2 id="pf-pass">{pass ? passName(pass) : infy ? "Infy Pass" : "Free account"}</h2>
               <p className="st-small">
-                {!pass
-                  ? "The first sets and 3 job scores are open"
-                  : pass.until
-                    ? `Runs until ${niceDate(pass.until)}`
-                    : "Yours for good"}
+                {infy
+                  ? `Infosys practice, until ${niceDate(infy.until)}`
+                  : !pass
+                    ? "The first sets and 3 job scores are open"
+                    : pass.until
+                      ? `Runs until ${niceDate(pass.until)}`
+                      : "Yours for good"}
               </p>
             </div>
           </div>
@@ -297,6 +300,15 @@ export function Profile() {
                     : `Renew for ₹${passes.season.price}`}
                 </Link>
               )}
+            </>
+          ) : infy ? (
+            <>
+              <p className="pf-big">
+                <strong>{infy.daysLeft}</strong> {infy.daysLeft === 1 ? "day" : "days"} left
+              </p>
+              <Link to="/pass" className="st-action-link">
+                Other companies too? Drive Pass, ₹{passes.drive.price}
+              </Link>
             </>
           ) : (
             <>

@@ -626,7 +626,7 @@ const HiddenMaze = () => {
                 <div className="text-center">
                   <div className="font-bold text-lg">Level {idx + 1}</div>
                   <div className="text-xs text-neutral-400 font-medium uppercase tracking-wider mt-1">
-                    {idx < FREE_LEVELS ? "Free" : "Premium"}
+                    {idx < FREE_LEVELS ? "Free" : "Pass"}
                   </div>
                 </div>
               </div>
@@ -861,7 +861,7 @@ const HiddenMaze = () => {
                 Level {FREE_LEVELS + 1} Locked
               </h2>
               <p className="text-neutral-600 mt-2">
-                You've cleared the {FREE_LEVELS} free levels. Go <strong>Premium</strong> to unlock
+                You've cleared the {FREE_LEVELS} free levels. Get <strong>a pass</strong> to unlock
                 Levels {FREE_LEVELS + 1}-6, the ones that decide your placement.
               </p>
               <p className="text-neutral-500 text-sm italic mt-3">“{PREMIUM_LEVELS_QUOTE}”</p>

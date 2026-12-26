@@ -16,11 +16,11 @@ const qa = (passes: { drive: number; season: number } | null): Array<[string, Re
     </>,
   ],
   [
-    "What does Premium add?",
+    "What does a pass add?",
     <>
       All {TOTAL_PROBLEMS} Infosys SP and DSE questions, levels 3 to 6 in Matrix Flow and Hidden
       Maze, every Balloon Math round, the full Accenture and Cognizant communication rounds, the AI
-      mock interview, the resume builder and job match.{" "}
+      mock interview, the resume builder, job match and the Infosys SE Playbook.{" "}
       {passes
         ? `Drive Pass ₹${passes.drive} for 60 days, or Season Pass ₹${passes.season} for 6 months.`
         : `Drive Pass ₹${PREMIUM_PRICE} for 60 days.`}
@@ -45,16 +45,16 @@ const qa = (passes: { drive: number; season: number } | null): Array<[string, Re
     </>,
   ],
   [
-    "Is the Infosys SE Playbook part of Premium?",
+    "Is the Infosys SE Playbook part of a pass?",
     <>
-      No, it is a separate ₹{SE_PRICE} payment for the System Engineer test. The PDF comes to your
-      inbox and the full mock opens online.
+      Yes, every active pass opens it. If you only need the System Engineer test, you can also buy
+      it on its own for ₹{SE_PRICE}: the PDF comes to your inbox and the full mock opens online.
     </>,
   ],
   [
     "Can I get a refund?",
     <>
-      If you have not opened any premium content yet, yes, on request. The details are in the{" "}
+      If you have not opened any paid content yet, yes, on request. The details are in the{" "}
       <Link to="/refund" className="st-link">
         refund policy
       </Link>

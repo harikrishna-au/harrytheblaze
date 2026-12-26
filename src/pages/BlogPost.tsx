@@ -42,7 +42,7 @@ export default function BlogPost() {
     return (
       <div className="min-h-screen" style={{ background: "var(--color-paper)" }}>
         <Header />
-        <main className="container mx-auto px-6 pt-28 pb-20 max-w-2xl">
+        <div className="container mx-auto px-6 pt-28 pb-20 max-w-2xl">
           <div className="animate-pulse space-y-5">
             <div className="h-4 w-16 bg-[var(--color-paper-2)]-full" />
             <div className="h-10 w-3/4 bg-[var(--color-paper-2)]" />
@@ -54,7 +54,7 @@ export default function BlogPost() {
               ))}
             </div>
           </div>
-        </main>
+        </div>
       </div>
     );
   }
@@ -63,7 +63,7 @@ export default function BlogPost() {
     return (
       <div className="min-h-screen" style={{ background: "var(--color-paper)" }}>
         <Header />
-        <main className="container mx-auto px-6 pt-28 pb-20 max-w-2xl text-center">
+        <div className="container mx-auto px-6 pt-28 pb-20 max-w-2xl text-center">
           <h2 className="font-display font-normal uppercase text-[var(--color-ink)] text-5xl mb-3">
             Blog not found
           </h2>
@@ -76,7 +76,7 @@ export default function BlogPost() {
           >
             Back to Blogs
           </button>
-        </main>
+        </div>
       </div>
     );
   }
@@ -146,7 +146,7 @@ export default function BlogPost() {
 
       <Header />
 
-      <main className="relative z-10 mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 pt-8 sm:pt-10 pb-24">
+      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 pt-8 sm:pt-10 pb-24">
         {/* Back */}
         <button
           onClick={() => navigate("/blog")}
@@ -305,7 +305,7 @@ export default function BlogPost() {
             </div>
           </aside>
         </article>
-      </main>
+      </div>
     </div>
   );
 }

@@ -4066,15 +4066,8 @@ button:hover > .htb-bar {
   }
 }
 
-/* ── Phones: shared page rhythm. Intros stay short so the first real thing is on the first screen. ── */
+/* ── Phones: shared page rhythm. Write intros short: they are never cut off. ── */
 @media (max-width: 639px) {
-  .ws-page > .ws-sub {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: hidden;
-  }
   .ws-acts {
     margin-top: 14px;
     gap: 10px;

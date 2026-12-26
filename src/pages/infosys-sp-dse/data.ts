@@ -281,7 +281,7 @@ export const FAQ = [
   },
   {
     q: "Do I need to sign up to try it?",
-    a: "No. You can open 50 questions without an account, and take the taster above without one. Signing in only saves your progress, and Premium unlocks the rest.",
+    a: "No. You can open 50 questions without an account, and take the taster above without one. Signing in only saves your progress, and a pass opens the rest.",
   },
   {
     q: "What does the full set cost?",

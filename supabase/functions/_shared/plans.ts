@@ -2,10 +2,13 @@
 // pricing (what the site shows), create-razorpay-order (what it charges) and
 // verify-razorpay-payment / razorpay-webhook (what access a paid order grants).
 //
-// Prices can be changed without a deploy through the DRIVE_PASS_PRICE and
-// SEASON_PASS_PRICE secrets (whole rupees).
+// Prices can be changed without a deploy through the DRIVE_PASS_PRICE, SEASON_PASS_PRICE and
+// INFY_PASS_PRICE secrets (whole rupees).
+//
+// Drive and Season open the whole site. Infy opens Infosys preparation only, so its access and its
+// coupons are kept apart, in infy.ts.
 
-export type PassId = "drive" | "season";
+export type PassId = "drive" | "season" | "infy";
 
 export interface Pass {
   id: PassId;
@@ -37,10 +40,17 @@ export function passes(): Record<PassId, Pass> {
       days: 180,
       coupons: false,
     },
+    infy: {
+      id: "infy",
+      name: "Infy Pass",
+      price: priceFrom("INFY_PASS_PRICE", 199),
+      days: 60,
+      coupons: false,
+    },
   };
 }
 
-export const isPassId = (v: unknown): v is PassId => v === "drive" || v === "season";
+export const isPassId = (v: unknown): v is PassId => v === "drive" || v === "season" || v === "infy";
 
 /**
  * The only coupons that work on the Season Pass, with the exact price they give. Kept apart from
@@ -51,7 +61,10 @@ const SEASON_COUPONS = new Map<string, number>([
   ["NANDU_INSIGHTS", 499],
 ]);
 
-/** What a coupon (trimmed, upper case) makes this pass cost, or null when it does not apply. */
+/**
+ * What a coupon (trimmed, upper case) makes this pass cost, or null when it does not apply.
+ * Infy Pass coupons are in the database: see infyCouponPrice.
+ */
 export function couponPrice(pass: Pass, code: string): number | null {
   if (!code) return null;
   if (pass.id === "season") return SEASON_COUPONS.get(code) ?? null;
@@ -70,8 +83,11 @@ export function couponPrice(pass: Pass, code: string): number | null {
  * What the buyer pays for a pass. A coupon counts only on a pass it applies to,
  * and only when it lowers the price. Returns the coupon that was used, if any.
  */
-export function quote(pass: Pass, code: string): { amount: number; coupon: string | null } {
-  const c = couponPrice(pass, code);
+export function quote(
+  pass: Pass,
+  code: string,
+  c = couponPrice(pass, code),
+): { amount: number; coupon: string | null } {
   return c !== null && c < pass.price
     ? { amount: c, coupon: code }
     : { amount: pass.price, coupon: null };
@@ -92,6 +108,8 @@ export interface ProfileAccess {
  * (early lifetime buyers) is never given an end date.
  */
 export function grant(current: ProfileAccess | null, pass: Pass, orderCreatedAt: Date) {
+  // This opens the whole site, which an Infy Pass must never do. grantInfy opens that one.
+  if (pass.id === "infy") throw new Error("An Infy Pass does not open the whole site");
   const now = Date.now();
   const currentEnd = current?.premium_expires_at ? Date.parse(current.premium_expires_at) : NaN;
   const active =
@@ -121,7 +139,7 @@ export function grant(current: ProfileAccess | null, pass: Pass, orderCreatedAt:
  * create-razorpay-order and never overwritten (the webhook replaces raw_response with the
  * payment entity, so the plan must not live there). The row's created_at is the order time,
  * which keeps the grant the same however many times verify and the webhook run.
- *   'drive' | 'season' → that pass
+ *   'drive' | 'season' | 'infy' → that pass
  *   'legacy'           → lifetime: set by the migration on rows from before passes
  *   null or anything else → throws (fail closed: nothing is granted, support can unlock)
  */

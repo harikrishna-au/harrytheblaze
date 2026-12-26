@@ -9,12 +9,21 @@ export function usePasses() {
   return {
     drive: of("drive"),
     season: of("season"),
+    infy: of("infy"),
+    /** The server sells the Infy Pass. Until it does, no page offers it. */
+    sellsInfy: !!pricing.infy,
     /** False when the server does not sell both passes: only the Drive Pass can be bought then. */
     live: pricing.live,
     loading: pricing.loading,
   };
 }
 
-type Held = NonNullable<StudyState["pass"]>;
+type Held = Pick<NonNullable<StudyState["pass"]>, "id"> | { id: "infy" };
 export const passName = (p: Held) =>
-  p.id === "drive" ? "Drive Pass" : p.id === "premium" ? "Full access" : "Season Pass";
+  p.id === "infy"
+    ? "Infy Pass"
+    : p.id === "drive"
+      ? "Drive Pass"
+      : p.id === "premium"
+        ? "Full access"
+        : "Season Pass";

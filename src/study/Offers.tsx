@@ -141,7 +141,7 @@ export function Offers({
   /** On Home the student can put the offer away for three days. A one-line link stays. */
   place: "home" | "company";
 }) {
-  const { pass } = useStudy();
+  const { pass, infy } = useStudy();
   const [away, setAway] = useState(() => place === "home" && resting("offer_home"));
   const { season } = usePasses();
   const offers = useOffers(companyId);
@@ -180,6 +180,15 @@ export function Offers({
             )}
           </div>
         )}
+        {!pass && infy && (
+          <div className="st-tight">
+            <p>
+              <strong>Infy Pass</strong>, {infy.daysLeft} {infy.daysLeft === 1 ? "day" : "days"}{" "}
+              left
+            </p>
+            <ScoreBar value={infy.daysLeft} max={60} label="Days left on your pass" />
+          </div>
+        )}
         {owned && (
           <div className="st-tight">
             <p>
@@ -192,7 +201,7 @@ export function Offers({
         )}
         {!pass && (
           <p className="st-small">
-            Want coding, AI interviews and other companies too?{" "}
+            Want {infy ? "" : "coding, "}AI interviews and other companies too?{" "}
             <Link to="/pass" className="st-link">
               See the passes
             </Link>

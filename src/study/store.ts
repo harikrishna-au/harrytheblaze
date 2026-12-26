@@ -93,7 +93,12 @@ export interface StudyState {
   lab: string[];
   /** `until` is null for access that never ends. */
   pass: { id: Exclude<Tier, "free">; until: string | null; daysLeft: number | null } | null;
+  /** An Infy Pass: Infosys preparation only. Kept apart from `pass`, which opens the whole site. */
+  infy: { until: string; daysLeft: number } | null;
 }
+
+/** Every coding question is open to them, with any pass. */
+export const opensCoding = (s: Pick<StudyState, "pass" | "infy">) => !!(s.pass || s.infy);
 
 /** What the study flow keeps on the saved plan, on top of what older pages read. */
 interface StudyPlan extends SavedPlan {
@@ -244,6 +249,7 @@ let state: StudyState = {
   user: null,
   solved: [],
   pass: null,
+  infy: null,
   ...readSaved(),
 };
 const listeners = new Set<() => void>();
@@ -254,7 +260,7 @@ const set = (patch: Partial<StudyState>) => {
 
 /** For live.tsx only: facts that come from the account. */
 export const publish = (
-  patch: Partial<Pick<StudyState, "ready" | "syncFailed" | "user" | "solved" | "pass">>,
+  patch: Partial<Pick<StudyState, "ready" | "syncFailed" | "user" | "solved" | "pass" | "infy">>,
 ) => {
   state = { ...state, ...patch };
   startFromLink();

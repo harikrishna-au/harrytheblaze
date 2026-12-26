@@ -9,6 +9,7 @@
 // can be unit-tested without Deno or the network.
 
 import { button, detailRows, emailShell, esc } from "./email.ts";
+import { infyUntil } from "./infy.ts";
 
 export const SE_PRODUCT = "se_premium";
 export const SE_GUIDE_BUCKET = "se-premium";
@@ -35,7 +36,7 @@ export interface Purchase {
   email_sent_at: string | null;
 }
 
-/** Paid SE pack, or an existing Premium account that has not expired (lifetime has no expiry). */
+/** Paid SE pack, a running Infy Pass, or a Premium account that has not expired (lifetime has no expiry). */
 export async function hasSeAccess(db: Db, userId: string): Promise<boolean> {
   const { data: bought } = await db
     .from("se_purchases")
@@ -45,6 +46,7 @@ export async function hasSeAccess(db: Db, userId: string): Promise<boolean> {
     .limit(1)
     .maybeSingle();
   if (bought) return true;
+  if (await infyUntil(db, userId)) return true;
   const { data: profile } = await db
     .from("profiles")
     .select("is_premium, premium_expires_at")

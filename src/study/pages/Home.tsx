@@ -28,7 +28,7 @@ import { jobPath, payText } from "../jobs/parts";
 import { useJobProfile, useJobs } from "../jobs/useJobs";
 import { roundSteps } from "../progress";
 import { StageBar } from "../StageBar";
-import { targetCompany, useStudy, type Stage, type StudyState } from "../store";
+import { opensCoding, targetCompany, useStudy, type Stage, type StudyState } from "../store";
 import { useCompanyTools } from "../tools";
 import { Page, Ring, niceDate } from "../ui";
 import "../company.css";
@@ -182,7 +182,7 @@ function Glance({ company, s }: { company: Company; s: StudyState }) {
   const run = streak(s.days, today);
   const week = [-6, -5, -4, -3, -2, -1, 0].map((n) => addDays(today, n));
   const active = week.filter((d) => s.days.includes(d)).length;
-  const picks = companyPool(company.id).filter(({ p }) => s.pass || FREE_IDS.has(p.id));
+  const picks = companyPool(company.id).filter(({ p }) => opensCoding(s) || FREE_IDS.has(p.id));
   const coding = picks.find(({ p }) => !s.solved.includes(p.id))?.p;
   const daily = dailyQuestion(today, roundSkills(company)).skill;
   return (

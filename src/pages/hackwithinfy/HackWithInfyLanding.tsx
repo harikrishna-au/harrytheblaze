@@ -151,7 +151,7 @@ const HackWithInfyLanding = () => {
       />
       <Header />
 
-      <main>
+      <div>
         {/* ── Hero ── */}
         <section
           className={`${WRAP} grid items-start gap-10 pb-16 pt-28 lg:grid-cols-12 lg:gap-8 lg:pb-24 lg:pt-32`}
@@ -371,7 +371,7 @@ const HackWithInfyLanding = () => {
           discussions and candidate reports, and we cannot promise a selection or a package. Check
           the official Infosys notice for your drive.
         </p>
-      </main>
+      </div>
     </div>
   );
 };

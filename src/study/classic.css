@@ -286,3 +286,33 @@ body.ws-active > [class~="bg-black/80"] {
   top: var(--bar);
   z-index: 15;
 }
+
+/* ── Phones: the buy bar on the Infosys pages. It floats just above the tabs, never on them, and stays
+   under the consent notice so Accept and Decline can always be pressed. ── */
+.st .buy-bar {
+  display: none;
+}
+@media (max-width: 639px) {
+  .st .buy-bar {
+    position: fixed;
+    z-index: 19;
+    inset-inline: 12px;
+    inset-block-end: calc(84px + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px;
+    background: rgb(253 252 249 / 0.96);
+    border: 1px solid rgb(60 40 20 / 0.08);
+    border-radius: 20px;
+    box-shadow: 0 4px 16px rgb(60 40 20 / 0.14);
+  }
+  .st .buy-bar > :first-child:not(a, button) {
+    padding-inline-start: 10px;
+  }
+  /* Room at the end of the page, so the bar does not sit on the footer links. */
+  body:not(:has([data-consent-banner])) .st.st-shell:has(.buy-bar) > .st-foot {
+    padding-block-end: 100px;
+  }
+}

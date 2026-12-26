@@ -6,11 +6,13 @@ import { useRazorpay } from "@/hooks/useRazorpay";
 import { track } from "@/lib/analytics";
 import { safeReturnPath } from "@/lib/authReturn";
 import { checkCoupon, type AppliedCoupon } from "@/lib/checkCoupon";
-import { addDays, todayISO } from "@/lib/companies";
+import { addDays, todayISO, type SkillId } from "@/lib/companies";
 import { normalizeCoupon } from "@/lib/coupon";
 import { payContext } from "@/lib/payContext";
 import { SE_PRICE } from "@/lib/sePremium";
 import { openSupport } from "@/lib/support";
+import { TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
+import { SE_GUIDE } from "@/pages/infosys-se/data";
 import { AskWhyNot } from "../Ask";
 import { FULL_ITEMS, type PassId } from "../data";
 import { FREE_SET_COUNT, QUESTION_COUNT, SET_COUNT } from "../sets";
@@ -22,12 +24,38 @@ const RENEW_DAYS = 14;
 const EXTRAS =
   "Also: the Infosys SE Playbook and mock, the resume builder, job match and the HackWithInfy guides.";
 
-const until = (pass: NonNullable<StudyState["pass"]>) =>
+const until = (pass: { until: string | null }) =>
   pass.until ? `until ${niceDate(pass.until)}` : "with no end date";
 
+/** What the Infy Pass opens. Everything else on the site needs a Drive or Season Pass. */
+const INFY_ITEMS: Array<{ skill: SkillId; name: string; what: string }> = [
+  {
+    skill: "aptitude",
+    name: "Infosys SE Playbook",
+    what: `The ${SE_GUIDE.pages}-page PDF guide, with solved questions and interview answers.`,
+  },
+  {
+    skill: "reasoning",
+    name: "Full Infosys SE mock",
+    what: "54 questions, with each section on its own timer.",
+  },
+  {
+    skill: "coding",
+    name: `All ${TOTAL_PROBLEMS} coding questions`,
+    what: "By topic, easy to hard, for the SP and DSE rounds.",
+  },
+  {
+    skill: "interview",
+    name: "HackWithInfy guides",
+    what: "Syllabus, tips, resources and past problems.",
+  },
+];
+
 /** Which passes this member can buy now: no second Drive Pass while one runs, and renewals only near the end. */
-function canBuy(pass: StudyState["pass"]): PassId[] {
-  if (!pass) return ["drive", "season"];
+function canBuy(pass: StudyState["pass"], infy: StudyState["infy"]): PassId[] {
+  // The other two include everything in it, so it is only for someone with neither.
+  if (!pass)
+    return infy && infy.daysLeft > RENEW_DAYS ? ["drive", "season"] : ["drive", "season", "infy"];
   const left = pass.daysLeft ?? Infinity;
   if (pass.id === "drive") return left > 0 ? ["season"] : ["drive", "season"];
   if (pass.id === "season") return left <= RENEW_DAYS ? ["drive", "season"] : [];
@@ -35,17 +63,20 @@ function canBuy(pass: StudyState["pass"]): PassId[] {
 }
 
 export function Pass() {
-  const { ready, user, pass, setupDone } = useStudy();
+  const { ready, user, pass, infy, setupDone } = useStudy();
   const passes = usePasses();
   const { initiatePayment, isLoading } = useRazorpay();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const couponInput = useRef<HTMLInputElement>(null);
 
-  const buyable = canBuy(pass);
+  const buyable = canBuy(pass, infy);
   const sold: PassId[] = passes.live || passes.loading ? ["drive", "season"] : ["drive"];
-  const asked: PassId = params.get("plan") === "season" ? "season" : "drive";
+  if (passes.sellsInfy) sold.push("infy");
+  const want = params.get("plan");
+  const asked: PassId = want === "season" || want === "infy" ? want : "drive";
   const plan = [asked, ...sold].find((id) => sold.includes(id) && buyable.includes(id)) ?? asked;
+  const forInfy = plan === "infy";
   const back = safeReturnPath(params.get("return_to"));
 
   const [code, setCode] = useState(() => normalizeCoupon(params.get("coupon")));
@@ -76,7 +107,7 @@ export function Pass() {
   const apply = async (raw: string, quiet = false) => {
     setChecking(true);
     setCouponError("");
-    const found = await checkCoupon(raw, passes.live);
+    const found = await checkCoupon(raw, passes.live, passes.sellsInfy);
     setChecking(false);
     setApplied(found);
     if (found) {
@@ -149,7 +180,7 @@ export function Pass() {
         }
         navigate("/pass/done", {
           replace: true,
-          state: { paid: total, coupon: saved ? applied?.code : undefined, back },
+          state: { plan, paid: total, coupon: saved ? applied?.code : undefined, back },
         });
       },
     );
@@ -162,7 +193,7 @@ export function Pass() {
 
   return (
     <Page
-      title="Drive Pass and Season Pass"
+      title="Drive Pass, Season Pass and Infy Pass"
       description="Open every paid practice round, the AI mock interview and all coding questions. One payment, no auto-renewal."
       wide
     >
@@ -172,7 +203,9 @@ export function Pass() {
         sub={
           pass && !buyable.length
             ? "Every paid practice round is already open on your account."
-            : "One payment, no auto-renewal. Opens every paid practice round."
+            : passes.sellsInfy
+              ? "One payment, no auto-renewal. Take the whole site, or Infosys only."
+              : "One payment, no auto-renewal. Opens every paid practice round."
         }
       />
 
@@ -188,6 +221,13 @@ export function Pass() {
             Go to practice
           </Link>
         </div>
+      )}
+
+      {!pass && infy && (
+        <p className="st-note">
+          Your Infy Pass is active until {niceDate(infy.until)}. A Drive or Season Pass adds every
+          other company, the games and the AI interviews.
+        </p>
       )}
 
       <div className={buyable.length ? "st-cols st-pass-cols" : undefined}>
@@ -219,7 +259,7 @@ export function Pass() {
                         />
                         <span className="st-row-t">
                           {p.name}
-                          {pass?.id === id ? " (current)" : ""}
+                          {(pass ? pass.id === id : id === "infy" && infy) ? " (current)" : ""}
                         </span>
                       </span>
                       <span className="st-pass-price">₹{low ?? p.price}</span>
@@ -235,7 +275,9 @@ export function Pass() {
               </fieldset>
               {sold.length > 1 && (
                 <p className="st-small" style={{ marginTop: 10 }}>
-                  Both open the same practice. The only difference is how long they last.
+                  {passes.sellsInfy
+                    ? "Drive and Season open the whole site, for different lengths of time. The Infy Pass opens Infosys preparation only."
+                    : "Both open the same practice. The only difference is how long they last."}
                 </p>
               )}
             </section>
@@ -245,20 +287,24 @@ export function Pass() {
             className="st-card quiet st-pass-included"
             aria-labelledby="pass-included-heading"
           >
-            <h2 id="pass-included-heading">What is included</h2>
+            <h2 id="pass-included-heading">
+              {forInfy ? "What is in the Infy Pass" : "What is included"}
+            </h2>
             <ul className="st-list">
-              <li className="st-row" style={{ minBlockSize: 52 }}>
-                <SkillTile skill="aptitude" size="sm" />
-                <span className="st-row-main">
-                  <span className="st-row-t">All {SET_COUNT} practice sets</span>
-                  <span className="st-small">
-                    {QUESTION_COUNT} explained questions across the six skills. {FREE_SET_COUNT}{" "}
-                    sets are free.
+              {!forInfy && (
+                <li className="st-row" style={{ minBlockSize: 52 }}>
+                  <SkillTile skill="aptitude" size="sm" />
+                  <span className="st-row-main">
+                    <span className="st-row-t">All {SET_COUNT} practice sets</span>
+                    <span className="st-small">
+                      {QUESTION_COUNT} explained questions across the six skills. {FREE_SET_COUNT}{" "}
+                      sets are free.
+                    </span>
                   </span>
-                </span>
-              </li>
-              {FULL_ITEMS.map((item) => (
-                <li key={item.id} className="st-row" style={{ minBlockSize: 52 }}>
+                </li>
+              )}
+              {(forInfy ? INFY_ITEMS : FULL_ITEMS).map((item) => (
+                <li key={item.name} className="st-row" style={{ minBlockSize: 52 }}>
                   <SkillTile skill={item.skill} size="sm" />
                   <span className="st-row-main">
                     <span className="st-row-t">{item.name}</span>
@@ -267,7 +313,11 @@ export function Pass() {
                 </li>
               ))}
             </ul>
-            <p className="st-small">{EXTRAS} Calls with seniors are booked and paid separately.</p>
+            <p className="st-small">
+              {forInfy
+                ? "Not included: the practice sets past the free ones, other companies’ rounds, the harder game levels, AI interviews, the resume builder and job match. We are independent of Infosys."
+                : `${EXTRAS} Calls with seniors are booked and paid separately.`}
+            </p>
           </section>
         </div>
 
@@ -289,12 +339,14 @@ export function Pass() {
 
               <details
                 className="st-coupon-fold"
-                open={couponOpen}
+                open={couponOpen || forInfy}
                 onToggle={(e) => setCouponOpen(e.currentTarget.open)}
               >
-                <summary>Have a coupon code?</summary>
+                <summary>{forInfy ? "Have an Infy Pass coupon?" : "Have a coupon code?"}</summary>
                 <form className="st-field" onSubmit={onApply} noValidate>
-                  <label htmlFor="coupon">Coupon code</label>
+                  <label htmlFor="coupon">
+                    {forInfy ? "Infy Pass coupon code" : "Coupon code"}
+                  </label>
                   <div className="st-coupon">
                     <input
                       ref={couponInput}
@@ -313,12 +365,17 @@ export function Pass() {
                       autoComplete="off"
                       spellCheck={false}
                       aria-invalid={!!couponError}
-                      aria-describedby="coupon-status"
+                      aria-describedby={forInfy ? "coupon-hint coupon-status" : "coupon-status"}
                     />
                     <button type="submit" className="st-btn" disabled={checking || passes.loading}>
                       {checking ? "Checking" : "Apply"}
                     </button>
                   </div>
+                  {forInfy && (
+                    <p id="coupon-hint" className="st-small">
+                      Infy coupons work on this pass only.
+                    </p>
+                  )}
                   <div id="coupon-status" role="status">
                     {couponError && <p className="st-err">{couponError}</p>}
                     {saved > 0 && applied && (
@@ -379,7 +436,7 @@ export function Pass() {
               </button>
             </section>
             {!pass && <AskWhyNot context={payContext(back ?? "/pass").id} />}
-            {!pass && (
+            {!pass && !infy && (
               <Link to="/playbook" className="st-hub-card">
                 <span className="st-tile st-tile-aptitude st-tile-md" aria-hidden="true">
                   <BookOpen />
@@ -400,13 +457,14 @@ export function Pass() {
 }
 
 interface ReceiptState {
+  plan?: PassId;
   paid?: number;
   coupon?: string;
   back?: string | null;
 }
 
 export function PassDone() {
-  const { ready, user, pass } = useStudy();
+  const { ready, user, pass, infy } = useStudy();
   const receipt = (useLocation().state as ReceiptState | null) ?? {};
   // An earlier "Payment failed" message must not sit on top of a payment that then worked.
   useEffect(() => {
@@ -416,15 +474,19 @@ export function PassDone() {
   if (!ready) return <Loading>Checking your account</Loading>;
   if (!user)
     return <Navigate to={`/login?return_to=${encodeURIComponent("/pass/done")}`} replace />;
-  if (!pass) {
+  // Someone with an Infy Pass who buys a bigger one sees that one, once the account has been read again.
+  const held =
+    pass ??
+    (infy && (!receipt.plan || receipt.plan === "infy") ? { id: "infy" as const, ...infy } : null);
+  if (!held) {
     // Just paid: the server has confirmed it, and the account is being read again.
     if (typeof receipt.paid === "number") return <Loading>Opening your pass</Loading>;
     return <Navigate to="/pass" replace />;
   }
 
   const rows: Array<[string, string]> = [
-    ["Pass", passName(pass)],
-    ["Active", until(pass)],
+    ["Pass", passName(held)],
+    ["Active", until(held)],
     ...(typeof receipt.paid === "number"
       ? [
           ["Amount", `₹${receipt.paid}${receipt.coupon ? ` (${receipt.coupon})` : ""}`] as [
@@ -445,7 +507,11 @@ export function PassDone() {
           </span>
         }
         title="Your pass is active"
-        sub="Every paid practice round is now open on your account."
+        sub={
+          held.id === "infy"
+            ? "The SE Playbook, the full mock, every coding question and the HackWithInfy guides are open."
+            : "Every paid practice round is now open on your account."
+        }
       />
       <section className="st-card pine-accent st-stack" aria-labelledby="receipt-heading">
         <div className="st-receipt-head">
@@ -466,7 +532,10 @@ export function PassDone() {
           ))}
         </ul>
       </section>
-      <Link to={safeReturnPath(receipt.back ?? null) ?? "/today"} className="st-btn main wide">
+      <Link
+        to={safeReturnPath(receipt.back ?? null) ?? (held.id === "infy" ? "/playbook" : "/today")}
+        className="st-btn main wide"
+      >
         Continue
       </Link>
     </Page>

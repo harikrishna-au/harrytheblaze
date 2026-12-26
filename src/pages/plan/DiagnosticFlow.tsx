@@ -141,10 +141,10 @@ export default function DiagnosticFlow({ company, replaces, onComplete, onCancel
         {!premiumLoading && !isPremium && (
           <div className="mt-5 border border-[var(--line)] p-4">
             <p className="text-[14.5px] leading-snug">
-              <b>With Premium:</b> {offer.lead}.
+              <b>With a pass:</b> {offer.lead}.
             </p>
             <button type="button" onClick={() => setPay(true)} className="ws-btn mt-3">
-              See what Premium adds
+              See what a pass adds
             </button>
           </div>
         )}

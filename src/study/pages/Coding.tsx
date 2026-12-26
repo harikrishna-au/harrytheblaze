@@ -17,7 +17,14 @@ import { SkillArt } from "../Art";
 import { codingProgress } from "../progress";
 import { SearchBox } from "../SearchBox";
 import { Short } from "../Short";
-import { defaultRatings, planEnd, targetCompany, toggleSolved, useStudy } from "../store";
+import {
+  defaultRatings,
+  opensCoding,
+  planEnd,
+  targetCompany,
+  toggleSolved,
+  useStudy,
+} from "../store";
 import { usePasses } from "../pricing";
 import { Page, PageHeader, Ring, ScoreBar } from "../ui";
 import "../coding.css";
@@ -161,7 +168,7 @@ export function CodingQuestions() {
   const passes = usePasses();
   const [params, setParams] = useSearchParams();
   const state = useStudy();
-  const hasPass = Boolean(state.pass);
+  const hasPass = opensCoding(state);
 
   const paramCompany = params.get("company") ?? undefined;
   // A link can name a company. Otherwise this is the student's own.

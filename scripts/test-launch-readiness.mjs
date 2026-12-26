@@ -485,3 +485,211 @@ test("in-app browsers are told apart from normal ones, and Android gets a Chrome
   );
   assert.equal(chromeLink(page, iphone), null);
 });
+
+/** Runs a real edge function against a database in memory. Only the network and Deno are stand-ins. */
+async function edgeFunction(name, tables) {
+  const result = await build({
+    entryPoints: [`supabase/functions/${name}/index.ts`],
+    bundle: true,
+    platform: "node",
+    format: "esm",
+    write: false,
+    logLevel: "silent",
+    plugins: [
+      {
+        name: "stand-ins",
+        setup(b) {
+          b.onResolve({ filter: /^(https:|npm:)|clerk\.ts$/ }, (a) => ({
+            path: a.path,
+            namespace: "stand-in",
+          }));
+          b.onLoad({ filter: /.*/, namespace: "stand-in" }, () => ({
+            contents: `
+              export const serve = (f) => { globalThis.__edge.handler = f; };
+              export const createClient = () => globalThis.__edge.db;
+              export const verifyClerkToken = async (t) => t;
+              export const crypto = globalThis.crypto;
+              export default class { orders = { create: async (o) => ({ id: "order_new", ...o }) }; }`,
+          }));
+        },
+      },
+    ],
+  });
+  const from = (table) => {
+    const where = [];
+    let change = null;
+    const run = () => {
+      const all = (tables[table] ??= []);
+      let hit = all.filter((r) => where.every(([k, v]) => r[k] === v));
+      if (change?.insert) all.push(change.insert);
+      if (change?.update) hit.forEach((r) => Object.assign(r, change.update));
+      if (change?.upsert) {
+        const old = all.find((r) => r[change.key] === change.upsert[change.key]);
+        if (old) Object.assign(old, change.upsert);
+        else all.push(change.upsert);
+        hit = [change.upsert];
+      }
+      return { data: hit, error: null };
+    };
+    const q = {
+      eq: (k, v) => (where.push([k, v]), q),
+      insert: (insert) => ((change = { insert }), q),
+      update: (update) => ((change = { update }), q),
+      upsert: (upsert, o) => ((change = { upsert, key: o.onConflict }), q),
+      maybeSingle: async () => ({ data: run().data[0] ?? null, error: null }),
+      then: (done, fail) => Promise.resolve(run()).then(done, fail),
+    };
+    for (const k of ["select", "order", "limit", "range"]) q[k] = () => q;
+    return q;
+  };
+  const edge = { db: { from }, handler: null };
+  globalThis.__edge = edge;
+  await import(
+    `data:text/javascript;base64,${Buffer.from(`${result.outputFiles[0].text}\n//${name}${Math.random()}`).toString("base64")}`
+  );
+  return async (body, headers = { Authorization: "Bearer asha" }) => {
+    const r = await edge.handler(
+      new Request("https://x.y", {
+        method: "POST",
+        headers,
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      }),
+    );
+    return { status: r.status, ...(await r.json()) };
+  };
+}
+const hmac = async (text) => {
+  const { createHmac } = await import("node:crypto");
+  return createHmac("sha256", "secret").update(text).digest("hex");
+};
+const edgeEnv = () => {
+  const env = {
+    RAZORPAY_KEY_SECRET: "secret",
+    CONNECT_ADMIN_SECRET: "admin",
+    COUPON_CODES_JSON: '{"HARRY20":79}',
+  };
+  globalThis.Deno = { env: { get: (k) => env[k] } };
+};
+
+test("an Infy Pass costs 199, and its coupons and the others never mix", async () => {
+  edgeEnv();
+  const tables = {
+    infy_coupons: [
+      { code: "INFY149", price: 149, active: true },
+      { code: "INFYOFF", price: 99, active: false },
+    ],
+  };
+  const order = await edgeFunction("create-razorpay-order", tables);
+  assert.equal((await order({ plan: "infy", amount: 199 })).amount, 19900);
+  assert.equal(tables.payment_transactions[0].plan, "infy");
+  assert.equal(
+    (await order({ plan: "infy", amount: 149, coupon_code: " infy149 " })).amount,
+    14900,
+  );
+  // The browser never decides the price, and an off or foreign code is refused.
+  assert.equal((await order({ plan: "infy", amount: 1 })).status, 400);
+  for (const coupon_code of ["INFYOFF", "HARRY20", "NANDHU_INSIGHTS", "NOPE"])
+    assert.equal((await order({ plan: "infy", coupon_code })).status, 400, coupon_code);
+  for (const plan of ["drive", "season"])
+    assert.equal((await order({ plan, coupon_code: "INFY149" })).status, 400, plan);
+  assert.equal(tables.payment_transactions.length, 2);
+
+  const check = await edgeFunction("validate-coupon", tables);
+  assert.equal((await check({ plan: "infy", coupon_code: "infy149" })).amount, 149);
+  for (const [plan, coupon_code] of [
+    ["drive", "INFY149"],
+    ["season", "INFY149"],
+    ["infy", "HARRY20"],
+    ["infy", "INFYOFF"],
+  ])
+    assert.equal((await check({ plan, coupon_code })).valid, false, `${plan} ${coupon_code}`);
+});
+
+test("a paid Infy Pass opens Infosys for 60 days and never the whole site", async () => {
+  edgeEnv();
+  const at = new Date(Date.now() - 60_000).toISOString();
+  const end = new Date(Date.parse(at) + 60 * 86_400_000).toISOString();
+  const row = (plan) => ({ txnid: "o1", user_id: "asha", plan, created_at: at, status: "created" });
+  const paid = async () => ({
+    order_id: "o1",
+    payment_id: "p1",
+    signature: await hmac("o1|p1"),
+    coupon_code: "infy149",
+  });
+  const hook = JSON.stringify({
+    event: "payment.captured",
+    payload: { payment: { entity: { id: "p1", order_id: "o1", amount: 19900, notes: {} } } },
+  });
+  const tables = { payment_transactions: [row("infy")], profiles: [], infy_passes: [] };
+
+  const verify = await edgeFunction("verify-razorpay-payment", tables);
+  assert.equal((await verify({ ...(await paid()), signature: "bad" })).status, 400);
+  assert.equal((await verify(await paid(), { Authorization: "Bearer someone" })).status, 403);
+  assert.equal(tables.infy_passes.length, 0);
+  assert.deepEqual(await verify(await paid()), {
+    status: 200,
+    success: true,
+    plan: "infy",
+    expires_at: end,
+  });
+  assert.equal(tables.coupon_usages[0].coupon_code, "INFY149");
+
+  // The webhook repeats the same order: same end date, still one row.
+  const webhook = await edgeFunction("razorpay-webhook", tables);
+  assert.equal((await webhook(hook, { "x-razorpay-signature": await hmac(hook) })).status, 200);
+  assert.equal(tables.infy_passes.length, 1);
+  assert.equal(tables.infy_passes[0].expires_at, end);
+  assert.equal(tables.payment_transactions[0].status, "success");
+  assert.equal(tables.profiles.length, 0);
+
+  // The webhook alone is enough when the browser closed early.
+  const alone = { payment_transactions: [row("infy")], profiles: [], infy_passes: [] };
+  const only = await edgeFunction("razorpay-webhook", alone);
+  await only(hook, { "x-razorpay-signature": await hmac(hook) });
+  assert.equal(alone.infy_passes[0].expires_at, end);
+  assert.equal(alone.profiles.length, 0);
+
+  const content = await edgeFunction("se-premium-content", tables);
+  assert.deepEqual(await content({ action: "status" }), {
+    status: 200,
+    access: true,
+    infyUntil: end,
+  });
+  assert.ok((await content({ action: "mock" })).sections.length);
+  tables.infy_passes[0].expires_at = at;
+  assert.equal((await content({ action: "status" })).access, false);
+  assert.equal((await content({ action: "mock" })).status, 403);
+
+  // The other passes still work as before.
+  const drive = { payment_transactions: [row("drive")], profiles: [], infy_passes: [] };
+  const verifyDrive = await edgeFunction("verify-razorpay-payment", drive);
+  assert.equal((await verifyDrive(await paid())).plan, "drive");
+  assert.equal(drive.profiles[0].is_premium, true);
+  assert.equal(drive.infy_passes.length, 0);
+});
+
+test("only an admin changes Infy coupons, and only to a sensible code and price", async () => {
+  edgeEnv();
+  const tables = {};
+  const admin = await edgeFunction("admin-coupons", tables);
+  const key = { "x-admin-key": "admin" };
+  const save = { action: "infy_save", code: "infy149", price: 149 };
+  assert.equal((await admin(save, {})).status, 401);
+  assert.deepEqual((await admin(save, key)).infy.codes[0].code, "INFY149");
+  for (const bad of [
+    { price: 199 },
+    { price: 0 },
+    { price: 9.5 },
+    { code: "a b" },
+    { code: "HARRY20" },
+    { code: "NANDU_INSIGHTS" },
+  ])
+    assert.equal((await admin({ ...save, ...bad }, key)).status, 400, JSON.stringify(bad));
+  assert.equal(tables.infy_coupons.length, 1);
+  await admin({ action: "infy_active", code: "INFY149", active: false }, key);
+  assert.equal(tables.infy_coupons[0].active, false);
+  assert.equal(
+    (await admin({ action: "infy_active", code: "NOPE", active: true }, key)).status,
+    404,
+  );
+});

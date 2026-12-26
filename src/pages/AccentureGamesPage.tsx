@@ -91,7 +91,7 @@ const AccentureGamesPage = ({ id }: { id: "hub" | "matrix" | "balloon" | "maze" 
             Practise more levels
           </h2>
           <p className="ws-sub">
-            Create a free account to play more levels with the timer on. Premium unlocks the rest.
+            Create a free account to play more levels with the timer on. A pass opens the rest.
           </p>
           <div className="ws-acts">
             <Link

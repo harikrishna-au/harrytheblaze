@@ -29,7 +29,7 @@ import { SceneArt, SkillArt } from "./Art";
 import type { IconName } from "./Icon3d";
 import { openedTools } from "./opened";
 import { FREE_SET_COUNT, SET_COUNT, setsFor } from "./sets";
-import { useStudy } from "./store";
+import { opensCoding, useStudy } from "./store";
 
 export interface Tool {
   to: string;
@@ -86,7 +86,7 @@ export function useStages(): Stage[] {
   const games = GROUPS.flatMap((g) => g.games);
   const setTotal = hasPass ? SET_COUNT : FREE_SET_COUNT;
   const scored = Object.keys(s.scores).length;
-  const codingTotal = hasPass ? TOTAL_PROBLEMS : FREE_COUNT;
+  const codingTotal = opensCoding(s) ? TOTAL_PROBLEMS : FREE_COUNT;
 
   return [
     {
@@ -284,7 +284,7 @@ export function useCompanyTools(company: Company): Tool[] {
   const skills = roundSkills(company);
   const sets = skills.flatMap(setsFor).filter((x) => x.free || s.pass);
   const setsDone = sets.filter((x) => s.sets[x.id]).length;
-  const picks = companyPool(company.id).filter(({ p }) => s.pass || FREE_IDS.has(p.id));
+  const picks = companyPool(company.id).filter(({ p }) => opensCoding(s) || FREE_IDS.has(p.id));
   const solved = picks.filter(({ p }) => s.solved.includes(p.id)).length;
   const open = s.pass ? "" : " free";
   return all.map((t) => {

@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { crypto } from "https://deno.land/std@0.168.0/crypto/mod.ts";
 import { LATE_STATUSES, recoverLatePayment } from "../_shared/late-payment.ts";
 import { fulfilSePurchase } from "../_shared/se-premium.ts";
+import { grantInfy } from "../_shared/infy.ts";
 import { grant, txnPass } from "../_shared/plans.ts";
 
 function escapeHtml(value: string) {
@@ -263,7 +264,11 @@ serve(async (req: Request) => {
                 }).eq('txnid', orderId);
             }
 
-            if (premiumUserId && !refused) {
+            if (premiumUserId && orderId && bought && bought !== 'legacy' && bought.pass.id === 'infy') {
+                // Infosys preparation only: the profile and Clerk, which open the whole site, are left alone.
+                // It throws when it cannot save, so Razorpay sends the webhook again.
+                await grantInfy(supabaseAdmin, premiumUserId, orderId, bought.pass, bought.createdAt);
+            } else if (premiumUserId && !refused) {
                 const profile: Record<string, unknown> = {
                     user_id: premiumUserId,
                     is_premium: true,

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Loader2, RefreshCw } from "lucide-react";
 import { getAdminSecret } from "@/lib/admin-auth";
+import InfyCoupons, { type InfyAdmin } from "./InfyCoupons";
 
 interface Coupon {
   code: string;
@@ -24,6 +25,28 @@ interface Result {
   truncated: boolean;
   coupons: Coupon[];
   se?: SeSales | null;
+  infy?: InfyAdmin | null;
+}
+
+/** Reads the page's numbers. With an action it changes an Infy coupon first. */
+async function call(body: Record<string, unknown> = {}): Promise<Result> {
+  const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-coupons`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      "x-admin-key": getAdminSecret(),
+    },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok)
+    throw new Error(
+      res.status === 401
+        ? "Admin session expired. Log out and log in again."
+        : data?.error || `Request failed (${res.status})`,
+    );
+  return data as Result;
 }
 
 const card = "rounded-xl border border-stone-200 bg-white p-4 shadow-sm";
@@ -40,23 +63,7 @@ export default function PaymentsSection() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-coupons`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          "x-admin-key": getAdminSecret(),
-        },
-        body: "{}",
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok)
-        throw new Error(
-          res.status === 401
-            ? "Admin session expired. Log out and log in again."
-            : body?.error || `Request failed (${res.status})`,
-        );
-      setData(body as Result);
+      setData(await call());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load coupon stats");
     } finally {
@@ -74,7 +81,7 @@ export default function PaymentsSection() {
         <div>
           <h2 className="font-head text-xl font-bold text-stone-900">Payments</h2>
           <p className="font-['Inter'] text-xs text-stone-500">
-            Infosys SE Playbook sales and coupon usage.
+            Infosys SE Playbook and Infy Pass sales, Infy coupons and coupon usage.
           </p>
         </div>
         <button
@@ -147,6 +154,14 @@ export default function PaymentsSection() {
             </div>
           </div>
         </section>
+      )}
+
+      {data?.infy && (
+        <InfyCoupons
+          infy={data.infy}
+          used={Object.fromEntries(data.coupons.map((c) => [c.code, c.count]))}
+          change={async (body) => setData(await call(body))}
+        />
       )}
 
       {data && (

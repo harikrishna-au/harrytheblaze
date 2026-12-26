@@ -8,7 +8,7 @@ import { SHORT_LABEL, FREE_EXTRAS, FULL_ITEMS, fullItemsFor } from "../data";
 import { HABITS, findQuestion, nextSet, setsFor } from "../sets";
 import { dayPlan } from "../drive";
 import { Icon3d, skillArt } from "../Icon3d";
-import { targetCompany, useStudy } from "../store";
+import { opensCoding, targetCompany, useStudy } from "../store";
 import { usePasses } from "../pricing";
 import { Page, PageHeader, RowLink, ScoreBar, SkillTile, niceDate, openSiteSearch } from "../ui";
 import { DailyQuestion } from "../Daily";
@@ -163,7 +163,7 @@ export function PracticeList() {
                 lead={<Icon3d name="guide" size={52} />}
                 title="Infosys SE Playbook and timed mock"
                 sub="86 solved questions and a full 54-question mock."
-                end={state.pass ? "Open" : `₹${SE_PRICE}`}
+                end={state.pass || state.infy ? "Open" : `₹${SE_PRICE}`}
               />
             </li>
           )}
@@ -172,11 +172,11 @@ export function PracticeList() {
           ).map((x) => (
             <li key={x.id}>
               <RowLink
-                to={state.pass ? x.to : `/full/${x.id}`}
+                to={state.pass || (x.id === "coding" && state.infy) ? x.to : `/full/${x.id}`}
                 lead={<Icon3d name={skillArt(x.skill)} size={52} />}
                 title={x.name}
                 sub={x.what}
-                end={state.pass ? "Open" : "With a pass"}
+                end={state.pass || (x.id === "coding" && state.infy) ? "Open" : "With a pass"}
               />
             </li>
           ))}
@@ -200,11 +200,13 @@ export function PracticeSkill() {
   const missed = state.missed.filter((id) => findQuestion(id)?.skill === skill).length;
   const paidItems = fullItemsFor(skill, state.company);
   const hasPass = Boolean(state.pass);
+  const allCoding = opensCoding(state);
+  const opens = (id: string) => hasPass || (id === "coding" && allCoding);
   const companyRounds = company
     ? company.rounds.filter((round) => round.skills.includes(skill))
     : [];
   const codingLink = company ? `/coding-questions?company=${company.id}` : "/coding-questions";
-  const openCodingCount = hasPass ? TOTAL_PROBLEMS : FREE_COUNT;
+  const openCodingCount = allCoding ? TOTAL_PROBLEMS : FREE_COUNT;
   const next = nextSet(skill, state.sets, hasPass);
 
   const mainContent = (
@@ -273,7 +275,7 @@ export function PracticeSkill() {
                 lead={<SkillTile skill="coding" size="sm" />}
                 title="Browse coding questions"
                 sub={
-                  hasPass
+                  allCoding
                     ? `${TOTAL_PROBLEMS} questions across ${CODING_TOPICS.length} topics, linked to public problem pages.`
                     : `${FREE_COUNT} free questions across ${CODING_TOPICS.length} topics. A pass opens all ${TOTAL_PROBLEMS}.`
                 }
@@ -316,7 +318,7 @@ export function PracticeSkill() {
                 lead={<SkillTile skill={skill} size="sm" />}
                 title="Infosys SE Playbook and timed mock"
                 sub="86 solved questions and a full 54-question mock."
-                end={hasPass ? "Included" : `₹${SE_PRICE}`}
+                end={hasPass || state.infy ? "Included" : `₹${SE_PRICE}`}
               />
             </li>
           </ul>
@@ -330,11 +332,11 @@ export function PracticeSkill() {
             {paidItems.map((item) => (
               <li key={item.id}>
                 <RowLink
-                  to={hasPass ? item.to : `/full/${item.id}`}
+                  to={opens(item.id) ? item.to : `/full/${item.id}`}
                   lead={<SkillTile skill={item.skill} size="sm" />}
                   title={item.name}
                   sub={item.what}
-                  end={hasPass ? "Included" : `From ₹${passes.drive.price}`}
+                  end={opens(item.id) ? "Included" : `From ₹${passes.drive.price}`}
                 />
               </li>
             ))}
