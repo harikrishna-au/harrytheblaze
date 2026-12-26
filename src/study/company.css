@@ -551,6 +551,70 @@
   block-size: 14px;
 }
 
+/* The pass that fits, inside the top card. */
+.st .hm-pass {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 16px;
+  background: #ffe9a8;
+  border-radius: 20px;
+}
+.st .hm-pass.wait {
+  visibility: hidden;
+}
+.hm-pass > svg {
+  inline-size: 24px;
+  block-size: 24px;
+}
+.st .hm-pass .st-btn {
+  grid-column: 1 / -1;
+}
+@media (min-width: 720px) {
+  .st .hm-pass {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .st .hm-pass .st-btn {
+    grid-column: auto;
+  }
+}
+
+/* The company's other open roles, one row each. */
+.st .hm-more h2 {
+  font-size: 1.0625rem;
+}
+.hm-more ul {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.st .hm-more li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 60px;
+  padding: 12px 14px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: var(--lift);
+}
+.st .hm-more li a:hover {
+  background: var(--raised);
+}
+.hm-more li .st-row-main > * {
+  display: block;
+}
+.hm-more li svg {
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
 /* Rounds as short rows. */
 .hm-rounds {
   list-style: none;

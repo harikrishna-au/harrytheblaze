@@ -198,6 +198,17 @@ const JOBS = [
   ),
 ];
 
+JOBS.push(
+  job(32, "Internship", "Infosys", "Internship", "Bengaluru", null, 1, ["Java", "SQL"]),
+  job(33, "Specialist Programmer", "Infosys Limited", "Full-time", "Pune", 9.5, 9, ["Java"], {
+    important_dates: `Last date to apply: ${soon(5)}`,
+  }),
+  // Closed, so Home must leave it out.
+  job(34, "Operations Executive", "Infosys", "Full-time", "Pune", 3, 30, [], {
+    important_dates: `Last date to apply: ${soon(-3)}`,
+  }),
+);
+
 /** Made-up seniors, so the call cards can be seen in test mode. */
 const SENIORS = [
   ["Meera (sample)", "Associate Engineer", "Accenture", 199],

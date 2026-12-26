@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Clock, Lock } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Clock, Lock } from "lucide-react";
 import {
   GENERAL,
   addDays,
@@ -13,7 +13,7 @@ import {
   type Company,
   type SkillId,
 } from "@/lib/companies";
-import { Offers } from "../Offers";
+import { Offers, PassStrip } from "../Offers";
 import { SHORT_LABEL } from "../data";
 import { FREE_IDS } from "@/pages/coding-questions/data";
 import { companyPool } from "@/pages/coding-questions/companySets";
@@ -27,6 +27,7 @@ import { deadlineOf, matchJob, type Job } from "../jobs/match";
 import { jobPath, payText } from "../jobs/parts";
 import { useJobProfile, useJobs } from "../jobs/useJobs";
 import { roundSteps } from "../progress";
+import { Short } from "../Short";
 import { StageBar } from "../StageBar";
 import { opensCoding, targetCompany, useStudy, type Stage, type StudyState } from "../store";
 import { useCompanyTools } from "../tools";
@@ -58,8 +59,8 @@ export function Today() {
 
 function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
   const { jobs } = useJobs();
-  const roles = companyJobs(jobs, company.id);
-  const job = roles.find((j) => isOpen(j)) ?? null;
+  const roles = companyJobs(jobs, company.id).filter((j) => isOpen(j));
+  const job = roles[0] ?? null;
   const stage = stageOf(s, job);
   const day = dayPlan(company, s, job);
   const ready = s.ratings ? readiness(company, s.ratings) : null;
@@ -98,6 +99,8 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
         </div>
 
         <StageBar company={company} stage={stage} job={job} />
+
+        <PassStrip company={company} main={!day.next} />
 
         <section className="hm-now" aria-labelledby="now-h" data-guru="task">
           <div className="hm-lead">
@@ -154,7 +157,8 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
       <div className="hm-cols">
         {job && (
           <aside className="hm-side" aria-label={`Jobs at ${company.name}`}>
-            <JobNow company={company} job={job} more={roles.length - 1} />
+            <JobNow company={company} job={job} />
+            {roles.length > 1 && <MoreJobs company={company} roles={roles.slice(1)} />}
           </aside>
         )}
         <div className="hm-main">
@@ -280,7 +284,7 @@ function Countdown({
 }
 
 /** The newest open role here, with what it asks for. Only facts from the listing. */
-function JobNow({ company, job, more }: { company: Company; job: Job; more: number }) {
+function JobNow({ company, job }: { company: Company; job: Job }) {
   const me = useJobProfile();
   const { jobs } = useStudy();
   const knows = me.skills.length > 0;
@@ -335,11 +339,46 @@ function JobNow({ company, job, more }: { company: Company; job: Job; more: numb
       <Link to={jobPath(job)} className="st-btn wide">
         See the job
       </Link>
-      {more > 0 && (
-        <Link to={`/hiring?q=${encodeURIComponent(company.name)}`} className="st-action-link">
-          {more} more at {company.name}
-        </Link>
-      )}
+    </section>
+  );
+}
+
+/** Every other role open at this company, so a student sees them all without leaving Home. */
+function MoreJobs({ company, roles }: { company: Company; roles: Job[] }) {
+  const { jobs } = useStudy();
+  return (
+    <section className="hm-more" aria-labelledby="more-jobs-h">
+      <h2 id="more-jobs-h">
+        {roles.length} more open at {company.name}
+      </h2>
+      <Short items={roles} n={5} what="jobs">
+        {(shown) => (
+          <ul>
+            {shown.map((job) => {
+              const facts = [job.type, payText(job), job.location].filter(Boolean).join(" · ");
+              const deadline = deadlineOf(job);
+              return (
+                <li key={job.id}>
+                  <Link to={jobPath(job)}>
+                    <span className="st-row-main">
+                      <span className="st-row-t">{job.title}</span>
+                      {facts && <span className="st-small">{facts}</span>}
+                      {deadline && <span className="st-small">{deadline}</span>}
+                    </span>
+                    {jobs.applied.includes(job.id) ? (
+                      <span className="st-tag good">
+                        <Check aria-hidden="true" /> Applied
+                      </span>
+                    ) : (
+                      <ChevronRight aria-hidden="true" />
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Short>
     </section>
   );
 }

@@ -47,7 +47,7 @@ export const PASS_COPY: Record<PassId, { tagline: string; points: string[] }> = 
 };
 
 const URL_ = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/pricing`;
-const CACHE = "ys_pricing_v2";
+const CACHE = "ys_pricing_v3";
 
 type Pricing = { live: boolean; plans: Pass[] };
 const legacy: Pricing = { live: false, plans: [] };

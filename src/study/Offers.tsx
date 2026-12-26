@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { BookOpen, Check, Ticket, type LucideIcon } from "lucide-react";
 import { useSeAccess } from "@/hooks/useSeAccess";
 import { track } from "@/lib/analytics";
-import type { SkillId } from "@/lib/companies";
+import { GENERAL, type Company, type SkillId } from "@/lib/companies";
 import { rest, resting } from "@/lib/feedback";
 import { SE_PRICE } from "@/lib/sePremium";
+import { FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questions/data";
 import { SE_GUIDE } from "@/pages/infosys-se/data";
 import { fullItemsFor, mainFullItem } from "./data";
 import { passName, usePasses } from "./pricing";
@@ -103,6 +104,48 @@ function useOffers(companyId: string | null): Offer[] {
       action: `Get the ${drive.name}, ₹${drive.price}`,
     },
   ];
+}
+
+/**
+ * The pass that fits this student, inside Home's top card. Free students only. `main` makes its button
+ * the orange one, for when the day has no next step of its own.
+ */
+export function PassStrip({ company, main }: { company: Company; main: boolean }) {
+  const { ready, pass, infy } = useStudy();
+  const { drive, infy: infyPass, sellsInfy, loading: pricing } = usePasses();
+  const { access, infyUntil, loading: checking } = useSeAccess();
+  const loading = pricing || checking;
+  const infosys = company.id === "infosys";
+  const forInfosys = infosys && sellsInfy;
+  const plan = forInfosys ? infyPass : drive;
+  const free = ready && !pass && !infy && !infyUntil && !(infosys && access);
+  const showing = free && !loading;
+  useEffect(() => {
+    if (showing) track("offer_view", { place: "home_top" });
+  }, [showing]);
+  if (!free) return null;
+  return (
+    // Its space is kept while we check what they own, so the page does not jump.
+    <aside className={`hm-pass${loading ? " wait" : ""}`} aria-label="Get a pass">
+      <Ticket aria-hidden="true" />
+      <div>
+        <p className="st-row-t">
+          Unlock full {company.id === GENERAL.id ? "practice" : `${company.name} practice`}
+        </p>
+        <p className="st-small">
+          {TOTAL_PROBLEMS - FREE_COUNT} more coding questions and{" "}
+          {forInfosys ? "the full SE mock" : "AI mock interviews"}, for {plan.days} days
+        </p>
+      </div>
+      <Link
+        to={`/pass?plan=${forInfosys ? "infy" : "drive"}`}
+        className={`st-btn${main ? " main" : ""}`}
+        onClick={() => track("offer_click", { offer: "home_top" })}
+      >
+        Get {plan.name}, ₹{plan.price}
+      </Link>
+    </aside>
+  );
 }
 
 /** One quiet line under a finished practice: what the full version adds to what they just did. */
