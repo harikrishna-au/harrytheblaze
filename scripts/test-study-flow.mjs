@@ -21,6 +21,7 @@ const { outputFiles } = await build({
       export { setOwnCompanies, roundSkills, GENERAL } from "./src/lib/companies";
       export { rememberTarget } from "./src/lib/targetCompany";
       export * as guru from "./src/study/guru/brain";
+      export * as gate from "./src/study/feedbackDue";
       export * as jobs from "./src/study/jobs/match";
       export * as tips from "./src/study/guru/tips";
       export { siteTour } from "./src/study/guru/tours";
@@ -770,4 +771,38 @@ test("the number is asked for once, once more after two weeks, then never", asyn
   assert.equal(ask({ skips: 1, skippedAt: "2026-12-11T09:00:00Z" }), true);
   assert.equal(ask({ skips: 2, skippedAt: "2026-01-01T10:00:00Z" }), false);
   assert.equal(ask({ phone: "+919812345210" }), false);
+});
+
+test("the full feedback form is required once, after a first practice or a first day", () => {
+  const s = {
+    ready: true,
+    syncFailed: false,
+    user: { id: "u", name: "Asha", email: "" },
+    setupDone: true,
+    feedbackAt: null,
+    days: [],
+    planStart: "2026-03-10",
+  };
+  const today = "2026-03-10";
+  assert.equal(m.gate.feedbackDue(s, today), false, "a new student gets to try it first");
+  assert.equal(m.gate.feedbackDue({ ...s, days: [today] }, today), true);
+  assert.equal(m.gate.feedbackDue(s, "2026-03-11"), true, "back another day without practising");
+  const due = { ...s, days: [today] };
+  assert.equal(m.gate.feedbackDue({ ...due, feedbackAt: "2026-03-10T10:00:00Z" }, today), false);
+  for (const wait of [{ user: null }, { ready: false }, { syncFailed: true }, { setupDone: false }])
+    assert.equal(m.gate.feedbackDue({ ...due, ...wait }, today), false);
+  for (const p of ["/today", "/practice/coding/start", "/game/x", "/ai-interview/hr", "/profile"])
+    assert.equal(m.gate.waitsForFeedback(p), true, p);
+  for (const p of ["/pass", "/pass/done", "/playbook", "/hiring", "/placement/x", "/terms", "/login",
+    "/setup", "/feedback", "/companies/tcs", "/arena/session/1/results"])
+    assert.equal(m.gate.waitsForFeedback(p), false, p);
+});
+
+test("sending the form is kept on the plan and survives later changes", () => {
+  m.store.update({ company: "accenture" });
+  m.store.markFeedbackGiven();
+  const at = m.store.getState().feedbackAt;
+  assert.ok(at);
+  m.store.switchCompany("infosys");
+  assert.equal(m.store.getState().feedbackAt, at);
 });

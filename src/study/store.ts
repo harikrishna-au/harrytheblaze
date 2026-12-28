@@ -75,6 +75,8 @@ export interface StudyState {
   /** Null when the student does not know the date yet. */
   drive: string | null;
   setupDone: boolean;
+  /** When they sent the full feedback form. Null until then, and the menu pages wait for it. */
+  feedbackAt: string | null;
   scores: Partial<Record<SkillId, Score>>;
   /** Null until the readiness check is taken. */
   ratings: Ratings | null;
@@ -111,6 +113,7 @@ interface StudyPlan extends SavedPlan {
   profiles?: Record<string, Partial<Profile>>;
   stage?: Stage | null;
   log?: DayLog;
+  feedbackAt?: string | null;
   /** True when `ratings` are only the neutral defaults, because no check was taken. */
   unrated?: boolean;
 }
@@ -226,6 +229,7 @@ function readSaved() {
     log: readLog(plan),
     drive,
     setupDone: !!plan,
+    feedbackAt: plan?.feedbackAt ?? null,
     scores: plan?.scores ?? {},
     lab: plan?.lab ?? [],
     sets: plan?.sets ?? {},
@@ -312,6 +316,7 @@ type PlanPatch = Partial<
     | "diagnostic"
     | "planStart"
     | "planDone"
+    | "feedbackAt"
   >
 >;
 
@@ -339,6 +344,7 @@ export function update(patch: PlanPatch) {
     profiles: next.profiles,
     stage: next.stage,
     log: next.log,
+    feedbackAt: next.feedbackAt,
   };
   saveCandidatePart("plan", plan);
   try {
@@ -402,6 +408,9 @@ export function setStage(stage: Stage) {
   update({ stage });
   track("stage_set", { company: state.company, stage });
 }
+
+/** They sent the full form. Kept on the plan, so no other device asks again. */
+export const markFeedbackGiven = () => update({ feedbackAt: new Date().toISOString() });
 
 /** Adds to what was finished today. */
 const logged = (...what: string[]): DayLog => {

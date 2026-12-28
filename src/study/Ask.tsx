@@ -27,20 +27,26 @@ export function AskUseful({ about }: { about: string }) {
       </p>
     );
 
+  // The tap itself is saved, so an answer counts even when they never press Send.
   const pick = (id: string) => {
     setPicked(id);
+    const label = RATINGS.find(([x]) => x === id)?.[1];
+    sendFeedback({ user, company, useful: label, message: `After ${about}.` }).catch(() => {
+      toast.error("That did not send. Try again.");
+      setPicked(null);
+    });
     track("practice_rating", { about, rating: id });
     rest("ask_useful", 7);
   };
   const send = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const words = String(new FormData(e.currentTarget).get("words") ?? "").trim();
-    const label = RATINGS.find(([id]) => id === picked)?.[1];
+    if (!words) return setState("sent");
     try {
       await sendFeedback({
         user,
         company,
-        message: `Useful? ${label}. After ${about}.${words ? ` ${words}` : ""}`,
+        message: `After ${about}: ${words}`,
       });
       setState("sent");
     } catch {
@@ -59,7 +65,8 @@ export function AskUseful({ about }: { about: string }) {
               type="button"
               className="st-chip"
               aria-pressed={picked === id}
-              onClick={() => pick(id)}
+              disabled={!!picked && picked !== id}
+              onClick={() => !picked && pick(id)}
             >
               {label}
             </button>

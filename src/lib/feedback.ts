@@ -28,6 +28,10 @@ export interface Feedback {
   user: { id: string; name: string } | null;
   company?: string | null;
   message?: string;
+  /** "Yes", "Partly" or "Not really". */
+  useful?: string;
+  worked?: string;
+  improve?: string;
   features?: string[];
   /** Set only when they asked to hear back. */
   notifyEmail?: string;
@@ -40,7 +44,13 @@ export interface Feedback {
 
 /** Saves to the `feedback` table in the shape /admin reads (see feedback-parse.ts). Throws when it fails. */
 export async function sendFeedback(f: Feedback): Promise<void> {
-  const text = [f.message?.trim(), f.mayQuote ? "(May be quoted by first name.)" : ""]
+  const text = [
+    f.useful ? `Useful? ${f.useful}.` : "",
+    f.worked?.trim() ? `Worked: ${f.worked.trim()}` : "",
+    f.improve?.trim() ? `Should be better: ${f.improve.trim()}` : "",
+    f.message?.trim(),
+    f.mayQuote ? "(May be quoted by first name.)" : "",
+  ]
     .filter(Boolean)
     .join(" ");
   const record = [

@@ -27,6 +27,7 @@ import SEO from "@/components/SEO";
 import { track } from "@/lib/analytics";
 import type { SkillId } from "@/lib/companies";
 import { useStudy } from "./store";
+import { FeedbackGate, useFeedbackGate } from "./FeedbackGate";
 import { Guru, GuruTop } from "./guru/Guru";
 import { noteOpened } from "./opened";
 import { noteLastPractice } from "@/app/lastPractice";
@@ -327,6 +328,7 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
   const { pathname } = useLocation();
   // Only once the account is known, so a member never sees it flash by.
   const sellPass = ready && !pass;
+  const gate = useFeedbackGate();
   const main = useRef<HTMLElement>(null);
   const searchRef = useRef<SearchDialogHandle>(null);
   const first = useRef(true);
@@ -479,7 +481,9 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
       <main id="main" ref={main} tabIndex={-1} className="st-main">
         {/* Each page is its own download: the menus stay put while one arrives. */}
         <Suspense fallback={<Loading>Opening the page</Loading>}>
-          {classic ? (
+          {gate.closed ? (
+            <FeedbackGate onServerDown={gate.letThrough} />
+          ) : classic ? (
             <ClassicStage>
               <Outlet />
             </ClassicStage>
@@ -496,8 +500,8 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
           <Link to="/feedback">Feedback</Link>
         </nav>
       </footer>
-      {nav && !playing && <Reminder />}
-      {nav && <InstallCard />}
+      {nav && !playing && !gate.closed && <Reminder />}
+      {nav && !gate.closed && <InstallCard />}
       {nav && <Guru quiet={playing} />}
       {nav && <NavList items={PLACES} className="st-tabs" icons />}
       {nav && <SearchDialog ref={searchRef} />}
