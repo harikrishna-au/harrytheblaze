@@ -520,11 +520,12 @@ async function edgeFunction(name, tables) {
     let change = null;
     const run = () => {
       const all = (tables[table] ??= []);
-      let hit = all.filter((r) => where.every(([k, v]) => r[k] === v));
+      let hit = all.filter((r) => where.every(([k, v]) => (r[k] ?? null) === v));
       if (change?.insert) all.push(change.insert);
       if (change?.update) hit.forEach((r) => Object.assign(r, change.update));
       if (change?.upsert) {
-        const old = all.find((r) => r[change.key] === change.upsert[change.key]);
+        const keys = change.key.split(",");
+        const old = all.find((r) => keys.every((k) => r[k] === change.upsert[k]));
         if (old) Object.assign(old, change.upsert);
         else all.push(change.upsert);
         hit = [change.upsert];
@@ -533,6 +534,7 @@ async function edgeFunction(name, tables) {
     };
     const q = {
       eq: (k, v) => (where.push([k, v]), q),
+      is: (k, v) => (where.push([k, v]), q),
       insert: (insert) => ((change = { insert }), q),
       update: (update) => ((change = { update }), q),
       upsert: (upsert, o) => ((change = { upsert, key: o.onConflict }), q),
@@ -574,9 +576,9 @@ const edgeEnv = () => {
 test("an Infy Pass costs 199, and its coupons and the others never mix", async () => {
   edgeEnv();
   const tables = {
-    infy_coupons: [
-      { code: "INFY149", price: 149, active: true },
-      { code: "INFYOFF", price: 99, active: false },
+    pass_coupons: [
+      { plan: "infy", code: "INFY149", price: 149, active: true },
+      { plan: "infy", code: "INFYOFF", price: 99, active: false },
     ],
   };
   const order = await edgeFunction("create-razorpay-order", tables);
@@ -633,6 +635,7 @@ test("a paid Infy Pass opens Infosys for 60 days and never the whole site", asyn
     expires_at: end,
   });
   assert.equal(tables.coupon_usages[0].coupon_code, "INFY149");
+  assert.equal(tables.coupon_usages[0].plan, "infy");
 
   // The webhook repeats the same order: same end date, still one row.
   const webhook = await edgeFunction("razorpay-webhook", tables);
@@ -665,31 +668,84 @@ test("a paid Infy Pass opens Infosys for 60 days and never the whole site", asyn
   const verifyDrive = await edgeFunction("verify-razorpay-payment", drive);
   assert.equal((await verifyDrive(await paid())).plan, "drive");
   assert.equal(drive.profiles[0].is_premium, true);
+  assert.equal(drive.coupon_usages[0].plan, "drive");
   assert.equal(drive.infy_passes.length, 0);
 });
 
-test("only an admin changes Infy coupons, and only to a sensible code and price", async () => {
+test("each pass has its own coupons, and one code can have a price on each", async () => {
   edgeEnv();
-  const tables = {};
+  const row = (plan, code, price, active = true) => ({ plan, code, price, active });
+  const tables = {
+    pass_coupons: [
+      row("drive", "BYPASS_IT", 199),
+      row("season", "BYPASS_IT", 599),
+      row("season", "ONLY_SEASON", 549),
+      row("drive", "HARRY20", 79, false),
+      row("season", "NANDU_INSIGHTS", 450),
+      row("drive", "TOO_HIGH", 299),
+    ],
+  };
+  const check = await edgeFunction("validate-coupon", tables);
+  const price = async (plan, coupon_code) => (await check({ plan, coupon_code })).amount ?? null;
+  assert.equal(await price("drive", "bypass_it"), 199);
+  assert.equal(await price("season", "BYPASS_IT"), 599);
+  assert.equal(await price("infy", "BYPASS_IT"), null);
+  assert.equal(await price("drive", "ONLY_SEASON"), null);
+  assert.equal(await price("drive", "HARRY20"), null, "admin turned the older code off");
+  assert.equal(await price("season", "NANDU_INSIGHTS"), 450, "a saved price replaces the older one");
+  assert.equal(await price("season", "NANDHU_INSIGHTS"), 499, "an older code still works");
+  assert.equal(await price("drive", "TOO_HIGH"), null);
+  assert.equal(await price(undefined, "BYPASS_IT"), 199, "no plan is a Drive Pass");
+
+  const order = await edgeFunction("create-razorpay-order", tables);
+  const buy = (plan, amount) => order({ plan, amount, coupon_code: "BYPASS_IT" });
+  assert.equal((await buy("drive", 199)).amount, 19900);
+  assert.equal((await buy("season", 599)).amount, 59900);
+  assert.equal((await buy("season", 199)).status, 400, "never the other pass's price");
+  assert.equal((await buy("infy")).status, 400);
+});
+
+test("only an admin changes coupons, per pass, and a reset hides old uses", async () => {
+  edgeEnv();
+  const use = (plan, archived_at = null) => ({
+    coupon_code: "BYPASS_IT",
+    plan,
+    archived_at,
+    created_at: "2026-12-28T10:00:00Z",
+  });
+  const tables = {
+    coupon_usages: [use("drive"), use("drive"), use("season"), use(null, "2026-12-28T14:00:00Z")],
+  };
   const admin = await edgeFunction("admin-coupons", tables);
   const key = { "x-admin-key": "admin" };
-  const save = { action: "infy_save", code: "infy149", price: 149 };
+  const save = { action: "coupon_save", plan: "drive", code: "bypass_it", price: 199 };
+  const codeOn = (r, plan, code) =>
+    r.passes.find((p) => p.id === plan).codes.find((c) => c.code === code);
   assert.equal((await admin(save, {})).status, 401);
-  assert.deepEqual((await admin(save, key)).infy.codes[0].code, "INFY149");
-  for (const bad of [
-    { price: 199 },
-    { price: 0 },
-    { price: 9.5 },
-    { code: "a b" },
-    { code: "HARRY20" },
-    { code: "NANDU_INSIGHTS" },
-  ])
+  assert.equal(tables.pass_coupons, undefined);
+  const saved = await admin(save, key);
+  assert.deepEqual(codeOn(saved, "drive", "BYPASS_IT"), {
+    code: "BYPASS_IT",
+    price: 199,
+    active: true,
+    used: 2,
+  });
+  assert.equal(saved.totalRedemptions, 3);
+  const both = await admin({ ...save, plan: "season", price: 599 }, key);
+  assert.equal(codeOn(both, "season", "BYPASS_IT").used, 1);
+  assert.equal(codeOn(both, "drive", "BYPASS_IT").price, 199);
+  for (const bad of [{ price: 299 }, { price: 0 }, { price: 9.5 }, { code: "a b" }, { plan: "x" }])
     assert.equal((await admin({ ...save, ...bad }, key)).status, 400, JSON.stringify(bad));
-  assert.equal(tables.infy_coupons.length, 1);
-  await admin({ action: "infy_active", code: "INFY149", active: false }, key);
-  assert.equal(tables.infy_coupons[0].active, false);
-  assert.equal(
-    (await admin({ action: "infy_active", code: "NOPE", active: true }, key)).status,
-    404,
-  );
+  assert.equal((await admin({ ...save, action: "infy_save" }, key)).status, 400);
+  assert.equal(tables.pass_coupons.length, 2);
+
+  // Switching a code on one pass leaves the other alone, and older codes can be switched too.
+  const off = (plan, code) =>
+    admin({ action: "coupon_active", plan, code, active: false }, key);
+  const after = await off("season", "BYPASS_IT");
+  assert.equal(codeOn(after, "season", "BYPASS_IT").active, false);
+  assert.equal(codeOn(after, "drive", "BYPASS_IT").active, true);
+  assert.equal(codeOn(after, "drive", "HARRY20").active, true);
+  assert.equal(codeOn(await off("drive", "HARRY20"), "drive", "HARRY20").active, false);
+  assert.equal((await off("infy", "HARRY20")).status, 404);
 });

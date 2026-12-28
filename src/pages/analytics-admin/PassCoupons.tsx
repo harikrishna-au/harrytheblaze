@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
 
-export interface InfyAdmin {
+export interface PassCouponList {
+  id: string;
+  name: string;
   /** What the pass costs without a coupon. */
   price: number;
-  codes: { code: string; price: number; active: boolean; created_at: string }[];
-  sales: { count: number; revenue: number } | null;
+  codes: { code: string; price: number; active: boolean; used: number }[];
 }
 
 const card = "rounded-xl border border-stone-200 bg-white p-4 shadow-sm";
@@ -13,15 +14,12 @@ const input =
 const button =
   "min-h-[44px] rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:bg-stone-50 disabled:opacity-50";
 
-/** Coupon codes that work on the Infy Pass and on nothing else. */
-export default function InfyCoupons({
-  infy,
-  used,
+/** The coupon codes of one pass. They work on that pass and on nothing else. */
+export default function PassCoupons({
+  pass,
   change,
 }: {
-  infy: InfyAdmin;
-  /** How many times each code was used. */
-  used: Record<string, number>;
+  pass: PassCouponList;
   change: (body: Record<string, unknown>) => Promise<void>;
 }) {
   const [code, setCode] = useState("");
@@ -50,8 +48,8 @@ export default function InfyCoupons({
     const amount = Number(price);
     if (
       await run(
-        { action: "infy_save", code: name, price: amount },
-        `${name} is on. Buyers pay ₹${amount}.`,
+        { action: "coupon_save", plan: pass.id, code: name, price: amount },
+        `${name} is on for the ${pass.name}. Buyers pay ₹${amount}.`,
       )
     ) {
       setCode("");
@@ -60,15 +58,13 @@ export default function InfyCoupons({
   };
 
   return (
-    <section aria-labelledby="infy-h" className="space-y-3 font-['Inter']">
+    <section aria-labelledby={`${pass.id}-codes`} className="space-y-3 font-['Inter']">
       <div>
-        <h2 id="infy-h" className="font-head text-xl font-bold text-stone-900">
-          Infy Pass coupons
+        <h2 id={`${pass.id}-codes`} className="font-head text-xl font-bold text-stone-900">
+          {pass.name} coupons
         </h2>
         <p className="text-xs text-stone-600">
-          These codes work on the ₹{infy.price} Infy Pass only, never on the Drive or Season Pass.
-          {infy.sales &&
-            ` Infy Passes sold: ${infy.sales.count.toLocaleString("en-IN")}, ₹${infy.sales.revenue.toLocaleString("en-IN")} collected.`}
+          These codes work on the ₹{pass.price} {pass.name} only.
         </p>
       </div>
 
@@ -99,7 +95,7 @@ export default function InfyCoupons({
             type="number"
             inputMode="numeric"
             min={1}
-            max={infy.price - 1}
+            max={pass.price - 1}
             step={1}
             value={price}
             onChange={(e) => setPrice(e.target.value)}
@@ -110,7 +106,8 @@ export default function InfyCoupons({
           {busy ? "Saving" : "Save code"}
         </button>
         <p className="text-xs text-stone-600 sm:col-span-3">
-          To change a price, save the same code again.
+          To change a price, save the same code again. Another pass can use the same code at its own
+          price.
         </p>
       </form>
 
@@ -121,17 +118,17 @@ export default function InfyCoupons({
         {message?.text}
       </p>
 
-      {infy.codes.length === 0 ? (
-        <p className={`${card} text-sm text-stone-600`}>No Infy codes yet.</p>
+      {pass.codes.length === 0 ? (
+        <p className={`${card} text-sm text-stone-600`}>No codes yet.</p>
       ) : (
         <ul className={`${card} divide-y divide-stone-200 !py-1`}>
-          {infy.codes.map((c) => (
+          {pass.codes.map((c) => (
             <li key={c.code} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <p className="break-all text-sm font-semibold text-stone-900">{c.code}</p>
                 <p className="text-xs text-stone-600">
-                  Buyer pays ₹{c.price} · used {used[c.code] ?? 0} times ·{" "}
-                  {!c.active ? "off" : c.price < infy.price ? "on" : "no effect at this price"}
+                  Buyer pays ₹{c.price} · used {c.used} times ·{" "}
+                  {!c.active ? "off" : c.price < pass.price ? "on" : "no effect at this price"}
                 </p>
               </div>
               <button
@@ -140,7 +137,7 @@ export default function InfyCoupons({
                 disabled={busy}
                 onClick={() =>
                   void run(
-                    { action: "infy_active", code: c.code, active: !c.active },
+                    { action: "coupon_active", plan: pass.id, code: c.code, active: !c.active },
                     `${c.code} is ${c.active ? "off" : "on"}.`,
                   )
                 }

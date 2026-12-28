@@ -101,7 +101,7 @@ serve(async (req: Request) => {
                 status: 'success',
                 provider_reference_id: payment_id
             }).eq('txnid', order_id);
-            await recordCoupon(supabaseAdmin, coupon_code);
+            await recordCoupon(supabaseAdmin, coupon_code, 'infy');
             return new Response(JSON.stringify({ success: true, plan: 'infy', expires_at: until }), {
                 headers: { ...corsHeaders, 'Content-Type': 'application/json' }
             });
@@ -157,7 +157,7 @@ serve(async (req: Request) => {
             console.error('CLERK_SECRET_KEY missing; premium granted in DB only');
         }
 
-        await recordCoupon(supabaseAdmin, coupon_code);
+        await recordCoupon(supabaseAdmin, coupon_code, bought === 'legacy' ? null : bought.pass.id);
 
         return new Response(JSON.stringify({ success: true, clerk_synced: clerkSynced, plan: access.plan_type, expires_at: access.premium_expires_at }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -175,12 +175,13 @@ serve(async (req: Request) => {
 
 /** Counts a coupon. Always one spelling (UPPERCASE, trimmed), so reports never split one coupon in two. */
 // deno-lint-ignore no-explicit-any
-async function recordCoupon(db: any, raw: unknown) {
+async function recordCoupon(db: any, raw: unknown, plan: string | null) {
     const code = normalizeCoupon(raw);
     if (!code) return;
     try {
         await db.from('coupon_usages').insert({
             coupon_code: code,
+            plan, // each pass has its own codes, so uses are counted per pass
             amount: null // We default to tracking just the usage count for now
         });
     } catch (couponError) {

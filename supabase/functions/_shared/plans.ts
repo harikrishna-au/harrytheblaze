@@ -5,8 +5,8 @@
 // Prices can be changed without a deploy through the DRIVE_PASS_PRICE, SEASON_PASS_PRICE and
 // INFY_PASS_PRICE secrets (whole rupees).
 //
-// Drive and Season open the whole site. Infy opens Infosys preparation only, so its access and its
-// coupons are kept apart, in infy.ts.
+// Drive and Season open the whole site. Infy opens Infosys preparation only, so its access is
+// kept apart, in infy.ts. Coupons for all three are in pass-coupons.ts.
 
 export type PassId = "drive" | "season" | "infy";
 
@@ -61,22 +61,26 @@ const SEASON_COUPONS = new Map<string, number>([
   ["NANDU_INSIGHTS", 499],
 ]);
 
-/**
- * What a coupon (trimmed, upper case) makes this pass cost, or null when it does not apply.
- * Infy Pass coupons are in the database: see infyCouponPrice.
- */
-export function couponPrice(pass: Pass, code: string): number | null {
-  if (!code) return null;
-  if (pass.id === "season") return SEASON_COUPONS.get(code) ?? null;
-  if (!pass.coupons) return null;
-  let codes: Record<string, number> = {};
+/** The codes a pass had before pass_coupons, with the price each gives. Admin can replace or stop them. */
+export function builtInCoupons(pass: Pass): Record<string, number> {
+  if (pass.id === "season") return Object.fromEntries(SEASON_COUPONS);
+  if (!pass.coupons) return {};
   try {
-    codes = JSON.parse(Deno.env.get("COUPON_CODES_JSON") ?? "{}");
+    const codes = JSON.parse(Deno.env.get("COUPON_CODES_JSON") ?? "{}") as Record<string, unknown>;
+    return Object.fromEntries(
+      Object.entries(codes).filter(
+        (c): c is [string, number] => Number.isInteger(c[1]) && (c[1] as number) > 0,
+      ),
+    );
   } catch {
-    return null;
+    return {};
   }
-  const price = codes[code];
-  return typeof price === "number" && Number.isInteger(price) && price > 0 ? price : null;
+}
+
+/** What a built-in coupon (trimmed, upper case) makes this pass cost, or null. See pass-coupons.ts. */
+export function couponPrice(pass: Pass, code: string): number | null {
+  const codes = builtInCoupons(pass);
+  return code && Object.hasOwn(codes, code) ? codes[code] : null;
 }
 
 /**

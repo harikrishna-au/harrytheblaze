@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Loader2, RefreshCw } from "lucide-react";
 import { getAdminSecret } from "@/lib/admin-auth";
-import InfyCoupons, { type InfyAdmin } from "./InfyCoupons";
+import PassCoupons, { type PassCouponList } from "./PassCoupons";
 
 interface Coupon {
   code: string;
@@ -25,10 +25,11 @@ interface Result {
   truncated: boolean;
   coupons: Coupon[];
   se?: SeSales | null;
-  infy?: InfyAdmin | null;
+  passes?: PassCouponList[] | null;
+  infySales?: { count: number; revenue: number } | null;
 }
 
-/** Reads the page's numbers. With an action it changes an Infy coupon first. */
+/** Reads the page's numbers. With an action it changes a coupon first. */
 async function call(body: Record<string, unknown> = {}): Promise<Result> {
   const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-coupons`, {
     method: "POST",
@@ -81,7 +82,7 @@ export default function PaymentsSection() {
         <div>
           <h2 className="font-head text-xl font-bold text-stone-900">Payments</h2>
           <p className="font-['Inter'] text-xs text-stone-500">
-            Infosys SE Playbook and Infy Pass sales, Infy coupons and coupon usage.
+            Infosys SE Playbook and Infy Pass sales, coupons for each pass, and coupon usage.
           </p>
         </div>
         <button
@@ -156,20 +157,23 @@ export default function PaymentsSection() {
         </section>
       )}
 
-      {data?.infy && (
-        <InfyCoupons
-          infy={data.infy}
-          used={Object.fromEntries(data.coupons.map((c) => [c.code, c.count]))}
-          change={async (body) => setData(await call(body))}
-        />
+      {data?.infySales && (
+        <p className={`${card} font-['Inter'] text-sm text-stone-800`}>
+          Infy Passes sold: {data.infySales.count.toLocaleString("en-IN")}, ₹
+          {data.infySales.revenue.toLocaleString("en-IN")} collected.
+        </p>
       )}
+      {data?.passes?.map((pass) => (
+        <PassCoupons key={pass.id} pass={pass} change={async (body) => setData(await call(body))} />
+      ))}
 
       {data && (
         <>
           <div>
             <h2 className="font-head text-xl font-bold text-stone-900">Coupon usage</h2>
             <p className="font-['Inter'] text-xs text-stone-500">
-              All time. Upper and lower case count as the same coupon.
+              All passes together, since the last reset. Upper and lower case count as the same
+              coupon.
               {data.truncated && " Showing the oldest part only."}
             </p>
           </div>
