@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { toast } from "sonner";
+import { getCompany } from "@/lib/companies";
+import { exploredShare, readExplored } from "./explored";
 import { FeedbackForm } from "./FeedbackForm";
 import { feedbackDue, waitsForFeedback } from "./feedbackDue";
 import { useStudy } from "./store";
@@ -16,7 +18,11 @@ let serverDown = false;
 export function useFeedbackGate() {
   const study = useStudy();
   const { pathname } = useLocation();
-  const due = feedbackDue(study);
+  const used = readExplored(study.user?.id ?? "");
+  const due = feedbackDue(study, {
+    seconds: used.seconds,
+    share: exploredShare(used.parts, getCompany(study.company ?? undefined), !!study.pass),
+  });
   const [seen, setSeen] = useState<{ pathname: string; due: boolean } | null>(null);
   const [, redraw] = useState(0);
   const known = study.ready && seen?.pathname === pathname;

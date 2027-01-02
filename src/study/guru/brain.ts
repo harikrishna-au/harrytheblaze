@@ -284,9 +284,13 @@ const RULES: Rule[] = [
     text: "In the arena you solve a problem live with a friend, or race someone you do not know.",
     actions: [{ label: "Open the arena", to: "/arena" }],
   })),
-  when(/\b(mock tests?|full test|timed test|exam)\b/, () => ({
-    text: "The full timed mock is the Infosys SE test: 54 questions against the clock. For speaking and interviews, the AI rounds score you at the end.",
-    actions: [{ label: "Infosys mock test", to: "/playbook" }, ...go("speaking", "interview")],
+  when(/\b(mock tests?|full test|timed test|exam)\b/, (f) => ({
+    text: "The timed mock covers every written section your company tests and scores each one. Infosys also has a full 54-question SE mock. For speaking and interviews, the AI rounds score you at the end.",
+    actions: [
+      { label: "Timed mock", to: `/mock/${f.company?.id ?? "general"}` },
+      ...(f.company?.id === "infosys" ? [{ label: "Infosys SE mock", to: "/playbook" }] : []),
+      ...go("speaking", "interview"),
+    ],
   })),
   when(/\b(editor|compiler|run (my )?code|ide|write code)\b/, () => ({
     text: "The coding lab has 50 original problems with an editor right on the page. Write your code, run the examples, then submit.",

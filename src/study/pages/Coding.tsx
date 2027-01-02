@@ -152,18 +152,6 @@ function LockedProblemRow({ problem, topicName }: { problem: Problem; topicName:
   );
 }
 
-function TopicDetails({ defaultOpen, children }: { defaultOpen: boolean; children: ReactNode }) {
-  const ref = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    if (defaultOpen && ref.current) ref.current.open = true;
-  }, [defaultOpen]);
-  return (
-    <details ref={ref} className="st-details">
-      {children}
-    </details>
-  );
-}
-
 export function CodingQuestions() {
   const passes = usePasses();
   const [params, setParams] = useSearchParams();
@@ -197,7 +185,16 @@ export function CodingQuestions() {
     setQInput(urlQ);
   }, [urlQ]);
 
-  const updateFilter = (patch: { q?: string; level?: LevelFilter; status?: StatusFilter }) => {
+  const topic = CODING_TOPICS.find((t) => t.id === params.get("topic"));
+  const resultsRef = useRef<HTMLHeadingElement>(null);
+  const tapped = useRef(false);
+
+  const updateFilter = (patch: {
+    q?: string;
+    level?: LevelFilter;
+    status?: StatusFilter;
+    topic?: string;
+  }) => {
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -213,6 +210,10 @@ export function CodingQuestions() {
         if (patch.q !== undefined) {
           if (patch.q) next.set("q", patch.q);
           else next.delete("q");
+        }
+        if (patch.topic !== undefined) {
+          if (patch.topic) next.set("topic", patch.topic);
+          else next.delete("topic");
         }
         if (patch.level !== undefined) {
           if (patch.level !== "all") next.set("level", patch.level.toLowerCase());
@@ -237,8 +238,23 @@ export function CodingQuestions() {
   const clearFilters = () => {
     if (urlQ !== "") writtenQs.current.push("");
     setQInput("");
-    updateFilter({ q: "", level: "all", status: "all" });
+    updateFilter({ q: "", level: "all", status: "all", topic: "" });
   };
+  const pickTopic = (id: string) => {
+    tapped.current = !!id;
+    updateFilter({ topic: id });
+  };
+  // Once the list is on the page, go to it. Only after a tap, never when a link opens with a topic.
+  const topicId = topic?.id;
+  useEffect(() => {
+    if (!topicId || !tapped.current) return;
+    tapped.current = false;
+    resultsRef.current?.focus({ preventScroll: true });
+    resultsRef.current?.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }, [topicId]);
 
   const solvedSet = useMemo(() => new Set(state.solved), [state.solved]);
   const isOpen = (id: string) => hasPass || FREE_IDS.has(id);
@@ -257,23 +273,25 @@ export function CodingQuestions() {
   const lockedTotal = TOTAL_PROBLEMS - progress.total;
 
   const query = qInput.trim().toLowerCase();
-  const isFiltered = query.length > 0 || level !== "all" || status !== "all";
+  const isFiltered = !!topic || query.length > 0 || level !== "all" || status !== "all";
 
   const [shown, setShown] = useState(PAGE_SIZE);
   useEffect(() => {
     setShown(PAGE_SIZE);
-  }, [query, level, status]);
+  }, [query, level, status, topic]);
 
   // Everything the words find. The buttons then narrow it, and count what each would leave.
   const found = useMemo(() => {
     const terms = query.split(/\s+/).filter(Boolean);
-    return ALL_FLAT.filter((item) => terms.every((term) => item.haystack.includes(term))).map(
-      (item) => {
-        const open = hasPass || FREE_IDS.has(item.problem.id);
-        return { ...item, open, solved: open && solvedSet.has(item.problem.id) };
-      },
-    );
-  }, [query, hasPass, solvedSet]);
+    return ALL_FLAT.filter(
+      (item) =>
+        (!topic || item.topic.id === topic.id) &&
+        terms.every((term) => item.haystack.includes(term)),
+    ).map((item) => {
+      const open = hasPass || FREE_IDS.has(item.problem.id);
+      return { ...item, open, solved: open && solvedSet.has(item.problem.id) };
+    });
+  }, [query, hasPass, solvedSet, topic]);
   const narrow = (l: LevelFilter, s: StatusFilter) =>
     found.filter(
       (x) =>
@@ -289,7 +307,7 @@ export function CodingQuestions() {
   const visibleMatches = allMatches.slice(0, shown);
   const hasMoreMatches = visibleMatches.length < allMatches.length;
 
-  const matchCountLabel = `${allMatches.length} of ${ALL_FLAT.length} questions`;
+  const matchCountLabel = `${allMatches.length} of ${topic?.problems.length ?? ALL_FLAT.length} questions`;
 
   const picks = useMemo(() => (company ? companyPool(company.id) : []), [company]);
   const openPicks = picks.filter(({ p }) => isOpen(p.id));
@@ -331,141 +349,173 @@ export function CodingQuestions() {
         }
       />
 
-      {/* Top card: solved ring, Easy/Medium/Hard breakdown, and Up next */}
-      <section className="st-coding-top-wrap" aria-label="Coding progress and next question">
-        <div className="st-card st-coding-top">
-          <div className="st-coding-prog">
-            <div className="st-coding-prog-body">
-              <Ring
-                value={progress.solved}
-                max={progress.total}
-                display={`${progress.solved}`}
-                sub={`of ${progress.total}`}
-                label="Coding questions solved"
-                valueText={`${progress.solved} of ${progress.total} solved`}
-                tone={progress.total > 0 && progress.solved >= progress.total ? "good" : "main"}
-              />
-              <ul className="st-coding-levels" aria-label="Solved by difficulty">
-                {levelStats.map((item) => (
-                  <li key={item.level} className="st-coding-level">
-                    <div className="st-coding-level-head">
-                      <span className="st-coding-level-name">{item.level}</span>
-                      <span className="st-coding-level-val">
-                        {item.total ? `${item.solved} / ${item.total}` : "With a pass"}
-                      </span>
-                    </div>
-                    {item.total > 0 && (
-                      <ScoreBar
-                        value={item.solved}
-                        max={item.total}
-                        label={`${item.level}: ${item.solved} of ${item.total} solved`}
-                      />
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {!state.user && (
-              <p className="st-small st-coding-sync-note">
-                Saved on this device.{" "}
-                <Link to={`/login?return_to=${encodeURIComponent(returnPath)}`} className="st-link">
-                  Sign in
-                </Link>{" "}
-                to keep progress.
-              </p>
-            )}
-          </div>
-
-          <div className="st-coding-next">
-            {nextItem ? (
-              <>
-                <div className="st-coding-next-head">
-                  <h2 className="st-coding-kicker">
-                    {nextPick && company ? `Up next for ${company.name}` : "Up next"}
-                  </h2>
-                  <p id="coding-next-title" className="st-coding-next-title">
-                    {nextItem.problem.title}
-                  </p>
-                  <p className="st-small">
-                    {[nextItem.topic.title, nextItem.problem.difficulty, nextHost]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                </div>
-                <div className="st-actions">
-                  {nextItem.problem.link && (
-                    <a
-                      href={nextItem.problem.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="st-btn main"
-                      aria-describedby="coding-next-title"
-                    >
-                      Open question <ExternalLink aria-hidden="true" />
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    className="st-btn"
-                    onClick={() => toggleSolved(nextItem.problem.id)}
-                  >
-                    <Check aria-hidden="true" />
-                    Mark solved
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="st-coding-next-head">
-                  <h2 className="st-coding-kicker">Up next</h2>
-                  <p className="st-coding-next-title st-coding-all-done">
-                    <CheckCircle2 aria-hidden="true" />
-                    {hasPass
-                      ? `All ${progress.total} questions solved`
-                      : `All ${progress.total} free questions solved`}
-                  </p>
-                  <p className="st-small">
-                    {hasPass
-                      ? "You have solved every question in the sheet. Pick any topic below to revise."
-                      : `You have solved every free question. A pass opens ${lockedTotal} more across all ${CODING_TOPICS.length} topics.`}
-                  </p>
-                </div>
-                {!hasPass && (
-                  <div className="st-actions">
-                    <Link to="/full/coding" className="st-btn">
-                      See what is included
-                    </Link>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </div>
+      <section className="st-coding-topics-wrap" aria-labelledby="topics-h">
+        <h2 id="topics-h">Pick a topic</h2>
+        <ul className="cq-topics">
+          {CODING_TOPICS.map((t) => {
+            const open = t.problems.filter((p) => isOpen(p.id));
+            const done = open.filter((p) => solvedSet.has(p.id)).length;
+            return (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  className="cq-topic"
+                  aria-pressed={topic?.id === t.id}
+                  onClick={() => pickTopic(topic?.id === t.id ? "" : t.id)}
+                >
+                  <span className="st-row-t">{t.title}</span>
+                  <span className="st-small">
+                    {open.length ? `${done} of ${open.length} solved` : "With a pass"}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
-      {codedToday ? (
-        <div className="st-note st-split" role="status">
-          <span>Today’s coding task is done.</span>
-          <Link to="/today" className="st-action-link">
-            Back to Home
-          </Link>
-        </div>
-      ) : (
-        state.user && (
-          <Link to="/everyday-india-coding" className="st-hub-card">
-            <span className="st-tile st-tile-coding st-tile-md" aria-hidden="true">
-              <Terminal />
-            </span>
-            <span className="st-row-main">
-              <span className="st-row-t">Write and run code here instead</span>
-              <span className="st-small">
-                50 original questions in a built-in editor. Passing the tests counts as today’s
-                coding practice.
-              </span>
-            </span>
-          </Link>
-        )
+      {/* Solved so far and up next. Out of the way while one topic is open, so its list is near. */}
+      {!topic && (
+        <>
+          <section className="st-coding-top-wrap" aria-label="Coding progress and next question">
+            <div className="st-card st-coding-top">
+              <div className="st-coding-prog">
+                <div className="st-coding-prog-body">
+                  <Ring
+                    value={progress.solved}
+                    max={progress.total}
+                    display={`${progress.solved}`}
+                    sub={`of ${progress.total}`}
+                    label="Coding questions solved"
+                    valueText={`${progress.solved} of ${progress.total} solved`}
+                    tone={progress.total > 0 && progress.solved >= progress.total ? "good" : "main"}
+                  />
+                  <ul className="st-coding-levels" aria-label="Solved by difficulty">
+                    {levelStats.map((item) => (
+                      <li key={item.level} className="st-coding-level">
+                        <div className="st-coding-level-head">
+                          <span className="st-coding-level-name">{item.level}</span>
+                          <span className="st-coding-level-val">
+                            {item.total ? `${item.solved} / ${item.total}` : "With a pass"}
+                          </span>
+                        </div>
+                        {item.total > 0 && (
+                          <ScoreBar
+                            value={item.solved}
+                            max={item.total}
+                            label={`${item.level}: ${item.solved} of ${item.total} solved`}
+                          />
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {!state.user && (
+                  <p className="st-small st-coding-sync-note">
+                    Saved on this device.{" "}
+                    <Link
+                      to={`/login?return_to=${encodeURIComponent(returnPath)}`}
+                      className="st-link"
+                    >
+                      Sign in
+                    </Link>{" "}
+                    to keep progress.
+                  </p>
+                )}
+              </div>
+
+              <div className="st-coding-next">
+                {nextItem ? (
+                  <>
+                    <div className="st-coding-next-head">
+                      <h2 className="st-coding-kicker">
+                        {nextPick && company ? `Up next for ${company.name}` : "Up next"}
+                      </h2>
+                      <p id="coding-next-title" className="st-coding-next-title">
+                        {nextItem.problem.title}
+                      </p>
+                      <p className="st-small">
+                        {[nextItem.topic.title, nextItem.problem.difficulty, nextHost]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                    <div className="st-actions">
+                      {nextItem.problem.link && (
+                        <a
+                          href={nextItem.problem.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="st-btn main"
+                          aria-describedby="coding-next-title"
+                        >
+                          Open question <ExternalLink aria-hidden="true" />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        className="st-btn"
+                        onClick={() => toggleSolved(nextItem.problem.id)}
+                      >
+                        <Check aria-hidden="true" />
+                        Mark solved
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="st-coding-next-head">
+                      <h2 className="st-coding-kicker">Up next</h2>
+                      <p className="st-coding-next-title st-coding-all-done">
+                        <CheckCircle2 aria-hidden="true" />
+                        {hasPass
+                          ? `All ${progress.total} questions solved`
+                          : `All ${progress.total} free questions solved`}
+                      </p>
+                      <p className="st-small">
+                        {hasPass
+                          ? "You have solved every question in the sheet. Pick any topic above to revise."
+                          : `You have solved every free question. A pass opens ${lockedTotal} more across all ${CODING_TOPICS.length} topics.`}
+                      </p>
+                    </div>
+                    {!hasPass && (
+                      <div className="st-actions">
+                        <Link to="/full/coding" className="st-btn">
+                          See what is included
+                        </Link>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {codedToday ? (
+            <div className="st-note st-split" role="status">
+              <span>Today’s coding task is done.</span>
+              <Link to="/today" className="st-action-link">
+                Back to Home
+              </Link>
+            </div>
+          ) : (
+            state.user && (
+              <Link to="/everyday-india-coding" className="st-hub-card">
+                <span className="st-tile st-tile-coding st-tile-md" aria-hidden="true">
+                  <Terminal />
+                </span>
+                <span className="st-row-main">
+                  <span className="st-row-t">Write and run code here instead</span>
+                  <span className="st-small">
+                    50 original questions in a built-in editor. Passing the tests counts as today’s
+                    coding practice.
+                  </span>
+                </span>
+              </Link>
+            )
+          )}
+        </>
       )}
 
       <form
@@ -528,11 +578,21 @@ export function CodingQuestions() {
       </form>
 
       {isFiltered ? (
-        <section className="st-coding-results" aria-label="Filtered coding questions">
+        <section className="st-coding-results" aria-labelledby="results-h">
+          <div className="st-split">
+            <h2 id="results-h" ref={resultsRef} tabIndex={-1}>
+              {topic?.title ?? "Questions found"}
+            </h2>
+            {topic && (
+              <button type="button" className="st-action-link" onClick={() => pickTopic("")}>
+                All topics
+              </button>
+            )}
+          </div>
           {allMatches.length === 0 ? (
             <div className="st-card quiet st-coding-empty st-stack">
               <div className="st-tight">
-                <h2>No matching questions</h2>
+                <h3>No matching questions</h3>
                 <p className="st-small">Try another title or topic, or take a filter off.</p>
               </div>
               <div>
@@ -588,7 +648,7 @@ export function CodingQuestions() {
                   </p>
                 </div>
                 <Link to="/coding-questions" className="st-action-link">
-                  Show all topics only
+                  Hide these picks
                 </Link>
               </div>
 
@@ -623,78 +683,6 @@ export function CodingQuestions() {
               )}
             </section>
           )}
-
-          <section className="st-coding-topics-wrap" aria-labelledby="topics-h">
-            <h2 id="topics-h">All topics</h2>
-            {CODING_TOPICS.length === 0 ? (
-              <p className="st-sub st-coding-topic-note">
-                No coding topics are available right now.
-              </p>
-            ) : (
-              <Short items={CODING_TOPICS} n={8} what="topics">
-                {(shownTopics) => (
-                  <ul className="st-list">
-                    {shownTopics.map((topic) => {
-                      const openProblems = topic.problems.filter((p) => isOpen(p.id));
-                      const lockedCount = topic.problems.length - openProblems.length;
-                      const topicSolved = openProblems.filter((p) => solvedSet.has(p.id)).length;
-
-                      return (
-                        <li key={topic.id}>
-                          <TopicDetails defaultOpen={false}>
-                            <summary className="st-coding-topic-sum">
-                              <ChevronRight aria-hidden="true" />
-                              <span className="st-row-main">
-                                <span className="st-row-t">{topic.title}</span>
-                                <span className="st-small">
-                                  {lockedCount > 0
-                                    ? `${openProblems.length} free · ${lockedCount} more with a pass`
-                                    : `${openProblems.length} questions`}
-                                </span>
-                              </span>
-                              <span className="st-coding-topic-meter">
-                                <span className="st-coding-topic-count">
-                                  {topicSolved} / {openProblems.length}
-                                </span>
-                                <ScoreBar
-                                  value={topicSolved}
-                                  max={openProblems.length}
-                                  label={`${topic.title}: ${topicSolved} of ${openProblems.length} solved`}
-                                />
-                              </span>
-                            </summary>
-
-                            {openProblems.length > 0 && (
-                              <ul className="st-list st-coding-list-tight">
-                                {openProblems.map((problem) => (
-                                  <ProblemRow
-                                    key={problem.id}
-                                    problem={problem}
-                                    inputId={`topic-${problem.id}`}
-                                    solved={solvedSet.has(problem.id)}
-                                  />
-                                ))}
-                              </ul>
-                            )}
-
-                            {lockedCount > 0 && (
-                              <p className="st-note st-coding-topic-note">
-                                {lockedCount} more {lockedCount === 1 ? "question" : "questions"} in{" "}
-                                {topic.title} with a pass.{" "}
-                                <Link to="/full/coding" className="st-link">
-                                  See what is included
-                                </Link>
-                              </p>
-                            )}
-                          </TopicDetails>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </Short>
-            )}
-          </section>
         </>
       )}
 

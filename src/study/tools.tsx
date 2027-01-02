@@ -67,6 +67,7 @@ export function useStages(): Stage[] {
   const playbook = useSeAccess();
   const seen = openedTools();
   const hasPass = !!s.pass;
+  const mock = s.mocks[s.company ?? GENERAL.id];
 
   const count = (n: number, total: number, word: string) => ({
     now: n > 0 ? `${n} of ${total} ${word}` : null,
@@ -183,6 +184,15 @@ export function useStages(): Stage[] {
           icon: Target,
           art: "check",
           now: s.ratings ? "Taken" : opened("/check"),
+        },
+        {
+          to: `/mock/${s.company ?? GENERAL.id}`,
+          name: "Timed mock",
+          what: "Every written section against the clock, scored",
+          icon: Timer,
+          art: "mock",
+          skills: ["aptitude", "reasoning", "english", "coding"],
+          now: mock ? `${mock.right} of ${mock.total} last time` : null,
         },
         {
           to: "/mistakes",

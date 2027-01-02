@@ -2,13 +2,18 @@ import { SKILL_IDS, daysBetween, type Company, type SkillId } from "@/lib/compan
 import { questionsFor, type Question } from "./data";
 import type { QuestionType } from "./questionTypes";
 
-/** One sitting of five questions on one topic. Every skill has a free warm-up, one free topic set and two with a pass. */
+/**
+ * One sitting of five questions on one topic. Every skill has a free warm-up, one free topic set and two with
+ * a pass. The four written skills have a fifth, exam-style set, also with a pass.
+ */
 export interface PracticeSet {
   id: string;
   skill: SkillId;
   title: string;
   what: string;
   free: boolean;
+  /** Our own questions in the style of the written tests. Never copied from a paper. */
+  exam?: boolean;
   questions: Question[];
 }
 
@@ -45,6 +50,11 @@ const set = (
     code: extra?.code,
     view: { type: title, ...extra?.view },
   })),
+});
+
+const exam = (id: string, skill: SkillId, what: string, rows: Row[]): PracticeSet => ({
+  ...set(id, skill, "Exam style", what, false, rows),
+  exam: true,
 });
 
 const TOPICS: PracticeSet[] = [
@@ -805,6 +815,161 @@ const TOPICS: PracticeSet[] = [
       ],
     ],
   ),
+  // ── Exam style: mixed types, as in the written rounds. Our own questions, never from a real paper. ──
+  exam("apt-exam", "aptitude", "Interest, ages, mixtures and averages", [
+    [
+      "A sum at simple interest becomes ₹6,600 in 2 years and ₹7,500 in 5 years. What is the sum?",
+      ["₹5,700", "₹6,000", "₹6,200", "₹5,400"],
+      1,
+      "Three years add ₹900, so each year adds ₹300. Take away two years: 6,600 − 600 = 6,000.",
+    ],
+    [
+      "The average age of 30 students is 15. With their teacher it becomes 16. How old is the teacher?",
+      ["31", "45", "40", "46"],
+      3,
+      "The total goes from 30 × 15 = 450 to 31 × 16 = 496. The teacher is 496 − 450 = 46.",
+    ],
+    [
+      "The ages of A and B are in the ratio 4 : 5. After 6 years the ratio is 5 : 6. How old is A now?",
+      ["24", "30", "20", "36"],
+      0,
+      "(4x + 6) ÷ (5x + 6) = 5 ÷ 6 gives x = 6, so A is 4 × 6 = 24.",
+    ],
+    [
+      "A 40-litre mixture of milk and water is 10% water. How much water makes it 20% water?",
+      ["4 litres", "8 litres", "5 litres", "6 litres"],
+      2,
+      "The 36 litres of milk must become 80% of the total. 36 ÷ 0.8 = 45, so 5 litres are added.",
+    ],
+    [
+      "A shop sells 240, 300, 180 and 360 units in four months. How far above the average is the last month?",
+      ["25%", "33⅓%", "30%", "40%"],
+      1,
+      "The average is 1,080 ÷ 4 = 270. The last month is 90 above it, and 90 ÷ 270 = 33⅓%.",
+    ],
+  ]),
+  exam("rsn-exam", "reasoning", "Seating, codes, ranks and conclusions", [
+    [
+      "A to F sit around a round table, facing the centre. A is opposite D, and E is opposite B. C sits between B and D. Which two people does F sit between?",
+      ["A and E", "D and E", "A and B", "C and D"],
+      0,
+      "In order around the table they are A, B, C, D, E, F. F is between E and A.",
+    ],
+    [
+      "In a code, TABLE is written as UBCMF. How is CHAIR written?",
+      ["DJBIS", "BGZHQ", "DIBIS", "DIBJS"],
+      3,
+      "Each letter moves one ahead: C to D, H to I, A to B, I to J, R to S.",
+    ],
+    [
+      "What comes next: 4, 9, 19, 39, 79, ?",
+      ["149", "158", "159", "169"],
+      2,
+      "Each number is doubled and 1 is added. 79 × 2 + 1 = 159.",
+    ],
+    [
+      "In a row of 40 students, Ravi is 12th from the left and Sita is 15th from the right. How many stand between them?",
+      ["12", "13", "14", "15"],
+      1,
+      "Sita is 40 − 15 + 1 = 26th from the left. Between 12 and 26 there are 13 students.",
+    ],
+    [
+      "All pens are tools. Some tools are red. Which must be true? I: Some pens are red. II: Some red things are tools.",
+      ["Only I", "Both I and II", "Neither", "Only II"],
+      3,
+      "II is the second statement turned around. The red tools may not be pens, so I is not certain.",
+    ],
+  ]),
+  exam("eng-exam", "english", "Reading, sentence order and correction", [
+    [
+      "“A firm moved its help desk to chat. Replies got faster, but customers with complex problems had to explain them to several agents.” What is the problem?",
+      [
+        "Replies became slower",
+        "Complex problems are passed between agents",
+        "Customers dislike typing",
+        "The firm has too few agents",
+      ],
+      1,
+      "The text says these customers explain the same problem to several agents. The rest is not stated.",
+    ],
+    [
+      "Put these in order. P: As a result, the trial was extended by a month. Q: The team tested the app with fifty students. R: Most of them asked for more time with it.",
+      ["P, Q, R", "R, Q, P", "Q, R, P", "Q, P, R"],
+      2,
+      "“Them” in R needs the students from Q, and “as a result” in P needs the request in R.",
+    ],
+    [
+      "Which sentence is correct?",
+      [
+        "Neither the manager nor the engineers were informed.",
+        "Neither the manager nor the engineers was informed.",
+        "Neither the manager or the engineers were informed.",
+        "Neither the manager nor the engineers has informed.",
+      ],
+      0,
+      "“Neither” goes with “nor”, and the verb matches the nearer subject, “engineers”.",
+    ],
+    [
+      "The company has been working on this product ___ 2024.",
+      ["for", "from", "by", "since"],
+      3,
+      "“Since” marks the point when something began. “For” needs a length of time.",
+    ],
+    [
+      "She said, “I will call you tomorrow.” How do you report this to someone else later?",
+      [
+        "She said that she would call me the next day.",
+        "She said that I would call her the next day.",
+        "She told that she would call me the next day.",
+        "She said that she had called me the next day.",
+      ],
+      0,
+      "“Will” becomes “would” and “tomorrow” becomes “the next day”. “Told” needs a person after it.",
+    ],
+  ]),
+  exam("cod-exam", "coding", "Loops, recursion, bugs and stacks", [
+    [
+      "What does this print?",
+      ["81", "99", "243", "100"],
+      2,
+      "x goes 1, 3, 9, 27, 81, 243. The loop stops only once x is 100 or more.",
+      { code: "x = 1\nwhile x < 100\n  x = x * 3\nprint x" },
+    ],
+    [
+      "What does this print? Both ends of each range are included.",
+      ["16", "10", "12", "6"],
+      1,
+      "The inner loop runs 4, 3, 2 and then 1 times, which makes 10.",
+      {
+        code: "count = 0\nfor i from 1 to 4\n  for j from i to 4\n    count = count + 1\nprint count",
+      },
+    ],
+    [
+      "What does f(7) return?",
+      ["5040", "35", "21", "105"],
+      3,
+      "It multiplies every second number: 7 × 5 × 3 × 1 = 105.",
+      { code: "function f(n)\n  if n <= 1\n    return 1\n  return n * f(n - 2)" },
+    ],
+    [
+      "The array a has n items, numbered from 0, and both ends of the range are included. What is wrong?",
+      [
+        "It reads one item past the end",
+        "It skips the first item",
+        "It never stops",
+        "It adds every item twice",
+      ],
+      0,
+      "The last item is a[n − 1]. The loop also reads a[n], which does not exist.",
+      { code: "sum = 0\nfor i from 0 to n\n  sum = sum + a[i]\nprint sum" },
+    ],
+    [
+      "On an empty stack you push 1, 2 and 3, pop once, push 4, then pop twice. What came out last?",
+      ["1", "2", "3", "4"],
+      1,
+      "The pops give 3, then 4, then 2. The last one in always comes out first.",
+    ],
+  ]),
 ];
 
 export const setsFor = (skill: SkillId): PracticeSet[] => [

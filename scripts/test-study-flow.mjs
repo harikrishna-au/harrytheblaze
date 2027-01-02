@@ -22,6 +22,8 @@ const { outputFiles } = await build({
       export { rememberTarget } from "./src/lib/targetCompany";
       export * as guru from "./src/study/guru/brain";
       export * as gate from "./src/study/feedbackDue";
+      export * as mock from "./src/study/mockTest";
+      export * as explored from "./src/study/explored";
       export * as jobs from "./src/study/jobs/match";
       export * as tips from "./src/study/guru/tips";
       export { siteTour } from "./src/study/guru/tours";
@@ -234,7 +236,12 @@ test("every practice set is complete, and answers are not always in the same pla
   }
   assert.ok(Math.max(...places) < questions.length * 0.4, String(places));
   for (const s of m.SKILL_IDS) {
-    assert.equal(m.sets.setsFor(s).length, 4);
+    const exam = m.sets.setsFor(s).filter((x) => x.exam);
+    assert.equal(m.sets.setsFor(s).length, 4 + exam.length);
+    assert.ok(
+      exam.every((x) => !x.free),
+      "exam-style sets come with a pass",
+    );
     assert.equal(m.sets.setsFor(s).filter((x) => x.free).length, 2);
     assert.equal(m.sets.nextSet(s, {}, false).id, `${s}-warmup`);
     const both = Object.fromEntries(
@@ -773,29 +780,74 @@ test("the number is asked for once, once more after two weeks, then never", asyn
   assert.equal(ask({ phone: "+919812345210" }), false);
 });
 
-test("the full feedback form is required once, after a first practice or a first day", () => {
+test("the full feedback form is required once, after 15 minutes and 40% of the site", () => {
   const s = {
     ready: true,
     syncFailed: false,
     user: { id: "u", name: "Asha", email: "" },
     setupDone: true,
     feedbackAt: null,
-    days: [],
-    planStart: "2026-03-10",
   };
-  const today = "2026-03-10";
-  assert.equal(m.gate.feedbackDue(s, today), false, "a new student gets to try it first");
-  assert.equal(m.gate.feedbackDue({ ...s, days: [today] }, today), true);
-  assert.equal(m.gate.feedbackDue(s, "2026-03-11"), true, "back another day without practising");
-  const due = { ...s, days: [today] };
-  assert.equal(m.gate.feedbackDue({ ...due, feedbackAt: "2026-03-10T10:00:00Z" }, today), false);
+  const enough = { seconds: 15 * 60, share: 0.4 };
+  assert.equal(m.gate.feedbackDue(s, { seconds: 0, share: 0 }), false, "a new student");
+  assert.equal(m.gate.feedbackDue(s, { ...enough, seconds: 890 }), false, "too little time");
+  assert.equal(m.gate.feedbackDue(s, { ...enough, share: 0.39 }), false, "too little seen");
+  assert.equal(m.gate.feedbackDue(s, enough), true);
+  assert.equal(m.gate.feedbackDue({ ...s, feedbackAt: "2026-03-20T10:00:00Z" }, enough), false);
   for (const wait of [{ user: null }, { ready: false }, { syncFailed: true }, { setupDone: false }])
-    assert.equal(m.gate.feedbackDue({ ...due, ...wait }, today), false);
+    assert.equal(m.gate.feedbackDue({ ...s, ...wait }, enough), false);
   for (const p of ["/today", "/practice/coding/start", "/game/x", "/ai-interview/hr", "/profile"])
     assert.equal(m.gate.waitsForFeedback(p), true, p);
-  for (const p of ["/pass", "/pass/done", "/playbook", "/hiring", "/placement/x", "/terms", "/login",
-    "/setup", "/feedback", "/companies/tcs", "/arena/session/1/results"])
+  for (const p of [
+    "/pass",
+    "/pass/done",
+    "/playbook",
+    "/hiring",
+    "/placement/x",
+    "/terms",
+    "/login",
+    "/setup",
+    "/feedback",
+    "/companies/tcs",
+    "/arena/session/1/results",
+  ])
     assert.equal(m.gate.waitsForFeedback(p), false, p);
+});
+
+test("how much of the site a student has seen counts only the parts open to them", () => {
+  const { partOf, exploredShare } = m.explored;
+  for (const [path, part] of [
+    ["/practice/coding/start", "practice"],
+    ["/game/communication-p2", "speaking"],
+    ["/game/matrix", "games"],
+    ["/forge/profile", "resume"],
+    ["/today", undefined],
+    ["/pass", undefined],
+  ])
+    assert.equal(partOf(path), part, path);
+  assert.equal(exploredShare([], m.GENERAL, false), 0);
+  const free = exploredShare(["practice", "jobs", "check", "mistakes", "senior"], m.GENERAL, false);
+  assert.ok(free < 0.4, "5 of the 13 open without a pass");
+  assert.equal(exploredShare(["resume"], m.GENERAL, false), 0, "locked parts do not count");
+  for (const c of m.COMPANIES) {
+    const all = [
+      "practice",
+      "coding",
+      "lab",
+      "speaking",
+      "games",
+      "interview",
+      "check",
+      "mistakes",
+      "hackwithinfy",
+      "arena",
+      "jobs",
+      "resume",
+      "senior",
+      "mock",
+    ];
+    assert.equal(exploredShare(all, c, true), 1, c.id);
+  }
 });
 
 test("sending the form is kept on the plan and survives later changes", () => {
@@ -805,4 +857,51 @@ test("sending the form is kept on the plan and survives later changes", () => {
   assert.ok(at);
   m.store.switchCompany("infosys");
   assert.equal(m.store.getState().feedbackAt, at);
+});
+
+test("a mock has every written section, and never a locked question without a pass", () => {
+  for (const c of [...m.COMPANIES, m.GENERAL])
+    for (const hasPass of [false, true]) {
+      const items = m.mock.buildMock(c, hasPass);
+      const each = hasPass ? 10 : 5;
+      assert.equal(items.length, m.mock.mockSkills(c).length * each, c.id);
+      assert.equal(new Set(items.map((x) => x.question.id)).size, items.length, "no repeats");
+      for (const { question } of items) {
+        const { set } = m.sets.findQuestion(question.id);
+        if (!hasPass) assert.ok(set.free, `${question.id} needs a pass`);
+      }
+    }
+});
+
+test("a mock scores by section, and a question not reached is not right", () => {
+  const items = m.mock.buildMock(m.getCompany("tcs"), false);
+  const first = items[0];
+  const score = m.mock.mockScore(items, { [first.question.id]: first.question.correctIndex });
+  assert.equal(score.find((x) => x.skill === first.skill).right, 1);
+  assert.equal(
+    score.reduce((n, x) => n + x.right, 0),
+    1,
+  );
+  assert.equal(
+    score.reduce((n, x) => n + x.total, 0),
+    items.length,
+  );
+  assert.equal(m.mock.clock(61), "1:01");
+});
+
+test("a finished mock is saved for its company and leaves the finished sets alone", () => {
+  m.store.update({ company: "tcs" });
+  const sets = m.store.getState().sets;
+  m.store.saveMock(
+    "tcs",
+    [{ skill: "aptitude", right: 3, total: 5 }],
+    [{ id: "apt-percent-1", right: false }],
+  );
+  const s = m.store.getState();
+  assert.equal(s.mocks.tcs.right, 3);
+  assert.equal(s.scores.aptitude.total, 5);
+  assert.ok(s.missed.includes("apt-percent-1"));
+  assert.deepEqual(s.sets, sets);
+  m.store.switchCompany("infosys");
+  assert.equal(m.store.getState().mocks.tcs.right, 3);
 });

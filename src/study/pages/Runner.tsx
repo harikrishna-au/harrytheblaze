@@ -167,6 +167,11 @@ function Session({ name, back, items, onSave, skill: setSkill, next, notebook }:
                 Back to Home
               </Link>
             )}
+            {setSkill === "reasoning" && rightCount * 2 < questions.length && (
+              <Link to="/practice/reasoning" className="st-btn">
+                Learn the five types
+              </Link>
+            )}
             <button type="button" className="st-link" onClick={restart}>
               Practise again
             </button>

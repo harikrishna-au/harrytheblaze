@@ -7,6 +7,7 @@ import { useSeAccess } from "@/hooks/useSeAccess";
 import { loadActivityResults } from "@/lib/activityResults";
 import { trackStudentEvent } from "@/lib/agents";
 import type { SkillId } from "@/lib/companies";
+import { countTime } from "./explored";
 import {
   accountId,
   completeToday,
@@ -74,6 +75,8 @@ export function StudyLive() {
     // `isNew` turns false as time passes. That must not send anyone back to waiting.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded, uid, name, email]);
+
+  useEffect(() => (uid ? countTime(uid) : undefined), [uid]);
 
   useEffect(() => {
     const onSettled = (e: Event) => {

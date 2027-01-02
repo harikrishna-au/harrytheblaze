@@ -90,6 +90,8 @@ export interface StudyState {
   /** Questions answered wrong and not yet put right, newest first. */
   missed: string[];
   jobs: JobsState;
+  /** The last timed mock for each company, by company id. */
+  mocks: Record<string, Score>;
   solved: string[];
   /** Questions solved in the built-in code editor. */
   lab: string[];
@@ -109,6 +111,7 @@ interface StudyPlan extends SavedPlan {
   sets?: StudyState["sets"];
   missed?: string[];
   jobs?: Partial<JobsState>;
+  mocks?: StudyState["mocks"];
   own?: OwnCompany[];
   profiles?: Record<string, Partial<Profile>>;
   stage?: Stage | null;
@@ -238,6 +241,7 @@ function readSaved() {
       : plan
         ? []
         : (readTried()?.answers ?? []).filter((a) => !a.right).map((a) => a.id),
+    mocks: plan?.mocks ?? {},
     jobs: { ...NO_JOBS, ...(plan?.jobs ?? readJson<Partial<JobsState>>(JOBS_DRAFT) ?? {}) },
     ratings: rated ?? draft?.ratings ?? null,
     diagnostic: plan?.diagnostic ?? draft?.diagnostic ?? null,
@@ -311,6 +315,7 @@ type PlanPatch = Partial<
     | "sets"
     | "missed"
     | "jobs"
+    | "mocks"
     | "scores"
     | "ratings"
     | "diagnostic"
@@ -340,6 +345,7 @@ export function update(patch: PlanPatch) {
     sets: next.sets,
     missed: next.missed,
     jobs: next.jobs,
+    mocks: next.mocks,
     own: next.own,
     profiles: next.profiles,
     stage: next.stage,
@@ -482,6 +488,32 @@ export function saveSet(
     missed: missedAfter(state.missed, answers),
     planDone: planDoneAfter(state, skill),
     log: logged(`skill:${skill}`),
+  });
+  markToday();
+}
+
+/** A finished mock: its score, each section as that skill's latest score, the day, and the notebook. */
+export function saveMock(
+  company: string,
+  sections: Array<{ skill: SkillId; right: number; total: number }>,
+  answers: Array<{ id: string; right: boolean }>,
+) {
+  const at = todayISO();
+  const sum = (k: "right" | "total") => sections.reduce((n, x) => n + x[k], 0);
+  update({
+    mocks: { ...state.mocks, [company]: { right: sum("right"), total: sum("total"), at } },
+    scores: {
+      ...state.scores,
+      ...Object.fromEntries(
+        sections.map(({ skill, right, total }) => [skill, { right, total, at }]),
+      ),
+    },
+    missed: missedAfter(state.missed, answers),
+    planDone: sections.reduce(
+      (done, x) => planDoneAfter({ ...state, planDone: done }, x.skill),
+      state.planDone,
+    ),
+    log: logged(...sections.map((x) => `skill:${x.skill}`)),
   });
   markToday();
 }

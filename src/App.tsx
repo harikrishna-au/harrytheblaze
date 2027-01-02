@@ -102,6 +102,7 @@ const MistakesRunner = lazy(() =>
 );
 const Runner = lazy(() => import("@/study/pages/Runner").then((m) => ({ default: m.Runner })));
 const Check = lazy(() => import("@/study/pages/Check").then((m) => ({ default: m.Check })));
+const MockTest = lazy(() => import("@/study/pages/Mock").then((m) => ({ default: m.MockTest })));
 const CodingQuestions = lazy(() =>
   import("@/study/pages/Coding").then((m) => ({ default: m.CodingQuestions })),
 );
@@ -301,6 +302,7 @@ const App = () => {
                   <Route element={<RequireUser />}>
                     <Route path="/practice/:skill/start" element={<Runner />} />
                     <Route path="/mistakes/start" element={<MistakesRunner />} />
+                    <Route path="/mock/:company" element={<MockTest />} />
                   </Route>
                 </Route>
 

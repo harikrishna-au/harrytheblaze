@@ -24,6 +24,8 @@ export interface RoundMapProps {
   onPanel?: boolean;
   /** Override whether the current stop renders the plain "Practise <skill>" link. Defaults to `compact`. */
   showAction?: boolean;
+  /** Each skill opens its practice. */
+  links?: boolean;
   /** Optional heading id that labels this map region. */
   labelledBy?: string;
 }
@@ -34,13 +36,16 @@ export function RoundMap({
   compact = false,
   onPanel = false,
   showAction = compact,
+  links = false,
   labelledBy,
 }: RoundMapProps) {
   const showProgress = scores !== null && scores !== undefined;
   const steps = roundSteps(company, scores ?? {});
   const currentIndex = showProgress ? steps.findIndex((s) => s.status === "current") : -1;
 
-  const mapCls = ["st-map", compact && "compact", onPanel && "on-panel"].filter(Boolean).join(" ");
+  const mapCls = ["st-map", links && "links", compact && "compact", onPanel && "on-panel"]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div className="st-map-wrap">
@@ -116,7 +121,21 @@ export function RoundMap({
                             >
                               <Icon />
                             </span>
-                            <span>{SHORT_LABEL[skill]}</span>
+                            {links ? (
+                              <Link
+                                to={
+                                  // The coding sheet is open to visitors; the sets need an account.
+                                  !showProgress && skill === "coding"
+                                    ? `/coding-questions?company=${company.id}`
+                                    : `/practice/${skill}`
+                                }
+                                className="st-link"
+                              >
+                                {SHORT_LABEL[skill]}
+                              </Link>
+                            ) : (
+                              <span>{SHORT_LABEL[skill]}</span>
+                            )}
                           </li>
                         );
                       })}

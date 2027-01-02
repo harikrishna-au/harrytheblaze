@@ -5,12 +5,14 @@ import { CODING_TOPICS, FREE_COUNT, TOTAL_PROBLEMS } from "@/pages/coding-questi
 import { SE_PRICE } from "@/lib/sePremium";
 import { SceneArt, SkillArt } from "../Art";
 import { SHORT_LABEL, FREE_EXTRAS, FULL_ITEMS, fullItemsFor } from "../data";
+import { mockSkills, perSection } from "../mockTest";
 import { HABITS, findQuestion, nextSet, setsFor } from "../sets";
 import { dayPlan } from "../drive";
 import { Icon3d, skillArt } from "../Icon3d";
 import { opensCoding, targetCompany, useStudy } from "../store";
 import { usePasses } from "../pricing";
 import { Page, PageHeader, RowLink, ScoreBar, SkillTile, niceDate, openSiteSearch } from "../ui";
+import { ReasoningBasics } from "../Basics";
 import { DailyQuestion } from "../Daily";
 import { ContinueCard } from "../HomeCards";
 import { NotFound } from "./Account";
@@ -59,6 +61,22 @@ export function PracticeList() {
       </button>
 
       <ContinueCard />
+
+      {company && mockSkills(company).length > 0 && (
+        <Link to={`/mock/${company.id}`} className="st-hub-card">
+          <Icon3d name="mock" size={60} />
+          <span className="st-row-main">
+            <span className="st-row-t">
+              {company === GENERAL ? "Timed mock test" : `Timed mock for ${company.name}`}
+            </span>
+            <span className="st-small">
+              {state.mocks[company.id]
+                ? `Last time: ${state.mocks[company.id].right} of ${state.mocks[company.id].total}`
+                : `${mockSkills(company).length * perSection(!!state.pass)} questions against the clock, scored by section`}
+            </span>
+          </span>
+        </Link>
+      )}
 
       <ul className="st-quick" data-guru="quick">
         <li>
@@ -124,7 +142,10 @@ export function PracticeList() {
                               ? `${solvedCount} solved`
                               : "Not started"}
                         </span>
-                        <span>{setsFor(id).filter((x) => state.sets[x.id]).length} of 4 sets</span>
+                        <span>
+                          {setsFor(id).filter((x) => state.sets[x.id]).length} of{" "}
+                          {setsFor(id).length} sets
+                        </span>
                       </span>
                       <ScoreBar
                         value={score ? score.right : null}
@@ -211,6 +232,9 @@ export function PracticeSkill() {
 
   const mainContent = (
     <>
+      {skill === "reasoning" && (
+        <ReasoningBasics open={!!score && score.right / Math.max(1, score.total) < 0.6} />
+      )}
       <section aria-labelledby="sets-h" data-guru="sets">
         <div className="st-split">
           <h2 id="sets-h">Practice sets</h2>

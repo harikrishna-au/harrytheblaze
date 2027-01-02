@@ -29,6 +29,7 @@ import type { SkillId } from "@/lib/companies";
 import { useStudy } from "./store";
 import { FeedbackGate, useFeedbackGate } from "./FeedbackGate";
 import { Guru, GuruTop } from "./guru/Guru";
+import { noteExplored } from "./explored";
 import { noteOpened } from "./opened";
 import { noteLastPractice } from "@/app/lastPractice";
 import { InstallCard } from "./Install";
@@ -342,6 +343,10 @@ export function Frame({ nav = false, classic = false }: { nav?: boolean; classic
     main.current?.focus({ preventScroll: true });
   }, [pathname]);
   useEffect(() => noteOpened(pathname), [pathname]);
+  const uid = user?.id;
+  useEffect(() => {
+    if (uid) noteExplored(uid, pathname);
+  }, [uid, pathname]);
   const hasPass = !!pass;
   useEffect(() => noteLastPractice(pathname, hasPass), [pathname, hasPass]);
   // Lets the support and consent cards, outside this tree, sit above the phone tabs.

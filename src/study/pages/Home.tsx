@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, ChevronRight, Clock, Lock } from "lucide-react";
 import {
@@ -21,6 +21,7 @@ import { companyJobs, dayPlan, isOpen, stageOf } from "../drive";
 import { dailyQuestion } from "../sets";
 import { Face } from "../guru/Face";
 import { AskGuru } from "../guru/Guru";
+import { useGuru } from "../guru/store";
 import { HomeAlert, Seniors } from "../HomeCards";
 import { Icon3d, skillArt, stepArt } from "../Icon3d";
 import { deadlineOf, matchJob, type Job } from "../jobs/match";
@@ -64,6 +65,17 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
   const stage = stageOf(s, job);
   const day = dayPlan(company, s, job);
   const ready = s.ratings ? readiness(company, s.ratings) : null;
+  // Nothing tried yet: one clear step and the open job. The rest arrives with the first practice, or a tap.
+  const [showAll, setShowAll] = useState(false);
+  const { tour } = useGuru();
+  const starting =
+    !showAll &&
+    !tour &&
+    !!day.next &&
+    !s.ratings &&
+    !s.days.length &&
+    !s.solved.length &&
+    !Object.keys(s.scores).length;
 
   return (
     <Page title="Home" wide>
@@ -100,7 +112,7 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
 
         <StageBar company={company} stage={stage} job={job} />
 
-        <PassStrip company={company} main={!day.next} />
+        {!starting && <PassStrip company={company} main={!day.next} />}
 
         <section className="hm-now" aria-labelledby="now-h" data-guru="task">
           <div className="hm-lead">
@@ -110,7 +122,7 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
               <Face size={76} mood="happy" play />
             )}
             <div className="st-tight">
-              <p className="hm-say">{day.say}</p>
+              <p className="hm-say">{starting ? "New here? Start with this one step." : day.say}</p>
               <h2 id="now-h">
                 {day.next?.title ?? (stage === "result" ? "Tell me how it went" : "Done for today")}
               </h2>
@@ -127,7 +139,7 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
               {day.next.action} <ArrowRight aria-hidden="true" />
             </Link>
           )}
-          {day.steps.length > 1 && (
+          {!starting && day.steps.length > 1 && (
             <ol className="hm-steps" aria-label="Today’s steps">
               {day.steps.map((x, i) => (
                 <li key={x.id}>
@@ -146,13 +158,18 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
             </ol>
           )}
         </section>
+
+        {starting && <PassStrip company={company} main={false} />}
       </section>
 
       <HomeAlert />
 
-      <AskGuru chips={3} />
-
-      <Glance company={company} s={s} />
+      {!starting && (
+        <>
+          <AskGuru chips={3} />
+          <Glance company={company} s={s} />
+        </>
+      )}
 
       <div className="hm-cols">
         {job && (
@@ -161,20 +178,30 @@ function CompanyHome({ company, s }: { company: Company; s: StudyState }) {
             {roles.length > 1 && <MoreJobs company={company} roles={roles.slice(1)} />}
           </aside>
         )}
-        <div className="hm-main">
-          <Rounds company={company} s={s} />
-          <Tools company={company} />
-          <Seniors />
-        </div>
-        <div className="hm-offer">
-          <Offers
-            place="home"
-            companyId={company.id}
-            title={
-              company.id === GENERAL.id ? "Full practice" : `Full practice for ${company.name}`
-            }
-          />
-        </div>
+        {starting ? (
+          <div className="hm-main">
+            <button type="button" className="st-btn wide" onClick={() => setShowAll(true)}>
+              Show every tool and round
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="hm-main">
+              <Rounds company={company} s={s} />
+              <Tools company={company} />
+              <Seniors />
+            </div>
+            <div className="hm-offer">
+              <Offers
+                place="home"
+                companyId={company.id}
+                title={
+                  company.id === GENERAL.id ? "Full practice" : `Full practice for ${company.name}`
+                }
+              />
+            </div>
+          </>
+        )}
       </div>
     </Page>
   );

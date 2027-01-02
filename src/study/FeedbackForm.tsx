@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { track } from "@/lib/analytics";
-import { FEATURE_OPTIONS, sendFeedback } from "@/lib/feedback";
+import { FEATURE_OPTIONS, PAGE_OPTIONS, sendFeedback } from "@/lib/feedback";
 import { openSupport } from "@/lib/support";
 import { markFeedbackGiven, useStudy } from "./store";
 
@@ -19,6 +19,7 @@ export function FeedbackForm({ onSent, onFailed }: { onSent: () => void; onFaile
   const { user, company } = useStudy();
   const [useful, setUseful] = useState("");
   const [features, setFeatures] = useState<string[]>([]);
+  const [confusing, setConfusing] = useState<string[]>([]);
   const [contact, setContact] = useState(false);
   const [sending, setSending] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Missing, string>>>({});
@@ -55,6 +56,7 @@ export function FeedbackForm({ onSent, onFailed }: { onSent: () => void; onFaile
         features,
         worked: v.worked,
         improve: v.improve,
+        confusing,
         mayQuote: v.quote === "on",
         notifyEmail: contact ? v.email.trim() : undefined,
         mobile: contact ? v.mobile : undefined,
@@ -145,6 +147,24 @@ export function FeedbackForm({ onSent, onFailed }: { onSent: () => void; onFaile
         <textarea {...field("worked")} rows={3} maxLength={1000} />
         {err("worked")}
       </div>
+      <fieldset>
+        <legend className="st-label">Which pages confused you? (optional)</legend>
+        <div className="st-chips">
+          {PAGE_OPTIONS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              className="st-chip"
+              aria-pressed={confusing.includes(p)}
+              onClick={() =>
+                setConfusing((all) => (all.includes(p) ? all.filter((x) => x !== p) : [...all, p]))
+              }
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <div className="st-field">
         <label htmlFor="fb-improve">What is missing, confusing or not working?</label>
         <textarea {...field("improve")} rows={3} maxLength={1000} />

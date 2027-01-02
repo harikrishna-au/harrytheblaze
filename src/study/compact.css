@@ -267,7 +267,7 @@
   .st :is(.co-order, [data-guru="full"]) a.st-row:has(> .st-row-end > .st-tag) {
     display: flex;
   }
-  .st .st-map:not(.compact) .st-map-skills {
+  .st .st-map:not(.compact, .links) .st-map-skills {
     display: none;
   }
   .st .st-skillrow .st-small {
@@ -305,12 +305,9 @@
   .st .st-coding-filters .st-pill {
     flex-shrink: 0;
   }
-  .st .st-coding-topic-sum .st-small {
-    display: none;
-  }
-  .st .st-coding-topic-sum {
-    min-block-size: 46px;
-    padding-block: 4px;
+  .st .cq-topic {
+    min-block-size: 52px;
+    padding: 8px 12px;
   }
 
   /* Jobs: the whole card opens the role, so its button can be small */

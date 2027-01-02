@@ -12,23 +12,14 @@ import { readTarget, rememberTarget } from "@/lib/targetCompany";
 import { CompanyArt, SceneArt } from "../Art";
 import { FULL_ITEMS, SHORT_LABEL } from "../data";
 import { Offers } from "../Offers";
+import { Icon3d } from "../Icon3d";
+import { mockSkills } from "../mockTest";
 import { RoundMap } from "../RoundMap";
 import { useStudy } from "../store";
 import { usePasses } from "../pricing";
 import { Page, PageHeader, RowLink, SkillTile } from "../ui";
 import { useOpenJobs } from "@/components/CompanyJobs";
 import { NotFound } from "./Account";
-
-function priorityText(weight: number) {
-  if (weight >= 5) return "High priority";
-  if (weight === 4) return "Important";
-  if (weight === 3) return "Tested";
-  return "Light";
-}
-
-function orderedSkills(company: Company): SkillId[] {
-  return [...SKILL_IDS].sort((a, b) => (company.weight[b] ?? 1) - (company.weight[a] ?? 1));
-}
 
 export function CompanyList() {
   const { company: savedCompany } = useStudy();
@@ -101,7 +92,6 @@ export function CompanyPage() {
   if (!company) return <NotFound />;
 
   const isCurrent = !!(state.user && state.setupDone && state.company === company.id);
-  const skills = orderedSkills(company);
   const paidForCompany = FULL_ITEMS.filter((item) => item.company === company.id);
 
   const handlePrepare = () => {
@@ -181,66 +171,62 @@ export function CompanyPage() {
 
           <section aria-labelledby="co-rounds-heading" className="st-stack">
             <div className="st-tight">
-              <h2 id="co-rounds-heading">Reported rounds</h2>
+              <h2 id="co-rounds-heading">The rounds, in order</h2>
               <p className="st-small">
-                Processes change by campus and year. Check your drive notice for exact details.
+                Tap a skill to practise it, then take the timed mock. Processes change by campus and
+                year. Check your drive notice for exact details.
               </p>
             </div>
             <RoundMap
               company={company}
               scores={state.user ? state.scores : null}
               compact={false}
+              links
               labelledBy="co-rounds-heading"
             />
+            {mockSkills(company).length > 0 && (
+              <Link to={`/mock/${company.id}`} className="st-hub-card">
+                <Icon3d name="mock" size={60} />
+                <span className="st-row-main">
+                  <span className="st-row-t">Then take the timed {company.name}-style mock</span>
+                  <span className="st-small">
+                    {state.mocks[company.id]
+                      ? `Last time: ${state.mocks[company.id].right} of ${state.mocks[company.id].total}`
+                      : "Our own questions on every written section, with a score for each"}
+                  </span>
+                </span>
+              </Link>
+            )}
           </section>
 
           <Offers place="company" companyId={company.id} title={`Full ${company.name} practice`} />
 
-          <section aria-labelledby="co-order-heading" className="co-order">
-            <div className="st-tight">
-              <h2 id="co-order-heading">What to practise in order</h2>
-              <p className="st-small">Ordered by how much each skill matters for {company.name}.</p>
-            </div>
-            <ul className="st-list">
-              {skills.map((skill) => {
-                const weight = company.weight[skill] ?? 1;
-                const to =
-                  !state.user && skill === "coding"
-                    ? `/coding-questions?company=${company.id}`
-                    : `/practice/${skill}`;
-                return (
-                  <li key={skill}>
+          {paidForCompany.length > 0 && (
+            <section aria-labelledby="co-order-heading" className="co-order">
+              <h2 id="co-order-heading">Full {company.name} rounds</h2>
+              <ul className="st-list">
+                {paidForCompany.map((item) => (
+                  <li key={item.id}>
                     <RowLink
-                      to={to}
-                      lead={<SkillTile skill={skill} size="sm" />}
-                      title={SHORT_LABEL[skill]}
-                      sub={SKILLS[skill].prompt}
-                      end={priorityText(weight)}
+                      to={
+                        state.pass || (item.id === "coding" && state.infy)
+                          ? item.to
+                          : `/full/${item.id}`
+                      }
+                      lead={<SkillTile skill={item.skill} size="sm" />}
+                      title={item.name}
+                      sub={item.what}
+                      end={
+                        state.pass || (item.id === "coding" && state.infy)
+                          ? "Included in your pass"
+                          : `From ₹${passes.drive.price}`
+                      }
                     />
                   </li>
-                );
-              })}
-              {paidForCompany.map((item) => (
-                <li key={item.id}>
-                  <RowLink
-                    to={
-                      state.pass || (item.id === "coding" && state.infy)
-                        ? item.to
-                        : `/full/${item.id}`
-                    }
-                    lead={<SkillTile skill={item.skill} size="sm" />}
-                    title={item.name}
-                    sub={item.what}
-                    end={
-                      state.pass || (item.id === "coding" && state.infy)
-                        ? "Included in your pass"
-                        : `From ₹${passes.drive.price}`
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
 
         <aside className="st-col-side">

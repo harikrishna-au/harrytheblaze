@@ -288,94 +288,42 @@
   margin-block-start: 12px;
 }
 
-/* ── Topics accordion with thin progress bar ── */
-.st .st-coding-topics-wrap {
-  container: coding-topics / inline-size;
-}
-
-.st .st-details > summary.st-coding-topic-sum {
+/* ── Topic buttons ── */
+.cq-topics {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px 12px;
-  min-block-size: 56px;
-  padding: 12px 4px;
-}
-
-.st .st-coding-topic-meter {
-  grid-column: 2;
-  display: flex;
-  align-items: center;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   gap: 10px;
-  min-inline-size: 0;
 }
-
-.st .st-coding-topic-meter .st-scorebar {
-  flex: 1;
+.cq-topics > li {
+  display: grid;
 }
-
-.st .st-coding-topic-count {
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--ink-2);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+.st .cq-topic {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  min-block-size: 60px;
+  padding: 10px 14px;
+  font: inherit;
+  text-align: start;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid transparent;
+  border-radius: var(--r-ctl);
+  box-shadow: var(--lift);
+  cursor: pointer;
 }
-
-.st .st-coding-topic-note {
-  margin-block-start: 12px;
+.st .cq-topic:hover {
+  background: var(--raised);
 }
-
-@media (min-width: 560px) {
-  .st .st-details > summary.st-coding-topic-sum {
-    grid-template-columns: 16px minmax(0, 1fr) 9rem;
-    gap: 12px 16px;
-  }
-
-  .st .st-coding-topic-meter {
-    grid-column: 3;
-    display: grid;
-    gap: 6px;
-    justify-items: end;
-  }
-
-  .st .st-coding-topic-meter .st-scorebar {
-    inline-size: 100%;
-  }
+.st .cq-topic[aria-pressed="true"] {
+  background: var(--sk-coding-bg);
+  border-color: var(--sk-coding-fg);
 }
-
-@supports (container-type: inline-size) {
-  @media (min-width: 560px) {
-    .st .st-details > summary.st-coding-topic-sum {
-      grid-template-columns: 16px minmax(0, 1fr);
-      gap: 8px 12px;
-    }
-
-    .st .st-coding-topic-meter {
-      grid-column: 2;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-  }
-
-  @container coding-topics (min-width: 520px) {
-    .st .st-details > summary.st-coding-topic-sum {
-      grid-template-columns: 16px minmax(0, 1fr) 9rem;
-      gap: 12px 16px;
-    }
-
-    .st .st-coding-topic-meter {
-      grid-column: 3;
-      display: grid;
-      gap: 6px;
-      justify-items: end;
-    }
-
-    .st .st-coding-topic-meter .st-scorebar {
-      inline-size: 100%;
-    }
-  }
+.st #results-h {
+  scroll-margin-block-start: 88px;
 }
 
 /* ── Forced Colors Mode ── */
